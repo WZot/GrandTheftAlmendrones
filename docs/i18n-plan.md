@@ -1,0 +1,35 @@
+# i18n: what the extraction found and what to do
+
+Source: `docs/i18n-report.md`, made by `tools/i18n-extract.js` (read-only, run it again any time:
+`node tools/i18n-extract.js > docs/i18n-report.md`). The counts come from pattern matching, so treat them as estimates.
+
+## What the numbers say
+
+- **The word list is in good shape.** About 787 text-like strings in the script. 436 English strings have an exact Spanish pair (623 pairs in total), about 160 are names and place names, and about 143 are Spanish already. Only **11 whole English sentences and 22 static HTML snippets have no pair.** The translation job is not big.
+- **The mechanism is the problem, not the missing words.**
+  - About **334 places join a quoted string to a value with `+`** (prices, names, counts). Those strings are translated in pieces by substring, which is where wrong Spanish word order and missed translations come from.
+  - 16 of those pieces have no pair at all (for example `"Reward: <b>$" + amount`), so they stay English in Spanish mode.
+  - Gender is handled by **43 regex rules** over finished text (`her` becomes `him`, `mamacita` becomes `papacito`). Each new sentence can be caught by a rule it was not written for.
+  - Every text change on screen runs through a `MutationObserver`, and canvas text is translated by patching `fillText`.
+- **Some strings are mixed.** Dialogue such as `"Precio justo, compadre." ... You have $` mixes Spanish and English in one string.
+
+## Recommended approach
+
+Keep the old layer working while moving over, module by module, so the game never breaks.
+
+1. **Add the new core** (small): `STR = {en:{}, es:{}}`, `t(key, params)` with `{name}` placeholders, a `plural()` helper, and gender variants (`key.m` / `key.f`, picked by the player's gender and by the love interest's gender, which today are tied together).
+2. **Convert the joined strings first** (the ~334 `+` sites). These are the ones that go wrong. Start with the pause menu, garage and HUD, then missions, then romance and NPC talk. Each converted string loses its pair entry and its gender regex.
+3. **Convert the 33 gaps** from the report while doing it. Most are already inside the modules above.
+4. **Static HTML**: add `data-i18n` keys and fill them in once, and again on language change.
+5. **Canvas text**: call `t()` where the text is drawn, then remove the `fillText` patch.
+6. **Remove** `I18N_PAIRS`, `I18N_FULL`, `GSW`, the observer and the patch when nothing uses them. A test checks that every key exists in both languages.
+7. **Native-speaker review** of the Spanish, especially slang and register.
+
+## What to decide first
+
+- Should the Spanish flavour words (`almendrón`, `mamacita`, `compadre`) stay in the English text on purpose? The pair table and the report show many do. A short glossary would settle it.
+- Do you want more languages later (for example Norwegian)? If yes, build the plural and gender helpers for general use, not only for Spanish.
+
+## Why this was not done in one go
+
+The conversion touches most of the 2,100 lines and would be hard to review as one change. It is safer in steps, each with a screenshot check in both languages.

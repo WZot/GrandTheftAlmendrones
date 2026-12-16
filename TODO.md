@@ -42,7 +42,7 @@ The result is slow (every DOM change runs a big alternation regex), fragile (a c
 - [ ] **Language choice.** Keep the flag switcher. Also read `navigator.language` on first run.
 
 ### Migration plan
-1. [ ] Write a script that extracts every user-visible English literal (toasts, `innerHTML`, `textContent`, `fillText`, mission and NPC dialogue, shop items, achievement names) into a draft key table. Review the output by hand.
+1. [x] Write a script that extracts every user-visible English literal (toasts, `innerHTML`, `textContent`, `fillText`, mission and NPC dialogue, shop items, achievement names) into a draft key table. Review the output by hand. **Done:** `tools/i18n-extract.js`, the report in `docs/i18n-report.md` and the plan in `docs/i18n-plan.md`. Result: few words are missing (11 whole sentences, 22 HTML snippets), but about 334 joined strings and 43 gender regexes are the real problem. Next: build `t()` and convert the joined strings.
 2. [ ] Convert one module at a time (HUD, then pause menu, then garage, then missions, then romance, then NPC talk). Keep the old layer running until the last module is done.
 3. [ ] Add a **missing-translation report**: in a debug mode, `t()` logs any key with no Spanish text, and a test lists keys that exist in `en` but not `es`.
 4. [ ] Delete `I18N_PAIRS`, `I18N_FULL`, `GSW`, `i18nWalk`, `trNode`, `trAttr`, the observer and the canvas patch.
