@@ -186,6 +186,7 @@ What the code does today, so the work below starts from the right place:
 
 ### AI driving (P1) — first pass done
 - [x] AI cars no longer swing wide into the opposing lane in corners. They now pick the next turn early, slow down for it, and steer at a point ahead along the lane (pure pursuit through the junction). In a 60 s headless test of cars near the player, the average distance from the lane line went from about 4–8 px to under 1 px, and time spent in the opposing lane on straight road went from 8–17% to 0%. Traffic speed stayed about the same.
+- [x] Fixed a bug in the first version where right turns aimed at a point behind the car, so cars spun in circles. The lane lines now meet at the right crossing point. Headless test (60 s, cars near the player): lane error 1.4 px (was 4.7), opposing lane 1.7% (was 11%), stopped cars 3% (was 12.7%), mean speed 51 (was 42), and no spinning cars.
 - [ ] Left turns still cross the centre line at junctions, which is correct, but check that two cars cutting across each other don't deadlock.
 - [ ] Rivals and cops use the same path code. Tune cop cornering at chase speed, and check the fleet cars.
 - [ ] Add a repeatable test that measures lane error and stopped cars (the scripts are in the scratchpad, not in the repo).

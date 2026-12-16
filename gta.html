@@ -887,25 +887,35 @@ function chooseDir(c,goalX,goalY,noise){
   const best=peekDir(c,goalX,goalY,noise);c.pk=null;
   c.ci=ni;c.cj=nj;c.cd=best;
 }
-function navTarget(c,gx,gy,noise){
-  let dx,dy,nx,ny,rem;
-  for(let k=0;k<3;k++){
-    [dx,dy]=DIRS[c.cd];nx=NX(c.ci+dx);ny=NY(c.cj+dy);rem=(nx-c.x)*dx+(ny-c.y)*dy;
-    if(rem<2&&k<2){chooseDir(c,gx,gy,noise);continue}
-    break}
-  rem=Math.max(0,rem);
+function laneGeom(c,gx,gy,noise){
+  const[dx,dy]=DIRS[c.cd],nx=NX(c.ci+dx),ny=NY(c.cj+dy),rem=(nx-c.x)*dx+(ny-c.y)*dy;
   const nd=peekDir(c,gx,gy,noise),[ex,ey]=DIRS[nd];
+  const turn=nd===c.cd?0:nd===(c.cd+2)%4?3:nd===(c.cd+1)%4?1:2;   /* 0 straight, 1 right, 2 left, 3 u-turn */
   const x1=nx-dy*16,y1=ny+dx*16,x2=nx-ey*16,y2=ny+ex*16;          /* end of this lane, start of the next lane */
+  let cx=x1,cy=y1;
+  if(turn===1||turn===2){cx=dx?x2:x1;cy=dx?y1:y2}                 /* where the two lane lines cross */
+  const remC=(cx-c.x)*dx+(cy-c.y)*dy;
+  let commit;
+  if(turn===1||turn===2)commit=remC<=4||(remC<26&&Math.abs(wrapA(c.a-Math.atan2(ey,ex)))<.35)||rem<-2;
+  else commit=rem<2;
+  return{dx,dy,nx,ny,rem,nd,ex,ey,turn,x1,y1,x2,y2,cx,cy,remC,commit}}
+function navTarget(c,gx,gy,noise){
+  let g;
+  for(let k=0;k<3;k++){g=laneGeom(c,gx,gy,noise);if(g.commit&&k<2){chooseDir(c,gx,gy,noise);continue}break}
+  const{dx,dy,ex,ey,turn,x1,y1,x2,y2,cx,cy}=g;
   const spd=Math.hypot(c.vx,c.vy),Ld=clamp(16+spd*.5,24,56);
-  /* slow down so the turn can be made inside the lane */
-  const turn=nd===c.cd?0:nd===(c.cd+2)%4?3:nd===(c.cd+1)%4?1:2;
-  c.vlim=turn?Math.sqrt([0,60,66,30][turn]**2+2*140*Math.max(0,rem-8)):1e9;
-  /* pure pursuit along: car's spot on the lane line -> (x1,y1) -> (x2,y2) -> straight on along the next lane */
-  const l2=Math.hypot(x2-x1,y2-y1);
-  if(Ld<rem)return{x:x1-dx*(rem-Ld),y:y1-dy*(rem-Ld)};
-  const r=Ld-rem;
-  if(r<l2)return{x:x1+(x2-x1)*r/l2,y:y1+(y2-y1)*r/l2};
-  const q=r-l2;return{x:x2+ex*q,y:y2+ey*q}
+  /* slow down so the turn can be made inside the lane: limit shrinks to a corner speed at the turning point */
+  const dist=Math.max(0,turn===1||turn===2?g.remC:g.rem);
+  c.vlim=turn?Math.sqrt([0,60,66,30][turn]**2+2*140*Math.max(0,dist-8)):1e9;
+  if(turn===0){const r=Math.max(0,g.rem);return{x:x1-dx*(r-Ld),y:y1-dy*(r-Ld)}}   /* straight: a point ahead on the lane line */
+  if(turn===3){                                                    /* dead end: cross over to the other lane */
+    const r=Math.max(0,g.rem),l2=Math.hypot(x2-x1,y2-y1);
+    if(Ld<r)return{x:x1-dx*(r-Ld),y:y1-dy*(r-Ld)};
+    const q=Ld-r;if(q<l2)return{x:x1+(x2-x1)*q/l2,y:y1+(y2-y1)*q/l2};
+    return{x:x2+ex*(q-l2),y:y2+ey*(q-l2)}}
+  /* right or left turn: follow lane 1 to the crossing point, then lane 2 */
+  if(g.remC>0){if(Ld<g.remC)return{x:cx-dx*(g.remC-Ld),y:cy-dy*(g.remC-Ld)};const q=Ld-g.remC;return{x:cx+ex*q,y:cy+ey*q}}
+  const t=(c.x-cx)*ex+(c.y-cy)*ey;return{x:cx+ex*(t+Ld),y:cy+ey*(t+Ld)}   /* already past the crossing point */
 }
 function frontBlock(c){
   let best=1e9;const fx=Math.cos(c.a),fy=Math.sin(c.a);
