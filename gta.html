@@ -316,6 +316,201 @@ I18N_PAIRS.push(["[G] Take this car","[G] Llevarte este carro"],["[G] Locked car
   ["Sold. +$","Vendido. +$"],["New plates, new paint. Nobody is looking for this car now.","Chapa nueva, pintura nueva. Ya nadie busca este carro."],
   ["Leave","Salir"],["Sell it $","Vender $"],["Re-plate and repaint $60 (keep the car)","Cambiar chapa y pintura $60 (te quedas el carro)"],["Desguace (chop shop)","Desguace"]);
 let LANG='en';try{LANG=localStorage.getItem('gta_lang')==='es'?'es':'en'}catch(e){}
+/* i18n core: call _t(template, arg0, arg1) with an English template that has {0} and {1} placeholders. In Spanish the template is looked up in STR_ES
+   (missing entries fall back to the English template, which the old layer below still translates by pieces). */
+const STR_ES={};
+function _t(k,...a){const s=(LANG==='es'&&STR_ES[k])||k;return a.length?s.replace(/\{(\d+)\}/g,(m,i)=>+i<a.length?a[+i]:m):s}
+Object.assign(STR_ES,{
+ "</table><div style=\"margin-top:8px;line-height:1.6\">Fleet cars: <b>{0}/4</b> · earned <b style=\"color:var(--yel)\">${1}</b> in total{2}<br>Fleet income is <b>{3}%</b> of everything you earned. Your drivers earn about $16–34 every 10–16 s while on the road; traffic jams and being far away don't hurt them.</div>":"</table><div style=\"margin-top:8px;line-height:1.6\">Carros de la flota: <b>{0}/4</b> · ganado <b style=\"color:var(--yel)\">${1}</b> en total{2}<br>La flota aporta el <b>{3}%</b> de todo lo que ganaste. Tus choferes sacan unos $16–34 cada 10–16 s en la calle; los embotellamientos y la distancia no les afectan.</div>",
+ "Sleeping with the fishes…":"Durmiendo con los peces…",
+ "Your passengers swam to shore. No tip.":"Tus pasajeros salieron nadando. Sin propina.",
+ "🩸 Blood: ON":"🩸 Sangre: SÍ",
+ "🩸 Blood: OFF":"🩸 Sangre: NO",
+ "Fatal accident. {0}":"Accidente mortal. {0}",
+ "People saw it. The police are coming!":"La gente lo vio. ¡Viene la policía!",
+ "Nobody seems to have seen it.":"Parece que nadie lo vio.",
+ "You hit a pedestrian! {0}An ambulance is on its way.":"¡Atropellaste a un peatón! {0}Una ambulancia está en camino.",
+ "People saw it.":"La gente lo vio.",
+ "Locked! Press G again to force it.{0}":"¡Cerrado! Pulsa G otra vez para forzarlo.{0}",
+ " (It may have an alarm.)":" (Puede tener alarma.)",
+ "\"¿Qué traes, hermano? Sin preguntas… casi.\"<br>Offer for the car: <b style=\"color:var(--yel)\">${0}</b>{1}":"\"¿Qué traes, hermano? Sin preguntas… casi.\"<br>Oferta por el carro: <b style=\"color:var(--yel)\">${0}</b>{1}",
+ " <i>(it is hot, so they pay less)</i>":" <i>(está caliente, así que pagan menos)</i>",
+ "Gas station {0}{1}":"Gasolinera {0}{1}",
+ " — CLOSED (shortage)":" — CERRADA (escasez)",
+ "<i>{0}</i><br>Price: <b style=\"color:var(--yel)\">${1}</b> · rent income ${2}/min · lets you host dinner dates{3}<br>Cash ${4}":"<i>{0}</i><br>Precio: <b style=\"color:var(--yel)\">${1}</b> · renta ${2}/min · puedes invitar a cenar{3}<br>Efectivo ${4}",
+ " (apartment or better)":" (apartamento o mejor)",
+ "<br><br>Affection ♥ <b>{0}/100</b> {1}{2}<br><small>Your charisma {3} · {4}</small>":"<br><br>Cariño ♥ <b>{0}/100</b> {1}{2}<br><small>Tu carisma {3} · {4}</small>",
+ " <small>· has a jealous boyfriend</small>":" <small>· tiene un novio celoso</small>",
+ " <small>· an ex is lurking</small>":" <small>· un ex anda rondando</small>",
+ "She laughs and tucks her hair back. \"{0}\" (+{1})":"Ella se ríe y se acomoda el pelo. \"{0}\" (+{1})",
+ "Black-market diesel in a jerry can{0}.":"Diésel del mercado negro en una lata{0}.",
+ " — SHORTAGE PRICES":" — PRECIOS DE ESCASEZ",
+ "♥ {0} · Charisma {1} · Clean dates {2}/10{3}":"♥ {0} · Carisma {1} · Citas limpias {2}/10{3}",
+ " · Homes {0}":" · Casas {0}",
+ "Duct tape ×{0} [T]{1}{2}":"Cinta adhesiva ×{0} [T]{1}{2}",
+ "News voice ON":"Voz de noticias SÍ",
+ "News voice OFF":"Voz de noticias NO",
+ "News voice: ON":"Voz de noticias: SÍ",
+ "News voice: OFF":"Voz de noticias: NO",
+});
+Object.assign(STR_ES,{
+ "Decide now! {0}s, or it is prison.":"¡Decide ya! {0} s, o es la cárcel.",
+ "No saved game yet.":"Aún no hay partida guardada.",
+ "Save loaded from file.":"Partida cargada desde archivo.",
+ "That file is not a valid Almendrones save (or it is from a newer version).":"Ese archivo no es una partida válida de Almendrones (o es de una versión más nueva).",
+ "That file is too large to be a save.":"Ese archivo es demasiado grande para ser una partida.",
+ "Could not read that file.":"No se pudo leer ese archivo.",
+ "Could not export the save.":"No se pudo exportar la partida.",
+ "Save exported to a file.":"Partida exportada a un archivo.",
+ "Character updated.":"Personaje actualizado.",
+ "Tank full. -${0}":"Tanque lleno. -${0}",
+ "Not enough pesos for a full tank.":"No alcanzan los pesos para llenar el tanque.",
+ "Tank is full.":"El tanque está lleno.",
+ "Slow down first!":"¡Baja la velocidad primero!",
+ "¡Arrancó! Engine back… for now.":"¡Arrancó! Motor de vuelta… por ahora.",
+ "Need fuel/permit? The garage is right behind you. Watch the engine health!":"¿Necesitas gasolina o licencia? El taller está justo detrás. ¡Cuidado con el motor!",
+ "Honk [H] near the yellow \"!\" passengers. Cyan ring = drop-off.":"Toca el claxon [H] cerca de los pasajeros con \"!\" amarillo. Círculo cian = destino.",
+ " · next: {0}":" · próximo: {0}",
+ "Fleet: {0}/5 · +${1} earned":"Flota: {0}/5 · +${1} ganado",
+ " · 🚨 stolen car, cools in {0}s":" · 🚨 carro robado, se enfría en {0}s",
+ " · 👮 watching: {0}":" · 👮 vigilando: {0}",
+ "[E] Fill up at the pump (${0})":"[E] Llenar en la bomba (${0})",
+ "The cops are boxing you in! MOVE!":"¡La policía te está cercando! ¡MUÉVETE!",
+ "Nobody is looking for this car any more.":"Ya nadie busca este carro.",
+ "Taxi permit expires in 30 seconds. Renew it at the garage.":"La licencia de taxi vence en 30 segundos. Renuévala en el taller.",
+ "Five almendrones roll through Havana. <br><br>Fares delivered: <b>{0}</b> · Earned: <b>${1}</b><br>Fares lost to stalls: ${2}":"Cinco almendrones ruedan por La Habana. <br><br>Pasajeros entregados: <b>{0}</b> · Ganado: <b>${1}</b><br>Pasajeros perdidos por apagones: ${2}",
+ "Chicho: \"Not with that car, compadre. Try the desguace.\"":"Chicho: \"Con ese carro no, compadre. Prueba en el desguace.\"",
+ "New almendrón joins your fleet! ({0}/5)":"¡Un nuevo almendrón se une a tu flota! ({0}/5)",
+ "Fleet ({0}/5 almendrones)":"Flota ({0}/5 almendrones)",
+ "Without one, every Lada is a threat. Current: {0}s.":"Sin ella, cada Lada es una amenaza. Actual: {0}s.",
+ "Restores 24% engine health anywhere. You have {0}.":"Recupera 24% del motor en cualquier lugar. Tienes {0}.",
+ "No room to get out here.":"No hay espacio para bajarse aquí.",
+ "Stop the car first!":"¡Primero detén el carro!",
+ "Your car is too far. Walk back to it.":"Tu carro está muy lejos. Camina de regreso.",
+ "Saved {0}":"Guardado {0}",
+ "Game loaded. Your car is where you left it.":"Partida cargada. Tu carro está donde lo dejaste.",
+ "FOR SALE ${0}":"EN VENTA ${0}",
+ "Someone shouts: {0}":"Alguien grita: {0}",
+ "\"¡Ay, qué detalle más lindo!\" She hugs you. (+25 affection, +5 rep, +$20)":"\"¡Ay, qué detalle más lindo!\" Te abraza. (+25 cariño, +5 rep., +$20)",
+ "Give the gift to {0}":"Dar el regalo a {0}",
+ "Gift bought! Find {0}":"¡Regalo comprado! Encuentra a {0}",
+ "You need $40.":"Necesitas $40.",
+ "Give the cassette to {0}":"Dar el casete a {0}",
+ "Bolero cassette found! Find {0}":"¡Casete de bolero encontrado! Encuentra a {0}",
+ "Cassette seller{0}":"Vendedor de casetes{0}",
+ "Give roses to {0}":"Dar rosas a {0}",
+ "Roses bought! Find {0} (pink heart).":"¡Rosas compradas! Encuentra a {0} (corazón rosa).",
+ "You need $12.":"Necesitas $12.",
+ "{0} left. Find her again!":"{0} se fue. ¡Búscala otra vez!",
+ "Finish your current mission first.":"Termina primero tu misión actual.",
+ "You park by the sea. She watches the waves. Mood: {0}%.":"Estacionas junto al mar. Ella mira las olas. Ánimo: {0}%.",
+ "Take her to <b>{0}</b>":"Llévala a <b>{0}</b>",
+ "♥ {0} is in your car. Drive smoothly to {1}!":"♥ {0} va en tu carro. Maneja suave hasta {1}!",
+ "Empty your car first.":"Vacía tu carro primero.",
+ "{0}{1}<br>Affection {2}{3} · {4}":"{0}{1}<br>Cariño {2}{3} · {4}",
+ "Date result":"Resultado de la cita",
+ "<br><b>Clean date {0}/10</b>":"<br><b>Cita limpia {0}/10</b>",
+ "<i>{0}</i><br><small>Round {1}/3</small>":"<i>{0}</i><br><small>Ronda {1}/3</small>",
+ "Where to?":"¿Adónde?",
+ "Date with {0}":"Cita con {0}",
+ "\"Eres simpático, pero… no sé. Necesitas más estilo.\" <small>(needs charisma + 2×home tier ≥ {0}; you have {1}. Visit the boutique or buy a home.)</small>":"\"Eres simpático, pero… no sé. Necesitas más estilo.\" <small>(necesita carisma + 2×nivel de casa ≥ {0}; tienes {1}. Visita la boutique o compra una casa.)</small>",
+ "\"¿Una cita? Apenas nos conocemos…\" <small>(needs affection 30+)</small>":"\"¿Una cita? Apenas nos conocemos…\" <small>(necesita cariño 30+)</small>",
+ "<b>{0}</b>: {1}% · perfect {2} · best combo {3}<br>{4} ({5}{6} affection)":"<b>{0}</b>: {1}% · perfectos {2} · mejor combo {3}<br>{4} ({5}{6} cariño)",
+ "Dance result":"Resultado del baile",
+ "¡Brillante! The floor clears for you. {0} is breathless.":"¡Brillante! La pista se despeja para ti. {0} está sin aliento.",
+ "Combo {0}   Perfect {1}  Good {2}  Miss {3}":"Combo {0}   Perfecto {1}  Bien {2}  Fallo {3}",
+ "She loves <b>{0}</b> ★. Hit ←↓↑→ (or WASD) when the arrows reach the line.":"Le encanta el <b>{0}</b> ★. Pulsa ←↓↑→ (o WASD) cuando las flechas lleguen a la línea.",
+ "Dance with {0}":"Bailar con {0}",
+ "{0}<br><small>(Romance mission, about 3 minutes)</small>":"{0}<br><small>(Misión de romance, unos 3 minutos)</small>",
+ "What will you give her? She likes: {0}.":"¿Qué le vas a dar? Le gusta: {0}.",
+ "Gift for {0}":"Regalo para {0}",
+ "The crowd roars. {0} bows out. (+6 rep)":"El público ruge. {0} se retira. (+6 rep.)",
+ "{0}'s ex, arrives with wilted flowers and telenovela eyes: ":"el ex de {0}, llega con flores marchitas y ojos de telenovela: ",
+ "{0}'s boyfriend, storms over with clenched fists: ":"el novio de {0}, llega hecho una furia con los puños cerrados: ",
+ "Which approach? <small>(she likes a certain style…)</small>":"¿Qué estilo? <small>(a ella le gusta cierto estilo…)</small>",
+ "Compliment {0}":"Piropo {0}",
+ "Collect rent ${0}":"Cobrar renta ${0}",
+ "Home sweet home. Rent collected so far (all properties): <b>${0}</b>.":"Hogar, dulce hogar. Renta acumulada (todas las propiedades): <b>${0}</b>.",
+ "Buy for ${0}":"Comprar por ${0}",
+ "You slept until 07:00. Engine checked, cops forgot you.":"Dormiste hasta las 07:00. Motor revisado, la policía te olvidó.",
+ "You bought: {0}!":"Compraste: {0}!",
+ "\"Flores, perfume, ron… todo para conquistar, mi hijo.\"<br>Cash ${0} · you carry: {1}":"\"Flores, perfume, ron… todo para conquistar, mi hijo.\"<br>Efectivo ${0} · llevas: {1}",
+ "{0}\"Un hombre con estilo abre todas las puertas… y algunos corazones.\"<br>Charisma: <b style=\"color:var(--yel)\">{1}</b> (outfit + reputation)<br>Cash ${2}":"{0}\"Un hombre con estilo abre todas las puertas… y algunos corazones.\"<br>Carisma: <b style=\"color:var(--yel)\">{1}</b> (ropa + reputación)<br>Efectivo ${2}",
+ "New title: {0}":"Nuevo título: {0}",
+ "¡Un cerdo se escapó de un patio! Watch the road.":"¡Un cerdo se escapó de un patio! Cuidado en la calle.",
+ "{0}<br><i>(Information costs $5. The neighbour knows everything about everyone.)</i>":"{0}<br><i>(La información cuesta $5. La vecina sabe todo de todo el mundo.)</i>",
+ "\"¿Fifí? Pregunta con {0}.\" (marked)":"\"¿Fifí? Pregunta con {0}.\" (marcado)",
+ "\"El más barato vende a ${0}, por allá.\" (marked)":"\"El más barato vende a ${0}, por allá.\" (marcado)",
+ "Engine fixed with wire and prayers.":"Motor arreglado con alambre y oraciones.",
+ "\"¡Doble nueve y se acabó!\" You lost ${0}.":"\"¡Doble nueve y se acabó!\" Perdiste ${0}.",
+ "¡Capicúa! You won ${0}.":"¡Capicúa! Ganaste ${0}.",
+ "Play a hand (${0})":"Jugar una mano (${0})",
+ "\"¡Tranca! Siéntate, muchacho, que te enseñamos cómo se juega.\" (They never stop playing.)<br>Bet ${0} on a hand?":"\"¡Tranca! Siéntate, muchacho, que te enseñamos cómo se juega.\" (Nunca dejan de jugar.)<br>Apostar ${0} en una mano?",
+ "☕ ¡Cafecito! +25% power for 45 s":"☕ ¡Cafecito! +25% de potencia por 45 s",
+ "\"¡Cafecito calentico, mi vida! Tres pesos y te quito el sueño.\"<br><i>(Coffee: +25% engine power for 45 s.)</i>":"\"¡Cafecito calentico, mi vida! Tres pesos y te quito el sueño.\"<br><i>(Café: +25% de potencia del motor por 45 s.)</i>",
+ "{0} — for sale ${1}":"{0} — en venta ${1}",
+ "Time left: <b>{0}s</b>":"Tiempo restante: <b>{0}s</b>",
+ "Find {0} (pink ♥ marker follows her routine)":"Encuentra a {0} (el marcador rosa ♥ sigue su rutina)",
+ "Park inside the hotspot ring · time {0}s":"Estaciona dentro del círculo Wi-Fi · tiempo {0}s",
+ "Download: <b>{0} / 2000 MB</b> {1}":"Descarga: <b>{0} / 2000 MB</b> {1}",
+ "Pig stress: <b>{0}%</b> {1}":"Estrés del cerdo: <b>{0}%</b> {1}",
+ "Cans: {0}/3 · sellers = orange markers":"Latas: {0}/3 · vendedores = marcadores naranja",
+ "¡Te agarré, Fifí! Take her back to Doña Marta.":"¡Te agarré, Fifí! Llévasela a Doña Marta.",
+ "¡El hielo se derritió! Get more ice.":"¡El hielo se derritió! Consigue más.",
+ "¡Se cayó la conexión! The signal moved.":"¡Se cayó la conexión! La señal se movió.",
+ "The cafecito wore off.":"Se acabó el efecto del cafecito.",
+ "¡Se rompió el ron! Buy another bottle.":"¡Se rompió el ron! Compra otra botella.",
+ "He took offence. New price ${0}":"Se ofendió. Nuevo precio ${0}",
+ "Discount! New price ${0}":"¡Descuento! Nuevo precio ${0}",
+ "Can bought ({0}/3)":"Lata comprada ({0}/3)",
+ "Buy ${0}":"Comprar ${0}",
+ "\"Una lata de gasolina… <b>${0}</b>. Precio justo, compadre.\"<br><i>(Everyone has a different price.)</i><br>You have ${1}.":"\"Una lata de gasolina… <b>${0}</b>. Precio justo, compadre.\"<br><i>(Cada quien tiene su precio.)</i><br>Tienes ${1}.",
+ "Gas seller":"Vendedor de gasolina",
+ "Got: {0} ({1}/3)":"Tienes: {0} ({1}/3)",
+ "Still missing: {0}":"Todavía falta: {0}",
+ "Got the {0}! {1}/4":"Conseguiste {0}! {1}/4",
+ "You already have that.":"Eso ya lo tienes.",
+ "{0}<br><i>(Neighbour clue {1}/3)</i>":"{0}<br><i>(Pista del vecino {1}/3)</i>",
+ "Fifí is somewhere near the marker. Slow down next to her!":"Fifí anda cerca del marcador. ¡Baja la velocidad junto a ella!",
+ "Got it! Deliver before the lights return!":"¡Lo tienes! ¡Entrégalo antes de que vuelva la luz!",
+ "The pig is aboard! Smooth driving…":"¡El cerdo va a bordo! Manejo suave…",
+ "No free seat for a pig!":"¡No hay asiento libre para un cerdo!",
+ "Pick a spot on land.":"Elige un punto en tierra firme.",
+ " — for sale ${0}":" — en venta ${0}",
+ "Fuel shortage: gas pumps closed for a bit.":"Escasez de combustible: bombas cerradas por un rato.",
+ "Checkpoint reported at {0}":"Control reportado en {0}",
+ "¡Refuerzos! More Ladas incoming.":"¡Refuerzos! Vienen más Ladas.",
+ "Lying low… the cops are losing interest. Stay put, no passengers.":"Escondido… a la policía se le pasa el interés. Quédate quieto, sin pasajeros.",
+ "Released after {0} days. Chicho kept your car safe. (-${1})":"Liberado tras {0} días. Chicho te cuidó el carro. (-${1})",
+ "¡A TODA MÁQUINA! Cops on your tail.":"¡A TODA MÁQUINA! La policía te pisa los talones.",
+ "Push-start! Engine limping back.":"¡Arranque a empujón! El motor vuelve cojeando.",
+ "Sold. +${0}. Your almendrón is marked on the map; walk back to it.":"Vendido. +${0}. Tu almendrón está marcado en el mapa; vuelve a pie hasta él.",
+ "New plates, new paint. Nobody is looking for this car now.":"Chapa nueva, pintura nueva. Ya nadie busca este carro.",
+ "Strip it for parts ${0} + 2 duct tape":"Desmontar por piezas ${0} + 2 rollos de cinta",
+ "Sell it ${0}":"Vender ${0}",
+ "Back in your almendrón.":"De vuelta en tu almendrón.",
+ "A neighbour whispers about a desguace that takes cars, no questions. It is on your map.":"Una vecina cuenta en voz baja de un desguace que compra carros sin preguntas. Está en tu mapa.",
+ "You hot-wired it. Stay out of sight until the heat on this car fades.":"Lo prendiste por los cables. Escóndete hasta que se enfríe.",
+ "Someone shouts: ¡Ladrón! ¡Se llevan el carro!":"Alguien grita: ¡Ladrón! ¡Se llevan el carro!",
+ "The alarm goes off! Get away from here.":"¡Suena la alarma! Lárgate de aquí.",
+ "A cop saw you take that car!":"¡Un policía te vio llevándote ese carro!",
+ "Drop your passengers off first.":"Deja primero a tus pasajeros.",
+ "You stayed to help":"Te quedaste a ayudar",
+ "Passengers flee!":"¡Los pasajeros huyen!",
+ "Overloaded! The inspectors won't like this…":"¡Sobrecargado! A los inspectores esto no les va a gustar…",
+ "Engine looks fine. Save the tape.":"El motor está bien. Guarda la cinta.",
+ "No duct tape left! Buy more at the garage.":"¡No queda cinta! Compra más en el taller.",
+ "¡SE APAGÓ! Mash SPACE to jump-start!":"¡SE APAGÓ! ¡Machaca ESPACIO para arrancar!",
+ "¡Sin gasolina! Limping on fumes: the passengers push.":"¡Sin gasolina! Avanzando de milagro: los pasajeros empujan.",
+ "Fuel low! Find a gas pump (or the garage).":"¡Poca gasolina! Busca una bomba (o el taller).",
+ "Chicho fished your almendrón out of the sea and rebuilt the engine. (-${0})":"Chicho sacó tu almendrón del mar y reconstruyó el motor. (-${0})",
+ "Multa: ${0} ({1}). Next time they will pull you over.":"Multa: ${0} ({1}). La próxima te paran.",
+ "¡Oye, compadre! The police noticed: {0}. This is a warning.":"¡Oye, compadre! La policía se fijó: {0}. Esto es una advertencia.",
+ "¡Policía! They are after you: {0}.":"¡Policía! Vienen por ti: {0}.",
+ "</table><div style=\"margin-top:8px;line-height:1.5\">Rivals grabbed <b>{0}</b> fares in total, <b style=\"color:#ff7a7a\">{1}</b> of them were already walking to <i>your</i> car.<br>Rivals take fares within ~300 px; if you are clearly closer to a waiting passenger they leave them to you. Honk (H) early!</div>":"</table><div style=\"margin-top:8px;line-height:1.5\">Los rivales se llevaron <b>{0}</b> pasajeros en total, <b style=\"color:#ff7a7a\">{1}</b> de ellos ya venían caminando hacia <i>tu</i> carro.<br>Los rivales cogen pasajeros a ~300 px; si estás claramente más cerca de uno que espera, te lo dejan. ¡Toca el claxon (H) temprano!</div>",
+ "Carrying {0} pax":"Llevando {0} pax",
+ " · invested ${0} · payback <b>{1}%</b>":" · invertido ${0} · recuperado <b>{1}%</b>",
+});
 const I18N=(()=>{const m=new Map();I18N_PAIRS.forEach(([a,b])=>m.set(a,b));const keys=[...m.keys()].sort((a,b)=>b.length-a.length);
   const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),W='A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u024F0-9_',isW=c=>new RegExp('['+W+']').test(c);
   const src=keys.map(k=>(isW(k[0])?'(?<!['+W+'])':'')+esc(k)+(isW(k[k.length-1])?'(?!['+W+'])':'')).join('|');
@@ -334,7 +529,7 @@ const i18nObs=new MutationObserver(recs=>{if(LANG!=='es'&&!FEM())return;for(cons
 {const P=CanvasRenderingContext2D.prototype,ft=P.fillText,st=P.strokeText;P.fillText=function(t,x,y,w){return ft.call(this,(LANG==='es'||FEM())&&typeof t==='string'?tr(t):t,x,y,w)};P.strokeText=function(t,x,y,w){return st.call(this,(LANG==='es'||FEM())&&typeof t==='string'?tr(t):t,x,y,w)}}
 const FLAG_EN='<svg viewBox="0 0 60 30" width="24" height="12"><rect width="60" height="30" fill="#012169"/><path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30M60,0 0,30" stroke="#C8102E" stroke-width="2"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg>';
 const FLAG_CU='<svg viewBox="0 0 30 18" width="24" height="14.4"><rect width="30" height="18" fill="#fff"/><g fill="#002a8f"><rect y="0" width="30" height="3.6"/><rect y="7.2" width="30" height="3.6"/><rect y="14.4" width="30" height="3.6"/></g><path d="M0,0 15.6,9 0,18Z" fill="#cf142b"/><path d="M7.20,4.80 L8.14,7.71 L11.19,7.70 L8.72,9.49 L9.67,12.40 L7.20,10.60 L4.73,12.40 L5.68,9.49 L3.21,7.70 L6.26,7.71Z" fill="#fff"/></svg>';
-function buildLang(){document.querySelectorAll('.langsw').forEach(el=>{el.innerHTML='<button class="lbtn'+(LANG==='en'?' on':'')+'" data-l="en" title="English">'+FLAG_EN+'<span>English</span></button><button class="lbtn'+(LANG==='es'?' on':'')+'" data-l="es" title="Español (Cuba)">'+FLAG_CU+'<span>Español</span></button>';el.querySelectorAll('button').forEach(b=>{b.onclick=()=>{setLang(b.dataset.l);b.blur()}})})}
+function buildLang(){document.querySelectorAll('.langsw').forEach(el=>{el.innerHTML=_t("<button class=\"lbtn{0}\" data-l=\"en\" title=\"English\">{1}<span>English</span></button><button class=\"lbtn{2}\" data-l=\"es\" title=\"Español (Cuba)\">{3}<span>Español</span></button>",(LANG==='en'?' on':''),FLAG_EN,(LANG==='es'?' on':''),FLAG_CU);el.querySelectorAll('button').forEach(b=>{b.onclick=()=>{setLang(b.dataset.l);b.blur()}})})}
 function setLang(l){if(l===LANG)return;LANG=l;try{localStorage.setItem('gta_lang',l)}catch(e){}trMemo.clear();document.documentElement.lang=l;
   retranslate();
   buildLang();try{if(S.mode==='paused')pauseStats();if(S.mode==='rivals')renderRivals()}catch(e){}}
@@ -974,7 +1169,7 @@ function rivalAI(c,dt){
   if(c.hold>0){c.hold-=dt;if(c.hold<=0){c.st.earn+=c.paxN*ri(22,48);c.paxN=0}}
   let tgt=null,bd=1e9;
   if(c.paxN<3){for(const p of paradas)for(const q of p.q){const d=Math.hypot(q.x-c.x,q.y-c.y);if(d>300)continue;const dm=Math.hypot(me.x-q.x,me.y-q.y);if(dm<d*1.25&&dm<260)continue;if(d<bd&&!(q.state==='come'&&dm<45)){bd=d;tgt=q}}}
-  if(tgt&&bd<22){const come=tgt.state==='come';tgt.home.q.splice(tgt.home.q.indexOf(tgt),1);c.paxN++;c.st.fares++;if(come)c.st.stolen++;c.hold=14;if(Math.hypot(c.x-me.x,c.y-me.y)<260){ftxt(tgt.x,tgt.y-12,'¡Se lo llevó!','#ff7a7a');sfxHonk(.6,c.x)}tgt=null}
+  if(tgt&&bd<22){const come=tgt.state==='come';tgt.home.q.splice(tgt.home.q.indexOf(tgt),1);c.paxN++;c.st.fares++;if(come)c.st.stolen++;c.hold=14;if(Math.hypot(c.x-me.x,c.y-me.y)<260){ftxt(tgt.x,tgt.y-12,_t("¡Se lo llevó!"),'#ff7a7a');sfxHonk(.6,c.x)}tgt=null}
   const t=navTarget(c,tgt?tgt.x:undefined,tgt?tgt.y:undefined,.12);
   let cr=c.cruise*.85;if(tgt&&bd<110){cr=Math.max(40,cr*.55);driveTo(c,dt,tgt.x,tgt.y,cr)}else driveTo(c,dt,t.x,t.y,cr);
 }
@@ -987,26 +1182,26 @@ function renderFleet(){
   const tot=fl.reduce((a,c)=>a+c.fs.earn,0),inv=fl.reduce((a,c)=>a+c.fs.cost,0),maxE=Math.max(1,S.earned,...fl.map(c=>c.fs.earn));
   const tr=(n,sw,tp,e,pm,top,st,d,hi)=>'<tr style="'+(hi?'background:#3a2644;color:var(--yel)':'')+'"><td style="padding:3px 6px">'+sw+n+'</td><td>'+tp+'</td><td>$'+e+'</td><td style="width:110px"><span style="display:block;height:8px;background:#1a0f1c;border:1px solid #000"><i style="display:block;height:100%;width:'+Math.round(e/maxE*100)+'%;background:'+(hi?'#ffd166':'#2ec4b6')+'"></i></span></td><td>'+pm+'</td><td>'+top+'</td><td>'+st+'</td><td>'+d+'</td></tr>';
   let h='<table style="width:100%;border-collapse:collapse;text-align:left"><tr style="color:#bda9c4"><th style="padding:3px 6px">Car / driver</th><th>Trips</th><th>Earned</th><th>Share</th><th>$/min</th><th>Top speed</th><th>Status</th><th>Dist (tiles)</th></tr>';
-  h+=tr('★ YOU (main car)','',S.delivered,Math.floor(S.earned),'—','—',me.pax.length?'Carrying '+me.pax.length+' pax':'Cruising','—',true);
+  h+=tr('★ YOU (main car)','',S.delivered,Math.floor(S.earned),'—','—',me.pax.length?_t("Carrying {0} pax",me.pax.length):'Cruising','—',true);
   fl.forEach(c=>{const f=c.fs;h+=tr(f.name,'<span class="sw" style="background:'+c.col+'"></span>',f.trips,Math.floor(f.earn),(f.t>5?(f.earn/(f.t/60)).toFixed(1):'…'),Math.round(f.top*.32)+' km/h',Math.hypot(c.vx,c.vy)>8?'On the road':'Stuck / waiting',Math.round(Math.hypot(c.x-me.x,c.y-me.y)/TS),false)});
   if(!fl.length)h+='<tr><td colspan="8" style="padding:10px;color:#bda9c4">No fleet cars yet. Buy almendrones at Chicho\'s garage (500 / 900 / 1500 / 2400).</td></tr>';
-  h+='</table><div style="margin-top:8px;line-height:1.6">Fleet cars: <b>'+fl.length+'/4</b> · earned <b style="color:var(--yel)">$'+Math.floor(tot)+'</b> in total'+(inv?' · invested $'+inv+' · payback <b>'+Math.min(100,Math.round(tot/inv*100))+'%</b>':'')+'<br>Fleet income is <b>'+Math.round(tot/Math.max(1,tot+S.earned)*100)+'%</b> of everything you earned. Your drivers earn about $16–34 every 10–16 s while on the road; traffic jams and being far away don\'t hurt them.</div>';
+  h+=_t('</table><div style="margin-top:8px;line-height:1.6">Fleet cars: <b>{0}/4</b> · earned <b style="color:var(--yel)">${1}</b> in total{2}<br>Fleet income is <b>{3}%</b> of everything you earned. Your drivers earn about $16–34 every 10–16 s while on the road; traffic jams and being far away don\'t hurt them.</div>',fl.length,Math.floor(tot),inv?_t(" · invested ${0} · payback <b>{1}%</b>",inv,Math.min(100,Math.round(tot/inv*100))):'',Math.round(tot/Math.max(1,tot+S.earned)*100));
   $('rivBody').innerHTML=h;$('tabRiv').style.opacity=.6;$('tabFleet').style.opacity=1}
 function renderRivals(){if(S.rivTab==='fleet'){renderFleet();return}$('tabRiv').style.opacity=1;$('tabFleet').style.opacity=.6;
   const rv=cars.filter(c=>c.kind==='rival');rv.forEach(c=>{if(!c.st)initRival(c)});
-  const rows=rv.map(c=>({n:c.st.name,col:c.col,f:c.st.fares,e:Math.floor(c.st.earn),s:c.st.stolen,top:Math.round(c.st.top*.32),st:c.hold>0?'Carrying '+c.paxN+' pax':'Hunting fares',d:Math.round(Math.hypot(c.x-me.x,c.y-me.y)/TS)*1})).sort((a,b)=>b.e-a.e);
+  const rows=rv.map(c=>({n:c.st.name,col:c.col,f:c.st.fares,e:Math.floor(c.st.earn),s:c.st.stolen,top:Math.round(c.st.top*.32),st:c.hold>0?_t("Carrying {0} pax",c.paxN):'Hunting fares',d:Math.round(Math.hypot(c.x-me.x,c.y-me.y)/TS)*1})).sort((a,b)=>b.e-a.e);
   const you=Math.floor(S.earned),maxE=Math.max(you,...rows.map(r=>r.e),1),totF=rows.reduce((a,r)=>a+r.f,0),stolen=rows.reduce((a,r)=>a+r.s,0);
   const tr=(n,sw,f,e,st,top,stat,d,hi)=>'<tr style="'+(hi?'background:#3a2644;color:var(--yel)':'')+'"><td style="padding:3px 6px">'+sw+n+'</td><td>'+f+'</td><td>$'+e+'</td><td style="width:120px"><span style="display:block;height:8px;background:#1a0f1c;border:1px solid #000"><i style="display:block;height:100%;width:'+Math.round(e/maxE*100)+'%;background:'+(hi?'#ffd166':'#ff7aa2')+'"></i></span></td><td>'+st+'</td><td>'+top+'</td><td>'+stat+'</td><td>'+d+'</td></tr>';
   let h='<table style="width:100%;border-collapse:collapse;text-align:left"><tr style="color:#bda9c4"><th style="padding:3px 6px">Driver</th><th>Fares</th><th>Earned</th><th>Share</th><th>Stolen from you</th><th>Top speed</th><th>Status</th><th>Dist (tiles)</th></tr>';
-  h+=tr('★ YOU','',S.delivered,you,'—','—',me.pax.length?'Carrying '+me.pax.length+' pax':'Cruising','—',true);
+  h+=tr('★ YOU','',S.delivered,you,'—','—',me.pax.length?_t("Carrying {0} pax",me.pax.length):'Cruising','—',true);
   rows.forEach(r=>{h+=tr(r.n,'<span class="sw" style="background:'+r.col+'"></span>',r.f,r.e,r.s,r.top+' km/h',r.st,r.d,false)});
-  h+='</table><div style="margin-top:8px;line-height:1.5">Rivals grabbed <b>'+totF+'</b> fares in total, <b style="color:#ff7a7a">'+stolen+'</b> of them were already walking to <i>your</i> car.<br>Rivals take fares within ~300 px; if you are clearly closer to a waiting passenger they leave them to you. Honk (H) early!</div>';
+  h+=_t("</table><div style=\"margin-top:8px;line-height:1.5\">Rivals grabbed <b>{0}</b> fares in total, <b style=\"color:#ff7a7a\">{1}</b> of them were already walking to <i>your</i> car.<br>Rivals take fares within ~300 px; if you are clearly closer to a waiting passenger they leave them to you. Honk (H) early!</div>",totF,stolen);
   $('rivBody').innerHTML=h}
-function startChase(c,why){c.state='chase';c.lost=0;c.near=0;const need=why==='stolen car'?2:1;if(S.heat<need){S.heat=need;toast(why?'¡Policía! They are after you: '+why+'.':'¡Policía! They spotted you.','warn')}}
+function startChase(c,why){c.state='chase';c.lost=0;c.near=0;const need=why==='stolen car'?2:1;if(S.heat<need){S.heat=need;toast(why?_t("¡Policía! They are after you: {0}.",why):'¡Policía! They spotted you.','warn')}}
 function copMinor(c,why){
   S.strikes=(S.strikes||0)+1;S.copWarnCd=25;const lvl=Math.ceil(S.strikes-1e-6);
-  if(lvl<=1){toast('¡Oye, compadre! The police noticed: '+why+'. This is a warning.','warn');sfxHonk(.5,c.x)}
-  else if(lvl===2){const amt=Math.min(Math.floor(S.money),12+me.pax.length*3);S.money-=amt;toast('Multa: $'+amt+' ('+why+'). Next time they will pull you over.','warn')}
+  if(lvl<=1){toast(_t("¡Oye, compadre! The police noticed: {0}. This is a warning.",why),'warn');sfxHonk(.5,c.x)}
+  else if(lvl===2){const amt=Math.min(Math.floor(S.money),12+me.pax.length*3);S.money-=amt;toast(_t("Multa: ${0} ({1}). Next time they will pull you over.",amt,why),'warn')}
   else startChase(c,why)}
 function copAI(c,dt){
   const dx=me.x-c.x,dy=me.y-c.y,dist=Math.hypot(dx,dy);
@@ -1051,11 +1246,11 @@ function checkSink(){if(S.mode!=='play'||S.foot||S.sink)return;const sp=Math.hyp
   const px=me.x+dx*f+me.vx*.05,py=me.y+dy*f+me.vy*.05;if(tileAt(Math.floor(px/TS),Math.floor(py/TS))===T.SEA)startSink(dx,dy,sp)}
 function startSink(dx,dy,sp){['pull','talk','jump','dance','garage','bigmap'].forEach(id=>{const e=$(id);e&&e.classList.add('hidden')});
   S.sink={t:0,vx:dx*Math.min(sp,70)*.6,vy:dy*Math.min(sp,70)*.6,b:0};me.vx=me.vy=0;S.mode='sink';me.stall=null;sfxCrash(30);try{sfxStatic(.8)}catch(e){}
-  const m=$('sinkMsg');m.innerHTML='Sleeping with the fishes…'+(me.pax.length?'<small>Your passengers swam to shore. No tip.</small>':'');m.classList.remove('hidden')}
+  const m=$('sinkMsg');m.innerHTML=_t('Sleeping with the fishes…')+(me.pax.length?'<small>'+_t('Your passengers swam to shore. No tip.')+'</small>':'');m.classList.remove('hidden')}
 function sinkEnd(){dropStolen();const m=$('sinkMsg');m.classList.remove('on');m.classList.add('hidden');const fee=Math.min(Math.floor(S.money*.15),150);S.money-=fee;
   if(S.mission&&(S.mission.id==='pig'||S.mission.id==='rom'))failMission('Your almendrón went for a swim.');S.date=null;me.pax=[];
   Object.assign(me,{x:GARAGE_Z.x,y:GARAGE_Z.y,a:Math.PI/2,vx:0,vy:0,stall:null,brk:0,thr:0});me.fuel=Math.max(me.fuel,30);S.heat=0;S.chasing=0;cars.forEach(c=>{if(c.kind==='cop'){c.state='patrol';c.near=0}});
-  S.pullImmune=6;S.sink=null;S.cam.x=me.x;S.cam.y=me.y;S.mode='play';toast('Chicho fished your almendrón out of the sea and rebuilt the engine. (-$'+fee+')','warn')}
+  S.pullImmune=6;S.sink=null;S.cam.x=me.x;S.cam.y=me.y;S.mode='play';toast(_t("Chicho fished your almendrón out of the sea and rebuilt the engine. (-${0})",fee),'warn')}
 function drawSink(){const k=S.sink;if(!k)return;const sx=Math.round(me.x-CX),sy=Math.round(me.y-CY),t=k.t;
   ctx.save();for(let i=0;i<3;i++){const r=((t*14+i*9)%26);ctx.globalAlpha=Math.max(0,.5-r/52);ctx.strokeStyle='#dff6ff';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(sx,sy,r+4,(r+4)*.6,0,0,7);ctx.stroke()}
   for(let i=0;i<7;i++){const ph=(t*1.6+i*.37)%1,bx=sx+Math.sin(i*5.3+t*2)*9,by=sy-ph*18;ctx.globalAlpha=.8*(1-ph);ctx.fillStyle='#eaf8ff';ctx.fillRect(Math.round(bx),Math.round(by),2,2)}
@@ -1084,12 +1279,12 @@ function updatePlayer(dt){checkSink();
   me.prevT=info.tt;
   // fuel
   if(!me.stall&&S.mode==='play'){const rate=(.12+.36*Math.max(0,thr)*(.3+sp/200))*e.fuel*(1+.05*n)*.5;const was=me.fuel;me.fuel=Math.max(0,me.fuel-rate*dt);
-    if(was>15&&me.fuel<=15)toast('Fuel low! Find a gas pump (or the garage).','warn');if(was>0&&me.fuel<=0)toast('¡Sin gasolina! Limping on fumes: the passengers push.','warn')}
+    if(was>15&&me.fuel<=15)toast(_t("Fuel low! Find a gas pump (or the garage)."),'warn');if(was>0&&me.fuel<=0)toast(_t("¡Sin gasolina! Limping on fumes: the passengers push."),'warn')}
   // stall
-  if(me.brk>=100&&!me.stall){me.brk=100;me.stall={prog:0,t:0};me.pax.forEach(p=>p.bail=rand(2.5,5.5));toast('¡SE APAGÓ! Mash SPACE to jump-start!','warn');sfxStall();S.shake=4}
+  if(me.brk>=100&&!me.stall){me.brk=100;me.stall={prog:0,t:0};me.pax.forEach(p=>p.bail=rand(2.5,5.5));toast(_t("¡SE APAGÓ! Mash SPACE to jump-start!"),'warn');sfxStall();S.shake=4}
   if(me.stall){me.stall.t+=dt;me.stall.prog=Math.max(0,me.stall.prog-.18*dt);
-    for(let i=me.pax.length-1;i>=0;i--){const p=me.pax[i];if(me.stall.t>p.bail){me.pax.splice(i,1);S.lost+=p.fare;if(p.pig)failMission('The pig got out!');if(p.date)dateFail('She got out of the stalled car!');ftxt(me.x,me.y-12,'¡Me bajo! No pago','#ff7a7a');spawnPed(me.x+rand(-12,12),me.y+rand(-12,12),true)}}
-    if(me.stall.prog>=.95){me.stall=null;me.brk=42;toast('¡Arrancó! Engine back… for now.','good');sfxStart()}}
+    for(let i=me.pax.length-1;i>=0;i--){const p=me.pax[i];if(me.stall.t>p.bail){me.pax.splice(i,1);S.lost+=p.fare;if(p.pig)failMission('The pig got out!');if(p.date)dateFail('She got out of the stalled car!');ftxt(me.x,me.y-12,_t("¡Me bajo! No pago"),'#ff7a7a');spawnPed(me.x+rand(-12,12),me.y+rand(-12,12),true)}}
+    if(me.stall.prog>=.95){me.stall=null;me.brk=42;toast(_t("¡Arrancó! Engine back… for now."),'good');sfxStart()}}
   // effects
   const rx=me.x-Math.cos(me.a)*12,ry=me.y-Math.sin(me.a)*12,hx=me.x+Math.cos(me.a)*11,hy=me.y+Math.sin(me.a)*11;
   if(me.brk>50&&!me.stall&&Math.random()<(me.brk-45)/55*dt*14)smoke(hx,hy,me.brk>75);
@@ -1098,7 +1293,7 @@ function updatePlayer(dt){checkSink();
   if(me.brk>75&&thr>0&&Math.random()<dt*.9){spark(rx,ry,4);sfxPop()}
   if(slip>65&&sp>30&&S.mode==='play'){const px=-Math.sin(me.a),py=Math.cos(me.a);wg.fillStyle='rgba(20,15,20,.22)';wg.fillRect(Math.round(rx+px*4),Math.round(ry+py*4),2,2);wg.fillRect(Math.round(rx-px*4),Math.round(ry-py*4),2,2)}
 }
-function useTape(){if(me.tape<=0){toast('No duct tape left! Buy more at the garage.','warn');return}if(me.brk<8){toast('Engine looks fine. Save the tape.');return}me.tape--;me.brk=Math.max(0,me.brk-24);ftxt(me.x,me.y-14,'¡Cinta!','#cfcfc4');sfxTape()}
+function useTape(){if(me.tape<=0){toast(_t("No duct tape left! Buy more at the garage."),'warn');return}if(me.brk<8){toast(_t("Engine looks fine. Save the tape."));return}me.tape--;me.brk=Math.max(0,me.brk-24);ftxt(me.x,me.y-14,_t("¡Cinta!"),'#cfcfc4');sfxTape()}
 
 /* ==================== passengers ==================== */
 function spawnPax(){
@@ -1120,9 +1315,9 @@ function updatePax(dt){
       if(d>9){q.x+=dx/d*46*dt;q.y+=dy/d*46*dt}
       q.pat-=dt*.3;
       if(d<16&&sp<130){
-        if(me.pax.length>=capacity()){q.state='wait';q.cool=3;ftxt(q.x,q.y-12,'¡Lleno!','#ff7a7a')}
+        if(me.pax.length>=capacity()){q.state='wait';q.cool=3;ftxt(q.x,q.y-12,_t("¡Lleno!"),'#ff7a7a')}
         else{p.q.splice(i,1);me.pax.push({dest:q.dest,fare:q.fare,est:q.est,t:0,col:q.col,bail:0});ftxt(me.x,me.y-14,'→ '+q.dest.name,'#9be3c4');sfxBoard();
-          if(me.pax.length>6)toast('Overloaded! The inspectors won\'t like this…','warn')}
+          if(me.pax.length>6)toast(_t("Overloaded! The inspectors won't like this…"),'warn')}
       }
     }
   }
@@ -1156,7 +1351,7 @@ function updatePeds(dt){
 
 /* ==================== road accidents: pedestrians, blood, ambulance ==================== */
 const stains=[];let BLOOD=true;try{BLOOD=localStorage.getItem('gta_blood')!=='0'}catch(e){}
-function setBlood(b){BLOOD=!!b;try{localStorage.setItem('gta_blood',BLOOD?'1':'0')}catch(e){}const e=$('bloodBtn');if(e)e.textContent='🩸 Blood: '+(BLOOD?'ON':'OFF');if(!BLOOD)stains.length=0}
+function setBlood(b){BLOOD=!!b;try{localStorage.setItem('gta_blood',BLOOD?'1':'0')}catch(e){}const e=$('bloodBtn');if(e)e.textContent=BLOOD?_t('🩸 Blood: ON'):_t('🩸 Blood: OFF');if(!BLOOD)stains.length=0}
 function addStain(x,y,big){if(!BLOOD)return;stains.push({x,y,t:0,s:ri(1,9999),big:big?1:0});if(stains.length>24)stains.shift()}
 function drawStains(){
   for(const q of stains){const sx=Math.round(q.x-CX),sy=Math.round(q.y-CY);if(sx<-12||sx>VW+12||sy<-12||sy>VH+12)continue;
@@ -1174,9 +1369,9 @@ function hitPed(p,sp){
   let crowd=0;for(const q of peds)if(q!==p&&!q.st&&Math.hypot(q.x-p.x,q.y-p.y)<110)crowd++;
   const seen=copSees(260)||crowd>=3;
   if(fatal){S.heat=Math.max(S.heat,seen?3:1.5);addRep(-6);
-    toast('Fatal accident. '+(seen?'People saw it. The police are coming!':'Nobody seems to have seen it.'),'warn');
-    if(me.pax.length){let lost=0;me.pax.forEach(q=>{lost+=q.fare});S.lost+=lost;me.pax=[];ftxt(me.x,me.y-14,'Passengers flee!','#ff4d6d')}}
-  else{S.heat=seen?Math.max(S.heat,2):S.heat+.5;addRep(-2);toast('You hit a pedestrian! '+(seen?'People saw it.':'')+' An ambulance is on its way.','warn')}
+    toast(_t('Fatal accident. {0}',seen?_t('People saw it. The police are coming!'):_t('Nobody seems to have seen it.')),'warn');
+    if(me.pax.length){let lost=0;me.pax.forEach(q=>{lost+=q.fare});S.lost+=lost;me.pax=[];ftxt(me.x,me.y-14,_t("Passengers flee!"),'#ff4d6d')}}
+  else{S.heat=seen?Math.max(S.heat,2):S.heat+.5;addRep(-2);toast(_t('You hit a pedestrian! {0}An ambulance is on its way.',seen?_t('People saw it.')+' ':''),'warn')}
   spawnAmbulance(p)}
 function updatePedHits(dt){
   for(const q of stains)q.t+=dt;while(stains.length&&stains[0].t>80)stains.shift();
@@ -1184,7 +1379,7 @@ function updatePedHits(dt){
   if(S.mode!=='play'||S.foot)return;
   const sp=Math.hypot(me.vx,me.vy),ca=Math.cos(me.a),sa=Math.sin(me.a),r=me.W*.5+2.5,offs=[-.3,0,.3];
   for(const p of peds){
-    if(p.st){if(p.st==='down'&&p.amb&&sp<12&&Math.hypot(p.x-me.x,p.y-me.y)<80){p.helped=(p.helped||0)+dt;if(p.helped>3&&!p.hd){p.hd=1;S.heat=Math.max(0,S.heat-.5);addRep(1);ftxt(p.x,p.y-14,'You stayed to help','#7bd88f')}}continue}
+    if(p.st){if(p.st==='down'&&p.amb&&sp<12&&Math.hypot(p.x-me.x,p.y-me.y)<80){p.helped=(p.helped||0)+dt;if(p.helped>3&&!p.hd){p.hd=1;S.heat=Math.max(0,S.heat-.5);addRep(1);ftxt(p.x,p.y-14,_t("You stayed to help"),'#7bd88f')}}continue}
     const dx=p.x-me.x,dy=p.y-me.y;if(dx*dx+dy*dy>4900)continue;
     const f=dx*ca+dy*sa,l=-dx*sa+dy*ca;
     if(sp>55&&!p.dodged&&f>0&&f<sp*.45+14&&Math.abs(l)<16){p.dodged=1;                    /* a car is coming: some people jump aside in time */
@@ -1192,7 +1387,7 @@ function updatePedHits(dt){
     if(p.jump>0)continue;
     let hit=false;for(const o of offs){const ox=me.x+ca*o*me.L,oy=me.y+sa*o*me.L;if(Math.hypot(p.x-ox,p.y-oy)<r){hit=true;break}}
     if(!hit)continue;
-    if(sp<22){if(!(p.bump>0)){p.bump=1.5;p.flee=1.2;ftxt(p.x,p.y-12,'¡Ojo!','#ffd166');sfxThud()}}
+    if(sp<22){if(!(p.bump>0)){p.bump=1.5;p.flee=1.2;ftxt(p.x,p.y-12,_t("¡Ojo!"),'#ffd166');sfxThud()}}
     else hitPed(p,sp)}
   for(const p of peds)if(p.bump>0)p.bump-=dt}
 function spawnAmbulance(p){
@@ -1209,7 +1404,7 @@ function deployCrew(c){
 function crewTreat(c,p){
   if(c.treated||!p)return;c.treated=1;
   if(p.st==='dead'){const k=peds.indexOf(p);if(k>=0)peds.splice(k,1)}
-  else{p.st=null;p.flee=3;p.amb=0;ftxt(p.x,p.y-14,'Gracias, doctor','#7bd88f')}}
+  else{p.st=null;p.flee=3;p.amb=0;ftxt(p.x,p.y-14,_t("Gracias, doctor"),'#7bd88f')}}
 function updateCrews(dt){
   for(let i=crews.length-1;i>=0;i--){const q=crews[i],c=q.car;
     if(c.dead){crews.splice(i,1);continue}
@@ -1254,8 +1449,8 @@ function copSeesAt(x,y,maxD){for(const k of cars)if(k.kind==='cop'&&Math.hypot(k
 function leaveCurrentVehicle(){   /* the car the player drives now stays parked where it is */
   if(me.stolen)cars.push(parkedEntry(me.x,me.y,me.a,me.spr,{t:me.stolen.t,col:me.stolen.col,seed:me.stolen.seed,rust:me.stolen.rust||0,fuel:me.fuel,brk:me.brk,locked:false,alarm:false}))}
 function stealCar(c){
-  if(me.pax.length){toast('Drop your passengers off first.','warn');return}
-  if(c.locked&&!c.forced){c.forced=1;toast('Locked! Press G again to force it.'+(c.alarm?' (It may have an alarm.)':''),'warn');return}
+  if(me.pax.length){toast(_t("Drop your passengers off first."),'warn');return}
+  if(c.locked&&!c.forced){c.forced=1;toast(_t('Locked! Press G again to force it.{0}',c.alarm?_t(' (It may have an alarm.)'):''),'warn');return}
   const seen=copSeesAt(c.x,c.y,230);let crowd=0;for(const q of peds)if(!q.st&&Math.hypot(q.x-c.x,q.y-c.y)<100)crowd++;
   if(!S.myCar){const own=parkedEntry(me.x,me.y,me.a,me.spr,{kind:'mine'});cars.push(own);S.myCar={x:me.x,y:me.y,a:me.a,fuel:me.fuel,brk:me.brk,ent:own};S.wps.push({x:me.x,y:me.y,label:'Your almendrón'})}
   else leaveCurrentVehicle();
@@ -1263,28 +1458,28 @@ function stealCar(c){
   me.x=c.x;me.y=c.y;me.a=c.a;me.vx=me.vy=0;me.fuel=c.fuel;me.brk=c.brk;me.stall=null;
   cars.splice(cars.indexOf(c),1);S.foot=null;S.zone=null;refreshSprite();sfxBoard();
   S.hotT=HOT_MAX;
-  if(seen){S.heat=Math.max(S.heat,2);toast('A cop saw you take that car!','warn')}
-  else if(c.locked&&c.alarm){S.heat=Math.max(S.heat,.5);toast('The alarm goes off! Get away from here.','warn');S.shake=Math.min(6,S.shake+2)}
-  else if(crowd>=2){S.heat=Math.max(S.heat,.5);toast('Someone shouts: ¡Ladrón! ¡Se llevan el carro!','warn')}
-  else toast('You hot-wired it. Stay out of sight until the heat on this car fades.','good');
-  if(!S.chopKnown){S.chopKnown=true;S.wps.push({x:CHOP_Z.x,y:CHOP_Z.y,label:'Desguace (chop shop)'});setTimeout(()=>toast('A neighbour whispers about a desguace that takes cars, no questions. It is on your map.','good'),2500)}}
+  if(seen){S.heat=Math.max(S.heat,2);toast(_t("A cop saw you take that car!"),'warn')}
+  else if(c.locked&&c.alarm){S.heat=Math.max(S.heat,.5);toast(_t("The alarm goes off! Get away from here."),'warn');S.shake=Math.min(6,S.shake+2)}
+  else if(crowd>=2){S.heat=Math.max(S.heat,.5);toast(_t("Someone shouts: ¡Ladrón! ¡Se llevan el carro!"),'warn')}
+  else toast(_t("You hot-wired it. Stay out of sight until the heat on this car fades."),'good');
+  if(!S.chopKnown){S.chopKnown=true;S.wps.push({x:CHOP_Z.x,y:CHOP_Z.y,label:'Desguace (chop shop)'});setTimeout(()=>toast(_t("A neighbour whispers about a desguace that takes cars, no questions. It is on your map."),'good'),2500)}}
 function returnToOwn(){
   const o=S.myCar;if(!o)return;
   leaveCurrentVehicle();
   const k=cars.indexOf(o.ent);if(k>=0)cars.splice(k,1);
   me.stolen=null;me.x=o.x;me.y=o.y;me.a=o.a;me.vx=me.vy=0;me.fuel=o.fuel;me.brk=o.brk;me.stall=null;
-  S.myCar=null;S.foot=null;S.zone=null;S.hotT=0;S.wps=S.wps.filter(w=>w.label!=='Your almendrón');refreshSprite();sfxBoard();toast('Back in your almendrón.')}
+  S.myCar=null;S.foot=null;S.zone=null;S.hotT=0;S.wps=S.wps.filter(w=>w.label!=='Your almendrón');refreshSprite();sfxBoard();toast(_t("Back in your almendrón."))}
 function dropStolen(){   /* arrested or sunk: the borrowed car is gone, you start from the garage again */
   if(!me.stolen)return;const o=S.myCar;if(o){const k=cars.indexOf(o.ent);if(k>=0)cars.splice(k,1)}
   me.stolen=null;S.myCar=null;S.hotT=0;S.wps=S.wps.filter(w=>w.label!=='Your almendrón');refreshSprite()}
 const chopValue=()=>{const base={alm:260,mosk:190,lada:170}[me.stolen.t]||180;return Math.round(base*(1-me.brk/160)*(S.hotT>0?.7:1))};
 function openChop(){
-  if(!me.stolen){showTalk('Desguace "El Tornillo"','"Aquí solo compramos carros que no son tuyos, hermano."',[{label:'Leave'}]);return}
+  if(!me.stolen){showTalk(_t("Desguace \"El Tornillo\""),_t("\"Aquí solo compramos carros que no son tuyos, hermano.\""),[{label:'Leave'}]);return}
   const v=chopValue(),parts=Math.round(v*.6);
-  showTalk('Desguace "El Tornillo"','"¿Qué traes, hermano? Sin preguntas… casi."<br>Offer for the car: <b style="color:var(--yel)">$'+v+'</b>'+(S.hotT>0?' <i>(it is hot, so they pay less)</i>':''),[
-    {label:'Sell it $'+v,fn:()=>chopSell(v,0)},
-    {label:'Strip it for parts $'+parts+' + 2 duct tape',fn:()=>chopSell(parts,2)},
-    {label:'Re-plate and repaint $60 (keep the car)',dis:S.money<60||S.hotT<=0,fn:()=>{S.money-=60;me.stolen.col=pick(ALMC);S.hotT=0;refreshSprite();sfxCash();toast('New plates, new paint. Nobody is looking for this car now.','good')}},
+  showTalk(_t("Desguace \"El Tornillo\""),_t('"¿Qué traes, hermano? Sin preguntas… casi."<br>Offer for the car: <b style="color:var(--yel)">${0}</b>{1}',v,S.hotT>0?_t(' <i>(it is hot, so they pay less)</i>'):''),[
+    {label:_t("Sell it ${0}",v),fn:()=>chopSell(v,0)},
+    {label:_t("Strip it for parts ${0} + 2 duct tape",parts),fn:()=>chopSell(parts,2)},
+    {label:'Re-plate and repaint $60 (keep the car)',dis:S.money<60||S.hotT<=0,fn:()=>{S.money-=60;me.stolen.col=pick(ALMC);S.hotT=0;refreshSprite();sfxCash();toast(_t("New plates, new paint. Nobody is looking for this car now."),'good')}},
     {label:'Leave'}])}
 function chopSell(amt,tape){
   S.money+=amt;me.tape=Math.min(6,me.tape+tape);sfxCash();
@@ -1292,7 +1487,7 @@ function chopSell(amt,tape){
   if(o){const k=cars.indexOf(o.ent);if(k>=0)cars.splice(k,1);me.x=o.x;me.y=o.y;me.a=o.a;me.fuel=o.fuel;me.brk=o.brk;S.myCar=null;S.wps=S.wps.filter(w=>w.label!=='Your almendrón')}
   me.vx=me.vy=0;refreshSprite();S.wps.push({x:me.x,y:me.y,label:'Your almendrón'});
   S.foot={x:CHOP_Z.x+(CHOP_Z.x<WPX/2?26:-26),y:CHOP_Z.y,ph:0,mv:0,stun:0,face:1};S.cam.x=S.foot.x;S.cam.y=S.foot.y;
-  toast('Sold. +$'+amt+'. Your almendrón is marked on the map; walk back to it.','good')}
+  toast(_t("Sold. +${0}. Your almendrón is marked on the map; walk back to it.",amt),'good')}
 function drawChop(){
   const sx=Math.round(CHOP_Z.x-CX),sy=Math.round(CHOP_Z.y-CY);if(sx<-50||sx>VW+50||sy<-40||sy>VH+40)return;
   ctx.fillStyle='rgba(30,22,28,.55)';ctx.fillRect(sx-24,sy-15,48,30);ctx.strokeStyle='#8a8a8a';ctx.lineWidth=1;ctx.strokeRect(sx-24.5,sy-15.5,49,31);
@@ -1309,13 +1504,13 @@ function openPull(why,src){
   $('bribeBtn').disabled=S.money<cost;S.pullT=(S.money<cost&&(me.stall||me.fuel<=0))?3:12;$('pullTxt').innerHTML+='<br><b id="pullTm" style="color:#ff4d6d"></b>';$('pull').classList.remove('hidden');me.vx*=.2;me.vy*=.2;sfxSiren(true);
 }
 function closePull(){S.pullImmune=6;cars.forEach(c=>{c.near=0});$('pull').classList.add('hidden');S.mode='play'}
-function bribe(){if(S.mode!=='pull'||S.money<S.pullCost)return;S.money-=S.pullCost;S.heat=0;S.bribeCd=30;cars.forEach(c=>{if(c.kind==='cop'){c.state='patrol';c.near=0}});cps.forEach(c=>c.done=true);closePull();toast('Todo en orden, compañero. (-$'+S.pullCost+')','good');sfxCash()}
+function bribe(){if(S.mode!=='pull'||S.money<S.pullCost)return;S.money-=S.pullCost;S.heat=0;S.bribeCd=30;cars.forEach(c=>{if(c.kind==='cop'){c.state='patrol';c.near=0}});cps.forEach(c=>c.done=true);closePull();toast(_t("Todo en orden, compañero. (-${0})",S.pullCost),'good');sfxCash()}
 function floorIt(){if(S.mode!=='pull')return;if(me.fuel<=0||(me.stall&&Math.random()<.5)){bust(me.fuel<=0?'No fuel: could not flee':'Engine dead: could not flee');return}S.heat=Math.min(5,Math.max(S.heat,1)+1.2);cars.forEach(c=>{if(c.kind==='cop'&&Math.hypot(c.x-me.x,c.y-me.y)<160)c.stun=1.8;});cps.forEach(c=>c.done=true);
-  if(me.stall){me.stall=null;me.brk=60;toast('Push-start! Engine limping back.','good')}me.vx+=Math.cos(me.a)*90;me.vy+=Math.sin(me.a)*90;closePull();toast('¡A TODA MÁQUINA! Cops on your tail.','warn')}
+  if(me.stall){me.stall=null;me.brk=60;toast(_t("Push-start! Engine limping back."),'good')}me.vx+=Math.cos(me.a)*90;me.vy+=Math.sin(me.a)*90;closePull();toast(_t("¡A TODA MÁQUINA! Cops on your tail."),'warn')}
 function bust(why){if(S.mode==='jail')return;['pull','talk','jump','dance'].forEach(id=>{const e=$(id);e&&e.classList.add('hidden')});
   const fine=Math.min(Math.floor(S.money*.3),400);S.money-=fine;S.jails=(S.jails||0)+1;S.jail={t:0,why,fine,days:ri(3,8),station:S.station};
   S.heat=0;S.chasing=0;cars.forEach(c=>{if(c.kind==='cop'){c.state='patrol';c.near=0}});cps.forEach(c=>c.done=true);S.date=null;if(S.mission&&(S.mission.id==='pig'||S.mission.id==='rom'))failMission('You were arrested.');me.pax=[];me.vx=me.vy=0;S.foot=null;S.mode='jail';$('jail').classList.remove('hidden');if(window.__addRep)window.__addRep(-3);sfxCrash(80)}
-function jailEnd(){dropStolen();$('jail').classList.add('hidden');Object.assign(me,{x:GARAGE_Z.x,y:GARAGE_Z.y,a:Math.PI/2,vx:0,vy:0,stall:null,brk:0,pax:[]});me.fuel=Math.max(me.fuel,40);S.heat=0;S.pullImmune=12;cps.length=0;cars.forEach(c=>{if(c.kind==='cop'){c.state='patrol';c.near=0}});S.clock+=15*8;if(S.jail.station>=0&&S.jail.station<STATIONS.length)S.station=S.jail.station;S.intr=0;S.newsTimer=Math.max(S.newsTimer,25);S.cam.x=me.x;S.cam.y=me.y;S.mode='play';toast('Released after '+S.jail.days+' days. Chicho kept your car safe. (-$'+S.jail.fine+')','warn')}
+function jailEnd(){dropStolen();$('jail').classList.add('hidden');Object.assign(me,{x:GARAGE_Z.x,y:GARAGE_Z.y,a:Math.PI/2,vx:0,vy:0,stall:null,brk:0,pax:[]});me.fuel=Math.max(me.fuel,40);S.heat=0;S.pullImmune=12;cps.length=0;cars.forEach(c=>{if(c.kind==='cop'){c.state='patrol';c.near=0}});S.clock+=15*8;if(S.jail.station>=0&&S.jail.station<STATIONS.length)S.station=S.jail.station;S.intr=0;S.newsTimer=Math.max(S.newsTimer,25);S.cam.x=me.x;S.cam.y=me.y;S.mode='play';toast(_t("Released after {0} days. Chicho kept your car safe. (-${1})",S.jail.days,S.jail.fine),'warn')}
 function drawJail(){const c=$('jcv').getContext('2d'),J=S.jail,t=J.t;c.imageSmoothingEnabled=false;
  const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h)};c.textAlign='center';
  if(t<1.8){R(0,0,320,180,'#0b0d1a');R(0,120,320,60,'#2a2a33');for(let i=0;i<8;i++)R(i*44+10,148,24,3,'#777');
@@ -1331,7 +1526,7 @@ function drawJail(){const c=$('jcv').getContext('2d'),J=S.jail,t=J.t;c.imageSmoo
   const px=120+Math.abs(Math.sin(u*.9))*90,bob=Math.round(Math.sin(u*8)*1.5);
   for(let k=0;k<4;k++)R(px-6,106+k*5+bob,14,3,k%2?'#f4f0e0':'#222');R(px-4,92+bob,10,12,'#d9a066');R(px-5,90+bob,12,4,'#222');R(px-6,126+bob,14,1,'#222');const st=Math.floor(u*4)%2;for(let k=0;k<3;k++){R(px-5,127+k*5+bob,5,3,k%2?'#f4f0e0':'#222');R(px+2,127+k*5+bob,5,3,k%2?'#f4f0e0':'#222')}R(px-7,142+bob+st,7,5,'#8a5a2c');R(px+1,142+bob-st+1,7,5,'#8a5a2c');R(px-7,142+bob+st,7,1,'#c58a4a');R(px+1,143+bob-st,7,1,'#c58a4a');
   c.fillStyle='#222';for(let x=0;x<320;x+=20)c.fillRect(x+8,0,5,(bars*162)|0);R(0,(bars*162-4)|0,320,6,'#333');
-  c.font='500 14px '+UIF;c.fillStyle='#ffd166';c.fillText('DÍA '+days+' / '+J.days,160,22);c.font='500 10px '+UIF;c.fillStyle='#fff';c.fillText('Multa: $'+J.fine+' · vuelves al garaje de Chicho',160,172)}
+  c.font='500 14px '+UIF;c.fillStyle='#ffd166';c.fillText('DÍA '+days+' / '+J.days,160,22);c.font='500 10px '+UIF;c.fillStyle='#fff';c.fillText(_t("Multa: ${0} · vuelves al garaje de Chicho",J.fine),160,172)}
  else{const u=t-5.6;R(0,0,320,180,'#1a1a22');R(130,30,60,120,'#ffe9a0');R(130,30,60,120,'rgba(255,255,255,'+(.2+.3*Math.sin(u*6))+')');R(150,100,20,40,'#222');
   c.font='500 20px '+UIF;c.fillStyle='#7bd88f';c.fillText('¡LIBRE!',160,24);c.font='500 10px '+UIF;c.fillStyle='#fff';c.fillText('Te sueltan… y te tiran las llaves del almendrón.',160,172)}}
 function updateHeat(dt){
@@ -1340,12 +1535,12 @@ function updateHeat(dt){
   if(!near&&S.heat>0)S.heat=Math.max(0,S.heat-.1*dt);
   {const still=Math.hypot(me.vx,me.vy)<16&&me.pax.length===0&&!near;S.lowT=still?(S.lowT||0)+dt:0;
    if(S.lowT>2.5&&(S.heat>0||chasing>0)){S.heat=Math.max(0,S.heat-.45*dt);cars.forEach(c=>{if(c.kind==='cop'&&c.state==='chase'&&Math.hypot(c.x-me.x,c.y-me.y)>110)c.lost+=dt*3});
-     if(!S.lowW){S.lowW=1;toast('Lying low… the cops are losing interest. Stay put, no passengers.','good')}}
+     if(!S.lowW){S.lowW=1;toast(_t("Lying low… the cops are losing interest. Stay put, no passengers."),'good')}}
    if(!still)S.lowW=0;}
   // backup
   if(S.heat>=2){S.copCD-=dt;const want=2+Math.floor(S.heat);if(chasing<want&&S.copCD<=0){S.copCD=4;
     const free=cars.filter(c=>c.kind==='cop'&&c.state==='patrol'&&Math.hypot(c.x-me.x,c.y-me.y)<700)[0];
-    if(free){free.state='chase';free.lost=0}else if(cars.filter(c=>c.kind==='cop').length<5+Math.floor(S.heat)){const c=newCar('cop');if(placeOnRoad(c,420)){c.state='chase';cars.push(c);toast('¡Refuerzos! More Ladas incoming.','warn')}}}}
+    if(free){free.state='chase';free.lost=0}else if(cars.filter(c=>c.kind==='cop').length<5+Math.floor(S.heat)){const c=newCar('cop');if(placeOnRoad(c,420)){c.state='chase';cars.push(c);toast(_t("¡Refuerzos! More Ladas incoming."),'warn')}}}}
   else if(S.heat<=0){for(let i=cars.length-1;i>=0;i--){const c=cars[i];if(c.kind==='cop'&&cars.filter(x=>x.kind==='cop').length>5&&Math.hypot(c.x-me.x,c.y-me.y)>500)cars.splice(i,1)}}
 }
 function intersectionName(i,j){return HST[j]+' y '+VST[i]}
@@ -1353,7 +1548,7 @@ function spawnCheckpoint(announce){
   if(cps.length>=2)return;
   for(let t=0;t<12;t++){const i=ri(0,BX),j=ri(0,BY);if(tileAt(i*P+2,j*P+2)!==T.ROAD)continue;if(Math.hypot(NX(i)-me.x,NY(j)-me.y)<300)continue;
     const cp={x:NX(i),y:NY(j),i,j,t:75,r:58,done:false,name:intersectionName(i,j)};cps.push(cp);
-    if(announce)bulletin('Atención conductores: inspectores en control en '+cp.name+'.','Checkpoint reported at '+cp.name,true);return}
+    if(announce)bulletin(_t("Atención conductores: inspectores en control en {0}.",cp.name),_t("Checkpoint reported at {0}",cp.name),true);return}
 }
 function updateCheckpoints(dt){
   S.cpTimer-=dt;if(S.cpTimer<=0){S.cpTimer=rand(35,60);spawnCheckpoint(true)}
@@ -1373,7 +1568,7 @@ const NEWS=[
 function updateNews(dt){
   if(S.intr>0)S.intr-=dt;
   S.newsTimer-=dt;if(S.newsTimer<=0){S.newsTimer=rand(28,50);
-    if(Math.random()<.3&&S.shortage<=0){S.shortage=75;bulletin('Informan escasez de combustible. Las gasolineras cerrarán temporalmente.','Fuel shortage! Gas stations closed (garage price x2.5).',true);toast('Fuel shortage: gas pumps closed for a bit.','warn')}
+    if(Math.random()<.3&&S.shortage<=0){S.shortage=75;bulletin('Informan escasez de combustible. Las gasolineras cerrarán temporalmente.','Fuel shortage! Gas stations closed (garage price x2.5).',true);toast(_t("Fuel shortage: gas pumps closed for a bit."),'warn')}
     else{const n=pick(NEWS);bulletin(n[0],n[1],STATIONS[S.station].kind==='news')}}
 }
 function bulletin(es,en,important){
@@ -1515,15 +1710,15 @@ const LMS=paradas.filter(p=>p.lm);
 function openMap(){if(S.mode!=='play')return;S.mode='map';$('bigmap').classList.remove('hidden')}
 function closeMap(){$('bigmap').classList.add('hidden');if(S.mode==='map')S.mode='play'}
 function addWp(x,y,label){if(S.wps.length>=6)S.wps.shift();S.wps.push({x,y,label:label||('Waypoint')});sfxBoard()}
-function mapPOIs(){const a=[];if(S.chopKnown)a.push({x:CHOP_Z.x,y:CHOP_Z.y,n:'Desguace (chop shop)',c:'#ff9f1c',k:'m'});a.push({x:GARAGE_Z.x,y:GARAGE_Z.y,n:"Taller de Chicho (garage)",c:'#ffd166',k:'g'});GAS_Z.forEach((z,i)=>a.push({x:z.x,y:z.y,n:'Gas station '+(i+1)+(S.shortage>0?' — CLOSED (shortage)':''),c:S.shortage>0?'#ff4d6d':'#ff7aa2',k:'f'}));LMS.forEach(p=>a.push({x:p.x,y:p.y,n:p.name,c:'#fff',k:'l'}));NPCS.forEach(n=>{if(n.type==='giver'){if(!S.done[n.mid])a.push({x:n.x,y:n.y,n:n.name+': '+MD[n.mid].title,c:'#ffd166',k:'q'})}else a.push({x:n.x,y:n.y,n:n.name,c:n.type==='coffee'?'#c9926b':n.type==='domino'?'#cfcfcf':n.type==='fixer'?'#ff9f1c':'#9be3c4',k:'n',t:n.type})});S.mpts.forEach(p=>{if(!p.hidden)a.push({x:p.x,y:p.y,n:p.label,c:'#ff9f1c',k:'m'})});
+function mapPOIs(){const a=[];if(S.chopKnown)a.push({x:CHOP_Z.x,y:CHOP_Z.y,n:'Desguace (chop shop)',c:'#ff9f1c',k:'m'});a.push({x:GARAGE_Z.x,y:GARAGE_Z.y,n:"Taller de Chicho (garage)",c:'#ffd166',k:'g'});GAS_Z.forEach((z,i)=>a.push({x:z.x,y:z.y,n:_t('Gas station {0}{1}',i+1,S.shortage>0?_t(' — CLOSED (shortage)'):''),c:S.shortage>0?'#ff4d6d':'#ff7aa2',k:'f'}));LMS.forEach(p=>a.push({x:p.x,y:p.y,n:p.name,c:'#fff',k:'l'}));NPCS.forEach(n=>{if(n.type==='giver'){if(!S.done[n.mid])a.push({x:n.x,y:n.y,n:n.name+': '+MD[n.mid].title,c:'#ffd166',k:'q'})}else a.push({x:n.x,y:n.y,n:n.name,c:n.type==='coffee'?'#c9926b':n.type==='domino'?'#cfcfcf':n.type==='fixer'?'#ff9f1c':'#9be3c4',k:'n',t:n.type})});S.mpts.forEach(p=>{if(!p.hidden)a.push({x:p.x,y:p.y,n:p.label,c:'#ff9f1c',k:'m'})});
     [['cafe','Café (romance)'],['club','Salón Rosado (club)'],['fiesta','Fiesta del barrio'],['beach','Chiringuito & beach']].forEach(([k,n])=>a.push({x:VEN[k].x,y:VEN[k].y,n:n+' · '+VOPEN[k],c:'#ff9ac0',k:'n',t:'v'}));
-    PROPS.forEach(p=>a.push({x:p.x,y:p.y,n:p.n+(S.props[p.id]?' (yours)':' — for sale $'+p.price),c:S.props[p.id]?'#7bd88f':'#ff7a7a',k:'n',t:'home'}));
+    PROPS.forEach(p=>a.push({x:p.x,y:p.y,n:p.n+(S.props[p.id]?' (yours)':_t(" — for sale ${0}",p.price)),c:S.props[p.id]?'#7bd88f':'#ff7a7a',k:'n',t:'home'}));
     mamaList().forEach(m=>a.push({x:m.x,y:m.y,n:m.label,c:'#ff6fa5',k:'n',t:'mama'}));return a}
 function mapClick(e,right){const r=mapcv.getBoundingClientRect(),mx=(e.clientX-r.left)*mapcv.width/r.width,my=(e.clientY-r.top)*mapcv.height/r.height;
   for(let i=0;i<S.wps.length;i++){const w=S.wps[i];if(Math.hypot(w.x/TS*MSC-mx,w.y/TS*MSC-my)<9){S.wps.splice(i,1);return}}
   if(right)return;
   const wx=mx/MSC*TS,wy=my/MSC*TS;let best=null,bd=14;mapPOIs().forEach(p=>{const d=Math.hypot(p.x/TS*MSC-mx,p.y/TS*MSC-my);if(d<bd){bd=d;best=p}});
-  if(best)addWp(best.x,best.y,best.n);else{let tx=Math.floor(wx/TS),ty=Math.floor(wy/TS);if(solidTile(tx,ty)){let f=null;for(let r=1;r<=9&&!f;r++)for(let dy=-r;dy<=r&&!f;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;if(!solidTile(tx+dx,ty+dy)){f=[tx+dx,ty+dy];break}}if(!f){toast('Pick a spot on land.');return}tx=f[0];ty=f[1]}addWp((tx+.5)*TS,(ty+.5)*TS,'Waypoint')}}
+  if(best)addWp(best.x,best.y,best.n);else{let tx=Math.floor(wx/TS),ty=Math.floor(wy/TS);if(solidTile(tx,ty)){let f=null;for(let r=1;r<=9&&!f;r++)for(let dy=-r;dy<=r&&!f;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;if(!solidTile(tx+dx,ty+dy)){f=[tx+dx,ty+dy];break}}if(!f){toast(_t("Pick a spot on land."));return}tx=f[0];ty=f[1]}addWp((tx+.5)*TS,(ty+.5)*TS,'Waypoint')}}
 mapcv.addEventListener('click',e=>mapClick(e,false));
 mapcv.addEventListener('contextmenu',e=>{e.preventDefault();mapClick(e,true)});
 mapcv.addEventListener('mousemove',e=>{const r=mapcv.getBoundingClientRect();S.mapMX=(e.clientX-r.left)*mapcv.width/r.width;S.mapMY=(e.clientY-r.top)*mapcv.height/r.height});
@@ -1595,82 +1790,82 @@ function startMission(id){
   S.mission={id,stage:0,t:0,d:{}};S.mpts=[];const M=S.mission,d=M.d;
   switch(id){
   case'gas':d.cans=0;for(let i=0;i<4;i++)addPt(rsp(150),'Gas seller',gasSeller,{price:ri(25,95),hag:false});break;
-  case'pig':addPt(rsp(200,1500),"Don Ernesto's backyard: load the pig",o=>{if(me.pax.length>=capacity()){toast('No free seat for a pig!','warn');return}
+  case'pig':addPt(rsp(200,1500),"Don Ernesto's backyard: load the pig",o=>{if(me.pax.length>=capacity()){toast(_t("No free seat for a pig!"),'warn');return}
       let best=null,bd=0;paradas.forEach(p=>{const dd=Math.hypot(p.x-me.x,p.y-me.y);if(dd>900&&(!best||Math.random()<.3)){best=p;bd=dd}});best=best||paradas[0];
-      me.pax.push({pig:true,dest:best,fare:0,est:90,t:0,col:'#ffb6c1',bail:0});d.anx=0;M.stage=1;rmPt(o);toast('The pig is aboard! Smooth driving…','good')});break;
-  case'blackout':S.blackout=true;d.tl=140;addPt(rsp(250,1400),'Medicine package',o=>{M.stage=1;rmPt(o);toast('Got it! Deliver before the lights return!','good');
+      me.pax.push({pig:true,dest:best,fare:0,est:90,t:0,col:'#ffb6c1',bail:0});d.anx=0;M.stage=1;rmPt(o);toast(_t("The pig is aboard! Smooth driving…"),'good')});break;
+  case'blackout':S.blackout=true;d.tl=140;addPt(rsp(250,1400),'Medicine package',o=>{M.stage=1;rmPt(o);toast(_t("Got it! Deliver before the lights return!"),'good');
       addPt(rsp(800,2400),'Deliver the package',o2=>{rmPt(o2);completeMission(Math.floor(d.tl*.8))})});break;
   case'chicken':d.names=['Nena la de al lado','Chino el de la esquina','Abuelo Pepe'];d.lines=['"¿La gallina de Marta? Yo vi algo… pregúntale a Chino, que él lo ve todo."','"¡Ay, asere! Una gallina pasó corriendo. Dicen que Abuelo Pepe le dio maíz."','"Fifí? Está por la zona, escondida. Mira bien, ¡se mueve rápido!"'];
-    const clue=i=>{if(i>=3){const sp=rsp(300,1800);const c={k:'chicken',x:sp.x,y:sp.y,dx:1,dy:0,sp:30,life:0,flee:0,ph:0,mission:true,L:6,W:6,state:'go',t:0};animals.push(c);d.chicken=c;toast('Fifí is somewhere near the marker. Slow down next to her!','good');M.stage=3;return}
-      addPt(rsp(200,1600),d.names[i],o=>{showTalk(d.names[i],d.lines[i]+'<br><i>(Neighbour clue '+(i+1)+'/3)</i>',[{label:'Gracias',fn:()=>{rmPt(o);clue(i+1)}}]);return 0})};clue(0);break;
+    const clue=i=>{if(i>=3){const sp=rsp(300,1800);const c={k:'chicken',x:sp.x,y:sp.y,dx:1,dy:0,sp:30,life:0,flee:0,ph:0,mission:true,L:6,W:6,state:'go',t:0};animals.push(c);d.chicken=c;toast(_t("Fifí is somewhere near the marker. Slow down next to her!"),'good');M.stage=3;return}
+      addPt(rsp(200,1600),d.names[i],o=>{showTalk(d.names[i],_t("{0}<br><i>(Neighbour clue {1}/3)</i>",d.lines[i],(i+1)),[{label:'Gracias',fn:()=>{rmPt(o);clue(i+1)}}]);return 0})};clue(0);break;
   case'wifi':d.spots=[];for(let i=0;i<4;i++)d.spots.push(rsp(200));d.live=Math.floor(Math.random()*4);d.next=rand(18,26);d.dl=0;d.tl=260;break;
   case'party':d.items={};d.iceT=0;d.sellers=[];
     [['rum','Rum seller','"Se me acabó… ¡se me cayó la última botella!"'],['ice','Ice vendor','"El camión del hielo se descompuso."'],['music','Cassette guy','"El casete se enredó, hermano."'],['food','Lechón guy','"Se me quemó el lechón. Pasa por el otro."']].forEach(([it,lab,fail])=>{
       let bad=Math.random()<.6;[0,1].forEach(k=>{const o=addPt(rsp(150),lab+(k?' (B)':''),o=>{
-          if(d.items[it]){toast('You already have that.');return}
+          if(d.items[it]){toast(_t("You already have that."));return}
           if(o.mishap&&!o.tried){o.tried=true;toast(fail,'warn');return}
-          d.items[it]=true;if(it==='ice')d.iceT=80;S.mpts.filter(m=>m.item===it).forEach(rmPt);toast('Got the '+it+'! '+Object.keys(d.items).length+'/4','good');sfxBoard()},{item:it,mishap:(k===0&&bad)});})});
-    addPt(rsp(400),"Birthday house",o=>{const miss=['rum','ice','music','food'].filter(x=>!d.items[x]);if(miss.length){toast('Still missing: '+miss.join(', '),'warn');return}rmPt(o);completeMission()});break;
-  case'repair':d.parts=0;['Washing-machine drum','Soviet motor','Rubber belt'].forEach(n=>addPt(rsp(200),n,o=>{d.parts++;rmPt(o);toast('Got: '+n+' ('+d.parts+'/3)','good');sfxBoard();
+          d.items[it]=true;if(it==='ice')d.iceT=80;S.mpts.filter(m=>m.item===it).forEach(rmPt);toast(_t("Got the {0}! {1}/4",it,Object.keys(d.items).length),'good');sfxBoard()},{item:it,mishap:(k===0&&bad)});})});
+    addPt(rsp(400),"Birthday house",o=>{const miss=['rum','ice','music','food'].filter(x=>!d.items[x]);if(miss.length){toast(_t("Still missing: {0}",miss.join(', ')),'warn');return}rmPt(o);completeMission()});break;
+  case'repair':d.parts=0;['Washing-machine drum','Soviet motor','Rubber belt'].forEach(n=>addPt(rsp(200),n,o=>{d.parts++;rmPt(o);toast(_t("Got: {0} ({1}/3)",n,d.parts),'good');sfxBoard();
       if(d.parts>=3){const g=giverNPC('repair');addPt(g,'Orestes: fix the fridge',o2=>{rmPt(o2);completeMission()})}}));break;
   }
   sfxBoard();toast('MISSION: '+MD[id].title,'good');
 }
 function gasSeller(p){const d=S.mission.d;
-  showTalk('Gas seller','"Una lata de gasolina… <b>$'+p.price+'</b>. Precio justo, compadre."<br><i>(Everyone has a different price.)</i><br>You have $'+Math.floor(S.money)+'.',[
-    {label:'Buy $'+p.price,dis:S.money<p.price,fn:()=>{S.money-=p.price;d.cans++;rmPt(p);sfxCash();toast('Can bought ('+d.cans+'/3)','good');if(d.cans>=3)completeMission()}},
-    {label:p.hag?'(already haggled)':'Haggle',dis:p.hag,fn:()=>{p.hag=true;if(Math.random()<.5){p.price=Math.max(10,Math.round(p.price*.6));toast('Discount! New price $'+p.price,'good')}else{p.price=Math.round(p.price*1.3);toast('He took offence. New price $'+p.price,'warn')}gasSeller(p);return'keep'}},
+  showTalk(_t("Gas seller"),_t("\"Una lata de gasolina… <b>${0}</b>. Precio justo, compadre.\"<br><i>(Everyone has a different price.)</i><br>You have ${1}.",p.price,Math.floor(S.money)),[
+    {label:_t("Buy ${0}",p.price),dis:S.money<p.price,fn:()=>{S.money-=p.price;d.cans++;rmPt(p);sfxCash();toast(_t("Can bought ({0}/3)",d.cans),'good');if(d.cans>=3)completeMission()}},
+    {label:p.hag?'(already haggled)':'Haggle',dis:p.hag,fn:()=>{p.hag=true;if(Math.random()<.5){p.price=Math.max(10,Math.round(p.price*.6));toast(_t("Discount! New price ${0}",p.price),'good')}else{p.price=Math.round(p.price*1.3);toast(_t("He took offence. New price ${0}",p.price),'warn')}gasSeller(p);return'keep'}},
     {label:'Leave',pink:1}]);return'keep'}
 function completeMission(bonus){const M=S.mission;if(!M)return;const def=MD[M.id];let rew=def.rew+(bonus||0);S.money+=rew;S.missionPay+=rew;S.done[M.id]=1;
   if(M.id==='gas'){me.fuel=100;me.tape++}if(M.id==='repair')me.tape+=3;
   S.mission=null;S.mpts=[];S.blackout=false;sfxCash();
-  const n=Object.keys(S.done).length;setTimeout(()=>showTalk('¡Misión cumplida!','<b>'+def.title+'</b><br>Reward: <b style="color:var(--yel)">$'+rew+'</b>'+(M.id==='gas'?' + full tank + tape':'')+(M.id==='repair'?' + 3 duct tape':'')+'<br>Missions completed: '+n+'/7',[{label:'Dale'}]),80)}
+  const n=Object.keys(S.done).length;setTimeout(()=>showTalk(_t("¡Misión cumplida!"),'<b>'+def.title+'</b><br>Reward: <b style="color:var(--yel)">$'+rew+'</b>'+(M.id==='gas'?' + full tank + tape':'')+(M.id==='repair'?' + 3 duct tape':'')+'<br>Missions completed: '+n+'/7',[{label:'Dale'}]),80)}
 function failMission(msg){if(!S.mission)return;toast('MISSION FAILED: '+msg,'warn');S.mission=null;S.mpts=[];S.blackout=false;me.pax=me.pax.filter(p=>!p.pig)}
 function pigDelivered(){completeMission(Math.max(0,Math.floor(60-(S.mission?S.mission.d.anx:0))))}
 function missionCrash(imp){missionCrashDate(imp);const M=S.mission;if(!M)return;if(M.id==='pig'&&M.stage===1)M.d.anx+=imp*.55;
-  if(M.id==='party'&&M.d.items.rum&&imp>45){M.d.items.rum=false;toast('¡Se rompió el ron! Buy another bottle.','warn')}}
+  if(M.id==='party'&&M.d.items.rum&&imp>45){M.d.items.rum=false;toast(_t("¡Se rompió el ron! Buy another bottle."),'warn')}}
 function updateMissions(dt){
-  if(S.buff>0){S.buff-=dt;if(S.buff<=0)toast('The cafecito wore off.')}
+  if(S.buff>0){S.buff-=dt;if(S.buff<=0)toast(_t("The cafecito wore off."))}
   const M=S.mission;if(!M)return;const d=M.d;M.t+=dt;const sp=Math.hypot(me.vx,me.vy);
   if(M.id==='pig'&&M.stage===1){const slip=Math.abs(-me.vx*Math.sin(me.a)+me.vy*Math.cos(me.a));d.anx=Math.max(0,d.anx-4*dt+(slip>100?(slip-100)*.05*dt:0));
     if(!me.pax.some(p=>p.pig)){failMission('You lost the pig.');return}
     if(d.anx>=100){me.pax=me.pax.filter(p=>!p.pig);animals.push({k:'pig',x:me.x,y:me.y,dx:1,dy:0,sp:55,life:0,flee:0,ph:0,L:7,W:5,state:'run',t:0});failMission('The pig escaped!')}}
   if(M.id==='blackout'){d.tl-=dt;if(d.tl<=0)failMission('The power came back on.')}
   if(M.id==='wifi'){d.tl-=dt;d.next-=dt;if(d.tl<=0){failMission('Out of time.');return}
-    if(d.next<=0){d.next=rand(16,26);let n;do{n=Math.floor(Math.random()*4)}while(n===d.live);d.live=n;toast('¡Se cayó la conexión! The signal moved.','warn')}
+    if(d.next<=0){d.next=rand(16,26);let n;do{n=Math.floor(Math.random()*4)}while(n===d.live);d.live=n;toast(_t("¡Se cayó la conexión! The signal moved."),'warn')}
     const w=d.spots[d.live],dist=Math.hypot(me.x-w.x,me.y-w.y);d.dist=dist;d.bars=clamp(5-Math.floor(dist/110),0,5);
     if(dist<46&&sp<30){d.dl=Math.min(2000,d.dl+62*dt);if(d.dl>=2000)completeMission(Math.floor(d.tl*.3))}}
-  if(M.id==='party'&&d.items.ice){d.iceT-=dt;if(d.iceT<=0){d.items.ice=false;toast('¡El hielo se derritió! Get more ice.','warn')}}
-  if(M.id==='chicken'&&d.chicken&&!d.caught){const c=d.chicken;if(Math.hypot(ACT().x-c.x,ACT().y-c.y)<24&&(S.foot||sp<70)){d.caught=true;animals.splice(animals.indexOf(c),1);M.stage=4;toast('¡Te agarré, Fifí! Take her back to Doña Marta.','good');sfxBoard();
+  if(M.id==='party'&&d.items.ice){d.iceT-=dt;if(d.iceT<=0){d.items.ice=false;toast(_t("¡El hielo se derritió! Get more ice."),'warn')}}
+  if(M.id==='chicken'&&d.chicken&&!d.caught){const c=d.chicken;if(Math.hypot(ACT().x-c.x,ACT().y-c.y)<24&&(S.foot||sp<70)){d.caught=true;animals.splice(animals.indexOf(c),1);M.stage=4;toast(_t("¡Te agarré, Fifí! Take her back to Doña Marta."),'good');sfxBoard();
       addPt(giverNPC('chicken'),'Return Fifí to Doña Marta',o=>{rmPt(o);completeMission()})}}
 }
 function missionLines(){const M=S.mission;if(!M)return S.date?dateLines():null;const d=M.d,def=MD[M.id];let l=[];
   switch(M.id){
-  case'gas':l.push('Cans: '+d.cans+'/3 · sellers = orange markers');break;
-  case'pig':l.push(M.stage?'Deliver the pig (see seat chip).':'Go to the backyard marker.');if(M.stage)l.push('Pig stress: <b>'+Math.floor(d.anx)+'%</b> '+bar(d.anx,'#ff7aa2'));break;
-  case'blackout':l.push(M.stage?'Deliver it! ':'Pick up the package. ');l.push('Time left: <b>'+Math.ceil(d.tl)+'s</b>');break;
+  case'gas':l.push(_t("Cans: {0}/3 · sellers = orange markers",d.cans));break;
+  case'pig':l.push(M.stage?'Deliver the pig (see seat chip).':'Go to the backyard marker.');if(M.stage)l.push(_t("Pig stress: <b>{0}%</b> {1}",Math.floor(d.anx),bar(d.anx,'#ff7aa2')));break;
+  case'blackout':l.push(M.stage?'Deliver it! ':'Pick up the package. ');l.push(_t("Time left: <b>{0}s</b>",Math.ceil(d.tl)));break;
   case'chicken':l.push(M.stage<3?'Ask the neighbours (orange marker).':M.stage===3?'Catch Fifí: go near, slow down!':'Return Fifí to Doña Marta.');break;
-  case'wifi':l.push('Signal: '+'▮'.repeat(d.bars||0)+'▯'.repeat(5-(d.bars||0)));l.push('Download: <b>'+Math.floor(d.dl)+' / 2000 MB</b> '+bar(d.dl/20,'#33e0ff'));l.push('Park inside the hotspot ring · time '+Math.ceil(d.tl)+'s');break;
+  case'wifi':l.push('Signal: '+'▮'.repeat(d.bars||0)+'▯'.repeat(5-(d.bars||0)));l.push(_t("Download: <b>{0} / 2000 MB</b> {1}",Math.floor(d.dl),bar(d.dl/20,'#33e0ff')));l.push(_t("Park inside the hotspot ring · time {0}s",Math.ceil(d.tl)));break;
   case'party':['rum','ice','music','food'].forEach(k=>l.push((d.items[k]?'✔ ':'☐ ')+k+(k==='ice'&&d.items.ice?' (melts '+Math.ceil(d.iceT)+'s)':'')));l.push('Then go to the birthday house.');break;
-  case'rom':l.push(M.stage?'Find '+d.m.name+' (pink ♥ marker follows her routine)':(d.kind==='flowers'?'Buy roses at the florist.':d.kind==='serenade'?'Find a bolero cassette.':'Buy a gift at the jeweller.'));l.push('Time left: <b>'+Math.ceil(d.tl)+'s</b>');break;
+  case'rom':l.push(M.stage?_t("Find {0} (pink ♥ marker follows her routine)",d.m.name):(d.kind==='flowers'?'Buy roses at the florist.':d.kind==='serenade'?'Find a bolero cassette.':'Buy a gift at the jeweller.'));l.push(_t("Time left: <b>{0}s</b>",Math.ceil(d.tl)));break;
   case'repair':l.push('Parts: '+d.parts+'/3'+(d.parts>=3?' → back to Orestes':''));break}
   return{title:def.title,lines:l}}
 const bar=(p,c)=>'<span style="display:inline-block;width:70px;height:7px;background:#1a0f1c;border:1px solid #000;vertical-align:middle"><i style="display:block;height:100%;width:'+clamp(p,0,100)+'%;background:'+c+'"></i></span>';
 /* ==================== NPCs ==================== */
 function npcLabel(n){return n.type==='giver'?(S.done[n.mid]?n.name+' (done)':n.name+': '+MD[n.mid].title):n.name}
 
-function gatherInteractables(){const a=[];for(const n of NPCS)a.push({x:n.x,y:n.y,r:40,label:npcLabel(n),ref:n});for(const p of S.mpts)if(!p.hidden)a.push({x:p.x,y:p.y,r:p.r,label:p.label,ref:p});PROPS.forEach(p=>a.push({x:p.x,y:p.y,r:38,label:(S.props[p.id]?p.n+' (yours)':p.n+' — for sale $'+p.price),ref:{fn:()=>propMenu(p)}}));mamaList().forEach(m=>a.push(m));return a}
+function gatherInteractables(){const a=[];for(const n of NPCS)a.push({x:n.x,y:n.y,r:40,label:npcLabel(n),ref:n});for(const p of S.mpts)if(!p.hidden)a.push({x:p.x,y:p.y,r:p.r,label:p.label,ref:p});PROPS.forEach(p=>a.push({x:p.x,y:p.y,r:38,label:(S.props[p.id]?p.n+' (yours)':_t("{0} — for sale ${1}",p.n,p.price)),ref:{fn:()=>propMenu(p)}}));mamaList().forEach(m=>a.push(m));return a}
 function interact(ref){if(ref.mama){mamaMenu(ref);return}if(ref.type)npcTalk(ref);else if(ref.fn)ref.fn()}
 function npcTalk(n){
   if(n.type==='giver'){const def=MD[n.mid];
-    if(S.done[n.mid]){showTalk(n.name,'"¡Gracias otra vez, compadre! Siempre te debo una."',[{label:'De nada'}]);return}
-    if(S.mission){showTalk(n.name,'"Ya tienes una misión en curso: <b>'+MD[S.mission.id].title+'</b>. Termínala primero."',[{label:'OK'}]);return}
+    if(S.done[n.mid]){showTalk(n.name,_t("\"¡Gracias otra vez, compadre! Siempre te debo una.\""),[{label:'De nada'}]);return}
+    if(S.mission){showTalk(n.name,_t("\"Ya tienes una misión en curso: <b>{0}</b>. Termínala primero.\"",MD[S.mission.id].title),[{label:'OK'}]);return}
     showTalk(n.name+' — '+def.title,'"'+def.es+'"'+(LANG==='es'?'':'<br><br><i>'+def.en+'</i>')+'<br>Reward: <b style="color:var(--yel)">$'+def.rew+'+</b>',[{label:'Accept mission',fn:()=>startMission(n.mid)},{label:'Not now',pink:1}])}
-  else if(n.type==='coffee')showTalk('Doña Lourdes','"¡Cafecito calentico, mi vida! Tres pesos y te quito el sueño."<br><i>(Coffee: +25% engine power for 45 s.)</i>',[{label:'Buy cafecito $3',dis:S.money<3,fn:()=>{S.money-=3;S.buff=45;sfxCash();toast('☕ ¡Cafecito! +25% power for 45 s','good')}},{label:'No, gracias',pink:1}])
-  else if(n.type==='domino'){const bet=20;showTalk('Veteranos del dominó','"¡Tranca! Siéntate, muchacho, que te enseñamos cómo se juega." (They never stop playing.)<br>Bet $'+bet+' on a hand?',[
-    {label:'Play a hand ($'+bet+')',dis:S.money<bet,fn:()=>{if(Math.random()<.45){S.money+=bet;toast('¡Capicúa! You won $'+bet+'.','good');sfxCash()}else{S.money-=bet;toast('"¡Doble nueve y se acabó!" You lost $'+bet+'.','warn')}}},{label:'Just listen',pink:1}])}
-  else if(n.type==='fixer')showTalk('El que arregla todo','"¿Un refrigerador? ¿Un almendrón? ¿Un televisor? Dime qué se rompió y lo arreglo con alambre."',[
-    {label:'Patch the engine $25',dis:S.money<25||me.brk<3,fn:()=>{S.money-=25;me.brk=0;toast('Engine fixed with wire and prayers.','good')}},{label:'Duct tape $15',dis:S.money<15||me.tape>=6,fn:()=>{S.money-=15;me.tape++}},{label:'Leave',pink:1}])
+  else if(n.type==='coffee')showTalk(_t("Doña Lourdes"),_t("\"¡Cafecito calentico, mi vida! Tres pesos y te quito el sueño.\"<br><i>(Coffee: +25% engine power for 45 s.)</i>"),[{label:'Buy cafecito $3',dis:S.money<3,fn:()=>{S.money-=3;S.buff=45;sfxCash();toast(_t("☕ ¡Cafecito! +25% power for 45 s"),'good')}},{label:'No, gracias',pink:1}])
+  else if(n.type==='domino'){const bet=20;showTalk(_t("Veteranos del dominó"),_t("\"¡Tranca! Siéntate, muchacho, que te enseñamos cómo se juega.\" (They never stop playing.)<br>Bet ${0} on a hand?",bet),[
+    {label:_t("Play a hand (${0})",bet),dis:S.money<bet,fn:()=>{if(Math.random()<.45){S.money+=bet;toast(_t("¡Capicúa! You won ${0}.",bet),'good');sfxCash()}else{S.money-=bet;toast(_t("\"¡Doble nueve y se acabó!\" You lost ${0}.",bet),'warn')}}},{label:'Just listen',pink:1}])}
+  else if(n.type==='fixer')showTalk(_t("El que arregla todo"),_t("\"¿Un refrigerador? ¿Un almendrón? ¿Un televisor? Dime qué se rompió y lo arreglo con alambre.\""),[
+    {label:'Patch the engine $25',dis:S.money<25||me.brk<3,fn:()=>{S.money-=25;me.brk=0;toast(_t("Engine fixed with wire and prayers."),'good')}},{label:'Duct tape $15',dis:S.money<15||me.tape>=6,fn:()=>{S.money-=15;me.tape++}},{label:'Leave',pink:1}])
   else if(n.type==='gossip')gossip(n);
   else if(n.type==='florist')floristMenu(n);
   else if(n.type==='realtor')realtorMenu();
@@ -1678,18 +1873,18 @@ function npcTalk(n){
 }
 function gossip(n){const M=S.mission;let msg,wp=null,label='';
   if(M&&M.id==='wifi'){const w=M.d.spots[M.d.live];msg='"¿El Wi-Fi? Ahora mismo funciona por allá…" (live hotspot marked)';wp=w;label='Live Wi-Fi'}
-  else if(M&&M.id==='gas'&&S.mpts.length){let b=S.mpts[0];S.mpts.forEach(p=>{if(p.price<b.price)b=p});msg='"El más barato vende a $'+b.price+', por allá." (marked)';wp=b;label='Cheapest gas'}
-  else if(M&&M.id==='chicken'&&S.mpts[0]){msg='"¿Fifí? Pregunta con '+S.mpts[0].label+'." (marked)';wp=S.mpts[0];label='Chicken clue'}
-  else if(cps.length){const c=cps[0];msg='"Hay un control en '+c.name+'. No pases por ahí sin permiso."';wp=c;label='Checkpoint'}
+  else if(M&&M.id==='gas'&&S.mpts.length){let b=S.mpts[0];S.mpts.forEach(p=>{if(p.price<b.price)b=p});msg=_t("\"El más barato vende a ${0}, por allá.\" (marked)",b.price);wp=b;label='Cheapest gas'}
+  else if(M&&M.id==='chicken'&&S.mpts[0]){msg=_t("\"¿Fifí? Pregunta con {0}.\" (marked)",S.mpts[0].label);wp=S.mpts[0];label='Chicken clue'}
+  else if(cps.length){const c=cps[0];msg=_t("\"Hay un control en {0}. No pases por ahí sin permiso.\"",c.name);wp=c;label='Checkpoint'}
   else{let t=null;paradas.forEach(p=>p.q.forEach(q=>{if(q.tour&&!t)t=q}));
-    if(t){msg='"Una turista con dinero espera en '+t.home.name+'."';wp=t;label='Tourist fare'}
+    if(t){msg=_t("\"Una turista con dinero espera en {0}.\"",t.home.name);wp=t;label='Tourist fare'}
     else msg=pick(['"Dicen que el Lada gris del fondo es policía. Ojo."','"Yaneisy y su prima no se hablan desde el carnaval."','"A Doña Marta se le perdió la gallina, y yo sé dónde está… pero no te lo digo gratis."','"El primo de Chicho vende guayaberas a buen precio."','"Hoy hay fiesta en el barrio esta noche. Todo el mundo va."'])}
-  showTalk('El vecino que lo sabe todo',msg+'<br><i>(Information costs $5. The neighbour knows everything about everyone.)</i>',[{label:'Listen ($5)',dis:S.money<5,fn:()=>{S.money-=5;if(wp)addWp(wp.x,wp.y,label)}},{label:'No thanks',pink:1}])}
+  showTalk(_t("El vecino que lo sabe todo"),_t("{0}<br><i>(Information costs $5. The neighbour knows everything about everyone.)</i>",msg),[{label:'Listen ($5)',dis:S.money<5,fn:()=>{S.money-=5;if(wp)addWp(wp.x,wp.y,label)}},{label:'No thanks',pink:1}])}
 /* ==================== animals ==================== */
 function walkable(x,y){const t=tileAt(Math.floor(x/TS),Math.floor(y/TS));return!SOLIDT[t]}
 function spawnAnimal(k){for(let t=0;t<30;t++){const p=SPOTS[Math.floor(Math.random()*SPOTS.length)];const d=Math.hypot(p.x-me.x,p.y-me.y);if(d<260||d>560)continue;
   if(k==='chicken'){animals.push({k,x:p.x,y:p.y,dx:p.d[0],dy:p.d[1],sp:rand(16,26),life:0,flee:0,ph:Math.random()*6,L:6,W:6,state:'cross',saw:false,t:0});return}
-  if(k==='pig'){animals.push({k,x:p.x,y:p.y,dx:p.d[0],dy:p.d[1],sp:52,life:0,flee:0,ph:0,L:8,W:5,state:'run',t:0});toast('¡Un cerdo se escapó de un patio! Watch the road.','warn');bulletin('Se reporta un cerdo suelto en las calles.','A pig is loose in the streets!',false);return}
+  if(k==='pig'){animals.push({k,x:p.x,y:p.y,dx:p.d[0],dy:p.d[1],sp:52,life:0,flee:0,ph:0,L:8,W:5,state:'run',t:0});toast(_t("¡Un cerdo se escapó de un patio! Watch the road."),'warn');bulletin('Se reporta un cerdo suelto en las calles.','A pig is loose in the streets!',false);return}
   if(k==='dog'){const rx=NX(ri(0,BX))+(Math.random()<.5?-16:16),ry=NY(ri(0,BY))+rand(-60,60);const q={x:p.x,y:p.y};let tx,ty;
     for(let r=0;r<20;r++){const i=ri(0,BX),j=ri(0,BY);const x=NX(i)+(Math.random()<.5?-16:16),y=NY(j)+rand(40,170)*(Math.random()<.5?1:-1);if(tileAt(Math.floor(x/TS),Math.floor(y/TS))===T.ROAD&&Math.hypot(x-me.x,y-me.y)>260&&Math.hypot(x-me.x,y-me.y)<560){animals.push({k:'dog',x,y,dx:0,dy:0,sp:55,life:0,flee:0,ph:Math.random()*6,L:7,W:4,state:'sleep',t:0});return}}return}}}
 function nearestSide(x,y){let best=null,bd=1e9;const tx=Math.floor(x/TS),ty=Math.floor(y/TS);for(let r=0;r<=6;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const t=tileAt(tx+dx,ty+dy);if(t===T.SIDE||t===T.PLAZA||t===T.GRASS){const d=dx*dx+dy*dy;if(d<bd){bd=d;best={x:(tx+dx+.5)*TS,y:(ty+dy+.5)*TS}}}}return best}
@@ -1714,7 +1909,7 @@ function updateAnimals(dt){
       if(a.state==='sleep'){let wake=S.hail>0&&dm<110;
         if(!wake)for(const c of cars){if(c.static)continue;if(Math.hypot(c.x-a.x,c.y-a.y)<52&&Math.hypot(c.vx,c.vy)>5){wake=true;break}}
         if(!wake&&dm<52&&spd>5)wake=true;
-        if(wake){a.state='flee';a.tgt=nearestSide(a.x,a.y)||{x:a.x+20,y:a.y};if(dm<120)ftxt(a.x,a.y-10,'¡Guau!','#e0b48c')}}
+        if(wake){a.state='flee';a.tgt=nearestSide(a.x,a.y)||{x:a.x+20,y:a.y};if(dm<120)ftxt(a.x,a.y-10,_t("¡Guau!"),'#e0b48c')}}
       else if(a.state==='flee'){const dx=a.tgt.x-a.x,dy=a.tgt.y-a.y,l=Math.hypot(dx,dy);if(l<4){a.state='sit';a.t=0}else{a.x+=dx/l*a.sp*dt;a.y+=dy/l*a.sp*dt}}
       else if(a.state==='sit'&&a.t>25)animals.splice(i,1)}
   }
@@ -1727,7 +1922,7 @@ function makeWrecks(){const used=[];for(let t=0;t<300&&used.length<10;t++){const
   used.push(p);const seed=ri(1,9999);const spr=carSprite({t:'alm',col:pick(['#8a7f70','#7d8a7a','#8a6f6f','#6f7f8a']),seed,rust:34,door:'#9a8a7a'});
   cars.push({kind:'wreck',static:true,x:p.x,y:p.y,a,vx:0,vy:0,L:spr.L,W:spr.W,mass:40,spr,cat:Math.random()<.75,ctrl:{thr:0,str:0,hand:false},spec:SPEC.civ,pax:null,stuck:0})}}
 function updateWrecks(){for(const c of cars){if(!c.static||!c.cat)continue;const dm=Math.hypot(c.x-me.x,c.y-me.y);
-  if((S.hail>0&&dm<90)||(dm<38&&Math.hypot(me.vx,me.vy)>20)){c.cat=false;animals.push({k:'cat',x:c.x,y:c.y,dx:c.d?c.d[0]:1,dy:0,sp:46,life:0,L:4,W:3,state:'run',t:0,tgt:nearestSide(c.x+30,c.y+30)});ftxt(c.x,c.y-12,'¡Miau!','#ffb347')}}
+  if((S.hail>0&&dm<90)||(dm<38&&Math.hypot(me.vx,me.vy)>20)){c.cat=false;animals.push({k:'cat',x:c.x,y:c.y,dx:c.d?c.d[0]:1,dy:0,sp:46,life:0,L:4,W:3,state:'run',t:0,tgt:nearestSide(c.x+30,c.y+30)});ftxt(c.x,c.y-12,_t("¡Miau!"),'#ffb347')}}
   for(let i=animals.length-1;i>=0;i--){const a=animals[i];if(a.k!=='cat')continue;const t=a.tgt||{x:a.x+30,y:a.y};const dx=t.x-a.x,dy=t.y-a.y,l=Math.hypot(dx,dy)||1;a.x+=dx/l*a.sp*(1/60);a.y+=dy/l*a.sp*(1/60);if(a.life>7)animals.splice(i,1)}}
 function resetWorldLife(){S.foot=null;S.mission=null;S.mpts=[];S.done={};S.blackout=false;S.buff=0;S.missionPay=0;animals.length=0;makeWrecks();makeParked();for(let i=0;i<6;i++)spawnAnimalNear('dog');window.__romReset&&window.__romReset()}
 function spawnAnimalNear(k){for(let t=0;t<40;t++){const i=ri(0,BX),j=ri(0,BY),x=NX(i)+(Math.random()<.5?-16:16),y=NY(j)+rand(40,170)*(Math.random()<.5?1:-1);if(tileAt(Math.floor(x/TS),Math.floor(y/TS))===T.ROAD&&Math.hypot(x-me.x,y-me.y)>300){animals.push({k:'dog',x,y,dx:0,dy:0,sp:55,life:0,flee:0,ph:Math.random()*6,L:7,W:4,state:'sleep',t:0});return}}}
@@ -1766,7 +1961,7 @@ function drawMpts(){for(const p of S.mpts){if(p.hidden)continue;const sx=Math.ro
 const REPT=[[0,'Desconocido'],[8,'Piropeador'],[20,'Conquistador'],[40,'Casanova del Barrio'],[65,'Don Juan de La Habana'],[100,'El Rey de las Mamacitas']];
 const repIdx=()=>{let k=0;REPT.forEach((r,i)=>{if(S.rep>=r[0])k=i});return k};
 const repTitle=()=>REPT[repIdx()][1];
-function addRep(n){const b=repIdx();S.rep=clamp(S.rep+n,0,130);const a=repIdx();if(a>b){toast('New title: '+REPT[a][1],'good');if(a===5&&!S.achv.rey){S.achv.rey=1;achieve('El Rey de las Mamacitas','Reputation maxed out. Havana bows.')}}}
+function addRep(n){const b=repIdx();S.rep=clamp(S.rep+n,0,130);const a=repIdx();if(a>b){toast(_t("New title: {0}",REPT[a][1]),'good');if(a===5&&!S.achv.rey){S.achv.rey=1;achieve('El Rey de las Mamacitas','Reputation maxed out. Havana bows.')}}}
 function achieve(t,s){const e=$('achv');e.innerHTML='🏆 <b>'+t+'</b><br><small>'+s+'</small>';e.classList.remove('hidden');clearTimeout(S.achT);S.achT=setTimeout(()=>e.classList.add('hidden'),5200);sfxCash();sfxBoard()}
 window.__addRep=addRep;
 const STYLE={shirt:['Shirts',[['Old work shirt',0,0],['White guayabera',60,2],['Red silk shirt',90,3],['Linen suit',200,5]]],hair:['Hairstyles',[['Messy',0,0],['Sharp fade',20,1],['Afro',25,1],['Pomade quiff',40,2]]],shades:['Sunglasses',[['None',0,0],['Fake Ray-Bans',35,1],['Gold aviators',90,2]]],hat:['Hats',[['None',0,0],['Cap',15,0],['Panama hat',45,1]]],jewel:['Jewellery',[['None',0,0],['Silver ring',60,1],['Gold chain',120,2]]]};
@@ -1782,22 +1977,22 @@ function drawAvatar(cv){if(!cv)return;const g=cv.getContext('2d'),s=S.style,SK=S
   if(s.jewel===2)for(let i=0;i<7;i++)R(22+i*2,46+(i<4?i:6-i),2,2,'#ffd23f');if(s.jewel===1){R(46,58,6,5,'#bbb');R(48,59,2,2,'#7bd')}}
 function boutique(slot){
   const av='<canvas id="avc" width="60" height="70" style="float:left;margin:0 14px 6px 0;border:2px solid #000;width:96px;image-rendering:pixelated"></canvas>';
-  if(!slot){showTalk('Sastre Lázaro — Moda y Estilo',av+'"Un hombre con estilo abre todas las puertas… y algunos corazones."<br>Charisma: <b style="color:var(--yel)">'+charisma()+'</b> (outfit + reputation)<br>Cash $'+Math.floor(S.money),Object.keys(STYLE).map(k=>({label:STYLE[k][0],fn:()=>{boutique(k);return'keep'}})).concat([{label:'Leave',pink:1}]));drawAvatar($('avc'));return}
+  if(!slot){showTalk(_t("Sastre Lázaro — Moda y Estilo"),_t("{0}\"Un hombre con estilo abre todas las puertas… y algunos corazones.\"<br>Charisma: <b style=\"color:var(--yel)\">{1}</b> (outfit + reputation)<br>Cash ${2}",av,charisma(),Math.floor(S.money)),Object.keys(STYLE).map(k=>({label:STYLE[k][0],fn:()=>{boutique(k);return'keep'}})).concat([{label:'Leave',pink:1}]));drawAvatar($('avc'));return}
   const nm=STYLE[slot][0],items=STYLE[slot][1];
   showTalk(nm,av+'Cash $'+Math.floor(S.money)+'<br>Charisma: <b style="color:var(--yel)">'+charisma()+'</b>',items.map((it,i)=>{const own=i===0||S.sown[slot+i],eq=S.style[slot]===i;return{label:it[0]+' <small>('+(eq?'wearing':own?'equip':'$'+it[1]+' · +'+it[2])+')</small>',dis:eq||(!own&&S.money<it[1]),fn:()=>{if(!own){S.money-=it[1];S.sown[slot+i]=1;sfxCash()}S.style[slot]=i;boutique(slot);return'keep'}}}).concat([{label:'Back',pink:1,fn:()=>{boutique();return'keep'}}]));drawAvatar($('avc'))}
 const GIFTS={flores:['Roses',12],ron:['Bottle of rum',18],perfume:['Perfume',25],casete:['Cassette tape',10],joya:['Gold earrings',60]};
-function floristMenu(){showTalk('Floristería y regalos','"Flores, perfume, ron… todo para conquistar, mi hijo."<br>Cash $'+Math.floor(S.money)+' · you carry: '+Object.keys(GIFTS).map(k=>GIFTS[k][0]+' ×'+(S.inv[k]||0)).join(', '),Object.keys(GIFTS).map(k=>({label:GIFTS[k][0]+' $'+GIFTS[k][1],dis:S.money<GIFTS[k][1],fn:()=>{S.money-=GIFTS[k][1];S.inv[k]=(S.inv[k]||0)+1;sfxCash();floristMenu();return'keep'}})).concat([{label:'Leave',pink:1}]))}
+function floristMenu(){showTalk(_t("Floristería y regalos"),_t("\"Flores, perfume, ron… todo para conquistar, mi hijo.\"<br>Cash ${0} · you carry: {1}",Math.floor(S.money),Object.keys(GIFTS).map(k=>GIFTS[k][0]+' ×'+(S.inv[k]||0)).join(', ')),Object.keys(GIFTS).map(k=>({label:GIFTS[k][0]+' $'+GIFTS[k][1],dis:S.money<GIFTS[k][1],fn:()=>{S.money-=GIFTS[k][1];S.inv[k]=(S.inv[k]||0)+1;sfxCash();floristMenu();return'keep'}})).concat([{label:'Leave',pink:1}]))}
 /* homes */
 const PROPD=[{id:'cuarto',n:'Cuarto en un solar',price:1200,rent:3,desc:'A tiny room in Centro Habana. A roof, mostly.'},{id:'apto',n:'Apartamento en el Vedado',price:3500,rent:9,desc:'Balcony, a working fan, and a view of somebody else\'s balcony.'},{id:'casa',n:'Casa con portal',price:8000,rent:22,desc:'Rocking chairs, a front porch and a loyal dog.'},{id:'casona',n:'Casona colonial, La Habana Vieja',price:18000,rent:50,desc:'High ceilings, stained glass, questionable plumbing.'},{id:'villa',n:'Villa con piscina en Miramar',price:40000,rent:110,desc:'A pool. In Havana. People will talk.'}];
 const CHOP_Z=(()=>{const p=takeSpot(260);return{x:p.x,y:p.y,r:46}})();
 const PROPS=PROPD.map((d,i)=>{const p=takeSpot(240);return Object.assign({},d,{x:p.x,y:p.y,tier:i+1})});
-function buyProp(p){if(S.props[p.id]||S.money<p.price)return;S.money-=p.price;S.props[p.id]=1;sfxCash();toast('You bought: '+p.n+'!','good');addRep(2);if(Object.keys(S.props).length>=5&&!S.achv.land){S.achv.land=1;achieve('Terrateniente','You own every property for sale in Havana.')}}
-function restAt(){const h=hourNow(),need=((7-h)%24+24)%24||24;S.clock+=need*15;me.brk=0;S.heat=0;cps.length=0;cars.forEach(c=>{if(c.kind==='cop'){c.state='patrol';c.near=0}});toast('You slept until 07:00. Engine checked, cops forgot you.','good')}
+function buyProp(p){if(S.props[p.id]||S.money<p.price)return;S.money-=p.price;S.props[p.id]=1;sfxCash();toast(_t("You bought: {0}!",p.n),'good');addRep(2);if(Object.keys(S.props).length>=5&&!S.achv.land){S.achv.land=1;achieve('Terrateniente','You own every property for sale in Havana.')}}
+function restAt(){const h=hourNow(),need=((7-h)%24+24)%24||24;S.clock+=need*15;me.brk=0;S.heat=0;cps.length=0;cars.forEach(c=>{if(c.kind==='cop'){c.state='patrol';c.near=0}});toast(_t("You slept until 07:00. Engine checked, cops forgot you."),'good')}
 function propMenu(p){
-  if(!S.props[p.id]){showTalk(p.n,'<i>'+p.desc+'</i><br>Price: <b style="color:var(--yel)">$'+p.price+'</b> · rent income $'+p.rent+'/min · lets you host dinner dates'+(p.tier>=2?'':' (apartment or better)')+'<br>Cash $'+Math.floor(S.money),[{label:'Buy for $'+p.price,dis:S.money<p.price,fn:()=>{buyProp(p);propMenu(p);return'keep'}},{label:'Not now',pink:1}]);return}
+  if(!S.props[p.id]){showTalk(p.n,_t('<i>{0}</i><br>Price: <b style="color:var(--yel)">${1}</b> · rent income ${2}/min · lets you host dinner dates{3}<br>Cash ${4}',p.desc,p.price,p.rent,p.tier>=2?'':_t(' (apartment or better)'),Math.floor(S.money)),[{label:_t("Buy for ${0}",p.price),dis:S.money<p.price,fn:()=>{buyProp(p);propMenu(p);return'keep'}},{label:'Not now',pink:1}]);return}
   const rent=Math.floor(S.rentAcc);
-  showTalk(p.n+' (yours)','Home sweet home. Rent collected so far (all properties): <b>$'+rent+'</b>.',[{label:'Collect rent $'+rent,dis:rent<1,fn:()=>{S.money+=rent;S.rentAcc-=rent;sfxCash();propMenu(p);return'keep'}},{label:'Sleep until 07:00 (repairs engine, clears heat)',fn:()=>{restAt()}},{label:'Wardrobe: change style',fn:()=>{boutique();return'keep'}},{label:'Leave',pink:1}])}
-function realtorMenu(){showTalk('Yunior, agente inmobiliario','"Casas, cuartos, apartamentos… con papeles (más o menos). ¿Cuánto traes en el bolsillo?"<br>Cash <b style="color:var(--yel)">$'+Math.floor(S.money)+'</b>',PROPS.map(p=>({label:p.n+' — '+(S.props[p.id]?'OWNED':'$'+p.price),dis:!!S.props[p.id]||S.money<p.price,fn:()=>{buyProp(p);realtorMenu();return'keep'}})).concat([{label:'Mark for-sale homes on my map',fn:()=>{PROPS.forEach(p=>{if(!S.props[p.id])addWp(p.x,p.y,p.n)})}}]))}
+  showTalk(p.n+' (yours)',_t("Home sweet home. Rent collected so far (all properties): <b>${0}</b>.",rent),[{label:_t("Collect rent ${0}",rent),dis:rent<1,fn:()=>{S.money+=rent;S.rentAcc-=rent;sfxCash();propMenu(p);return'keep'}},{label:'Sleep until 07:00 (repairs engine, clears heat)',fn:()=>{restAt()}},{label:'Wardrobe: change style',fn:()=>{boutique();return'keep'}},{label:'Leave',pink:1}])}
+function realtorMenu(){showTalk(_t("Yunior, agente inmobiliario"),'"Casas, cuartos, apartamentos… con papeles (más o menos). ¿Cuánto traes en el bolsillo?"<br>Cash <b style="color:var(--yel)">$'+Math.floor(S.money)+'</b>',PROPS.map(p=>({label:p.n+' — '+(S.props[p.id]?'OWNED':'$'+p.price),dis:!!S.props[p.id]||S.money<p.price,fn:()=>{buyProp(p);realtorMenu();return'keep'}})).concat([{label:'Mark for-sale homes on my map',fn:()=>{PROPS.forEach(p=>{if(!S.props[p.id])addWp(p.x,p.y,p.n)})}}]))}
 /* mamacitas */
 const VOPEN={cafe:'08–20h',beach:'10–19h',club:'20–05h',fiesta:'17–01h'};
 const MAMAS=[
@@ -1827,38 +2022,38 @@ const BACK=m=>({label:'Back',pink:1,fn:()=>{mamaMenu({mama:m});return'keep'}});
 function mamaMenu(r){const m=r.mama,a=Math.floor(S.aff[m.id]||0),ch=charisma();
   const heck=(m.tier*2-2>ch+ownTier()*2&&a<30)?'<div style="color:#ffd166;font-size:12px;margin-bottom:6px"><i>A guy yells from the corner: «¡Asere, esa jevita está fuera de tu liga!»</i></div>':'';
   const mood=a<15?'"¿Y tú quién eres?" She barely looks up.':a<40?'"Ah, eres el del almendrón. Qué simpático."':a<70?'"Mira quién llegó… ya te echaba de menos."':'"Mi rey… ¿qué vamos a hacer hoy?" She lights up.';
-  showTalk(m.name+' — '+m.nick,heck+mood+'<br><br>Affection ♥ <b>'+a+'/100</b> '+bar(a,'#ff6fa5')+(m.bf?' <small>· has a jealous boyfriend</small>':m.ex?' <small>· an ex is lurking</small>':'')+'<br><small>Your charisma '+ch+' · '+repTitle()+'</small>',[
+  showTalk(m.name+' — '+m.nick,heck+mood+_t('<br><br>Affection ♥ <b>{0}/100</b> {1}{2}<br><small>Your charisma {3} · {4}</small>',a,bar(a,'#ff6fa5'),m.bf?_t(' <small>· has a jealous boyfriend</small>'):m.ex?_t(' <small>· an ex is lurking</small>'):'',ch,repTitle()),[
     {label:'Compliment',fn:()=>{complimentMenu(m);return'keep'}},{label:'Dance',fn:()=>{danceMenu(m);return'keep'}},{label:'Give a gift',fn:()=>{giftMenu(m);return'keep'}},{label:'Chat',fn:()=>{chat(m);return'keep'}},{label:'Ask on a date',fn:()=>{dateMenu(m);return'keep'}},{label:'Leave',pink:1}])}
 const COMP={poetic:['Poetic','"Tus ojos son el Malecón al atardecer, y yo sin paraguas."'],funny:['Funny','"Si fueras un almendrón, te compraba aunque no tuvieras motor."'],direct:['Direct','"Estás tremenda, mi reina. Te invito a lo que tú quieras."']};
-function complimentMenu(m){showTalk('Compliment '+m.name,'Which approach? <small>(she likes a certain style…)</small>',Object.keys(COMP).map(k=>({label:COMP[k][0]+'<br><small>'+COMP[k][1]+'</small>',fn:()=>{doCompliment(m,k);return'keep'}})).concat([BACK(m)]))}
+function complimentMenu(m){showTalk(_t("Compliment {0}",m.name),_t("Which approach? <small>(she likes a certain style…)</small>"),Object.keys(COMP).map(k=>({label:COMP[k][0]+'<br><small>'+COMP[k][1]+'</small>',fn:()=>{doCompliment(m,k);return'keep'}})).concat([BACK(m)]))}
 function doCompliment(m,k){const ch=charisma()+ownTier();m.fl=(m.fl||0)+1;let res,d;
   if(m.fl>4){d=-6;res='"Ay, ya, ya… no seas pesado." She walks off for a moment. (-6)'}
   else{const match=k===m.pers?1:k===m.pers2?.5:0,p=.25+match*.35+ch*.03+(S.aff[m.id]||0)*.002;
     if(m.tier>=4&&k==='direct'&&ch<4){d=-5;res='"Eso se lo dices a todas, ¿no?" Too direct for a lady of her class. (-5)'}
-    else if(Math.random()<p){d=match===1?16:match?11:7;res='She laughs and tucks her hair back. "'+pick(['Qué cosas dices…','Tú sí que sabes.','Me estás sonrojando.'])+'" (+'+d+')';addRep(1)}
+    else if(Math.random()<p){d=match===1?16:match?11:7;res=_t('She laughs and tucks her hair back. "{0}" (+{1})',pick(['Qué cosas dices…','Tú sí que sabes.','Me estás sonrojando.']),d);addRep(1)}
     else{d=-4;res='She rolls her eyes. "Ay, por favor." (-4)'}}
   S.aff[m.id]=clamp((S.aff[m.id]||0)+d,0,100);
   const dr=d>0&&dramaChance(m);
   showTalk(m.name,res,[{label:'Continue',fn:()=>{if(dr)drama(m,()=>mamaMenu({mama:m}));else mamaMenu({mama:m});return'keep'}}])}
 function dramaChance(m){return(m.bf||m.ex)&&(S.aff[m.id]||0)>25&&!(m.dcd>0)&&Math.random()<.3}
 function drama(m,cb){const who=m.bf?{n:m.bf,k:'bf'}:m.ex?{n:m.ex,k:'ex'}:null;if(!who){cb(true);return}m.dcd=90;const ch=charisma();
-  const end=(t,ok)=>{showTalk('¡DRAMA!',t,[{label:'Continue',fn:()=>{cb(ok);return'keep'}}])};
-  showTalk('¡DRAMA!',who.k==='bf'?'<b>'+who.n+'</b>, '+(LANG==='es'?'el novio de '+m.name+', llega hecho una furia con los puños cerrados: ':m.name+'\'s boyfriend, storms over with clenched fists: ')+'<i>"¿Qué haces con MI jevita, asere?"</i>':'<b>'+who.n+'</b>, '+(LANG==='es'?'el ex de '+m.name+', llega con flores marchitas y ojos de telenovela: ':m.name+'\'s ex, arrives with wilted flowers and telenovela eyes: ')+'<i>"Mi vida, tenemos que hablar…"</i>',[
+  const end=(t,ok)=>{showTalk(_t("¡DRAMA!"),t,[{label:'Continue',fn:()=>{cb(ok);return'keep'}}])};
+  showTalk(_t("¡DRAMA!"),who.k==='bf'?'<b>'+who.n+'</b>, '+_t("{0}'s boyfriend, storms over with clenched fists: ",m.name)+'<i>"¿Qué haces con MI jevita, asere?"</i>':'<b>'+who.n+'</b>, '+_t("{0}'s ex, arrives with wilted flowers and telenovela eyes: ",m.name)+'<i>"Mi vida, tenemos que hablar…"</i>',[
     {label:'Stay calm and talk it out',fn:()=>{if(Math.random()<.35+ch*.04){addRep(2);end('You buy him a cafecito and a handshake. He backs off, grumbling. (+2 rep)',true)}else{S.money=Math.max(0,S.money-20);addRep(-2);end('He shoves you and swipes $20 "for the trouble". (-$20, -2 rep)',false)}return'keep'}},
     {label:'Pay him off ($50)',dis:S.money<50,fn:()=>{S.money-=50;sfxCash();end('"Esto no se lo cuentes a nadie." He vanishes. (-$50)',true);return'keep'}},
-    {label:'Dance-off!',fn:()=>{startDance(m,'reggaeton',{cb:(sc)=>{if(sc>=.55){addRep(6);end('The crowd roars. '+who.n+' bows out. (+6 rep)',true)}else{S.money=Math.max(0,S.money-30);addRep(-3);end('You lose the dance-off. Humiliating. (-$30, -3 rep)',false)}}})}},
+    {label:'Dance-off!',fn:()=>{startDance(m,'reggaeton',{cb:(sc)=>{if(sc>=.55){addRep(6);end(_t("The crowd roars. {0} bows out. (+6 rep)",who.n),true)}else{S.money=Math.max(0,S.money-30);addRep(-3);end('You lose the dance-off. Humiliating. (-$30, -3 rep)',false)}}})}},
     {label:'Run for it!',pink:1,fn:()=>{damage(25,1);addRep(-3);S.aff[m.id]=clamp((S.aff[m.id]||0)-8,0,100);end('You flee, but he kicks your bumper on the way out. She is mad. (-8 affection)',false);return'keep'}}])}
 function giftMenu(m){const items=Object.keys(GIFTS).filter(k=>S.inv[k]>0);
-  showTalk('Gift for '+m.name,items.length?'What will you give her? She likes: '+m.likes.map(k=>GIFTS[k][0]).join(', ')+'.':'You have nothing to give. The florist (R on the map) sells gifts.',items.map(k=>({label:GIFTS[k][0]+' ×'+S.inv[k],fn:()=>{S.inv[k]--;const like=m.likes.includes(k),d=like?26:9;S.aff[m.id]=clamp((S.aff[m.id]||0)+d,0,100);addRep(like?3:1);sfxBoard();showTalk(m.name,(like?'Her eyes shine. "¡Qué lindo, justo lo que quería!"':'"Ay, gracias… qué detalle." A polite smile.')+' (+'+d+')',[{label:'Continue',fn:()=>{mamaMenu({mama:m});return'keep'}}]);return'keep'}})).concat([BACK(m)]))}
+  showTalk(_t("Gift for {0}",m.name),items.length?_t("What will you give her? She likes: {0}.",m.likes.map(k=>GIFTS[k][0]).join(', ')):'You have nothing to give. The florist (R on the map) sells gifts.',items.map(k=>({label:GIFTS[k][0]+' ×'+S.inv[k],fn:()=>{S.inv[k]--;const like=m.likes.includes(k),d=like?26:9;S.aff[m.id]=clamp((S.aff[m.id]||0)+d,0,100);addRep(like?3:1);sfxBoard();showTalk(m.name,(like?'Her eyes shine. "¡Qué lindo, justo lo que quería!"':'"Ay, gracias… qué detalle." A polite smile.')+' (+'+d+')',[{label:'Continue',fn:()=>{mamaMenu({mama:m});return'keep'}}]);return'keep'}})).concat([BACK(m)]))}
 function chat(m){const s=m.story||0,a=S.aff[m.id]||0;let t;
   if(s<3&&a>=s*12){t=m.bio[s];m.story=s+1;S.aff[m.id]=clamp(a+4,0,100);t+='<br><small>(+4: she opens up)</small>'}
   else if(s<3)t='"Todavía no te conozco tanto como para contarte eso…" <small>(raise affection first)</small>';
   else t=pick(['"¿Sabías que el hielo cuesta más que el ron en este barrio?"','"Dicen que llueve el jueves. Dicen muchas cosas."','"Me gusta cómo hablas. Sigue."']);
   const b=[{label:'Continue',fn:()=>{mamaMenu({mama:m});return'keep'}}];
-  if((m.story||0)>=1&&!S.mission&&!m.qdone)b.unshift({label:'Ask what she would like',fn:()=>{const q={flowers:'"Unas rosas me alegrarían el día. La floristería las vende… pero tráemelas antes de que me vaya de aquí."',serenade:'"Quiero un casete con un bolero. Los vendedores de casetes… uno de ellos siempre tiene el casete enredado."',gift:'"Es mi cumpleaños y nadie se acordó. Un detalle de la joyería me haría feliz."'}[m.quest];showTalk(m.name,q+'<br><small>(Romance mission, about 3 minutes)</small>',[{label:'Accept',fn:()=>{startRomMission(m)}},BACK(m)]);return'keep'}});
+  if((m.story||0)>=1&&!S.mission&&!m.qdone)b.unshift({label:'Ask what she would like',fn:()=>{const q={flowers:'"Unas rosas me alegrarían el día. La floristería las vende… pero tráemelas antes de que me vaya de aquí."',serenade:'"Quiero un casete con un bolero. Los vendedores de casetes… uno de ellos siempre tiene el casete enredado."',gift:'"Es mi cumpleaños y nadie se acordó. Un detalle de la joyería me haría feliz."'}[m.quest];showTalk(m.name,_t("{0}<br><small>(Romance mission, about 3 minutes)</small>",q),[{label:'Accept',fn:()=>{startRomMission(m)}},BACK(m)]);return'keep'}});
   showTalk(m.name,t,b)}
 const DSTY={salsa:{n:'Salsa',bpm:96},reggaeton:{n:'Reguetón',bpm:92},casino:{n:'Casino (rueda)',bpm:88}};
-function danceMenu(m){showTalk('Dance with '+m.name,'She loves <b>'+DSTY[m.dance].n+'</b> ★. Hit ←↓↑→ (or WASD) when the arrows reach the line.',Object.keys(DSTY).map(k=>({label:DSTY[k].n+(k===m.dance?' ★':''),fn:()=>{startDance(m,k,{});return'keep'}})).concat([BACK(m)]))}
+function danceMenu(m){showTalk(_t("Dance with {0}",m.name),_t("She loves <b>{0}</b> ★. Hit ←↓↑→ (or WASD) when the arrows reach the line.",DSTY[m.dance].n),Object.keys(DSTY).map(k=>({label:DSTY[k].n+(k===m.dance?' ★':''),fn:()=>{startDance(m,k,{});return'keep'}})).concat([BACK(m)]))}
 let D=null;const DKEYS={ArrowLeft:0,KeyA:0,ArrowDown:1,KeyS:1,ArrowUp:2,KeyW:2,ArrowRight:3,KeyD:3},DCOL=['#ff4fd8','#33e0ff','#7bd88f','#ffd166'];
 function startDance(m,sty,opt){const beat=60/DSTY[sty].bpm,N=[];
   if(sty==='salsa'){for(let b=0;b<30;b++){if(b%4===3)continue;N.push({t:b*beat,l:ri(0,3)})}}
@@ -1885,19 +2080,19 @@ function drawDance(){const c=$('dcv').getContext('2d'),W=480,H=270,pulse=D.t>0?1
   c.textAlign='center';c.font='500 14px '+UIF;c.fillStyle='#ffd166';c.fillText(DSTY[D.sty].n+' with '+D.m.name+(D.sty===D.m.dance?'  ★ her favourite':''),240,20);
   if(D.t<1.8){c.font='500 22px '+UIF;c.fillStyle='#fff';c.fillText(D.t<.9?'¡Prepárate!':'¡Al ritmo!',240,110)}
   if(D.fbT>0){c.font='500 20px '+UIF;c.fillStyle=D.fc;c.fillText(D.fb,240,150)}
-  c.font='500 11px '+UIF;c.fillStyle='#fff';c.textAlign='left';c.fillText('Combo '+D.combo+'   Perfect '+D.per+'  Good '+D.good+'  Miss '+D.miss,12,262);c.textAlign='right';c.fillText('Esc: stop',468,262);
+  c.font='500 11px '+UIF;c.fillStyle='#fff';c.textAlign='left';c.fillText(_t("Combo {0}   Perfect {1}  Good {2}  Miss {3}",D.combo,D.per,D.good,D.miss),12,262);c.textAlign='right';c.fillText('Esc: stop',468,262);
   c.fillStyle='#1a0f1c';c.fillRect(150,30,180,6);c.fillStyle='#ff4fd8';c.fillRect(150,30,180*clamp(D.t/D.end,0,1),6)}
 function finishDance(){const d=D;if(!d)return;D=null;$('dance').classList.add('hidden');S.mode='play';const sc=(d.per+d.good*.6)/d.N.length;setTimeout(()=>{if(d.opt.cb)d.opt.cb(sc,d);else danceResult(d.m,d.sty,sc,d)},40)}
 function danceResult(m,sty,sc,d){const pref=sty===m.dance;let da,rp,t;
-  if(sc>=.75){da=18+(pref?8:0);rp=4;t='¡Brillante! The floor clears for you. '+m.name+' is breathless.'}else if(sc>=.5){da=10+(pref?4:0);rp=2;t='Nice moves! She laughs and keeps up.'}else if(sc>=.25){da=4;rp=0;t='Passable. You step on her toes twice.'}else{da=-5;rp=-1;t='Disaster. Half the dance floor is laughing.'}
+  if(sc>=.75){da=18+(pref?8:0);rp=4;t=_t("¡Brillante! The floor clears for you. {0} is breathless.",m.name)}else if(sc>=.5){da=10+(pref?4:0);rp=2;t='Nice moves! She laughs and keeps up.'}else if(sc>=.25){da=4;rp=0;t='Passable. You step on her toes twice.'}else{da=-5;rp=-1;t='Disaster. Half the dance floor is laughing.'}
   S.aff[m.id]=clamp((S.aff[m.id]||0)+da,0,100);addRep(rp);
-  showTalk('Dance result','<b>'+DSTY[sty].n+'</b>: '+Math.round(sc*100)+'% · perfect '+d.per+' · best combo '+d.best+'<br>'+t+' ('+(da>=0?'+':'')+da+' affection)',[{label:'Continue',fn:()=>{mamaMenu({mama:m});return'keep'}}])}
+  showTalk(_t("Dance result"),_t("<b>{0}</b>: {1}% · perfect {2} · best combo {3}<br>{4} ({5}{6} affection)",DSTY[sty].n,Math.round(sc*100),d.per,d.best,t,(da>=0?'+':''),da),[{label:'Continue',fn:()=>{mamaMenu({mama:m});return'keep'}}])}
 /* dates */
 const DTYPE={cafe:['Café date ($15)',15],beach:['Beach picnic ($25)',25],club:['Night at the club ($40)',40],home:['Dinner at your home ($30)',30],ride:['Sunset ride in your almendrón (free)',0]};
 function dateMenu(m){const a=S.aff[m.id]||0,ch=charisma()+ownTier()*2,need=m.tier*2-2;
-  if(a<30){showTalk(m.name,'"¿Una cita? Apenas nos conocemos…" <small>(needs affection 30+)</small>',[BACK(m)]);return}
-  if(ch<need){showTalk(m.name,'"Eres simpático, pero… no sé. Necesitas más estilo." <small>(needs charisma + 2×home tier ≥ '+need+'; you have '+ch+'. Visit the boutique or buy a home.)</small>',[BACK(m)]);return}
-  showTalk('Date with '+m.name,'Where to?',Object.keys(DTYPE).map(k=>({label:DTYPE[k][0],dis:S.money<DTYPE[k][1]||(k==='home'&&ownTier()<2)||(k==='ride'&&me.pax.length>0),fn:()=>{if(k==='ride')startRide(m);else runDate(m,k,0,0,true,false);return'keep'}})).concat([BACK(m)]))}
+  if(a<30){showTalk(m.name,_t("\"¿Una cita? Apenas nos conocemos…\" <small>(needs affection 30+)</small>"),[BACK(m)]);return}
+  if(ch<need){showTalk(m.name,_t("\"Eres simpático, pero… no sé. Necesitas más estilo.\" <small>(needs charisma + 2×home tier ≥ {0}; you have {1}. Visit the boutique or buy a home.)</small>",need,ch),[BACK(m)]);return}
+  showTalk(_t("Date with {0}",m.name),_t("Where to?"),Object.keys(DTYPE).map(k=>({label:DTYPE[k][0],dis:S.money<DTYPE[k][1]||(k==='home'&&ownTier()<2)||(k==='ride'&&me.pax.length>0),fn:()=>{if(k==='ride')startRide(m);else runDate(m,k,0,0,true,false);return'keep'}})).concat([BACK(m)]))}
 const DOPT=[{poetic:'"Eres la canción que no me sé, pero quiero cantar."',funny:'"Prometo no hablar de motores… más de diez minutos."',direct:'"Me gustas, y no sé disimular."'},{poetic:'"Hay noches que se quedan a vivir en la memoria."',funny:'"Con una mano manejo, con la otra sujeto el paraguas."',direct:'"Quédate un rato más. Aquí. Conmigo."'},{poetic:'"Si pudiera, detenía el reloj del Capitolio."',funny:'"Te regalo mi última lata de gasolina. Eso es amor."',direct:'"¿Te puedo besar?"'}];
 const DQ={cafe:['Two cafés arrive. She stirs hers and asks what you dream about.','The bill is bigger than expected. She watches your face.','The coffee is gone. She waits for your move.'],beach:['Sunset on the sand. She asks if you ever stop working.','A wave soaks the picnic blanket. She bursts out laughing and looks at you.','The stars come out. Silence. She leans closer.'],club:['Music thumping. She shouts over it: "What do you do for fun?"','The DJ switches to a slow bolero. She raises an eyebrow.','Last song. She asks if you will walk her home.'],home:['She admires your place. "Not bad for a mechanic," she says.','You serve dinner. The ceiling fan squeaks like a violin.','Candles low. She asks about your plans.'],ride:['The sea sparkles beyond the car. She looks at you.','The radio plays an old bolero. She hums along.','You park by the sea wall. Waves crash.']};
 function runDate(m,type,round,score,clean,noDrama){
@@ -1905,34 +2100,34 @@ function runDate(m,type,round,score,clean,noDrama){
   if(round===0&&!noDrama){S.money-=DTYPE[type][1];if(DTYPE[type][1])sfxCash()}
   if(round===1&&!noDrama&&(m.bf||m.ex)&&!(m.dcd>0)&&Math.random()<(type==='club'?.7:.45)){drama(m,ok=>runDate(m,type,1,score,clean&&ok,true));return}
   const o=DOPT[round];
-  showTalk(m.name+' — '+DTYPE[type][0].split(' (')[0],'<i>'+DQ[type][round]+'</i><br><small>Round '+(round+1)+'/3</small>',Object.keys(o).map(k=>({label:o[k],fn:()=>{const match=k===m.pers?1:k===m.pers2?.6:0,sc=match+(Math.random()<charisma()*.03?.3:0),reply=match===1?'She smiles: that was exactly right.':match?'She grins. "Not bad."':'She looks away politely. Awkward.';showTalk(m.name,reply,[{label:'Next',fn:()=>{runDate(m,type,round+1,score+sc,clean,true);return'keep'}}]);return'keep'}})))}
+  showTalk(m.name+' — '+DTYPE[type][0].split(' (')[0],_t("<i>{0}</i><br><small>Round {1}/3</small>",DQ[type][round],(round+1)),Object.keys(o).map(k=>({label:o[k],fn:()=>{const match=k===m.pers?1:k===m.pers2?.6:0,sc=match+(Math.random()<charisma()*.03?.3:0),reply=match===1?'She smiles: that was exactly right.':match?'She grins. "Not bad."':'She looks away politely. Awkward.';showTalk(m.name,reply,[{label:'Next',fn:()=>{runDate(m,type,round+1,score+sc,clean,true);return'keep'}}]);return'keep'}})))}
 function endDate(m,type,score,clean){const g=score>=2?2:score>=1.2?1:0;let txt,d,rp;
   if(g===2){d=24;rp=6;txt='A perfect night. She kisses your cheek, then, surprise, your lips. "Llámame mañana."'}else if(g===1){d=10;rp=2;txt='A nice evening. She smiles at the door. "Lo pasé bien."'}else{d=-10;rp=-2;txt='"Mejor seguimos siendo amigos…" The night ends politely, painfully.'}
   S.aff[m.id]=clamp((S.aff[m.id]||0)+d,0,100);addRep(rp);S.dates=(S.dates||0)+1;
   if(g>=1&&clean){S.cleanDates++;if(m.tourist){S.money+=25;txt+=' She tips you $25.'}}
-  const extra=g>=1&&clean?'<br><b>Clean date '+S.cleanDates+'/10</b>':g>=1?'<br><small>There was trouble during the date, so it does not count as clean.</small>':'';
-  showTalk('Date result',txt+extra+'<br>Affection '+(d>=0?'+':'')+d+' · '+repTitle(),[{label:'Dale'}]);
+  const extra=g>=1&&clean?_t("<br><b>Clean date {0}/10</b>",S.cleanDates):g>=1?'<br><small>There was trouble during the date, so it does not count as clean.</small>':'';
+  showTalk(_t("Date result"),_t("{0}{1}<br>Affection {2}{3} · {4}",txt,extra,(d>=0?'+':''),d,repTitle()),[{label:'Dale'}]);
   if(S.cleanDates>=10&&!S.achv.don){S.achv.don=1;achieve('Don Juan de La Habana','10 clean dates without trouble!')}}
-function startRide(m){if(me.pax.length){toast('Empty your car first.','warn');return}closeTalk();let best=null;paradas.forEach(p=>{if(p.lm&&Math.hypot(p.x-me.x,p.y-me.y)>700&&(!best||Math.random()<.35))best=p});best=best||pick(paradas);
-  me.pax.push({date:true,m,dest:best,fare:0,est:120,t:0,col:m.col,bail:7});S.date={m,mood:100};toast('♥ '+m.name+' is in your car. Drive smoothly to '+best.name+'!','good')}
-function dateLines(){const d=S.date,p=me.pax.find(x=>x.date);return{title:'Date: '+d.m.name,lines:['Mood ♥ '+Math.floor(d.mood)+'% '+bar(d.mood,'#ff6fa5'),'Take her to <b>'+(p?p.dest.name:'?')+'</b>','Smooth driving, no crashes. Radio helps.']}}
+function startRide(m){if(me.pax.length){toast(_t("Empty your car first."),'warn');return}closeTalk();let best=null;paradas.forEach(p=>{if(p.lm&&Math.hypot(p.x-me.x,p.y-me.y)>700&&(!best||Math.random()<.35))best=p});best=best||pick(paradas);
+  me.pax.push({date:true,m,dest:best,fare:0,est:120,t:0,col:m.col,bail:7});S.date={m,mood:100};toast(_t("♥ {0} is in your car. Drive smoothly to {1}!",m.name,best.name),'good')}
+function dateLines(){const d=S.date,p=me.pax.find(x=>x.date);return{title:'Date: '+d.m.name,lines:['Mood ♥ '+Math.floor(d.mood)+'% '+bar(d.mood,'#ff6fa5'),_t("Take her to <b>{0}</b>",(p?p.dest.name:'?')),'Smooth driving, no crashes. Radio helps.']}}
 function dateFail(msg){if(!S.date)return;const m=S.date.m;toast('DATE LOST: '+msg,'warn');S.aff[m.id]=clamp((S.aff[m.id]||0)-12,0,100);addRep(-2);S.date=null;me.pax=me.pax.filter(p=>!p.date)}
 function rideArrived(m){const d=S.date||{mood:50};S.date=null;const sc=d.mood>80?1:d.mood>50?.6:.2;
-  showTalk(m.name,'You park by the sea. She watches the waves. Mood: '+Math.floor(d.mood)+'%.',[{label:'Continue',fn:()=>{runDate(m,'ride',1,sc,d.mood>50,true);return'keep'}}])}
+  showTalk(m.name,_t("You park by the sea. She watches the waves. Mood: {0}%.",Math.floor(d.mood)),[{label:'Continue',fn:()=>{runDate(m,'ride',1,sc,d.mood>50,true);return'keep'}}])}
 function missionCrashDate(imp){if(S.date)S.date.mood-=imp*.6}
 /* romance missions */
-function startRomMission(m){if(S.mission){toast('Finish your current mission first.','warn');return}
+function startRomMission(m){if(S.mission){toast(_t("Finish your current mission first."),'warn');return}
   MD.rom={title:'Romance: '+m.name,rew:0};const d={m,kind:m.quest,tl:200};S.mission={id:'rom',stage:0,t:0,d};S.mpts=[];const M=S.mission;
-  const deliver=label=>{const p=mamaPos(m)||VEN.cafe;addPt(p,label,o2=>{if(!mamaPos(m)){toast(m.name+' left. Find her again!','warn');return}rmPt(o2);finishRom(m)},{follow:m,r:46})};
-  if(m.quest==='flowers'){addPt(NPCS.find(n=>n.type==='florist'),'Florist: buy roses ($12)',o=>{if(S.money<12){toast('You need $12.','warn');return}S.money-=12;rmPt(o);M.stage=1;sfxCash();toast('Roses bought! Find '+m.name+' (pink heart).','good');deliver('Give roses to '+m.name)})}
-  else if(m.quest==='serenade'){[0,1].forEach(k=>addPt(rsp(150),'Cassette seller'+(k?' (B)':''),o=>{if(k===0&&!o.tried&&Math.random()<.6){o.tried=true;toast('"El casete se enredó, hermano."','warn');return}S.mpts.filter(x=>x.label.startsWith('Cassette')).forEach(rmPt);M.stage=1;toast('Bolero cassette found! Find '+m.name,'good');sfxBoard();deliver('Give the cassette to '+m.name)}))}
-  else{addPt(rsp(200),'Jeweller: buy a gift ($40)',o=>{if(S.money<40){toast('You need $40.','warn');return}S.money-=40;rmPt(o);M.stage=1;sfxCash();toast('Gift bought! Find '+m.name,'good');deliver('Give the gift to '+m.name)})}
+  const deliver=label=>{const p=mamaPos(m)||VEN.cafe;addPt(p,label,o2=>{if(!mamaPos(m)){toast(_t("{0} left. Find her again!",m.name),'warn');return}rmPt(o2);finishRom(m)},{follow:m,r:46})};
+  if(m.quest==='flowers'){addPt(NPCS.find(n=>n.type==='florist'),'Florist: buy roses ($12)',o=>{if(S.money<12){toast(_t("You need $12."),'warn');return}S.money-=12;rmPt(o);M.stage=1;sfxCash();toast(_t("Roses bought! Find {0} (pink heart).",m.name),'good');deliver(_t("Give roses to {0}",m.name))})}
+  else if(m.quest==='serenade'){[0,1].forEach(k=>addPt(rsp(150),_t("Cassette seller{0}",(k?' (B)':'')),o=>{if(k===0&&!o.tried&&Math.random()<.6){o.tried=true;toast(_t("\"El casete se enredó, hermano.\""),'warn');return}S.mpts.filter(x=>x.label.startsWith('Cassette')).forEach(rmPt);M.stage=1;toast(_t("Bolero cassette found! Find {0}",m.name),'good');sfxBoard();deliver(_t("Give the cassette to {0}",m.name))}))}
+  else{addPt(rsp(200),'Jeweller: buy a gift ($40)',o=>{if(S.money<40){toast(_t("You need $40."),'warn');return}S.money-=40;rmPt(o);M.stage=1;sfxCash();toast(_t("Gift bought! Find {0}",m.name),'good');deliver(_t("Give the gift to {0}",m.name))})}
   toast('ROMANCE MISSION: '+m.name,'good')}
-function finishRom(m){S.mission=null;S.mpts=[];m.qdone=1;S.aff[m.id]=clamp((S.aff[m.id]||0)+25,0,100);addRep(5);S.money+=20;sfxCash();showTalk(m.name,'"¡Ay, qué detalle más lindo!" She hugs you. (+25 affection, +5 rep, +$20)',[{label:'Continue',fn:()=>{mamaMenu({mama:m});return'keep'}}])}
+function finishRom(m){S.mission=null;S.mpts=[];m.qdone=1;S.aff[m.id]=clamp((S.aff[m.id]||0)+25,0,100);addRep(5);S.money+=20;sfxCash();showTalk(m.name,_t("\"¡Ay, qué detalle más lindo!\" She hugs you. (+25 affection, +5 rep, +$20)"),[{label:'Continue',fn:()=>{mamaMenu({mama:m});return'keep'}}])}
 /* shouts, rent, per-frame */
 function heckle(){let near=null,bd=200;for(const p of peds){const d=Math.hypot(p.x-me.x,p.y-me.y);if(d<bd&&d>25){bd=d;near=p}}if(!near)return;
   const mm=mamaList().find(x=>Math.hypot(x.x-me.x,x.y-me.y)<240),ch=charisma()+ownTier(),L=['¡Asere, esa jevita está fuera de tu liga!','¡Dale, campeón, que tú puedes!','¡Ese almendrón tiene más años que mi abuela!','¡Cuidado, que ese novio no se ríe!'];
-  let t=(mm&&ch<6&&Math.random()<.3&&S.lastHeck!==L[0])?L[0]:pick(L.slice(1).filter(x=>x!==S.lastHeck));S.lastHeck=t;if(ch>=8&&Math.random()<.6)t='¡Asere, ese sí que tiene estilo!';S.lastHeck=t;ftxt(near.x,near.y-14,t,'#ffd166');toast('Someone shouts: '+t)}
+  let t=(mm&&ch<6&&Math.random()<.3&&S.lastHeck!==L[0])?L[0]:pick(L.slice(1).filter(x=>x!==S.lastHeck));S.lastHeck=t;if(ch>=8&&Math.random()<.6)t='¡Asere, ese sí que tiene estilo!';S.lastHeck=t;ftxt(near.x,near.y-14,t,'#ffd166');toast(_t("Someone shouts: {0}",t))}
 function updateRomance(dt){S.hecklT-=dt;S.rentAcc+=PROPS.reduce((a,p)=>a+(S.props[p.id]?p.rent:0),0)/60*dt;
   MAMAS.forEach(m=>{if(m.fl>0)m.fl=Math.max(0,m.fl-dt/20);if(m.dcd>0)m.dcd-=dt});if(S.hecklT<=0){S.hecklT=rand(80,140);heckle()}
   S.mpts.forEach(p=>{if(p.follow){const q=mamaPos(p.follow);if(q){p.x=q.x;p.y=q.y;p.hidden=false}else p.hidden=true}});
@@ -1944,14 +2139,14 @@ window.__romUpdate=updateRomance;
 function drawVenues(){ctx.font='bold 7px monospace';ctx.textAlign='center';const hr=hourNow(),night=hr>=19||hr<6;
   for(const k of['cafe','club','fiesta']){const v=VEN[k],sx=Math.round(v.x-CX),sy=Math.round(v.y-CY);if(sx<-60||sx>VW+60||sy<-60||sy>VH+40)continue;
     const R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(sx+x,sy+y,w,h)},lab=(t,x,y,c)=>{ctx.fillStyle='#000';ctx.fillText(t,sx+x+1,sy+y+1);ctx.fillStyle=c;ctx.fillText(t,sx+x,sy+y)};
-    if(k==='cafe'){[-18,0,18].forEach((o,i)=>{R(o-1,-6,2,8,'#6b5a42');R(o-6,-9,12,3,['#e8453c','#f2c14e','#3aa0d8'][i]);R(o-3,0,6,3,'#8a5a3a')});lab('CAFÉ '+VOPEN.cafe,0,-14,'#ffd9a0')}
+    if(k==='cafe'){[-18,0,18].forEach((o,i)=>{R(o-1,-6,2,8,'#6b5a42');R(o-6,-9,12,3,['#e8453c','#f2c14e','#3aa0d8'][i]);R(o-3,0,6,3,'#8a5a3a')});lab(_t("CAFÉ {0}",VOPEN.cafe),0,-14,'#ffd9a0')}
     else if(k==='club'){R(-26,-24,52,11,'#1a0a22');R(-26,-24,52,1,'#ff4fd8');R(-30,-6,6,10,'#222');R(24,-6,6,10,'#222');lab('SALÓN ROSADO',0,-16,night?'#ff9ae8':'#8a5a8a');if(night){ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,79,216,.28)';ctx.fillRect(sx-28,sy-26,56,16);ctx.globalCompositeOperation='source-over'}lab(VOPEN.club,0,-28,'#bda9c4')}
-    else{for(let i=0;i<9;i++)R(-30+i*7,-12+Math.round(Math.sin(i+S.anim*3)),2,2,['#e8453c','#ffd166','#33e0ff','#7bd88f'][i%4]);R(-31,-14,1,16,'#6b5a42');R(30,-14,1,16,'#6b5a42');R(-10,-2,6,8,'#222');R(6,-2,6,8,'#222');lab('FIESTA DEL BARRIO '+VOPEN.fiesta,0,-20,'#ffd9a0')}}}
+    else{for(let i=0;i<9;i++)R(-30+i*7,-12+Math.round(Math.sin(i+S.anim*3)),2,2,['#e8453c','#ffd166','#33e0ff','#7bd88f'][i%4]);R(-31,-14,1,16,'#6b5a42');R(30,-14,1,16,'#6b5a42');R(-10,-2,6,8,'#222');R(6,-2,6,8,'#222');lab(_t("FIESTA DEL BARRIO {0}",VOPEN.fiesta),0,-20,'#ffd9a0')}}}
 function drawProps(){for(const p of PROPS){const sx=Math.round(p.x-CX),sy=Math.round(p.y-CY);if(sx<-30||sx>VW+30||sy<-40||sy>VH+30)continue;const own=S.props[p.id];
   const R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(sx+x,sy+y,w,h)};
   R(-8,-12,16,12,['#d9c9a0','#a8c8d8','#e8b8a8','#d8a8c8','#f4f0e0'][p.tier-1]);R(-9,-14,18,3,'#9a4a2c');R(-2,-6,4,6,'#5a3a22');R(-6,-9,3,3,'#8ab4d8');R(3,-9,3,3,'#8ab4d8');if(p.tier>=4)R(-9,-17,18,3,'#c9a24a');
   if(own){R(9,-18,1,12,'#6b5a42');R(10,-18,5,3,'#7bd88f')}else{R(9,-10,1,10,'#6b5a42');R(5,-14,11,6,'#fff');R(5,-14,11,1,'#c33');R(7,-12,7,1,'#c33')}
-  if(Math.hypot(p.x-me.x,p.y-me.y)<110){ctx.font='bold 7px monospace';ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText(p.n.slice(0,30),sx+1,sy-21);ctx.fillStyle=own?'#7bd88f':'#ffd166';ctx.fillText(p.n.slice(0,30),sx,sy-22);if(!own){ctx.fillStyle='#fff';ctx.fillText('FOR SALE $'+p.price,sx,sy-29)}}}}
+  if(Math.hypot(p.x-me.x,p.y-me.y)<110){ctx.font='bold 7px monospace';ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText(p.n.slice(0,30),sx+1,sy-21);ctx.fillStyle=own?'#7bd88f':'#ffd166';ctx.fillText(p.n.slice(0,30),sx,sy-22);if(!own){ctx.fillStyle='#fff';ctx.fillText(_t("FOR SALE ${0}",p.price),sx,sy-29)}}}}
 function drawMamas(){ctx.font='bold 7px monospace';ctx.textAlign='center';MAMAS.forEach((m,i)=>{const p=mamaPos(m);if(!p)return;const sx=Math.round(p.x-CX),sy=Math.round(p.y-CY);if(sx<-20||sx>VW+20||sy<-30||sy>VH+20)return;
   const b=Math.round(Math.sin(S.anim*5+i)),R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(sx+x,sy+y+b,w,h)};
   ctx.fillStyle='rgba(20,10,30,.3)';ctx.fillRect(sx-3,sy+3,7,2);if(FEM()){R(-2,-3,5,5,m.col);R(-2,2,2,3,'#2a2a3a');R(1,2,2,3,'#2a2a3a');R(-4,-3,2,4,m.col);R(3,-3,2,4,m.col);R(-1,-6,3,3,SKINS[(i+1)%5]);R(-1,-7,3,2,i%2?'#2a1a10':'#1b1010')}else{R(-2,-2,5,6,m.col);R(-3,2,7,2,m.col);R(-1,-5,3,3,'#d9a066');R(-1,-6,3,2,'#1b1010');R(-2,-5,1,4,'#1b1010')}
@@ -2053,10 +2248,10 @@ function loadGame(d){
   if(!d)return false;
   ['pause','pull','talk','jump','jail','dance','rivals','garage','bigmap','win'].forEach(id=>{const e=$(id);e&&e.classList.add('hidden')});
   $('title').classList.add('hidden');$('hud').classList.remove('hidden');
-  setup();applySave(d);if(!(S.station>=0&&S.station<STATIONS.length))S.station=1;try{if(AU.ctx)AU.next=0}catch(e){}S.mode='play';toast('Game loaded. Your car is where you left it.','good');return true}
+  setup();applySave(d);if(!(S.station>=0&&S.station<STATIONS.length))S.station=1;try{if(AU.ctx)AU.next=0}catch(e){}S.mode='play';toast(_t("Game loaded. Your car is where you left it."),'good');return true}
 function refreshSaveUI(){const a=readSave(SAVEK),n=newestSave();const lb=$('loadBtn'),cb=$('loadSaveBtn');
-  if(lb){lb.disabled=!a;lb.title=a?'Saved '+new Date(a.t).toLocaleString():'No manual save yet'}
-  if(cb){cb.classList.toggle('hidden',!n);if(n)cb.title='Saved '+new Date(n.t).toLocaleString()}}
+  if(lb){lb.disabled=!a;lb.title=a?_t("Saved {0}",new Date(a.t).toLocaleString()):'No manual save yet'}
+  if(cb){cb.classList.toggle('hidden',!n);if(n)cb.title=_t("Saved {0}",new Date(n.t).toLocaleString())}}
 setInterval(()=>{if(S.mode==='play'&&!S.mission&&!S.date&&$('pull').classList.contains('hidden'))writeSave(AUTOK)},60000);
 
 /* ==================== on foot ==================== */
@@ -2068,10 +2263,10 @@ function toggleFoot(){
     if(Math.hypot(me.x-S.foot.x,me.y-S.foot.y)<=32){S.foot=null;S.zone=null;sfxBoard();toast(me.stolen?'Back in the stolen car.':'Back in the almendrón.');return}
     if(S.myCar&&Math.hypot(S.myCar.ent.x-S.foot.x,S.myCar.ent.y-S.foot.y)<=34){returnToOwn();return}
     const pc=nearestParked(S.foot,34);if(pc){stealCar(pc);return}
-    toast('Your car is too far. Walk back to it.','warn');return}
-  if(Math.hypot(me.vx,me.vy)>45){toast('Stop the car first!','warn');return}
+    toast(_t("Your car is too far. Walk back to it."),'warn');return}
+  if(Math.hypot(me.vx,me.vy)>45){toast(_t("Stop the car first!"),'warn');return}
   const sx=Math.cos(me.a-Math.PI/2),sy=Math.sin(me.a-Math.PI/2),d=me.W*.5+9;let p={x:me.x+sx*d,y:me.y+sy*d};
-  if(!walkOk(p.x,p.y)){p={x:me.x-sx*d,y:me.y-sy*d};if(!walkOk(p.x,p.y)){toast('No room to get out here.','warn');return}}
+  if(!walkOk(p.x,p.y)){p={x:me.x-sx*d,y:me.y-sy*d};if(!walkOk(p.x,p.y)){toast(_t("No room to get out here."),'warn');return}}
   S.foot={x:p.x,y:p.y,ph:0,mv:0,stun:0,face:1};me.vx*=.3;me.vy*=.3;sfxPop();
   toast(me.pax.length?'You got out. Your passengers wait in the car. [G] near the car to get back in.':'You got out. Walk with WASD, Shift to run. [G] next to the car to get back in.')}
 function updateFoot(dt){const f=S.foot;if(!f)return;
@@ -2079,7 +2274,7 @@ function updateFoot(dt){const f=S.foot;if(!f)return;
   else{let dx=K.right-K.left,dy=K.down-K.up;const l=Math.hypot(dx,dy);f.mv=l?1:0;
     if(l){dx/=l;dy/=l;const sp=K.run?95:58,nx=f.x+dx*sp*dt,ny=f.y+dy*sp*dt;if(walkOk(nx,f.y))f.x=nx;if(walkOk(f.x,ny))f.y=ny;f.ph+=dt*(K.run?9:6);if(dx)f.face=dx>0?1:-1}}
   if(f.kx){const nx=f.x+f.kx*dt,ny=f.y+f.ky*dt;if(walkOk(nx,f.y))f.x=nx;if(walkOk(f.x,ny))f.y=ny;f.kx*=.9;f.ky*=.9;if(Math.abs(f.kx)<4)f.kx=f.ky=0}
-  if(f.stun<=0)for(const c of cars){if(c.static)continue;const sp=Math.hypot(c.vx,c.vy);if(sp>45&&Math.hypot(c.x-f.x,c.y-f.y)<c.L*.5+3){const cost=Math.min(S.money,15);S.money-=cost;f.stun=1.3;f.kx=c.vx*.5;f.ky=c.vy*.5;S.shake=Math.min(6,S.shake+3);sfxThud();ftxt(f.x,f.y-14,'¡Atropellado! -$'+Math.floor(cost),'#ff4d6d');addRep(-1);break}}}
+  if(f.stun<=0)for(const c of cars){if(c.static)continue;const sp=Math.hypot(c.vx,c.vy);if(sp>45&&Math.hypot(c.x-f.x,c.y-f.y)<c.L*.5+3){const cost=Math.min(S.money,15);S.money-=cost;f.stun=1.3;f.kx=c.vx*.5;f.ky=c.vy*.5;S.shake=Math.min(6,S.shake+3);sfxThud();ftxt(f.x,f.y-14,_t("¡Atropellado! -${0}",Math.floor(cost)),'#ff4d6d');addRep(-1);break}}}
 function drawFoot(){const f=S.foot;if(!f)return;const sx=Math.round(f.x-CX),sy=Math.round(f.y-CY),s=S.style,SK=SKINS[CH.sk],HC=HAIRS[CH.hc];if(sx<-20||sx>VW+20||sy<-30||sy>VH+20)return;
   const R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(sx+x,sy+y,w,h)},st=f.mv>0?Math.floor(f.ph)%2:0,hit=f.stun>0&&Math.floor(S.anim*14)%2;
   R(-3,3,7,2,'rgba(20,10,30,.35)');R(-2+st,3,2,3,'#2a2a3a');R(1-st,3,2,3,'#2a2a3a');
@@ -2112,9 +2307,9 @@ function shopRows(){
   rows.push({sec:'Basics'});
   row('repair','Patch the chassis','Restores the engine to 100%.',40,'$40',me.brk<3||S.money<40);
   const fcost=Math.ceil((100-me.fuel)*fuelPrice());
-  row('fuel','Fill the tank','Black-market diesel in a jerry can'+(S.shortage>0?' — SHORTAGE PRICES':'')+'.',fcost,'$'+fcost,me.fuel>98||S.money<fcost);
-  row('tape','Duct tape roll (T)','Restores 24% engine health anywhere. You have '+me.tape+'.',35,'$35',me.tape>=6||S.money<35);
-  row('permit','Taxi permit (4 min)','Without one, every Lada is a threat. Current: '+Math.ceil(S.permit)+'s.',120,'$120',S.money<120||S.permit>400);
+  row('fuel','Fill the tank',_t('Black-market diesel in a jerry can{0}.',S.shortage>0?_t(' — SHORTAGE PRICES'):''),fcost,'$'+fcost,me.fuel>98||S.money<fcost);
+  row('tape','Duct tape roll (T)',_t("Restores 24% engine health anywhere. You have {0}.",me.tape),35,'$35',me.tape>=6||S.money<35);
+  row('permit','Taxi permit (4 min)',_t("Without one, every Lada is a threat. Current: {0}s.",Math.ceil(S.permit)),120,'$120',S.money<120||S.permit>400);
   rows.push({sec:'Engine swap'});
   Object.keys(ENG).forEach(k=>{const e=ENG[k];const owned=me.own[k];row('eng_'+k,e.n,e.d,e.price||0,owned?(me.engine===k?'EQUIPPED':'Equip'):'$'+e.price,me.engine===k||(!owned&&S.money<e.price))});
   rows.push({sec:'Parts'});
@@ -2123,7 +2318,7 @@ function shopRows(){
   row('bench','Extra bench seat (+2 seats)','Cram in 8 passengers. Handling: regrettable.',220,me.up.bench?'OWNED':'$220',me.up.bench||S.money<220);
   rows.push({sec:'Paint (clears your wanted level)'});
   PAINTS.forEach((p,i)=>row('paint'+i,'<span class="sw" style="background:'+p.c+'"></span>'+p.n,i?'Fresh coat. Cops forget your car.':'Back to honest rust.',p.p,me.color===p.c?'CURRENT':(p.p?'$'+p.p:'Free'),me.color===p.c||S.money<p.p));
-  rows.push({sec:'Fleet ('+(1+S.fleetN())+'/5 almendrones)'});
+  rows.push({sec:_t("Fleet ({0}/5 almendrones)",(1+S.fleetN()))});
   const fn=S.fleetN();if(fn<4)row('fleet','Buy another almendrón','A hired driver cruises Havana and earns you pesos.',FLEETP[fn],'$'+FLEETP[fn],S.money<FLEETP[fn]);
   else rows.push({n:'Fleet complete!',d:'Five cars on the road.',label:'✔',dis:true,id:'x'});
   return rows;
@@ -2146,12 +2341,12 @@ function buy(id){
   else if(id==='shocks'&&m>=200){S.money-=200;me.up.shocks=1}
   else if(id==='bench'&&m>=220){S.money-=220;me.up.bench=1}
   else if(id.startsWith('paint')){const p=PAINTS[+id.slice(5)];if(m>=p.p){S.money-=p.p;me.color=p.c;S.heat=0;cars.forEach(c=>{if(c.kind==='cop')c.state='patrol'});refreshSprite()}}
-  else if(id==='fleet'){const fn=S.fleetN();if(fn<4&&m>=FLEETP[fn]){S.money-=FLEETP[fn];const c=newCar('fleet');initFleet(c,FLEETP[fn]);if(placeOnRoad(c,0)){cars.push(c)}toast('New almendrón joins your fleet! ('+(fn+2)+'/5)','good');if(fn+2>=5&&!S.won){S.won=true;setTimeout(()=>{if(S.mode==='play')showWin()},300);S.winPending=true}}}
+  else if(id==='fleet'){const fn=S.fleetN();if(fn<4&&m>=FLEETP[fn]){S.money-=FLEETP[fn];const c=newCar('fleet');initFleet(c,FLEETP[fn]);if(placeOnRoad(c,0)){cars.push(c)}toast(_t("New almendrón joins your fleet! ({0}/5)",(fn+2)),'good');if(fn+2>=5&&!S.won){S.won=true;setTimeout(()=>{if(S.mode==='play')showWin()},300);S.winPending=true}}}
   sfxCash();renderShop();
 }
-function openGarage(){if(S.mode!=='play')return;if(me.stolen){toast('Chicho: "Not with that car, compadre. Try the desguace."','warn');return}S.mode='garage';me.vx=me.vy=0;renderShop();$('garage').classList.remove('hidden')}
+function openGarage(){if(S.mode!=='play')return;if(me.stolen){toast(_t("Chicho: \"Not with that car, compadre. Try the desguace.\""),'warn');return}S.mode='garage';me.vx=me.vy=0;renderShop();$('garage').classList.remove('hidden')}
 function closeGarage(){$('garage').classList.add('hidden');if(S.mode==='garage')S.mode='play';if(S.winPending&&S.won){S.winPending=false;setTimeout(showWin,200)}}
-function showWin(){S.mode='won';$('winTxt').innerHTML='Five almendrones roll through Havana. <br><br>Fares delivered: <b>'+S.delivered+'</b> · Earned: <b>$'+Math.floor(S.earned+S.fleetEarn)+'</b><br>Fares lost to stalls: $'+Math.floor(S.lost);$('win').classList.remove('hidden')}
+function showWin(){S.mode='won';$('winTxt').innerHTML=_t("Five almendrones roll through Havana. <br><br>Fares delivered: <b>{0}</b> · Earned: <b>${1}</b><br>Fares lost to stalls: ${2}",S.delivered,Math.floor(S.earned+S.fleetEarn),Math.floor(S.lost));$('win').classList.remove('hidden')}
 
 /* ==================== update loop ==================== */
 function lightAt(h){const KF=[[0,[38,48,96],1],[5,[55,66,118],.9],[7,[255,214,176],.12],[9,[255,250,236],0],[15,[255,246,226],0],[17,[255,224,180],.05],[18.7,[255,166,138],.22],[20,[118,88,150],.68],[21.5,[48,58,108],1],[24,[38,48,96],1]];
@@ -2161,15 +2356,15 @@ function update(dt){
   S.clock+=dt;
   S.pullImmune=Math.max(0,(S.pullImmune||0)-dt);S.permit=Math.max(0,S.permit-dt);S.bribeCd=Math.max(0,S.bribeCd-dt);S.shortage=Math.max(0,S.shortage-dt);
   if(S.permitWas>0&&S.permit<=0)toast(me.pax.length?'Your taxi permit EXPIRED and you have passengers aboard. The police will warn, fine, then chase you! Drop them off, then renew at the garage.':'Your taxi permit expired. Fine while empty, but renew it at the garage before taking fares.','warn');
-  if(S.permitWas>30&&S.permit<=30&&S.permit>0)toast('Taxi permit expires in 30 seconds. Renew it at the garage.','warn');S.permitWas=S.permit;
+  if(S.permitWas>30&&S.permit<=30&&S.permit>0)toast(_t("Taxi permit expires in 30 seconds. Renew it at the garage."),'warn');S.permitWas=S.permit;
   updatePlayer(dt);updateFoot(dt);updatePedHits(dt);updateCrews(dt);
-  if(me.stolen&&S.hotT>0){if(copSeesAt(me.x,me.y,300))S.hotT=HOT_MAX;else{S.hotT-=dt;if(S.hotT<=0){S.hotT=0;toast('Nobody is looking for this car any more.','good')}}}
+  if(me.stolen&&S.hotT>0){if(copSeesAt(me.x,me.y,300))S.hotT=HOT_MAX;else{S.hotT-=dt;if(S.hotT<=0){S.hotT=0;toast(_t("Nobody is looking for this car any more."),'good')}}}
   S.copWatch='';S.copWarnCd=Math.max(0,(S.copWarnCd||0)-dt);S.strikes=Math.max(0,(S.strikes||0)-dt/100);
   for(const c of cars){if(!c.static)updateAI(c,dt)}
   for(let i=cars.length-1;i>=0;i--)if(cars[i].dead)cars.splice(i,1);
   updateMissions(dt);updateAnimals(dt);updateWrecks();
   {let cor=false;const sp0=Math.hypot(me.vx,me.vy);for(const c of cars)if(c.kind==='cop'&&c.state==='chase'&&Math.hypot(c.x-me.x,c.y-me.y)<38&&sp0<22)cor=true;
-   S.bustT=cor?(S.bustT||0)+dt:Math.max(0,(S.bustT||0)-dt*2);if(cor&&!S.bustW){S.bustW=1;toast('The cops are boxing you in! MOVE!','warn')}if(!cor)S.bustW=0;if(S.bustT>3){S.bustT=0;bust('Cornered by the police')}}
+   S.bustT=cor?(S.bustT||0)+dt:Math.max(0,(S.bustT||0)-dt*2);if(cor&&!S.bustW){S.bustW=1;toast(_t("The cops are boxing you in! MOVE!"),'warn')}if(!cor)S.bustW=0;if(S.bustT>3){S.bustT=0;bust('Cornered by the police')}}
   if(window.__romUpdate)window.__romUpdate(dt);
   const all=[me,...cars];
   for(let i=0;i<all.length;i++){const a=all[i];for(let j=i+1;j<all.length;j++){const b=all[j],dx=a.x-b.x,dy=a.y-b.y,rr=(a.L+b.L)*.55;if(dx*dx+dy*dy>rr*rr)continue;const imp=carVsCar(a,b);if(imp>0&&a!==me&&b!==me){S.aiHits=(S.aiHits||0)+1;S.aiImp=(S.aiImp||0)+imp}   /* debug stat: car-vs-car contacts between AI cars */
@@ -2180,7 +2375,7 @@ function update(dt){
   // zones
   S.zone=null;const sp=Math.hypot(me.vx,me.vy);
   if(Math.hypot(ACT().x-GARAGE_Z.x,ACT().y-GARAGE_Z.y)<GARAGE_Z.r)S.zone={k:'garage',t:'[E] Enter Chicho\'s garage'};
-  GAS_Z.forEach(z=>{if(Math.hypot(me.x-z.x,me.y-z.y)<z.r)S.zone=S.shortage>0?{k:'gasx',t:'SIN COMBUSTIBLE — shortage!'}:{k:'gas',t:'[E] Fill up at the pump ($'+Math.ceil((100-me.fuel)*1.5)+')'}});
+  GAS_Z.forEach(z=>{if(Math.hypot(me.x-z.x,me.y-z.y)<z.r)S.zone=S.shortage>0?{k:'gasx',t:'SIN COMBUSTIBLE — shortage!'}:{k:'gas',t:_t("[E] Fill up at the pump (${0})",Math.ceil((100-me.fuel)*1.5))}});
   if(S.zone&&S.zone.k!=='garage'&&sp>140)S.zone=null;
   if(S.foot&&Math.hypot(me.x-S.foot.x,me.y-S.foot.y)<30)S.zone={k:'car',t:me.stolen?'[G] Get in the stolen car':'[G] Get in the car'};
   else if(S.foot){const pc=nearestParked(S.foot,34);
@@ -2359,16 +2554,16 @@ function hud(){
   el.sub.textContent='Día '+day+' · '+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')+' · '+(me.y>MCH*TS-80?'Malecón':dist);
   const hl=Math.ceil(S.heat-1e-6);heatEls.forEach((b,i)=>b.className=i<hl?'on':'');el.heat.className=S.chasing?'chase':'';
   if(S.permit>0){el.permit.className='';el.permit.textContent='Permit: '+Math.floor(S.permit/60)+':'+String(Math.floor(S.permit%60)).padStart(2,'0')}else{el.permit.className=me.pax.length?'bad':'';el.permit.textContent=me.pax.length?'NO TAXI PERMIT!':'No permit (OK while empty)'}
-  if(S.copWatch){el.permit.className='bad';el.permit.textContent+=' · 👮 watching: '+S.copWatch}
-  if(me.stolen){el.permit.className=S.hotT>0?'bad':'';el.permit.textContent+=S.hotT>0?' · 🚨 stolen car, cools in '+Math.ceil(S.hotT)+'s':' · stolen car (cold)'}
+  if(S.copWatch){el.permit.className='bad';el.permit.textContent+=_t(" · 👮 watching: {0}",S.copWatch)}
+  if(me.stolen){el.permit.className=S.hotT>0?'bad':'';el.permit.textContent+=S.hotT>0?_t(" · 🚨 stolen car, cools in {0}s",Math.ceil(S.hotT)):' · stolen car (cold)'}
   $('wpinfo').textContent=S.wps[0]?'📍 '+S.wps[0].label+' · '+Math.round(Math.hypot(S.wps[0].x-me.x,S.wps[0].y-me.y)/6)+' m':'';
-  {const e=$('romline'),t='♥ '+repTitle()+' · Charisma '+charisma()+' · Clean dates '+S.cleanDates+'/10'+(Object.keys(S.props).length?' · Homes '+Object.keys(S.props).length:'');if(S.romh!==t){e.textContent=t;S.romh=t}}
+  {const e=$('romline'),t=_t('♥ {0} · Charisma {1} · Clean dates {2}/10{3}',repTitle(),charisma(),S.cleanDates,Object.keys(S.props).length?_t(' · Homes {0}',Object.keys(S.props).length):'');if(S.romh!==t){e.textContent=t;S.romh=t}}
   {const ml=missionLines(),mp=$('mpanel');if(ml){const h='<b style="color:#ff9f1c">MISSION</b> '+ml.title+'<br>'+ml.lines.join('<br>');if(S.mph!==h){mp.innerHTML=h;S.mph=h}mp.classList.remove('hidden')}else{mp.classList.add('hidden');S.mph=''}}
-  const fn=S.fleetN();el.fleet.textContent='Fleet: '+(fn+1)+'/5 · +$'+Math.floor(S.fleetEarn)+' earned';
+  const fn=S.fleetN();el.fleet.textContent=_t("Fleet: {0}/5 · +${1} earned",(fn+1),Math.floor(S.fleetEarn));
   {const hp=clamp(100-me.brk,0,100);el.brk.style.width=hp+'%';el.brk.style.background='hsl('+Math.round(hp*1.2)+',72%,52%)';el.brkT.textContent=Math.ceil(hp)+'%'}el.fuel.style.width=me.fuel+'%';el.fuelT.textContent=Math.floor(me.fuel)+'%';
   let sh='';const cap=capacity();for(let i=0;i<8;i++){const p=me.pax[i];if(p)sh+='<div class="seat" style="background:'+p.col+'" title="'+p.dest.name+'">$'+p.fare+'</div>';else if(i<cap)sh+='<div class="seat free"></div>';else sh+='<div class="seat lock"></div>'}
   if(S.hudSeats!==sh){el.seats.innerHTML=sh;S.hudSeats=sh}
-  el.tape.textContent='Duct tape ×'+me.tape+' [T]'+(me.pax.length?' · next: '+me.pax[0].dest.name:'')+(S.buff>0?' · ☕ '+Math.ceil(S.buff)+'s':'');
+  el.tape.textContent=_t('Duct tape ×{0} [T]{1}{2}',me.tape,me.pax.length?_t(" · next: {0}",me.pax[0].dest.name):'',S.buff>0?' · ☕ '+Math.ceil(S.buff)+'s':'');
   const st=STATIONS[S.station];let r='📻 <b>'+st.name+'</b> [R]';if(S.ticker)r+='<br>'+S.ticker.es+(LANG==='es'?'':' <span style="color:#8fb">('+S.ticker.en+')</span>');el.radio.innerHTML=r;
   el.spd.innerHTML=Math.round(Math.hypot(me.vx,me.vy)*.32)+'<small> km/h</small>';el.eng.textContent=ENG[me.engine].n+(me.up.bench?' · 8 seats':'');
   let pr=S.zone&&S.mode==='play'?S.zone.t:'';if(!pr&&S.mode==='play'&&me.pax.some(p=>Math.hypot(me.x-p.dest.x,me.y-p.dest.y)<100&&Math.hypot(me.vx,me.vy)>150))pr='Slow down to drop off!';
@@ -2393,13 +2588,13 @@ function hud(){
 
 /* ==================== input & flow ==================== */
 let Z=1.3;
-function setZoom(z){Z=clamp(Math.round(z*20)/20,.8,2.2);VW=Math.round(480*Z);VH=Math.round(300*Z);cv.width=VW;cv.height=VH;ctx.imageSmoothingEnabled=false;const t=$('zTxt');if(t)t.textContent='zoom '+Math.round(100/Z)+'%'}
+function setZoom(z){Z=clamp(Math.round(z*20)/20,.8,2.2);VW=Math.round(480*Z);VH=Math.round(300*Z);cv.width=VW;cv.height=VH;ctx.imageSmoothingEnabled=false;const t=$('zTxt');if(t)t.textContent=_t("zoom {0}%",Math.round(100/Z))}
 function setMini(){const m=S.miniMode||0,e=$('mini');e.style.display=m===2?'none':'block';e.classList.toggle('sm',m===1);$('mpanel').style.top=(m===0?206:m===1?130:10)+'px';const b=$('miniBtn');if(b)b.textContent='Minimap: '+['large','small','hidden'][m]}
 function startGame(){auInit();openChar('new')}
 function beginGame(){auInit();$('title').classList.add('hidden');$('hud').classList.remove('hidden');setup();S.mode='play';S.permitWas=S.permit;
-  toast('Honk [H] near the yellow "!" passengers. Cyan ring = drop-off.','good');setTimeout(()=>toast('Need fuel/permit? The garage is right behind you. Watch the engine health!'),3600);window.focus()}
+  toast(_t("Honk [H] near the yellow \"!\" passengers. Cyan ring = drop-off."),'good');setTimeout(()=>toast(_t("Need fuel/permit? The garage is right behind you. Watch the engine health!")),3600);window.focus()}
 function pauseStats(){{const e=$('pName');if(e)e.textContent='♦ '+(CH.name||(FEM()?'La Mecánica':'El Mecánico'))}
-const st=[['Money','$'+Math.floor(S.money)],['Fleet',(S.fleetN()+1)+'/5'],['Fares done',S.delivered],['Earned','$'+Math.floor(S.earned+S.fleetEarn)],['Missions',Object.keys(S.done).length+'/7'],['Reputation',repTitle()],['Charisma',charisma()],['Clean dates',S.cleanDates+'/10'],['Homes',Object.keys(S.props).length+'/5'],['Arrests',S.jails||0],['Heat',Math.ceil(S.heat-1e-6)+'/5'],['Permit',S.permit>0?Math.ceil(S.permit)+'s':'NONE'],['Engine',Math.ceil(100-me.brk)+'% health']];$('pStats').innerHTML=st.map(a=>'<div style="background:#1a0f1c;border:2px solid #000;padding:4px"><div style="color:#bda9c4">'+a[0]+'</div><b style="font-size:15px;color:var(--yel)">'+a[1]+'</b></div>').join('');$('voiceBtn').textContent='News voice: '+(S.voice?'ON':'OFF')}
+const st=[['Money','$'+Math.floor(S.money)],['Fleet',(S.fleetN()+1)+'/5'],['Fares done',S.delivered],['Earned','$'+Math.floor(S.earned+S.fleetEarn)],['Missions',Object.keys(S.done).length+'/7'],['Reputation',repTitle()],['Charisma',charisma()],['Clean dates',S.cleanDates+'/10'],['Homes',Object.keys(S.props).length+'/5'],['Arrests',S.jails||0],['Heat',Math.ceil(S.heat-1e-6)+'/5'],['Permit',S.permit>0?Math.ceil(S.permit)+'s':'NONE'],['Engine',Math.ceil(100-me.brk)+'% health']];$('pStats').innerHTML=st.map(a=>'<div style="background:#1a0f1c;border:2px solid #000;padding:4px"><div style="color:#bda9c4">'+a[0]+'</div><b style="font-size:15px;color:var(--yel)">'+a[1]+'</b></div>').join('');$('voiceBtn').textContent=(S.voice?_t('News voice: ON'):_t('News voice: OFF'))}
 function pTab(t){S.pTab=t;document.querySelectorAll('.ptab').forEach(e=>e.classList.toggle('hidden',e.id!=='pt-'+t));document.querySelectorAll('.ptb').forEach(b=>b.style.opacity=b.dataset.t===t?1:.55);const c=document.querySelector('#pause .card');if(c)c.scrollTop=0}
 document.querySelectorAll('.ptb').forEach(b=>b.onclick=()=>pTab(b.dataset.t));
 function pause(on){if(on&&S.mode==='play'){S.mode='paused';pauseStats();pTab(S.pTab||'stats');$('pause').classList.remove('hidden')}else if(!on&&S.mode==='paused'){S.mode='play';$('pause').classList.add('hidden')}}
@@ -2419,15 +2614,15 @@ addEventListener('keydown',e=>{
   if(S.mode==='garage'){if(e.code==='Escape'||e.code==='KeyE')closeGarage();return}
   if(S.mode==='pull'){if(e.code==='KeyB')bribe();else if(e.code==='KeyF')floorIt();return}
   if(S.mode!=='play')return;
-  if(me.stall&&(e.code==='Space'||e.code==='Enter')){me.stall.prog=Math.min(1,me.stall.prog+.2);if(me.stall.prog>=.99){me.stall=null;me.brk=42;toast('¡Arrancó! Engine back… for now.','good');sfxStart();return}sfxCrank();smoke(me.x+Math.cos(me.a)*11,me.y+Math.sin(me.a)*11,true)}
+  if(me.stall&&(e.code==='Space'||e.code==='Enter')){me.stall.prog=Math.min(1,me.stall.prog+.2);if(me.stall.prog>=.99){me.stall=null;me.brk=42;toast(_t("¡Arrancó! Engine back… for now."),'good');sfxStart();return}sfxCrank();smoke(me.x+Math.cos(me.a)*11,me.y+Math.sin(me.a)*11,true)}
   switch(e.code){
     case'KeyH':S.hail=1.2;sfxHonk(1);fx.push({k:'text',x:me.x,y:me.y-14,vy:-12,life:0,max:.9,txt:'¡PIII PIII!',col:'#ffd166'});break;
-    case'KeyE':if(S.zone&&S.zone.k==='npc'){interact(S.zone.ref)}else if(S.zone&&S.zone.k==='garage'){if(Math.hypot(me.vx,me.vy)>110)toast('Slow down first!','warn');else openGarage()}else if(S.zone&&S.zone.k==='chop'){if(Math.hypot(me.vx,me.vy)>110)toast('Slow down first!','warn');else openChop()}else if(S.zone&&S.zone.k==='gas'){const c=Math.ceil((100-me.fuel)*1.5);if(me.fuel>98)toast('Tank is full.');else if(S.money<c)toast('Not enough pesos for a full tank.','warn');else{S.money-=c;me.fuel=100;sfxCash();toast('Tank full. -$'+c,'good')}}break;
+    case'KeyE':if(S.zone&&S.zone.k==='npc'){interact(S.zone.ref)}else if(S.zone&&S.zone.k==='garage'){if(Math.hypot(me.vx,me.vy)>110)toast(_t("Slow down first!"),'warn');else openGarage()}else if(S.zone&&S.zone.k==='chop'){if(Math.hypot(me.vx,me.vy)>110)toast(_t("Slow down first!"),'warn');else openChop()}else if(S.zone&&S.zone.k==='gas'){const c=Math.ceil((100-me.fuel)*1.5);if(me.fuel>98)toast(_t("Tank is full."));else if(S.money<c)toast(_t("Not enough pesos for a full tank."),'warn');else{S.money-=c;me.fuel=100;sfxCash();toast(_t("Tank full. -${0}",c),'good')}}break;
     case'KeyT':useTape();break;
     case'KeyR':nextStation(e.shiftKey?-1:1);break;
     case'KeyM':openMap();break;case'KeyG':toggleFoot();break;case'KeyI':S.rivTab='riv';openRivals();break;case'KeyO':S.rivTab='fleet';openRivals();break;case'KeyN':S.miniMode=((S.miniMode||0)+1)%3;setMini();break;case'Minus':case'NumpadSubtract':setZoom(Z+.1);break;case'Equal':case'NumpadAdd':setZoom(Z-.1);break;
     case'KeyX':setMute(!MUTE);toast(MUTE?'Sound OFF':'Sound ON');break;
-    case'KeyV':S.voice=!S.voice;if(!S.voice){try{speechSynthesis.cancel()}catch(e){}}toast('News voice '+(S.voice?'ON':'OFF'));break;
+    case'KeyV':S.voice=!S.voice;if(!S.voice){try{speechSynthesis.cancel()}catch(e){}}toast(S.voice?_t('News voice ON'):_t('News voice OFF'));break;
     case'Escape':case'KeyP':pause(true);break;
   }
 });
@@ -2449,21 +2644,21 @@ function openChar(mode){CHM=mode;CHBAK=Object.assign({},CH);S.chPrev=S.mode;
   $('chName').value=CH.name;S.mode='char';$('charc').classList.remove('hidden');chPaint();setTimeout(()=>{try{$('chName').focus()}catch(e){}},50)}
 function chConfirm(){CH.name=$('chName').value.trim().slice(0,14);try{localStorage.setItem('gta_char',JSON.stringify(CH))}catch(e){}
   $('charc').classList.add('hidden');
-  if(CHM==='new'){beginGame()}else{applyGender();retranslate();S.mode='paused';$('pause').classList.remove('hidden');try{pauseStats()}catch(e){}toast('Character updated.','good')}}
+  if(CHM==='new'){beginGame()}else{applyGender();retranslate();S.mode='paused';$('pause').classList.remove('hidden');try{pauseStats()}catch(e){}toast(_t("Character updated."),'good')}}
 function chCancel(){if(CHM==='new')return;Object.assign(CH,CHBAK);applyGender();retranslate();$('charc').classList.add('hidden');S.mode='paused';$('pause').classList.remove('hidden')}
 document.querySelectorAll('#charc .chseg .btn').forEach(b=>b.onclick=()=>chGender(b.dataset.g));
 $('chOk').onclick=chConfirm;$('chCancel').onclick=chCancel;
 $('chName').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')chConfirm();if(e.key==='Escape')chCancel()});
 
 function exportFile(){if(S.mode!=='play'&&S.mode!=='paused')return;try{const d=snapshot();d.game='almendrones';const blob=new Blob([JSON.stringify(d)],{type:'application/json'}),a=document.createElement('a'),n=(CH.name||'almendron').replace(/[^A-Za-z0-9_-]+/g,'_');
-  a.href=URL.createObjectURL(blob);a.download='almendrones-'+n+'-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('Save exported to a file.','good')}catch(e){toast('Could not export the save.','warn')}}
-function importFile(f){if(!f)return;const r=new FileReader();r.onerror=()=>toast('Could not read that file.','warn');
-  r.onload=()=>{let d=null;if(r.result.length>2e6){toast('That file is too large to be a save.','warn');return}try{d=JSON.parse(r.result)}catch(e){}
-    d=prepareSave(d);if(!d||typeof d.S.money!=='number'){toast('That file is not a valid Almendrones save (or it is from a newer version).','warn');return}
-    auInit();loadGame(d);writeSave(SAVEK);refreshSaveUI();window.focus();toast('Save loaded from file.','good')};r.readAsText(f)}
+  a.href=URL.createObjectURL(blob);a.download='almendrones-'+n+'-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast(_t("Save exported to a file."),'good')}catch(e){toast(_t("Could not export the save."),'warn')}}
+function importFile(f){if(!f)return;const r=new FileReader();r.onerror=()=>toast(_t("Could not read that file."),'warn');
+  r.onload=()=>{let d=null;if(r.result.length>2e6){toast(_t("That file is too large to be a save."),'warn');return}try{d=JSON.parse(r.result)}catch(e){}
+    d=prepareSave(d);if(!d||typeof d.S.money!=='number'){toast(_t("That file is not a valid Almendrones save (or it is from a newer version)."),'warn');return}
+    auInit();loadGame(d);writeSave(SAVEK);refreshSaveUI();window.focus();toast(_t("Save loaded from file."),'good')};r.readAsText(f)}
 $('expBtn').onclick=exportFile;$('impBtn').onclick=()=>{$('fileIn').value='';$('fileIn').click()};$('impTitle').onclick=()=>{$('fileIn').value='';$('fileIn').click()};
 $('fileIn').onchange=e=>importFile(e.target.files&&e.target.files[0]);
-$('chEdit').onclick=()=>openChar('edit');$('muteBtn').onclick=()=>{setMute(!MUTE);window.focus()};$('muteP').onclick=()=>setMute(!MUTE);$('bloodBtn').onclick=()=>setBlood(!BLOOD);setBlood(BLOOD);setMute(MUTE);$('startBtn').onclick=startGame;$('saveBtn').onclick=saveGame;$('loadBtn').onclick=()=>{const d=readSave(SAVEK);if(!d){toast('No saved game yet.','warn');return}loadGame(d)};$('loadSaveBtn').onclick=()=>{auInit();loadGame(newestSave());window.focus()};refreshSaveUI();$('resumeBtn').onclick=()=>pause(false);$('voiceBtn').onclick=()=>{S.voice=!S.voice;if(!S.voice){try{speechSynthesis.cancel()}catch(e){}}pauseStats()};$('newBtn').onclick=()=>{const b=$('newBtn');if(!S.rsArm){S.rsArm=1;b.textContent='Click again to confirm restart';clearTimeout(S.rsT);S.rsT=setTimeout(()=>{S.rsArm=0;b.textContent='Restart game'},3000);return}
+$('chEdit').onclick=()=>openChar('edit');$('muteBtn').onclick=()=>{setMute(!MUTE);window.focus()};$('muteP').onclick=()=>setMute(!MUTE);$('bloodBtn').onclick=()=>setBlood(!BLOOD);setBlood(BLOOD);setMute(MUTE);$('startBtn').onclick=startGame;$('saveBtn').onclick=saveGame;$('loadBtn').onclick=()=>{const d=readSave(SAVEK);if(!d){toast(_t("No saved game yet."),'warn');return}loadGame(d)};$('loadSaveBtn').onclick=()=>{auInit();loadGame(newestSave());window.focus()};refreshSaveUI();$('resumeBtn').onclick=()=>pause(false);$('voiceBtn').onclick=()=>{S.voice=!S.voice;if(!S.voice){try{speechSynthesis.cancel()}catch(e){}}pauseStats()};$('newBtn').onclick=()=>{const b=$('newBtn');if(!S.rsArm){S.rsArm=1;b.textContent='Click again to confirm restart';clearTimeout(S.rsT);S.rsT=setTimeout(()=>{S.rsArm=0;b.textContent='Restart game'},3000);return}
   S.rsArm=0;b.textContent='Restart game';['pause','pull','talk','jump','jail','dance','rivals','garage','bigmap','win'].forEach(id=>{const e=$(id);e&&e.classList.add('hidden')});setup();S.mode='play';S.permitWas=S.permit};
 $('miniBtn').onclick=()=>{S.miniMode=((S.miniMode||0)+1)%3;setMini()};$('rivBtn').onclick=()=>{S.rivTab='riv';openRivals()};$('fleetBtn').onclick=()=>{S.rivTab='fleet';openRivals()};$('rivClose').onclick=closeRivals;$('tabRiv').onclick=()=>setRivTab('riv');$('tabFleet').onclick=()=>setRivTab('fleet');
 $('zIn').onclick=()=>setZoom(Z-.1);$('zOut').onclick=()=>setZoom(Z+.1);
@@ -2482,7 +2677,7 @@ let last=performance.now(),acc=0;
 function frame(now){
   const dt=Math.min(.1,(now-last)/1000);last=now;S.anim+=dt;
   if(S.mode==='play'){acc+=dt;let n=0;while(acc>=1/60&&n<4){update(1/60);acc-=1/60;n++}if(n===4)acc=0}else acc=0;
-  if(S.mode==='pull'){S.pullT-=dt;const e=$('pullTm');if(e)e.textContent='Decide now! '+Math.max(0,Math.ceil(S.pullT))+'s, or it is prison.';if(S.pullT<=0)bust('Could not pay or flee')}
+  if(S.mode==='pull'){S.pullT-=dt;const e=$('pullTm');if(e)e.textContent=_t("Decide now! {0}s, or it is prison.",Math.max(0,Math.ceil(S.pullT)));if(S.pullT<=0)bust('Could not pay or flee')}
   if(S.mode==='jail'){S.jail.t+=dt;drawJail();if(S.jail.t>6.8)jailEnd()}
   if(S.mode==='sink'&&S.sink){const k=S.sink;k.t+=dt;me.x+=k.vx*dt;me.y+=k.vy*dt;k.vx*=Math.pow(.2,dt);k.vy*=Math.pow(.2,dt);S.cam.x+=(me.x-S.cam.x)*Math.min(1,dt*3);S.cam.y+=(me.y-S.cam.y)*Math.min(1,dt*3);if(k.t>.7)$('sinkMsg').classList.add('on');if(k.t>4.6)sinkEnd()}
   if(S.mode==='rivals'){S.rivT=(S.rivT||0)-dt;if(S.rivT<=0){S.rivT=.5;renderRivals()}}
@@ -2493,7 +2688,7 @@ function frame(now){
 }
 i18nInit();
 requestAnimationFrame(frame);
-window.__G={MW,crews,CHOP_Z,toggleFoot,stealCar,nearestParked,openChop,hitPed,stains,peds,prepareSave,sanitizeSave,migrateSave,snapshot,STATIONS,BEACHES,MCH,tileAt,T,checkSink,openGarage,openPull,PARKS,loadGame,newestSave,readSave,MAMAS,PROPS,VEN,mamaMenu,mamaPos,startDance,danceKey,runDate,startRide,buyProp,propMenu,boutique,charisma,addRep,startRomMission,drama,heckle,bust,openRivals,setZoom,setMini,renderRivals,startMission,MD,NPCS,animals,gatherInteractables,completeMission,showTalk,megas,world,tiles,S,me,cars,peds,paradas,cps,update,startGame,K,openGarage,buy,render,TS,hud};
+window.__G={draft:s=>{const t=s.trim(),o=I18N_FULL[t];return o!==undefined?s.replace(t,o):s.replace(I18N.re,x=>I18N.m.get(x)||x)},STR_ES,_t,MW,crews,CHOP_Z,toggleFoot,stealCar,nearestParked,openChop,hitPed,stains,peds,prepareSave,sanitizeSave,migrateSave,snapshot,STATIONS,BEACHES,MCH,tileAt,T,checkSink,openGarage,openPull,PARKS,loadGame,newestSave,readSave,MAMAS,PROPS,VEN,mamaMenu,mamaPos,startDance,danceKey,runDate,startRide,buyProp,propMenu,boutique,charisma,addRep,startRomMission,drama,heckle,bust,openRivals,setZoom,setMini,renderRivals,startMission,MD,NPCS,animals,gatherInteractables,completeMission,showTalk,megas,world,tiles,S,me,cars,peds,paradas,cps,update,startGame,K,openGarage,buy,render,TS,hud};
 })();
 </script>
 </body>

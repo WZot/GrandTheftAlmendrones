@@ -33,3 +33,11 @@ Keep the old layer working while moving over, module by module, so the game neve
 ## Why this was not done in one go
 
 The conversion touches most of the 2,100 lines and would be hard to review as one change. It is safer in steps, each with a screenshot check in both languages.
+
+## Status (step 1 and 2 done)
+
+- **Core added:** `_t(template, ...args)` with `{0}`, `{1}` placeholders and the `STR_ES` table (next to `I18N_PAIRS` in `gta.html`). In Spanish the whole template is looked up, then the values are filled in, so word order can differ. A missing entry falls back to the English template, which the old layer still translates by pieces. The name is `_t` because `t` is a local variable name in many functions.
+- **Converted:** 217 text sites (every `toast`, `ftxt`, `showTalk` and the HUD/menu/garage/romance strings that joined text with `+`). 220 templates, 187 Spanish entries (the rest are Spanish already or names). The old layer had been turning `<small>` into `<pequeño>`; the templates do not go through it any more.
+- **Check:** `node tools/i18n-check.js` fails if a template has no Spanish entry, if placeholders or HTML tags differ, or if an entry is unused. Run it before committing.
+- **Not yet done:** static HTML (`data-i18n`), canvas text, gender variants (the 43 `GSW` rules still run over the finished text), plural helper, strings in data tables (mission and NPC definitions), the pause-menu stats list, then removing `I18N_PAIRS`, `GSW`, the observer and the `fillText` patch.
+- **New text rule:** write new player-facing text with `_t()` and add the Spanish to `STR_ES`. Do not add new pairs to `I18N_PAIRS`.
