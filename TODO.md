@@ -123,7 +123,7 @@ What the code does today, so the work below starts from the right place:
 - [ ] **Car vs. pedestrian collision.** Check cars (player, AI, fleet) against `peds`. Scale the outcome with speed:
   - Slow (below about 20 km/h): the pedestrian jumps away or is nudged, shouts, and the player gets a small fine or a heckle. No injury.
   - Medium: the pedestrian is knocked down and hurt, lies on the ground and calls for help.
-  - Fast: the pedestrian is badly hurt. The crash is a serious offence.
+  - Fast: the pedestrian is badly hurt or killed. The crash is a serious offence.
 - [ ] **Dodge animation.** When a car comes fast at a pedestrian within a short distance, they leap aside. This is the "jump away" outcome and should depend on the pedestrian's reaction time, so it is not guaranteed.
 - [ ] **Ambulance.** An injured pedestrian triggers an ambulance that drives to the spot with siren and light, treats them, and leaves. Reuse the AI car code (`updateAI`) and add a new `kind:'ambulance'` with a route to the target.
 - [ ] **Consequences.** Decide the rules and tune them in the balance pass:
@@ -131,7 +131,7 @@ What the code does today, so the work below starts from the right place:
   - Passengers react (they bail, or refuse to pay, and the fare may be lost).
   - Reputation drops, and families or NPCs you know remember it.
   - A fine or damages fee if you stop and help. Staying at the scene is better than fleeing.
-- [ ] **Keep it tasteful.** No gore. Use a comic fall and a star or bandage icon, in line with the game's tone. Mention the intent in `game_concept.md`.
+- [ ] **Fatalities and a little gore.** A very fast hit can kill. Allow a small amount of gore, nothing heavy: a small blood splat on the ground that fades after a while, in the game's pixel-art style. No dismemberment, no large pools. Keep the comic fall and the bandage icon for non-fatal hits. Fatalities carry the heaviest consequences (high heat, big reputation loss, passengers flee, the fare is lost). Add an option to turn the blood off (and consider it for the age rating if the game is ever published). Mention the intent in `game_concept.md`.
 - [ ] **Animals.** Decide whether the same rules apply to animals (chickens, pig). They already flee and have a mission.
 - [ ] **Audio and text.** New sound effects (thud, siren, shout) and strings in the new i18n table.
 
