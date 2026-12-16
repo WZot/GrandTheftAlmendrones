@@ -91,6 +91,26 @@ The result is slow (every DOM change runs a big alternation regex), fragile (a c
 
 ---
 
+## 4b status: pedestrians, ambulance and car theft (first version done)
+
+**Crashing into people**
+- [x] The player's car checks for pedestrians. Slow touches only make them shout and step away. Faster hits injure (ambulance called), very fast hits can kill (about 40% from 95 px/s, always above 150 px/s).
+- [x] Some people jump aside in time when a car comes fast (about 60%, once per person).
+- [x] An ambulance (white van with a red cross and a red and white beacon) drives to the person, treats them for 4 s, then leaves. A fatality is taken away. Injured people get up on their own after 75 s if no ambulance comes.
+- [x] Witnesses (a cop in view, or three or more people nearby) decide the heat: injury 2 stars if seen, +0.5 if not; fatality 3 stars if seen, 1.5 if not. Reputation drops. A fatality makes passengers flee and loses their fares. Staying nearby and stopped for 3 s to help takes away half a star and gives +1 reputation.
+- [x] Mild gore: a small blood stain that fades after about 80 s. The pause menu has a **Blood ON/OFF** switch (saved in the browser).
+- [x] AI cars now brake for people on the road.
+- [ ] Not done: AI cars hitting people, people crossing at crosswalks (today they stay on pavements, so hits mostly happen when you drive onto them), fines or damages for staying at the scene, tow truck, witnesses remembering you, animals.
+
+**Stealing cars**
+- [x] 14 parked cars around the city (30% locked, some with alarms). On foot, press **G** next to one to take it (a locked car needs G twice). Your own almendrón stays where it was and is marked on the map. Go back to it on foot with **G**.
+- [x] A stolen car has a hot mark. While it is hot, a cop who sees the car chases you at 2 stars. The mark fades over 150 s while no cop sees you, and resets to full whenever one does. A cop who sees you take it gives 2 stars at once; an alarm or a crowd gives half a star.
+- [x] A **desguace (chop shop)** appears on the map after your first theft. Drive in and press **E**: sell the car (price depends on model and wear, 30% less while hot), strip it for parts (60% of the price plus 2 duct tape), or re-plate and repaint it for $60 to clear the mark and keep it. After a sale you walk back to your own car.
+- [x] Stolen cars drive a little slower than your tuned almendrón (Lada 0.92, Moskvitch 0.9). Chicho's garage refuses them. Arrest or sinking takes the stolen car away and sends you to the garage as before. Saved games remember the stolen car, your parked car and the hot timer.
+- [ ] Not done: adding a stolen car to your fleet, the owner running after you, taxi and cop cars, a daily cap on the chop shop, switching cars with passengers aboard (it is blocked for now), the stolen car's own upgrades.
+
+---
+
 ## 4a. Visuals and layout (P1)
 
 ### Police cars should look like police cars (P1, S–M)

@@ -19,11 +19,11 @@ Open `gta.html` in a modern desktop browser. That is all.
 | `W A S D` / arrows | Drive |
 | `Space` | Handbrake (drift). Mash it when the engine has stalled |
 | `H` | Honk, which also hails passengers |
-| `E` | Garage / gas pump |
+| `E` | Garage / gas pump / chop shop |
 | `T` | Duct-tape the engine |
 | `R` / `Shift+R` | Next / previous radio station |
 | `B` / `F` | Bribe / floor it when pulled over |
-| `G` | Get out of the car / back in |
+| `G` | Get out of the car / back in. On foot next to a parked car: take it |
 | `M` | Map and waypoints |
 | `X` | Mute all sound |
 | `V` | News voice on/off |

@@ -15,6 +15,9 @@
 - **Sardine physics:** more passengers means worse handling, up to 8 seats with the bench upgrade.
 - **Radio Nostalgia:** radio stations you can tune, with a news ticker and voice. The station is saved with your game.
 - **Wanted heat:** 0 to 5 stars. You can lay low, and an arrest sends you to a prison animation, then clears the stars.
+- **Road accidents:** hitting a pedestrian can injure or kill them (mild blood, switchable). An ambulance comes, witnesses raise your heat, and you can stay to help.
+- **Car theft:** steal parked cars on foot with G. A stolen car is hot for a while, and the desguace (chop shop) buys it, strips it or re-plates it.
+- **Police tiers:** minor offences get a warning, then a small fine, then a chase.
 - **Water:** driving off the beach sinks the car ("Sleeping with the fishes…"). You pay a fee and respawn at the garage with a rebuilt engine.
  
 ## World
