@@ -184,6 +184,18 @@ What the code does today, so the work below starts from the right place:
 
 ---
 
+### AI driving (P1) — first pass done
+- [x] AI cars no longer swing wide into the opposing lane in corners. They now pick the next turn early, slow down for it, and steer at a point ahead along the lane (pure pursuit through the junction). In a 60 s headless test of cars near the player, the average distance from the lane line went from about 4–8 px to under 1 px, and time spent in the opposing lane on straight road went from 8–17% to 0%. Traffic speed stayed about the same.
+- [ ] Left turns still cross the centre line at junctions, which is correct, but check that two cars cutting across each other don't deadlock.
+- [ ] Rivals and cops use the same path code. Tune cop cornering at chase speed, and check the fleet cars.
+- [ ] Add a repeatable test that measures lane error and stopped cars (the scripts are in the scratchpad, not in the repo).
+- [ ] Traffic rules: stop signs or traffic lights at busy junctions, and giving way to the player.
+
+### Radio after prison (P1) — done
+- [x] The radio station is saved when you are arrested and put back on release, and the news interruption state is cleared. I could not reproduce a station change in a test (the station value never changed), so if you still hear something different after prison, tell me what you hear.
+
+---
+
 ## 5. Assets, accessibility and platforms (P1/P2)
 
 - [ ] **Fonts offline (P1, S).** Embed a subset of Lobster and Quicksand as base64, or accept the fallback and test how it looks. Confirm the layout still fits with the fallback fonts.

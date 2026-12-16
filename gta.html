@@ -866,22 +866,46 @@ function placeOnRoad(c,minD){
     c.x=x;c.y=y;c.ci=i;c.cj=j;c.cd=d;c.a=Math.atan2(dv[1],dv[0]);const v=c.cruise*.8;c.vx=Math.cos(c.a)*v;c.vy=Math.sin(c.a)*v;c.stuck=0;return true}
   return false;
 }
-function chooseDir(c,goalX,goalY,noise){
-  const [dx,dy]=DIRS[c.cd],ni=c.ci+dx,nj=c.cj+dy;let opts=[];
+/* Lane following. Each car drives on the right-hand lane line of the road between two junction nodes.
+   The next turn is chosen early (peekDir) so the car can slow down for it, and the car steers at a point
+   a short distance ahead along its path (lane line, a short diagonal across the junction, then the next
+   lane line). That rounds the corner instead of aiming at the node and swinging wide into the other lane. */
+function pickDir(c,ni,nj,goalX,goalY,noise){
+  let opts=[];
   for(let d=0;d<4;d++){if(d===(c.cd+2)%4)continue;if(edgeOk(ni,nj,d))opts.push(d)}
   if(!opts.length)opts=[(c.cd+2)%4];
   let best;
   if(goalX!==undefined&&Math.random()>(noise||0)){let bd=1e9;for(const d of opts){const[ax,ay]=DIRS[d];const dd=Math.hypot(NX(ni+ax)-goalX,NY(nj+ay)-goalY);if(dd<bd){bd=dd;best=d}}}
   else{best=opts.includes(c.cd)&&Math.random()<.5?c.cd:pick(opts)}
+  return best}
+function peekDir(c,goalX,goalY,noise){
+  const[dx,dy]=DIRS[c.cd],ni=c.ci+dx,nj=c.cj+dy,key=ni+','+nj+','+c.cd;
+  if(c.pk!==key){c.pk=key;c.pd=pickDir(c,ni,nj,goalX,goalY,noise)}
+  return c.pd}
+function chooseDir(c,goalX,goalY,noise){
+  const[dx,dy]=DIRS[c.cd],ni=c.ci+dx,nj=c.cj+dy;
+  const best=peekDir(c,goalX,goalY,noise);c.pk=null;
   c.ci=ni;c.cj=nj;c.cd=best;
 }
 function navTarget(c,gx,gy,noise){
-  for(let k=0;k<2;k++){
-    const[dx,dy]=DIRS[c.cd],ni=c.ci+dx,nj=c.cj+dy,nx=NX(ni),ny=NY(nj);
-    if((nx-c.x)*dx+(ny-c.y)*dy<8){chooseDir(c,gx,gy,noise);continue}
-    return{x:nx-dy*16,y:ny+dx*16};
-  }
-  const[dx,dy]=DIRS[c.cd];return{x:NX(c.ci+dx)-dy*16,y:NY(c.cj+dy)+dx*16};
+  let dx,dy,nx,ny,rem;
+  for(let k=0;k<3;k++){
+    [dx,dy]=DIRS[c.cd];nx=NX(c.ci+dx);ny=NY(c.cj+dy);rem=(nx-c.x)*dx+(ny-c.y)*dy;
+    if(rem<2&&k<2){chooseDir(c,gx,gy,noise);continue}
+    break}
+  rem=Math.max(0,rem);
+  const nd=peekDir(c,gx,gy,noise),[ex,ey]=DIRS[nd];
+  const x1=nx-dy*16,y1=ny+dx*16,x2=nx-ey*16,y2=ny+ex*16;          /* end of this lane, start of the next lane */
+  const spd=Math.hypot(c.vx,c.vy),Ld=clamp(16+spd*.5,24,56);
+  /* slow down so the turn can be made inside the lane */
+  const turn=nd===c.cd?0:nd===(c.cd+2)%4?3:nd===(c.cd+1)%4?1:2;
+  c.vlim=turn?Math.sqrt([0,60,66,30][turn]**2+2*140*Math.max(0,rem-8)):1e9;
+  /* pure pursuit along: car's spot on the lane line -> (x1,y1) -> (x2,y2) -> straight on along the next lane */
+  const l2=Math.hypot(x2-x1,y2-y1);
+  if(Ld<rem)return{x:x1-dx*(rem-Ld),y:y1-dy*(rem-Ld)};
+  const r=Ld-rem;
+  if(r<l2)return{x:x1+(x2-x1)*r/l2,y:y1+(y2-y1)*r/l2};
+  const q=r-l2;return{x:x2+ex*q,y:y2+ey*q}
 }
 function frontBlock(c){
   let best=1e9;const fx=Math.cos(c.a),fy=Math.sin(c.a);
@@ -889,8 +913,8 @@ function frontBlock(c){
   for(const o of cars)chk(o);for(const a of animals)if(a.state!=='sit'&&a.k!=='cat')chk(a);chk(me);return best;
 }
 function driveTo(c,dt,tx,ty,cruise,noAvoid){
-  const da=wrapA(Math.atan2(ty-c.y,tx-c.x)-c.a);let str=clamp(da*2.2,-1,1),v=cruise;
-  if(Math.abs(da)>.5)v*=.55;if(Math.abs(da)>1.2)v*=.4;
+  const da=wrapA(Math.atan2(ty-c.y,tx-c.x)-c.a);let str=clamp(da*2.2,-1,1),v=Math.min(cruise,c.vlim||1e9);
+  if(Math.abs(da)>.9)v*=.75;if(Math.abs(da)>1.4)v*=.6;   /* corners are already slowed by c.vlim, this only handles big heading errors */
   const spd=Math.hypot(c.vx,c.vy);
   if(c.ghost>0)c.ghost-=dt;
   if(!noAvoid&&!(c.ghost>0)){const b=frontBlock(c);if(b<22)v=0;else if(b<60)v=Math.min(v,cruise*(b-22)/38);
@@ -963,7 +987,7 @@ function copAI(c,dt){
   if(los&&dist<300){tx=me.x+me.vx*.25;ty=me.y+me.vy*.25}
   else{const t=navTarget(c,me.x,me.y,0);tx=t.x;ty=t.y}
   const da=wrapA(Math.atan2(ty-c.y,tx-c.x)-c.a);
-  c.ctrl.str=clamp(da*2.6,-1,1);c.ctrl.thr=Math.abs(da)>1.3?.35:1;if(dist<30&&Math.hypot(me.vx,me.vy)<40)c.ctrl.thr=-.2;c.ctrl.hand=false;
+  c.ctrl.str=clamp(da*2.6,-1,1);c.ctrl.thr=Math.abs(da)>1.3?.35:1;if(!(los&&dist<300)&&c.vlim&&Math.hypot(c.vx,c.vy)>c.vlim*1.7)c.ctrl.thr=-.4;if(dist<30&&Math.hypot(me.vx,me.vy)<40)c.ctrl.thr=-.2;c.ctrl.hand=false;
   const vf=c.vx*Math.cos(c.a)+c.vy*Math.sin(c.a);if(vf<8&&Math.hypot(c.vx,c.vy)<8){c.stuck+=dt;if(c.stuck>1){c.ctrl.thr=-1;c.ctrl.str*=-1;if(c.stuck>2)c.stuck=0}}else c.stuck=0;
   if(dist<40&&S.mode==='play'){c.near+=dt;if(c.near>1.2){c.near=0;openPull(NOPERM()?'No taxi permit':me.pax.length>6?'Overloaded: '+me.pax.length+' passengers':'Wanted vehicle (you were seen with heat on, lay low or repaint)','cop')}}else c.near=Math.max(0,c.near-dt*.5);
 }
@@ -1094,9 +1118,9 @@ function bribe(){if(S.mode!=='pull'||S.money<S.pullCost)return;S.money-=S.pullCo
 function floorIt(){if(S.mode!=='pull')return;if(me.fuel<=0||(me.stall&&Math.random()<.5)){bust(me.fuel<=0?'No fuel: could not flee':'Engine dead: could not flee');return}S.heat=Math.min(5,Math.max(S.heat,1)+1.2);cars.forEach(c=>{if(c.kind==='cop'&&Math.hypot(c.x-me.x,c.y-me.y)<160)c.stun=1.8;});cps.forEach(c=>c.done=true);
   if(me.stall){me.stall=null;me.brk=60;toast('Push-start! Engine limping back.','good')}me.vx+=Math.cos(me.a)*90;me.vy+=Math.sin(me.a)*90;closePull();toast('¡A TODA MÁQUINA! Cops on your tail.','warn')}
 function bust(why){if(S.mode==='jail')return;['pull','talk','jump','dance'].forEach(id=>{const e=$(id);e&&e.classList.add('hidden')});
-  const fine=Math.min(Math.floor(S.money*.3),400);S.money-=fine;S.jails=(S.jails||0)+1;S.jail={t:0,why,fine,days:ri(3,8)};
+  const fine=Math.min(Math.floor(S.money*.3),400);S.money-=fine;S.jails=(S.jails||0)+1;S.jail={t:0,why,fine,days:ri(3,8),station:S.station};
   S.heat=0;S.chasing=0;cars.forEach(c=>{if(c.kind==='cop'){c.state='patrol';c.near=0}});cps.forEach(c=>c.done=true);S.date=null;if(S.mission&&(S.mission.id==='pig'||S.mission.id==='rom'))failMission('You were arrested.');me.pax=[];me.vx=me.vy=0;S.foot=null;S.mode='jail';$('jail').classList.remove('hidden');if(window.__addRep)window.__addRep(-3);sfxCrash(80)}
-function jailEnd(){$('jail').classList.add('hidden');Object.assign(me,{x:GARAGE_Z.x,y:GARAGE_Z.y,a:Math.PI/2,vx:0,vy:0,stall:null,brk:0,pax:[]});me.fuel=Math.max(me.fuel,40);S.heat=0;S.pullImmune=12;cps.length=0;cars.forEach(c=>{if(c.kind==='cop'){c.state='patrol';c.near=0}});S.clock+=15*8;S.cam.x=me.x;S.cam.y=me.y;S.mode='play';toast('Released after '+S.jail.days+' days. Chicho kept your car safe. (-$'+S.jail.fine+')','warn')}
+function jailEnd(){$('jail').classList.add('hidden');Object.assign(me,{x:GARAGE_Z.x,y:GARAGE_Z.y,a:Math.PI/2,vx:0,vy:0,stall:null,brk:0,pax:[]});me.fuel=Math.max(me.fuel,40);S.heat=0;S.pullImmune=12;cps.length=0;cars.forEach(c=>{if(c.kind==='cop'){c.state='patrol';c.near=0}});S.clock+=15*8;if(S.jail.station>=0&&S.jail.station<STATIONS.length)S.station=S.jail.station;S.intr=0;S.newsTimer=Math.max(S.newsTimer,25);S.cam.x=me.x;S.cam.y=me.y;S.mode='play';toast('Released after '+S.jail.days+' days. Chicho kept your car safe. (-$'+S.jail.fine+')','warn')}
 function drawJail(){const c=$('jcv').getContext('2d'),J=S.jail,t=J.t;c.imageSmoothingEnabled=false;
  const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h)};c.textAlign='center';
  if(t<1.8){R(0,0,320,180,'#0b0d1a');R(0,120,320,60,'#2a2a33');for(let i=0;i<8;i++)R(i*44+10,148,24,3,'#777');
