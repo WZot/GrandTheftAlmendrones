@@ -136,6 +136,7 @@ What the code does today, so the work below starts from the right place:
 - [ ] **Audio and text.** New sound effects (thud, siren, shout) and strings in the new i18n table.
 
 ### Fewer harsh police reactions (P1, S–M)
+**Status:** first version done (commit message: police tiers). Minor offences (no permit with passengers, more than 6 passengers) need 3 s in a cop's view (within 170 px). Then: warning, then a small fine ($12 plus $3 per passenger), then a chase. Strikes fade by 1 per 100 s, and there is a 25 s cooldown between notices. Light cop bumps (impact 25–40) no longer add heat. The HUD shows `👮 watching: <reason>`. Already-wanted players are still chased at once. Not done: the tiered heat for serious offences (waits for the pedestrian and theft features), a difficulty option, and a warning sound.
 - [ ] **Separate minor and serious offences.** Today any violation (no permit with passengers, overloaded, existing heat) gives instant heat 1. Define tiers:
   - *Minor:* missing permit, 7 passengers, light bumps, a red light. Result: a **warning first**, then a small fine. Heat stays at 0.
   - *Moderate:* repeated minor offences, fleeing a stop, hitting a cop car. Heat 1 to 2.
