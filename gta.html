@@ -754,7 +754,14 @@ function carSprite(o){
     if(o.door)R(cabX+1,W-4,cabW-2,3,o.door);
     if(o.tape)for(let k=0;k<W-3;k++){R(cabX+cabW+6+k,1+k,2,1,'#bdbdb4')}
     if(o.stack){R(L-7,Math.floor(W/2)-1,2,2,'#1e1e1e');R(L-7,Math.floor(W/2)-1,1,1,'#555')}
-    if(o.cop)R(cabX+2,Math.floor(W/2),1,1,'#fff');
+    if(o.cop){/* police livery: white body and roof, blue hood and trunk, blue side stripes, roof light bar */
+      const BL='#1f4fa8',BD='#16386f',hx=cabX+cabW+2;
+      R(2,1,cabX-3,W-2,BL);R(hx,1,L-2-hx,W-2,BL);                 /* trunk + hood */
+      R(hx+1,Math.floor(W/2)-1,L-4-hx,2,'#f4f4f4');                /* white hood stripe */
+      R(1,0,L-2,1,BD);R(1,W-1,L-2,1,BD);                          /* dark side edge */
+      R(cabX,1,cabW,W-2,'#f4f4f4');R(cabX,Math.floor(W/2),cabW,1,'#dcdcdc');
+      R(cabX+2,1,3,W-2,'#2a2a2e');                                /* light bar base */
+      R(cabX+3,1,1,Math.floor((W-2)/2),'#e8323c');R(cabX+3,1+Math.floor((W-2)/2),1,W-2-Math.floor((W-2)/2),'#2f6bff')}
   }
   const sh=document.createElement('canvas');sh.width=c.width;sh.height=c.height;const sg=sh.getContext('2d');sg.drawImage(c,0,0);sg.globalCompositeOperation='source-in';sg.fillStyle='rgba(20,10,30,.38)';sg.fillRect(0,0,c.width,c.height);
   return sprCache[key]={c,sh,L,W,ox,oy};
@@ -844,7 +851,7 @@ function newCar(kind){
   if(kind==='civ'){c.t=r<.5?'alm':r<.78?'mosk':'lada';c.col=c.t==='lada'?pick(LADAC):pick(ALMC);c.cruise=rand(50,85)}
   else if(kind==='bus'){c.t='bus';c.col=pick(['#d98a3a','#7aa0c0','#b9a35a']);c.mass=2.4;c.cruise=rand(40,55);c.spec=SPEC.bus}
   else if(kind==='rival'){c.t='alm';c.col=pick(ALMC);c.roof='#ffd166';c.cruise=rand(80,98);c.mass=1.1}
-  else if(kind==='cop'){c.t='lada';c.col='#a9adb2';c.cop=1;c.cruise=70;c.mass=1.15}
+  else if(kind==='cop'){c.t='lada';c.col='#f4f4f4';c.roof='#f4f4f4';c.cop=1;c.cruise=70;c.mass=1.15}
   else if(kind==='fleet'){c.t='alm';c.col=pick(['#5ec4b6','#f4a6c0','#f6d365','#9be3c4']);c.roof='#2ec4b6';c.cruise=rand(70,90)}
   c.spr=carSprite({t:c.t,col:c.col,roof:c.roof,seed:c.seed,rust:kind==='cop'?0:ri(0,6),cop:c.cop});c.L=c.spr.L;c.W=c.spr.W;
   return c;
@@ -1735,9 +1742,66 @@ function drawMamas(){ctx.font='bold 7px monospace';ctx.textAlign='center';MAMAS.
 
 /* ==================== save / load (localStorage) ==================== */
 const SAVEK='gta_almendrones_save_v1',AUTOK='gta_almendrones_auto_v1';
+/* ---- save validation and migration ----
+   Every save (browser storage or imported file) goes through prepareSave() before the game touches it:
+   migrateSave() upgrades old versions, sanitizeSave() whitelists keys and clamps every value. */
+const SAVE_VER=1;
+const SAVE_MIGRATIONS={};  /* SAVE_MIGRATIONS[n]=d=>d upgrades a version n save to version n+1 */
+function migrateSave(d){
+  if(!d||typeof d!=='object'||Array.isArray(d))return null;
+  let v=d.v|0;if(v<1||v>SAVE_VER)return null;            /* unknown or newer version: refuse, do not guess */
+  while(v<SAVE_VER){const f=SAVE_MIGRATIONS[v];if(!f)return null;d=f(d)||d;v++;d.v=v}
+  return d}
+const sNum=(v,lo,hi,def)=>{v=Number(v);return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):def};
+const sInt=(v,lo,hi,def)=>Math.round(sNum(v,lo,hi,def));
+const sObj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:null;
+const sKey=k=>/^[A-Za-z0-9_-]{1,32}$/.test(k);
+const sText=(v,n)=>String(v==null?'':v).replace(/[<>&"'`\u0000-\u001f]/g,'').slice(0,n);
+function sMap(o,lo,hi,allowed){const r={},src=sObj(o);if(!src)return r;
+  for(const k of Object.keys(src)){if(!sKey(k)||(allowed&&!allowed.includes(k)))continue;const n=Number(src[k]);if(Number.isFinite(n))r[k]=Math.min(hi,Math.max(lo,n))}return r}
+function sanitizeSave(d){
+  const iS=sObj(d&&d.S),iM=sObj(d&&d.me);if(!iS||!iM)return null;
+  const o={v:SAVE_VER,t:sNum(d.t,0,8.64e15,Date.now()),S:{},me:{},mamas:{},fleet:[],wps:[]};
+  const ic=sObj(d.ch);if(ic)o.ch={name:sText(ic.name,14),g:ic.g==='f'?'f':'m',sk:sInt(ic.sk,0,5,2),hc:sInt(ic.hc,0,5,0)};
+  /* game state: only keys present in the file are kept, the rest come from setup() */
+  const big=1e9,nums={money:[0,big],permit:[0,1e5],clock:[0,big],delivered:[0,big],earned:[0,big],lost:[0,big],fleetEarn:[0,big],shortage:[0,1e6],
+    rep:[0,130],cleanDates:[0,1e6],dates:[0,1e6],rentAcc:[0,1e6],jails:[0,1e6]};
+  for(const k in nums)if(k in iS)o.S[k]=sNum(iS[k],nums[k][0],nums[k][1],0);
+  if('startHour'in iS)o.S.startHour=sInt(iS.startHour,0,23,9);
+  if('station'in iS)o.S.station=sInt(iS.station,0,99,1);
+  if('miniMode'in iS)o.S.miniMode=sInt(iS.miniMode,0,2,0);
+  if('won'in iS)o.S.won=!!iS.won;if('voice'in iS)o.S.voice=!!iS.voice;
+  if('done'in iS)o.S.done=sMap(iS.done,0,1);
+  if('aff'in iS)o.S.aff=sMap(iS.aff,0,100);
+  if('inv'in iS)o.S.inv=sMap(iS.inv,0,99);
+  if('sown'in iS)o.S.sown=sMap(iS.sown,0,1);
+  if('props'in iS)o.S.props=sMap(iS.props,0,1);
+  if('achv'in iS)o.S.achv=sMap(iS.achv,0,1);
+  if('style'in iS){const st=sObj(iS.style)||{};o.S.style={};for(const k in STYLE)o.S.style[k]=sInt(st[k],0,STYLE[k][1].length-1,0)}
+  /* player car */
+  const m=o.me,gx=WPX-1,gy=HPX-1;
+  if('x'in iM)m.x=sNum(iM.x,0,gx,GARAGE_Z.x);if('y'in iM)m.y=sNum(iM.y,0,gy,GARAGE_Z.y);
+  if('a'in iM)m.a=sNum(iM.a,-1e3,1e3,0);
+  if('brk'in iM)m.brk=sNum(iM.brk,0,100,0);if('fuel'in iM)m.fuel=sNum(iM.fuel,0,100,100);
+  m.engine=ENG[iM.engine]?iM.engine:'v8';
+  m.own=sMap(iM.own,0,1,Object.keys(ENG));m.own[m.engine]=1;
+  const iu=sObj(iM.up)||{};m.up={wheel:iu.wheel?1:0,shocks:iu.shocks?1:0,bench:iu.bench?1:0};
+  if(typeof iM.color==='string'&&/^#[0-9a-fA-F]{6}$/.test(iM.color))m.color=iM.color;
+  if('tape'in iM)m.tape=sInt(iM.tape,0,99,1);
+  /* love interests */
+  const im=sObj(d.mamas);if(im)for(const id of Object.keys(im)){if(!sKey(id))continue;const q=sObj(im[id]);if(!q)continue;
+    const r={};if(q.fl!=null)r.fl=sInt(q.fl,0,9999,0);if(q.dcd!=null)r.dcd=sNum(q.dcd,0,1e4,0);if(q.story!=null)r.story=sInt(q.story,0,20,0);if(q.qdone!=null)r.qdone=q.qdone?1:0;o.mamas[id]=r}
+  /* fleet */
+  if(Array.isArray(d.fleet))for(const f of d.fleet.slice(0,8)){const q=sObj(f);if(!q)continue;
+    o.fleet.push({name:sText(q.name,24)||'Chofer',trips:sInt(q.trips,0,big,0),earn:sNum(q.earn,0,big,0),top:sNum(q.top,0,big,0),t:sNum(q.t,0,big,0),cost:sNum(q.cost,0,big,0)})}
+  const ft=sObj(d.foot);if(ft)o.foot={x:sNum(ft.x,0,gx,GARAGE_Z.x),y:sNum(ft.y,0,gy,GARAGE_Z.y)};
+  if(d.zoom!=null)o.zoom=sNum(d.zoom,.8,2.2,1.3);
+  if(Array.isArray(d.wps))for(const w of d.wps.slice(0,20)){const q=sObj(w);if(q)o.wps.push({x:sNum(q.x,0,gx,0),y:sNum(q.y,0,gy,0),label:sText(q.label,40)})}
+  return o}
+const prepareSave=d=>{try{return sanitizeSave(migrateSave(d))}catch(e){return null}};
 function snapshot(){
   const S_KEYS=['money','permit','clock','delivered','earned','lost','fleetEarn','won','shortage','startHour','station','voice','done','rep','aff','inv','style','sown','cleanDates','dates','props','rentAcc','jails','achv','miniMode'];
-  const o={v:1,t:Date.now(),ch:{name:CH.name,g:CH.g,sk:CH.sk,hc:CH.hc},S:{},me:{},mamas:{},fleet:[],zoom:Z,wps:(S.wps||[]).map(w=>({x:w.x,y:w.y,label:w.label}))};
+  const o={v:SAVE_VER,t:Date.now(),ch:{name:CH.name,g:CH.g,sk:CH.sk,hc:CH.hc},S:{},me:{},mamas:{},fleet:[],zoom:Z,wps:(S.wps||[]).map(w=>({x:w.x,y:w.y,label:w.label}))};
   S_KEYS.forEach(k=>{if(S[k]!==undefined)o.S[k]=S[k]});
   ['x','y','a','brk','fuel','engine','own','up','color','tape'].forEach(k=>o.me[k]=me[k]);
   if(S.foot){o.foot={x:S.foot.x,y:S.foot.y}}
@@ -1745,7 +1809,7 @@ function snapshot(){
   cars.forEach(c=>{if(c.kind==='fleet'&&c.fs)o.fleet.push(Object.assign({},c.fs))});
   return JSON.parse(JSON.stringify(o));
 }
-function readSave(k){try{const r=localStorage.getItem(k);if(!r)return null;const d=JSON.parse(r);return d&&d.v===1?d:null}catch(e){return null}}
+function readSave(k){try{const r=localStorage.getItem(k);if(!r)return null;return prepareSave(JSON.parse(r))}catch(e){return null}}
 function writeSave(k){try{localStorage.setItem(k,JSON.stringify(snapshot()));return true}catch(e){return false}}
 function newestSave(){const a=readSave(SAVEK),b=readSave(AUTOK);return a&&b?(a.t>=b.t?a:b):(a||b)}
 function saveGame(){if(S.mode!=='play'&&S.mode!=='paused')return;const ok=writeSave(SAVEK);toast(ok?'Game saved.':'Could not save (browser storage blocked or full).',ok?'good':'warn');refreshSaveUI()}
@@ -1901,15 +1965,51 @@ function drawCar0(c){
   ctx.save();ctx.translate(sx+2,sy+3);ctx.rotate(c.a);ctx.drawImage(s.sh,-s.L/2-s.ox,-s.W/2-s.oy);ctx.restore();
   ctx.save();ctx.translate(sx,sy);ctx.rotate(c.a);ctx.drawImage(s.c,-s.L/2-s.ox,-s.W/2-s.oy);
   if(c===me&&me.pax.length){const n=me.pax.length;for(let i=0;i<n;i++){const side=i%2?1:-1,row=Math.floor(i/2);const px=-2+row*4.2-(row>=3?3:0);ctx.fillStyle=me.pax[i].col;ctx.fillRect(Math.round(px),side*(s.W/2-0)+(side>0?0:-2),3,2);ctx.fillStyle='#e9b98f';ctx.fillRect(Math.round(px)+1,side*(s.W/2+1)+(side>0?0:-1),1,1)}}
+  if(c.cop&&c.kind==='cop'){/* flashing light bar: red and blue halves alternate while chasing */
+    const on=c.state==='chase',f=Math.floor(S.anim*6)%2,bx=Math.round(Math.round(s.L*.3)+3-s.L/2),h=Math.floor((s.W-2)/2),by=Math.round(1-s.W/2);
+    ctx.fillStyle=on&&f?'#ff7078':'#a82430';ctx.fillRect(bx,by,1,h);
+    ctx.fillStyle=on&&!f?'#7fa6ff':'#1f48b8';ctx.fillRect(bx,by+h,1,s.W-2-h)}
   ctx.restore();
   if(c.static&&c.cat)drawCatOnWreck(c,sx,sy);
 }
 function ped(p){const sx=Math.round(p.x-CX),sy=Math.round(p.y-CY);ctx.fillStyle='rgba(20,10,30,.3)';ctx.fillRect(sx-1,sy+1,4,2);ctx.fillStyle=p.col;ctx.fillRect(sx-1,sy-3,3,4);ctx.fillStyle='#e0b48c';ctx.fillRect(sx-1,sy-5,3,2);ctx.fillStyle='#2a1b2d';ctx.fillRect(sx-1,sy-5,3,1)}
+/* Camera margins: the camera may scroll past the world edge by as much as the HUD panels take up,
+   so the car is never hidden behind a panel when driving along the top, bottom or right edge. */
+const MG={l:0,r:0,t:0,b:0},MGT={l:0,r:0,t:0,b:0};let mgTick=0;
+function hudMargins(){
+  const o={l:0,r:0,t:0,b:0};if(S.mode==='title'||$('hud').classList.contains('hidden'))return o;
+  const st=$('stage'),sr=st.getBoundingClientRect(),k=sr.width/960;if(!k)return o;
+  const box=id=>{const e=$(id);if(!e||e.classList.contains('hidden'))return null;const r=e.getBoundingClientRect();if(!r.width||!r.height)return null;return{l:(r.left-sr.left)/k,r:(r.right-sr.left)/k,t:(r.top-sr.top)/k,b:(r.bottom-sr.top)/k}};
+  const PAD=18,tl=box('tl'),mi=box('mini'),bl=box('bl'),br=box('br'),mp=box('mpanel'),zc=box('zoomctl');
+  let t=0,b=0,r=PAD;
+  [tl,mi,zc].forEach(x=>{if(x)t=Math.max(t,x.b+PAD)});
+  [bl,br].forEach(x=>{if(x)b=Math.max(b,600-x.t+PAD)});
+  if(mp)r=Math.max(r,960-mp.l+PAD);
+  const fx=VW/960,fy=VH/600;
+  o.l=Math.round(PAD*fx);o.r=Math.round(r*fx);o.t=Math.round(t*fy);o.b=Math.round(b*fy);return o}
+function updateMargins(){
+  if(mgTick--<=0){mgTick=12;Object.assign(MGT,hudMargins())}
+  for(const k in MG){const d=MGT[k]-MG[k];MG[k]=Math.abs(d)<.5?MGT[k]:MG[k]+d*.18}}
+const lmc=document.createElement('canvas'),lmg=lmc.getContext('2d');let coneImg=null;
+function headCone(){
+  if(coneImg)return coneImg;
+  const c=document.createElement('canvas');c.width=124;c.height=70;const g=c.getContext('2d');
+  const gr=g.createRadialGradient(6,35,2,6,35,112);gr.addColorStop(0,'rgba(255,244,205,.95)');gr.addColorStop(.3,'rgba(255,236,180,.55)');gr.addColorStop(1,'rgba(255,230,170,0)');
+  try{g.filter='blur(4px)'}catch(e){}
+  g.fillStyle=gr;g.beginPath();g.moveTo(6,31);g.lineTo(112,6);g.lineTo(112,64);g.lineTo(6,39);g.closePath();g.fill();
+  return coneImg=c}
 function render(){
-  const sh=S.shake;CX=clamp(Math.round(S.cam.x-VW/2+(Math.random()-.5)*sh*1.2),0,WPX-VW);CY=clamp(Math.round(S.cam.y-VH/2+(Math.random()-.5)*sh*1.2),0,HPX-VH);
+  updateMargins();
+  const sh=S.shake,ml=Math.round(MG.l),mr=Math.round(MG.r),mt=Math.round(MG.t),mb=Math.round(MG.b);
+  CX=clamp(Math.round(S.cam.x-VW/2+(Math.random()-.5)*sh*1.2),-ml,WPX-VW+mr);CY=clamp(Math.round(S.cam.y-VH/2+(Math.random()-.5)*sh*1.2),-mt,HPX-VH+mb);
   const T0=S.anim;
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
-  ctx.drawImage(world,CX,CY,VW,VH,0,0,VW,VH);
+  if(CX<0||CY<0||CX+VW>WPX||CY+VH>HPX){
+    ctx.fillStyle='#1a0f1c';ctx.fillRect(0,0,VW,VH);
+    const x0=Math.max(CX,0),x1=Math.min(CX+VW,WPX),y0=Math.max(CY,0),y1=Math.min(CY+VH,HPX);
+    if(x1>x0&&y1>y0){ctx.drawImage(world,x0,y0,x1-x0,y1-y0,x0-CX,y0-CY,x1-x0,y1-y0);
+      if(CY+VH>HPX)ctx.drawImage(world,x0,HPX-1,x1-x0,1,x0-CX,HPX-CY,x1-x0,CY+VH-HPX)}   /* open sea continues south */
+  }else ctx.drawImage(world,CX,CY,VW,VH,0,0,VW,VH);
   // sea shimmer
   const seaY=(MCH+1)*TS-CY;if(seaY<VH){for(let y=Math.max(0,seaY+3);y<VH;y+=7)for(let x=-((y*3)%17);x<VW;x+=17){const o=Math.sin(T0*1.4+(x+CX)*.05+y*.4);ctx.fillStyle='rgba(255,255,255,'+(.12+.1*o)+')';ctx.fillRect(x+Math.round(o*3),y,5,1)}
     for(let x=0;x<VW;x+=9){const o=Math.sin(T0*2+(x+CX)*.31);if(o>.7){ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(x,seaY-2-Math.round((o-.7)*8),2,2)}}}
@@ -1952,12 +2052,25 @@ function render(){
   // day/night
   const h=hourNow();let L=lightAt(h);if(S.blackout)L={c:[34,40,84],n:1};
   if(h>10&&h<15){ctx.fillStyle='rgba(255,244,214,.10)';ctx.fillRect(0,0,VW,VH)}
-  ctx.globalCompositeOperation='multiply';ctx.fillStyle='rgb('+L.c.map(Math.round)+')';ctx.fillRect(0,0,VW,VH);ctx.globalCompositeOperation='source-over';
+  const dark='rgb('+L.c.map(Math.round)+')';
+  if(L.n>.15){
+    /* light map: the darkness colour with soft headlight cones added on top, multiplied over the scene,
+       so headlights really reveal the road and buildings instead of only tinting them */
+    if(lmc.width!==VW||lmc.height!==VH){lmc.width=VW;lmc.height=VH}
+    lmg.globalCompositeOperation='source-over';lmg.globalAlpha=1;lmg.fillStyle=dark;lmg.fillRect(0,0,VW,VH);
+    lmg.globalCompositeOperation='lighter';lmg.globalAlpha=clamp(L.n,0,1)*.9;
+    const cone=headCone(),cut=c=>{const sx=c.x-CX,sy=c.y-CY;if(sx<-130||sx>VW+130||sy<-130||sy>VH+130)return;lmg.save();lmg.translate(Math.round(sx),Math.round(sy));lmg.rotate(c.a);lmg.drawImage(cone,c.L/2-6,-35);lmg.restore()};
+    cars.forEach(c=>{if(!c.static)cut(c)});if(!me.stall)cut(me);
+    lmg.globalAlpha=1;lmg.globalCompositeOperation='source-over';
+    ctx.globalCompositeOperation='multiply';ctx.drawImage(lmc,0,0);ctx.globalCompositeOperation='source-over'}
+  else{ctx.globalCompositeOperation='multiply';ctx.fillStyle=dark;ctx.fillRect(0,0,VW,VH);ctx.globalCompositeOperation='source-over'}
   if(L.n>.15){ctx.globalCompositeOperation='lighter';const a=clamp(L.n,0,1);
     for(const s of signs){if(S.blackout)break;const sx=s.x-CX,sy=s.y-CY;if(sx<-40||sx>VW+20||sy<-20||sy>VH+20)continue;const fl=s.big?1:(.8+.2*Math.sin(T0*9+s.x));
       ctx.fillStyle=s.c;ctx.globalAlpha=a*.28*fl;ctx.fillRect(Math.round(sx)-4,Math.round(sy)-4,s.w+8,s.h+10);ctx.globalAlpha=a*(s.big?.35:.95)*fl;ctx.fillRect(Math.round(sx)+1,Math.round(sy)+1,s.w-2,s.h-2)}
-    ctx.globalAlpha=a*.2;ctx.fillStyle='#fff0a8';
-    const hl=c=>{const sx=c.x-CX,sy=c.y-CY;if(sx<-60||sx>VW+60||sy<-60||sy>VH+60)return;ctx.save();ctx.translate(Math.round(sx),Math.round(sy));ctx.rotate(c.a);ctx.beginPath();ctx.moveTo(c.L/2,-3);ctx.lineTo(c.L/2+52,-16);ctx.lineTo(c.L/2+52,16);ctx.lineTo(c.L/2,3);ctx.fill();ctx.restore()};
+    ctx.fillStyle='#fff0a8';
+    const hl=c=>{const sx=c.x-CX,sy=c.y-CY;if(sx<-60||sx>VW+60||sy<-60||sy>VH+60)return;ctx.save();ctx.translate(Math.round(sx),Math.round(sy));ctx.rotate(c.a);
+      const lx=c.L/2-1,ly=c.W/2-2.5;ctx.globalAlpha=a*.3;ctx.beginPath();ctx.arc(lx+1,-ly,4,0,7);ctx.arc(lx+1,ly,4,0,7);ctx.fill();   /* soft glow round each lamp */
+      ctx.globalAlpha=a*.95;ctx.fillRect(lx,-ly-1,2,2);ctx.fillRect(lx,ly-1,2,2);ctx.restore()};
     cars.forEach(c=>{if(!c.static)hl(c)});if(!me.stall)hl(me);
     ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
   // siren glow
@@ -2086,8 +2199,8 @@ $('chName').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter
 function exportFile(){if(S.mode!=='play'&&S.mode!=='paused')return;try{const d=snapshot();d.game='almendrones';const blob=new Blob([JSON.stringify(d)],{type:'application/json'}),a=document.createElement('a'),n=(CH.name||'almendron').replace(/[^A-Za-z0-9_-]+/g,'_');
   a.href=URL.createObjectURL(blob);a.download='almendrones-'+n+'-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('Save exported to a file.','good')}catch(e){toast('Could not export the save.','warn')}}
 function importFile(f){if(!f)return;const r=new FileReader();r.onerror=()=>toast('Could not read that file.','warn');
-  r.onload=()=>{let d=null;try{d=JSON.parse(r.result)}catch(e){}
-    if(!d||d.v!==1||!d.S||!d.me||typeof d.S.money!=='number'){toast('That file is not a valid Almendrones save.','warn');return}
+  r.onload=()=>{let d=null;if(r.result.length>2e6){toast('That file is too large to be a save.','warn');return}try{d=JSON.parse(r.result)}catch(e){}
+    d=prepareSave(d);if(!d||typeof d.S.money!=='number'){toast('That file is not a valid Almendrones save (or it is from a newer version).','warn');return}
     auInit();loadGame(d);writeSave(SAVEK);refreshSaveUI();window.focus();toast('Save loaded from file.','good')};r.readAsText(f)}
 $('expBtn').onclick=exportFile;$('impBtn').onclick=()=>{$('fileIn').value='';$('fileIn').click()};$('impTitle').onclick=()=>{$('fileIn').value='';$('fileIn').click()};
 $('fileIn').onchange=e=>importFile(e.target.files&&e.target.files[0]);
@@ -2121,7 +2234,7 @@ function frame(now){
 }
 i18nInit();
 requestAnimationFrame(frame);
-window.__G={snapshot,STATIONS,BEACHES,MCH,tileAt,T,checkSink,openGarage,openPull,PARKS,loadGame,newestSave,readSave,MAMAS,PROPS,VEN,mamaMenu,mamaPos,startDance,danceKey,runDate,startRide,buyProp,propMenu,boutique,charisma,addRep,startRomMission,drama,heckle,bust,openRivals,setZoom,setMini,renderRivals,startMission,MD,NPCS,animals,gatherInteractables,completeMission,showTalk,megas,world,tiles,S,me,cars,peds,paradas,cps,update,startGame,K,openGarage,buy,render,TS,hud};
+window.__G={prepareSave,sanitizeSave,migrateSave,snapshot,STATIONS,BEACHES,MCH,tileAt,T,checkSink,openGarage,openPull,PARKS,loadGame,newestSave,readSave,MAMAS,PROPS,VEN,mamaMenu,mamaPos,startDance,danceKey,runDate,startRide,buyProp,propMenu,boutique,charisma,addRep,startRomMission,drama,heckle,bust,openRivals,setZoom,setMini,renderRivals,startMission,MD,NPCS,animals,gatherInteractables,completeMission,showTalk,megas,world,tiles,S,me,cars,peds,paradas,cps,update,startGame,K,openGarage,buy,render,TS,hud};
 })();
 </script>
 </body>

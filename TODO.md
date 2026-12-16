@@ -58,8 +58,8 @@ The result is slow (every DOM change runs a big alternation regex), fragile (a c
 
 ## 2. Save system (P0/P1)
 
-- [ ] **Validate loaded data (P0, S).** `applySave` does `Object.assign(S, d.S)` and `Object.assign(me, d.me)` with no checks. Whitelist keys and check types and ranges (money is a finite number, `fuel` and `brk` within 0–100, `own` is an array of known cars, etc.). This matters most for imported `.json` files.
-- [ ] **Migrations (P0, S).** Only `v:1` is accepted. Add a `migrate(d)` step that upgrades older versions, so a later schema change doesn't strand players.
+- [x] **Validate loaded data (P0, S).** Done: `sanitizeSave()` whitelists keys and clamps values; applies to browser saves and imported files. Still to do: a larger fuzz test. `applySave` does `Object.assign(S, d.S)` and `Object.assign(me, d.me)` with no checks. Whitelist keys and check types and ranges (money is a finite number, `fuel` and `brk` within 0–100, `own` is an array of known cars, etc.). This matters most for imported `.json` files.
+- [x] **Migrations (P0, S).** Done: `SAVE_VER`, `SAVE_MIGRATIONS` and `migrateSave()`; newer or unknown versions are refused. Only `v:1` is accepted. Add a `migrate(d)` step that upgrades older versions, so a later schema change doesn't strand players.
 - [ ] **Save passengers and active missions (P1, M).** Currently dropped. Either save them, or tell the player clearly that a save during a mission restarts it.
 - [ ] **Autosave conditions (P1, S).** It skips saving during missions, dates and pull-overs, which can leave long gaps. Show a small "saved" indicator.
 - [ ] **Save slots (P2, M).** One manual slot and one autosave today.
@@ -95,18 +95,18 @@ The result is slow (every DOM change runs a big alternation regex), fragile (a c
 
 ### Police cars should look like police cars (P1, S–M)
 Cops use the same `carSprite()` generator as civilians, with a `cop` option (around lines 739 and 849). The chase effect adds a flashing glow (around line 1964), but the body still reads as an ordinary car.
-- [ ] **Livery.** Make the sprite clearly a police car at 16×~8 px scale: two-tone body (blue and white, or the period-correct Cuban Policía Nacional Revolucionaria blue and white), a door stripe, a roof light bar with red and blue halves, and "POLICÍA" or "PNR" on the side or hood if it is legible. Check how it reads against the road at the default zoom and the zoomed-out setting.
+- [x] **Livery.** Done: white and blue Lada with a red and blue roof light bar. Still check it at the lowest zoom.
 - [ ] **Unmarked Ladas.** The game also has unmarked Ladas (the "un Lada sin marcas" inspectors). They should look plain from far away and show a small clue up close (a small antenna, a dash light), so players can learn to spot them.
 - [ ] **Inspectors vs. cops.** Give corrupt inspectors a different look from the police, for instance an olive or grey car with a light on the roof, so the two threats are easy to tell apart.
-- [ ] **Lights and siren.** Flash the light bar red and blue even when not chasing (off when parked or idle, on when chasing). Make sure the effect isn't too fast (see the reduced-flash option in section 5).
+- [x] **Lights and siren (partly).** Done: the light bar alternates red and blue only while chasing. Still to do: reduced-flash option.
 - [ ] **Ambulance and tow truck** (section 4b) get their own liveries in the same style, so emergency vehicles are easy to read.
 - [ ] **Other vehicles.** Check that taxis, rivals and fleet cars are also easy to tell apart at a glance.
 
 ### Margins so the HUD doesn't cover the car (P1, S–M)
 The camera is clamped to the world (`CX=clamp(…,0,WPX-VW)` and the same for `CY`, around line 1909). So near the edges of the map the car moves toward the screen corners, where the HUD panels sit: top left (money and heat), top right (minimap), bottom left (engine, fuel, seats, radio) and bottom right (speed). The car can end up hidden under them.
-- [ ] **Allow the camera to scroll past the world edge** by a margin that matches the HUD size, and draw something sensible in the margin (open sea on the north, a dark or brick border elsewhere, not a hard black edge). Keep the pre-rendered world unchanged and only fill the extra area.
+- [x] **Allow the camera to scroll past the world edge** by a margin that matches the HUD size, and draw something sensible in the margin (open sea on the north, a dark or brick border elsewhere, not a hard black edge). Keep the pre-rendered world unchanged and only fill the extra area.
 - [ ] **Or keep the car out of the HUD zones**: compute a "safe rectangle" on screen that excludes the HUD panels, and shift the camera so the car stays inside it. The `--ui` scale and the minimap size toggle change the panel sizes, so measure them (for example with `getBoundingClientRect`) instead of using fixed numbers.
-- [ ] **Match the zoom.** The margin must scale with the zoom setting and with the `--ui` scale.
+- [x] **Match the zoom.** Done: margins are measured from the real panel rectangles and scale with zoom and UI scale.
 - [ ] **Check the corners**: Malecón at the north edge (car at the top, under the top-left and minimap panels), the south edge (bottom panels), and both sides. Test with the minimap small and large and the on-foot mode.
 - [ ] **Related:** the map modal, pause menu and talk dialogue should also stay clear of the HUD. Test at a small window size and at the lowest zoom.
 
@@ -174,6 +174,13 @@ What the code does today, so the work below starts from the right place:
 - [ ] **Daily and weekly goals** and a stats screen, so there is a reason to return.
 - [ ] **Photo mode or a replay of the last chase.**
 - [ ] **A proper title music and sound pass.**
+
+---
+
+### Night driving: headlights (P1, S) — done
+- [x] Headlights now use a soft, blurred cone drawn into a light map that is multiplied over the scene, so they reveal the road and buildings at night. Small glows mark each lamp.
+- [ ] Follow-up: test the cost on a slow machine with many cars on screen, and add a short beam flicker or brightening for the main beam if wanted.
+- [ ] Follow-up: street lamps and lit windows could use the same light map.
 
 ---
 
