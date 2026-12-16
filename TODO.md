@@ -91,6 +91,27 @@ The result is slow (every DOM change runs a big alternation regex), fragile (a c
 
 ---
 
+## 4a. Visuals and layout (P1)
+
+### Police cars should look like police cars (P1, S–M)
+Cops use the same `carSprite()` generator as civilians, with a `cop` option (around lines 739 and 849). The chase effect adds a flashing glow (around line 1964), but the body still reads as an ordinary car.
+- [ ] **Livery.** Make the sprite clearly a police car at 16×~8 px scale: two-tone body (blue and white, or the period-correct Cuban Policía Nacional Revolucionaria blue and white), a door stripe, a roof light bar with red and blue halves, and "POLICÍA" or "PNR" on the side or hood if it is legible. Check how it reads against the road at the default zoom and the zoomed-out setting.
+- [ ] **Unmarked Ladas.** The game also has unmarked Ladas (the "un Lada sin marcas" inspectors). They should look plain from far away and show a small clue up close (a small antenna, a dash light), so players can learn to spot them.
+- [ ] **Inspectors vs. cops.** Give corrupt inspectors a different look from the police, for instance an olive or grey car with a light on the roof, so the two threats are easy to tell apart.
+- [ ] **Lights and siren.** Flash the light bar red and blue even when not chasing (off when parked or idle, on when chasing). Make sure the effect isn't too fast (see the reduced-flash option in section 5).
+- [ ] **Ambulance and tow truck** (section 4b) get their own liveries in the same style, so emergency vehicles are easy to read.
+- [ ] **Other vehicles.** Check that taxis, rivals and fleet cars are also easy to tell apart at a glance.
+
+### Margins so the HUD doesn't cover the car (P1, S–M)
+The camera is clamped to the world (`CX=clamp(…,0,WPX-VW)` and the same for `CY`, around line 1909). So near the edges of the map the car moves toward the screen corners, where the HUD panels sit: top left (money and heat), top right (minimap), bottom left (engine, fuel, seats, radio) and bottom right (speed). The car can end up hidden under them.
+- [ ] **Allow the camera to scroll past the world edge** by a margin that matches the HUD size, and draw something sensible in the margin (open sea on the north, a dark or brick border elsewhere, not a hard black edge). Keep the pre-rendered world unchanged and only fill the extra area.
+- [ ] **Or keep the car out of the HUD zones**: compute a "safe rectangle" on screen that excludes the HUD panels, and shift the camera so the car stays inside it. The `--ui` scale and the minimap size toggle change the panel sizes, so measure them (for example with `getBoundingClientRect`) instead of using fixed numbers.
+- [ ] **Match the zoom.** The margin must scale with the zoom setting and with the `--ui` scale.
+- [ ] **Check the corners**: Malecón at the north edge (car at the top, under the top-left and minimap panels), the south edge (bottom panels), and both sides. Test with the minimap small and large and the on-foot mode.
+- [ ] **Related:** the map modal, pause menu and talk dialogue should also stay clear of the HUD. Test at a small window size and at the lowest zoom.
+
+---
+
 ## 4b. New game features (P1, design first)
 
 What the code does today, so the work below starts from the right place:
@@ -130,9 +151,14 @@ What the code does today, so the work below starts from the right place:
 - [ ] **Enter a car.** Walk up and press `G` (as for your own car). Short animation. A locked or alarmed car sometimes.
 - [ ] **Consequences:**
   - A witness (pedestrian, cop, the owner) can raise heat or shout. The owner may come running.
-  - A stolen car is marked. Cops chase it on sight. Repainting at the garage or a chop shop clears the mark.
+  - A stolen car is marked. Cops chase it on sight. The mark **fades over time** if you stay out of sight: it decays while no cop or witness sees the car, and resets when one does. Repainting at the garage or the chop shop clears it at once. Tune the decay time in the balance pass (a few in-game hours, or a few real minutes).
   - Taxi and cop cars can't be stolen the same way.
-- [ ] **Use of stolen cars.** Drive it, sell it to a chop shop for cash, or add it to the fleet after repainting and papers. Needs a rule so this doesn't break the economy of buying fleet cars at Chicho's garage.
+- [ ] **Chop shop.** A new location on the map (hidden, shown only after you hear of it from an NPC or finish a mission). Drive a stolen car in and choose:
+  - *Sell it* for cash. Price depends on model, condition and fuel. Selling a car with a fresh stolen mark pays less, since the shop takes a risk.
+  - *Strip it for parts* (cheaper upgrades, or a free repair).
+  - *Re-plate and repaint it* to clear the mark, so you can keep it or add it to the fleet.
+  - Needs a rule so this doesn't break the economy of buying fleet cars at Chicho's garage. Cap how much it pays per day.
+  - Add it to the map legend, the minimap and the i18n table. Decide its tone and NPC (a mechanic cousin of Chicho?).
 - [ ] **Switching cars.** What happens to your passengers, your own car (stays parked and may get towed), and saved state? `snapshot()` currently stores one `me` car and a fleet array. Both need to learn about "the car I'm driving".
 - [ ] **Save compatibility.** Add the new fields in a migration step (see section 2).
 
@@ -190,5 +216,5 @@ What the code does today, so the work below starts from the right place:
 2. Save validation, migrations and round-trip test (section 2). Small, and it protects players.
 3. i18n string table and extraction script (section 1). Do this before adding more content, because every new string costs more under the current system.
 4. One full playthrough and a balance pass (section 3).
-5. Design gaps and the end goal (section 4), then the new features in 4b: police tiers first (smallest, and changes how everything else feels), then pedestrian collisions and the ambulance, then car theft.
+5. Design gaps and the end goal (section 4), then the new features in 4b: police tiers first (smallest, and changes how everything else feels), then pedestrian collisions and the ambulance, then car theft with the chop shop. The visual items in 4a (police livery and HUD margins) are small and can be done at any point, so do them early for a quick improvement.
 6. Module split (section 6), then touch controls and accessibility (section 5).
