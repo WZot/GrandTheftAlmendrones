@@ -100,6 +100,7 @@ The result is slow (every DOM change runs a big alternation regex), fragile (a c
 - [x] Witnesses (a cop in view, or three or more people nearby) decide the heat: injury 2 stars if seen, +0.5 if not; fatality 3 stars if seen, 1.5 if not. Reputation drops. A fatality makes passengers flee and loses their fares. Staying nearby and stopped for 3 s to help takes away half a star and gives +1 reputation.
 - [x] Mild gore: a small blood stain that fades after about 80 s. The pause menu has a **Blood ON/OFF** switch (saved in the browser).
 - [x] AI cars now brake for people on the road.
+- [x] The ambulance stops at the nearest road point and a two-person crew walks to the patient (also deep inside parks), treats them, walks back and boards before the ambulance leaves. Pedestrians that jump aside now move about 12 px, not 27.
 - [ ] Not done: AI cars hitting people, people crossing at crosswalks (today they stay on pavements, so hits mostly happen when you drive onto them), fines or damages for staying at the scene, tow truck, witnesses remembering you, animals.
 
 **Stealing cars**
