@@ -192,6 +192,9 @@ What the code does today, so the work below starts from the right place:
 - [ ] Add a repeatable test that measures lane error and stopped cars (the scripts are in the scratchpad, not in the repo).
 - [ ] Traffic rules: stop signs or traffic lights at busy junctions, and giving way to the player.
 
+- [x] AI cars now also look in the direction they are turning for other cars (and the player), and take corners a little slower. Debug counters `S.aiHits`, `S.meHits` (contact frames) are available for tests. Headless 80 s test, AI-vs-AI contacts: 611–658 before the AI rewrite, 41–70 after. With the player parked in a busy junction for 90 s: player contacts 1158 before, 483 after.
+- [ ] If crashes still feel too frequent while driving, find out where (junctions, left turns, merging) and tune that case.
+
 ### Radio after prison (P1) — done
 - [x] The radio station is saved when you are arrested and put back on release, and the news interruption state is cleared. I could not reproduce a station change in a test (the station value never changed), so if you still hear something different after prison, tell me what you hear.
 
