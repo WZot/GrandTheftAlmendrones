@@ -91,6 +91,66 @@ The result is slow (every DOM change runs a big alternation regex), fragile (a c
 
 ---
 
+## 4b. New game features (P1, design first)
+
+What the code does today, so the work below starts from the right place:
+- Pedestrians (`peds`, about 30 around the player) walk and have a `flee` field, but I found no car-vs-pedestrian collision. Only the on-foot player gets hit by cars (`stun`, around line 1790).
+- Heat rises when an unmarked Lada sees you with no permit while carrying passengers, or with more than 6 passengers (around line 945), and when you bump a cop (+0.5, around line 1882).
+- Static parked wrecks already exist (`kind:'wreck'`, `static:true`, around line 1502). They are scenery and can't be driven.
+
+### Crashing into people (P1, M)
+- [ ] **Car vs. pedestrian collision.** Check cars (player, AI, fleet) against `peds`. Scale the outcome with speed:
+  - Slow (below about 20 km/h): the pedestrian jumps away or is nudged, shouts, and the player gets a small fine or a heckle. No injury.
+  - Medium: the pedestrian is knocked down and hurt, lies on the ground and calls for help.
+  - Fast: the pedestrian is badly hurt. The crash is a serious offence.
+- [ ] **Dodge animation.** When a car comes fast at a pedestrian within a short distance, they leap aside. This is the "jump away" outcome and should depend on the pedestrian's reaction time, so it is not guaranteed.
+- [ ] **Ambulance.** An injured pedestrian triggers an ambulance that drives to the spot with siren and light, treats them, and leaves. Reuse the AI car code (`updateAI`) and add a new `kind:'ambulance'` with a route to the target.
+- [ ] **Consequences.** Decide the rules and tune them in the balance pass:
+  - Witnesses: an injury that a cop or a crowd sees raises heat. One nobody sees does not.
+  - Passengers react (they bail, or refuse to pay, and the fare may be lost).
+  - Reputation drops, and families or NPCs you know remember it.
+  - A fine or damages fee if you stop and help. Staying at the scene is better than fleeing.
+- [ ] **Keep it tasteful.** No gore. Use a comic fall and a star or bandage icon, in line with the game's tone. Mention the intent in `game_concept.md`.
+- [ ] **Animals.** Decide whether the same rules apply to animals (chickens, pig). They already flee and have a mission.
+- [ ] **Audio and text.** New sound effects (thud, siren, shout) and strings in the new i18n table.
+
+### Fewer harsh police reactions (P1, S–M)
+- [ ] **Separate minor and serious offences.** Today any violation (no permit with passengers, overloaded, existing heat) gives instant heat 1. Define tiers:
+  - *Minor:* missing permit, 7 passengers, light bumps, a red light. Result: a **warning first**, then a small fine. Heat stays at 0.
+  - *Moderate:* repeated minor offences, fleeing a stop, hitting a cop car. Heat 1 to 2.
+  - *Serious:* injuring a pedestrian, stolen cars, repeated flight. Heat 3 and up.
+- [ ] **Grace and patience.** A cop notices a minor offence only after a few seconds in view, so quick passes and corners don't count. Add a cooldown after a warning or a paid fine.
+- [ ] **Smaller penalties for small things.** Lower bribe costs for minor stops. Let the player talk or pay without a chase. Keep the bribe scaling for higher heat.
+- [ ] **Cop bump.** A light touch at low speed should not add heat. Today any impact above 25 adds 0.5.
+- [ ] **Make the rules visible.** Show on the HUD why a cop is interested ("no permit", "overloaded"), so the player can fix it.
+- [ ] **Setting.** Consider a difficulty option, since "forgiving" is a matter of taste.
+
+### Stealing cars (P1, L)
+- [ ] **Parked cars with nobody in them.** Place driveable parked cars along the kerb (extend or reuse the `wreck` mechanism, but with `static:false` when entered). Variety of models, colours and condition (fuel, engine wear).
+- [ ] **Enter a car.** Walk up and press `G` (as for your own car). Short animation. A locked or alarmed car sometimes.
+- [ ] **Consequences:**
+  - A witness (pedestrian, cop, the owner) can raise heat or shout. The owner may come running.
+  - A stolen car is marked. Cops chase it on sight. Repainting at the garage or a chop shop clears the mark.
+  - Taxi and cop cars can't be stolen the same way.
+- [ ] **Use of stolen cars.** Drive it, sell it to a chop shop for cash, or add it to the fleet after repainting and papers. Needs a rule so this doesn't break the economy of buying fleet cars at Chicho's garage.
+- [ ] **Switching cars.** What happens to your passengers, your own car (stays parked and may get towed), and saved state? `snapshot()` currently stores one `me` car and a fleet array. Both need to learn about "the car I'm driving".
+- [ ] **Save compatibility.** Add the new fields in a migration step (see section 2).
+
+### Other ideas worth considering (P2)
+- [ ] **Traffic accidents between AI cars**, with a crowd and a tow truck. Makes the city feel alive, and reuses the ambulance.
+- [ ] **Weather and time of day.** There is a clock already. Rain that lowers grip, and night driving with headlights and fewer fares.
+- [ ] **Fuel black market and rationing.** Fits 1994 Havana (the "Special Period"). Gas stations that run out, and a street seller with expensive fuel.
+- [ ] **Hurricane or blackout event.** A rare city-wide event with new missions and risks.
+- [ ] **Tourist fares.** Passengers who pay more in dollars but want a tour, with stops at landmarks. Gives a use for the landmarks on the map.
+- [ ] **Passenger personalities.** Talkers, chickens or goats as cargo, a drunk who may be sick, an informer who tips off the police.
+- [ ] **Car customisation.** Horns, paint jobs, stickers and a radio upgrade. Some exist already (paint). Extend it.
+- [ ] **Chases and street races** against rivals for pink slips. Works with the rival driver stats.
+- [ ] **Daily and weekly goals** and a stats screen, so there is a reason to return.
+- [ ] **Photo mode or a replay of the last chase.**
+- [ ] **A proper title music and sound pass.**
+
+---
+
 ## 5. Assets, accessibility and platforms (P1/P2)
 
 - [ ] **Fonts offline (P1, S).** Embed a subset of Lobster and Quicksand as base64, or accept the fallback and test how it looks. Confirm the layout still fits with the fallback fonts.
@@ -130,5 +190,5 @@ The result is slow (every DOM change runs a big alternation regex), fragile (a c
 2. Save validation, migrations and round-trip test (section 2). Small, and it protects players.
 3. i18n string table and extraction script (section 1). Do this before adding more content, because every new string costs more under the current system.
 4. One full playthrough and a balance pass (section 3).
-5. Design gaps and the end goal (section 4).
+5. Design gaps and the end goal (section 4), then the new features in 4b: police tiers first (smallest, and changes how everything else feels), then pedestrian collisions and the ambulance, then car theft.
 6. Module split (section 6), then touch controls and accessibility (section 5).
