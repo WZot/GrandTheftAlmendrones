@@ -1,0 +1,60 @@
+# Grand Theft Almendrones
+
+A top-down 2D arcade taxi-hustle game set in Havana, 1994, in the spirit of GTA1 and GTA2. You are a broke mechanic with one rusting 1955 *almendrón*. Honk for passengers, cram them in, dodge the inspectors, keep the engine alive, and build a fleet of five cars.
+
+The whole game is one HTML file with no dependencies and no build step.
+
+## Run it
+
+Open `gta.html` in a modern desktop browser. That is all.
+
+- Headings and text use Lobster and Quicksand from Google Fonts. Offline, the game falls back to system fonts.
+- Sound uses the Web Audio API and the browser's speech synthesis (for the news voice). Browsers only start audio after your first click or key press.
+- Keyboard only. There are no touch controls yet.
+
+## Controls
+
+| Key | Action |
+| --- | --- |
+| `W A S D` / arrows | Drive |
+| `Space` | Handbrake (drift). Mash it when the engine has stalled |
+| `H` | Honk, which also hails passengers |
+| `E` | Garage / gas pump |
+| `T` | Duct-tape the engine |
+| `R` / `Shift+R` | Next / previous radio station |
+| `B` / `F` | Bribe / floor it when pulled over |
+| `G` | Get out of the car / back in |
+| `M` | Map and waypoints |
+| `X` | Mute all sound |
+| `V` | News voice on/off |
+| `Esc` | Pause menu |
+
+## Saving
+
+Use **Save game** in the pause menu. The game also autosaves every 60 seconds, and **Continue** on the title screen loads the newest save. Saves live in your browser's local storage. You can also export a save to a `.json` file and import it again. Passengers and active missions are not saved.
+
+## Languages
+
+English and Spanish, switchable at any time from the title or pause menu.
+
+## Project files
+
+| File | What it is |
+| --- | --- |
+| `gta.html` | The game |
+| `game_concept.md` | Design notes: pitch, mechanics, world, and what is unverified |
+| `TODO.md` | Planned work, with the i18n rewrite as a top priority |
+| `LICENSE` | GPL-3.0 text |
+| `NOTICE` | Copyright notice and attribution term |
+
+## Status
+
+Playable, but not fully playtested. See "Not done or unverified" in `game_concept.md` and the list in `TODO.md`.
+
+## License
+
+Copyright (C) 2026 Espen Sae-Tang Ottersen <espen@ottersen.ws>
+
+Licensed under the **GNU General Public License v3.0 or later**. See `LICENSE` for the full text and `NOTICE` for the copyright notice.
+
+In short: you may play, share and modify the game, but any version you distribute must also be released under the GPL with its source, so no closed versions. You must keep the copyright notice and the credit line "Created by Espen Sae-Tang Ottersen" in the source and on the title screen (an additional attribution term under GPL section 7(b), spelled out in `NOTICE`).

@@ -9,9 +9,9 @@ Line numbers refer to `gta.html` as of 2026-12-16 and will drift.
 
 ## 0. Repo hygiene (P0, S)
 
-- [ ] Make a first commit. `gta.html` and `game_concept.md` are untracked and `main` has no commits.
-- [ ] Add a short `README.md`: what the game is, how to open it (just open `gta.html`), controls, how saves work.
-- [ ] Add a licence, or a note saying none applies.
+- [x] Make a first commit.
+- [x] Add a short `README.md`.
+- [x] Add a licence (GPL-3.0-or-later, with attribution term in NOTICE).
 - [ ] Decide how to split the file (see section 6) before the next big feature. Committing first gives a safe starting point.
 
 ---

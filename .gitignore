@@ -1,0 +1,30 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.idea/
+.vscode/
+*.swp
+
+# Node (for future tests and build tooling)
+node_modules/
+npm-debug.log*
+
+# Test and build output
+dist/
+coverage/
+playwright-report/
+test-results/
+
+# Local files
+.env
+.env.*
+*.local
+*.log
+
+# Exported game saves
+*.save.json
+
+# Claude Code local settings
+.claude/settings.local.json
