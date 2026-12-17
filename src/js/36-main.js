@@ -138,6 +138,9 @@ window.__G = {
     walkOk,
     MAMAS,
     NPCS,
+    get zooAn() {
+      return zooAn;
+    },
     MD,
     PROPS,
     npcTalk,

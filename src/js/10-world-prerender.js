@@ -911,8 +911,8 @@ function decor(g, R) {
             cy = ((pen.y0 + pen.y1 + 1) / 2) * TS;
           label(NAMEB[pen.animal], cx, (pen.y0 - 0.4) * TS, '#2a1b2d');
           // the animals are not painted here: they walk around the pen (see 26a-zoo-animals.js)
-          if (pen.animal === 'flamingo') {
-            // the pond (the flamingos walk about in it)
+          {
+            // a pond in every pen: flamingos wade in it, the elephant drinks and sprays, the giraffe drinks, the monkeys splash
             const pd = zooPond(pen);
             circ(pd.x, pd.y, pd.r, '#5fb3c9');
             circ(pd.x, pd.y, pd.r - 4, '#7cd0e0');
@@ -927,7 +927,8 @@ function decor(g, R) {
                   R(X, Y + 12, 16, 1, '#6b7078');
                   for (let k = 0; k < 4; k++) R(X + 1 + k * 4, Y + 1, 1, 14, '#4a4f55');
                 }
-          } else if (pen.animal === 'monkey') {
+          }
+          if (pen.animal === 'monkey') {
             // climbing frame (the monkeys roam round it)
             R(cx - 18, cy - 12, 3, 24, '#6b4a2a');
             R(cx + 15, cy - 12, 3, 24, '#6b4a2a');

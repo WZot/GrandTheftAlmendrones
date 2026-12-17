@@ -4092,8 +4092,8 @@ function decor(g, R) {
             cy = ((pen.y0 + pen.y1 + 1) / 2) * TS;
           label(NAMEB[pen.animal], cx, (pen.y0 - 0.4) * TS, '#2a1b2d');
           // the animals are not painted here: they walk around the pen (see 26a-zoo-animals.js)
-          if (pen.animal === 'flamingo') {
-            // the pond (the flamingos walk about in it)
+          {
+            // a pond in every pen: flamingos wade in it, the elephant drinks and sprays, the giraffe drinks, the monkeys splash
             const pd = zooPond(pen);
             circ(pd.x, pd.y, pd.r, '#5fb3c9');
             circ(pd.x, pd.y, pd.r - 4, '#7cd0e0');
@@ -4108,7 +4108,8 @@ function decor(g, R) {
                   R(X, Y + 12, 16, 1, '#6b7078');
                   for (let k = 0; k < 4; k++) R(X + 1 + k * 4, Y + 1, 1, 14, '#4a4f55');
                 }
-          } else if (pen.animal === 'monkey') {
+          }
+          if (pen.animal === 'monkey') {
             // climbing frame (the monkeys roam round it)
             R(cx - 18, cy - 12, 3, 24, '#6b4a2a');
             R(cx + 15, cy - 12, 3, 24, '#6b4a2a');
@@ -12068,6 +12069,7 @@ function zooSpawn(pen) {
   const K = ZOO_KINDS[pen.animal];
   for (let i = 0; i < K.n; i++) {
     const p = zooSpot(pen, K);
+    p.pond = false;
     zooAn.push({
       k: pen.animal,
       pen,
@@ -12086,29 +12088,120 @@ function zooSpawn(pen) {
  * @returns {{x:number,y:number,r:number}}
  */
 function zooPond(pen) {
-  const h = ((pen.y1 - pen.y0 - 1) * TS) / 2;
-  return {
-    x: ((pen.x0 + pen.x1 + 1) / 2) * TS - 6,
-    y: ((pen.y0 + pen.y1 + 1) / 2) * TS + 1,
-    r: Math.max(8, Math.min(17, h - 5))
-  };
+  const h = ((pen.y1 - pen.y0 - 1) * TS) / 2,
+    w = (pen.x1 - pen.x0 - 1) * TS,
+    cx = ((pen.x0 + pen.x1 + 1) / 2) * TS,
+    // elephant: left side; giraffe: right side; monkeys: left of the climbing frame; flamingos: middle
+    off =
+      pen.animal === 'elephant'
+        ? -w * 0.3
+        : pen.animal === 'giraffe'
+          ? w * 0.27
+          : pen.animal === 'monkey'
+            ? -w * 0.3
+            : -6,
+    mx = pen.animal === 'flamingo' ? 17 : pen.animal === 'giraffe' ? 10 : 14;
+  return {x: cx + off, y: ((pen.y0 + pen.y1 + 1) / 2) * TS + 1, r: Math.max(7, Math.min(mx, h - 5))};
+}
+/**
+ * The monkeys' tyre swing, hanging in the middle of the climbing frame. @param {Object} pen Pen in tiles.
+ * @returns {{x:number,y:number}} World position of the rope's top.
+ */
+function zooSwing(pen) {
+  return {x: ((pen.x0 + pen.x1 + 1) / 2) * TS, y: ((pen.y0 + pen.y1 + 1) / 2) * TS - 9};
 }
 /**
  * A random spot inside a pen, far enough from the fence for the animal to fit. @param {Object} pen @param {Object} K Entry of ZOO_KINDS.
  * @returns {{x:number,y:number}} World position of the animal's anchor point.
  */
 function zooSpot(pen, K) {
+  const pd = zooPond(pen);
   if (pen.animal === 'flamingo' && Math.random() < 0.6) {
-    const pd = zooPond(pen),
-      an = rand(0, 6.28),
+    const an = rand(0, 6.28),
       rr = rand(0, pd.r - 5);
-    return {x: pd.x + Math.cos(an) * rr - 3, y: pd.y + Math.sin(an) * rr * 0.8 + 6};
+    return {x: pd.x + Math.cos(an) * rr - 3, y: pd.y + Math.sin(an) * rr * 0.8 + 6, pond: true};
+  }
+  // the elephant and the giraffe stand by their pond and drink; a monkey jumps in the water or rides the tyre swing
+  const side = pd.x < ((pen.x0 + pen.x1 + 1) / 2) * TS ? 1 : -1; // the animal stands on this side of the pond and faces it
+  if (pen.animal === 'elephant' && Math.random() < 0.55)
+    return {x: pd.x + side * (pd.r + 16), y: pd.y - 4, pond: true, face: -side};
+  if (pen.animal === 'giraffe' && Math.random() < 0.5)
+    return {x: pd.x + side * (pd.r + 14), y: pd.y - 5, pond: true, face: -side};
+  if (pen.animal === 'monkey') {
+    const q = Math.random();
+    if (q < 0.4) {
+      const an = rand(0, 6.28),
+        rr = rand(0, pd.r - 6);
+      return {x: pd.x + Math.cos(an) * rr, y: pd.y + Math.sin(an) * rr * 0.7 + 2, pond: true};
+    }
+    if (q < 0.7) {
+      const sw = zooSwing(pen);
+      return {x: sw.x - 3, y: sw.y + 7, swing: true};
+    }
   }
   const x0 = (pen.x0 + 1) * TS + K.hw,
     x1 = (pen.x1 + 0) * TS - K.hw,
     y0 = (pen.y0 + 1) * TS + K.ht,
     y1 = (pen.y1 + 0) * TS - K.hb;
   return {x: x1 > x0 ? rand(x0, x1) : (x0 + x1) / 2, y: y1 > y0 ? rand(y0, y1) : (y0 + y1) / 2};
+}
+/**
+ * Runs the pond action of an elephant (drink for 2.2 s, then spray water for 1.8 s) or a monkey (splash about for 2.8 s), and
+ * makes the splashes. @param {Object} a Animal in an action. @param {number} dt Seconds. Uses/changes: zooSplash.
+ */
+function zooAct(a, dt) {
+  a.at += dt;
+  a.splT -= dt;
+  a.moving = false;
+  const next = () => {
+    a.act = null;
+    a.wait = rand(0.5, 3);
+    const p = zooSpot(a.pen, ZOO_KINDS[a.k]);
+    a.tx = p.x;
+    a.ty = p.y;
+    a.pondTo = !!p.pond;
+    a.swingTo = !!p.swing;
+    a.tface = p.face || 0;
+  };
+  if (a.k === 'elephant') {
+    if (a.act === 'drink') {
+      if (a.splT <= 0) {
+        zooSplash.push({x: a.x + a.face * 20, y: a.y + 10, t: 0, s: 0.6});
+        a.splT = 0.7;
+      }
+      if (a.at > 2.2) {
+        a.act = 'spray';
+        a.at = 0;
+        a.splT = 0;
+      }
+    } else {
+      // the jet leaves the raised trunk and lands about 44 px ahead
+      if (a.splT <= 0) {
+        zooSplash.push({x: a.x + a.face * 46, y: a.y + 12, t: 0, s: 0.9});
+        a.splT = 0.35;
+      }
+      if (a.at > 1.8) next();
+    }
+  } else if (a.k === 'giraffe') {
+    if (a.splT <= 0) {
+      zooSplash.push({x: a.x + a.face * 17, y: a.y + 9, t: 0, s: 0.5});
+      a.splT = 0.9;
+    }
+    if (a.at > 3.2) next();
+  } else if (a.act === 'swing') {
+    // riding the tyre swing: the monkey sits in it and swings to and fro
+    const sw = zooSwing(a.pen);
+    a.x = sw.x - 3 + Math.sin(a.at * 4) * 6;
+    a.y = sw.y + 7;
+    if (a.at > 3.5) next();
+  } else {
+    if (a.splT <= 0) {
+      zooSplash.push({x: a.x + rand(-5, 5), y: a.y + rand(2, 6), t: 0, s: 0.8});
+      a.splT = 0.3;
+    }
+    a.ph += dt * 9;
+    if (a.at > 2.8) next();
+  }
 }
 /**
  * Moves every zoo animal: walk toward the chosen spot, rest on arrival, then pick a new spot. Monkeys also dart about.
@@ -12138,6 +12231,10 @@ function updateZoo(dt) {
       }
       a.dipped = dip;
     }
+    if (a.act) {
+      zooAct(a, dt);
+      continue;
+    }
     if (a.wait > 0) {
       a.wait -= dt;
       a.moving = false;
@@ -12147,11 +12244,23 @@ function updateZoo(dt) {
       dy = a.ty - a.y,
       d = Math.hypot(dx, dy);
     if (d < 2) {
+      a.moving = false;
+      if ((a.pondTo && a.k !== 'flamingo') || a.swingTo) {
+        // arrived at the pond or the swing: the elephant drinks and then sprays, the giraffe drinks, the monkey splashes or swings
+        a.act = a.swingTo ? 'swing' : a.k === 'monkey' ? 'splash' : 'drink';
+        a.at = 0;
+        a.splT = 0;
+        a.pondTo = a.swingTo = false;
+        if (a.tface) a.face = a.tface;
+        continue;
+      }
       a.wait = rand(K.rest[0], K.rest[1]);
       const p = zooSpot(a.pen, K);
       a.tx = p.x;
       a.ty = p.y;
-      a.moving = false;
+      a.pondTo = !!p.pond;
+      a.swingTo = !!p.swing;
+      a.tface = p.face || 0;
       continue;
     }
     const v = K.sp * dt;
@@ -12184,8 +12293,23 @@ function drawZooAnimal(a, sx, sy) {
     R(-14, -8 + bob, 22, 2, '#a5abb2');
     R(6, -9 + bob, 10, 11, grey);
     R(2, -8 + bob, 6, 8, '#a5abb2');
-    R(14 + sw, 1 + bob, 3, 10, grey);
-    R(13 + sw, 2 + bob, 1, 4, '#fff');
+    if (a.act === 'drink') {
+      // trunk down and forward into the pond, sucking up water
+      R(14, 1, 3, 9, grey);
+      R(16, 9, 5, 3, grey);
+      R(20, 10, 2, 2, '#8a8f96');
+    } else if (a.act === 'spray') {
+      // trunk raised: a jet of water arcs out of the tip and falls ahead
+      R(14, -6, 3, 8, grey);
+      R(16, -8, 4, 3, grey);
+      for (let i = 0; i < 9; i++) {
+        const u = (S.anim * 2.4 + i / 9) % 1,
+          jx = 20 + u * 28,
+          jy = -8 - 14 * u + 30 * u * u;
+        R(Math.round(jx), Math.round(jy), 2, 1, i % 2 ? '#bfeaff' : '#7cd0e0');
+      }
+    } else R(14 + sw, 1 + bob, 3, 10, grey);
+    if (!a.act) R(13 + sw, 2 + bob, 1, 4, '#fff');
     R(12, -6 + bob, 2, 2, '#111');
     [-12, -5, 2].forEach((lx, k) =>
       R(lx, 6 + bob + (mv && (k + st) % 2 ? -1 : 0), 4, 6 - (mv && (k + st) % 2 ? 1 : 0), '#7d838a')
@@ -12196,11 +12320,20 @@ function drawZooAnimal(a, sx, sy) {
       bob = mv && st ? 1 : 0;
     R(-10, 14, 24, 2, 'rgba(20,10,30,.25)');
     R(-10, -2 + bob, 16, 7, '#e8b84a');
-    R(4 + nk, -18 + bob, 4, 17, '#e8b84a');
-    R(3 + nk, -21 + bob, 8, 5, '#e8b84a');
-    R(9 + nk, -19 + bob, 2, 2, '#111');
-    R(4 + nk, -23 + bob, 1, 3, '#9a5a1a');
-    R(7 + nk, -23 + bob, 1, 3, '#9a5a1a');
+    if (a.act === 'drink') {
+      // front legs apart, the neck bent down and forward and the head at the water
+      R(4, -8, 4, 8, '#e8b84a');
+      R(7, -2, 4, 8, '#e8b84a');
+      R(10, 4, 7, 5, '#e8b84a');
+      R(15, 5, 2, 2, '#111');
+      R(10, 3, 1, 2, '#9a5a1a');
+    } else {
+      R(4 + nk, -18 + bob, 4, 17, '#e8b84a');
+      R(3 + nk, -21 + bob, 8, 5, '#e8b84a');
+      R(9 + nk, -19 + bob, 2, 2, '#111');
+      R(4 + nk, -23 + bob, 1, 3, '#9a5a1a');
+      R(7 + nk, -23 + bob, 1, 3, '#9a5a1a');
+    }
     [-9, -5, 1, 4].forEach((lx, k) => R(lx, 5 + bob, 2, 9 - (mv && (k + st) % 2 ? 2 : 0), '#d9a43a'));
     [
       [-8, 0],
@@ -12231,6 +12364,27 @@ function drawZooAnimal(a, sx, sy) {
     const hop = mv ? -Math.abs(Math.round(Math.sin(a.ph) * 3)) : 0,
       wag = Math.round(Math.sin(S.anim * 3 + a.ph));
     R(0, 7, 8, 2, 'rgba(20,10,30,.2)');
+    if (a.act === 'swing') {
+      // sitting in the tyre, one arm up on the rope
+      R(0, 0, 6, 5, '#7a4a2a');
+      R(1, -4, 5, 4, '#8a5a3a');
+      R(2, -3, 3, 3, '#e0b48c');
+      R(2, -3, 1, 1, '#111');
+      R(6, -6, 1, 4, '#7a4a2a');
+      return;
+    }
+    if (a.act) {
+      // splashing: bobbing in the water with both arms up and flicking drops
+      const up = Math.round(Math.sin(a.ph) * 2);
+      R(0, 2 + up, 6, 4, '#7a4a2a');
+      R(1, -2 + up, 5, 4, '#8a5a3a');
+      R(2, -1 + up, 3, 3, '#e0b48c');
+      R(2, -1 + up, 1, 1, '#111');
+      R(-1, -3 + up, 1, 3, '#7a4a2a');
+      R(6, -3 + up, 1, 3, '#7a4a2a');
+      R(-2, 5 + up, 10, 2, 'rgba(124,208,224,.75)');
+      return;
+    }
     R(0, hop, 6, 6, '#7a4a2a');
     R(1, hop - 4, 5, 4, '#8a5a3a');
     R(2, hop - 3, 3, 3, '#e0b48c');
@@ -12245,6 +12399,22 @@ function drawZooAnimal(a, sx, sy) {
  */
 function drawZoo() {
   if (!zooAn.length) return;
+  // the tyre swings hang in the monkey pens; one with a rider swings wide
+  for (const pen of zooSrc ? zooSrc.pens || [] : []) {
+    if (pen.animal !== 'monkey') continue;
+    const sw = zooSwing(pen),
+      rider = zooAn.find(m => m.pen === pen && m.act === 'swing'),
+      off = rider ? Math.sin(rider.at * 4) * 6 : Math.sin(S.anim * 1.2) * 1.5,
+      x = Math.round(sw.x - CX),
+      y = Math.round(sw.y - CY);
+    if (x < -30 || x > VW + 30 || y < -30 || y > VH + 30) continue;
+    ctx.fillStyle = '#c9b78a';
+    ctx.fillRect(x + Math.round(off * 0.5), y, 1, 6);
+    ctx.fillStyle = '#222';
+    ctx.fillRect(x + Math.round(off) - 4, y + 6, 9, 5);
+    ctx.fillStyle = '#5a5a60';
+    ctx.fillRect(x + Math.round(off) - 2, y + 7, 5, 3);
+  }
   const list = zooAn.filter(a => a.x - CX > -40 && a.x - CX < VW + 40 && a.y - CY > -40 && a.y - CY < VH + 40);
   list.sort((p, q) => p.y - q.y);
   for (const a of list) drawZooAnimal(a, Math.round(a.x - CX), Math.round(a.y - CY));
@@ -12256,7 +12426,7 @@ function drawZoo() {
     ctx.strokeStyle = 'rgba(255,255,255,' + (0.8 * (1 - k)).toFixed(2) + ')';
     ctx.lineWidth = 1;
     for (const o of [0, 0.3]) {
-      const r = Math.max(0, k - o) * 11;
+      const r = Math.max(0, k - o) * 11 * (sp.s || 1);
       if (r > 0.5) {
         ctx.beginPath();
         ctx.ellipse(x, y, r, r * 0.5, 0, 0, 7);
@@ -18508,6 +18678,9 @@ window.__G = {
     walkOk,
     MAMAS,
     NPCS,
+    get zooAn() {
+      return zooAn;
+    },
     MD,
     PROPS,
     npcTalk,
