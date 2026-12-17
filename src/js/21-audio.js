@@ -736,11 +736,11 @@ function engAudio() {
     const fs = AU.flyS,
       on = S.fly && S.mode === 'play',
       v = clamp(sp / 400, 0, 1);
-    fs.fg.gain.setTargetAtTime(on ? 0.3 + 0.55 * v : 0, t, 0.15);
+    fs.fg.gain.setTargetAtTime(on ? 0.1 + 0.22 * v : 0, t, 0.15);
     fs.ff.frequency.setTargetAtTime(600 + v * 2400, t, 0.1);
     fs.h1.frequency.setTargetAtTime(220 + v * 330, t, 0.1);
     fs.h2.frequency.setTargetAtTime(331 + v * 495, t, 0.1);
-    fs.hg.gain.setTargetAtTime(on ? 0.06 + 0.07 * v : 0, t, 0.2);
+    fs.hg.gain.setTargetAtTime(on ? 0.025 + 0.03 * v : 0, t, 0.2);
   }
   // sideways speed component; skid noise starts above 65 and reaches full at 185
   const slip = Math.abs(-me.vx * Math.sin(me.a) + me.vy * Math.cos(me.a));
