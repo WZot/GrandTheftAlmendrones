@@ -186,6 +186,27 @@ function hud() {
   el.spd.innerHTML = Math.round(Math.hypot(me.vx, me.vy) * 0.32) + '<small> km/h</small>';
   // the ring round the speedometer fills with the speed, up to the engine's top speed
   $('br').style.setProperty('--p', clamp(Math.hypot(me.vx, me.vy) / ENG[me.engine].maxV, 0, 1).toFixed(3));
+  {
+    // warning lamps behind the plexiglass: low fuel (grass for a horse), weak engine (tired horse), police after you, passengers on board
+    const hz = isHorse();
+    $('lFuel').textContent = hz ? '🌾' : '⛽';
+    $('lEng').textContent = hz ? '💤' : '🔧';
+    $('lFuel').classList.toggle('on', me.fuel < 15);
+    $('lEng').classList.toggle('on', 100 - me.brk < 25);
+    $('lHeat').classList.toggle('on', !!S.chasing);
+    $('lPax').classList.toggle('on', me.pax.length > 0);
+    // compass: heading letter, and a pointer to the waypoint (or the first passenger's stop) relative to the way the car faces
+    const hd = ((((me.a * 180) / Math.PI + 90) % 360) + 360) % 360,
+      tg = S.wps[0] || (me.pax[0] && me.pax[0].dest) || null,
+      na = $('navA');
+    $('navH').textContent = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(hd / 45) % 8];
+    na.classList.toggle('off', !tg);
+    if (tg) {
+      const ang = Math.atan2(tg.y - me.y, tg.x - me.x) - me.a;
+      na.firstChild.style.transform = 'rotate(' + ((ang * 180) / Math.PI + 90).toFixed(0) + 'deg)';
+      $('navD').textContent = Math.round(Math.hypot(tg.x - me.x, tg.y - me.y) / 6) + ' m';
+    } else $('navD').textContent = '–';
+  }
   // the speedometer's numerals follow the engine's top speed (km/h), rounded to 5
   {
     const mx = Math.round((ENG[me.engine].maxV * 0.32) / 5) * 5;

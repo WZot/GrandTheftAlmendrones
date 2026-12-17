@@ -218,15 +218,28 @@ h1,h2,h3,.card h2,#money,.logo2{font-family:var(--disp)!important;font-weight:40
 #dash .dial.low b{color:#ff4d6d;animation:blink .6s steps(2) infinite}
 body.calm #dash .dial.low b{animation:none}
 #prompt{bottom:140px}
-/* wristwatch at the top left: hour and minute hands, twelve ticks and a small day window */
-#watch{position:absolute;left:12px;top:12px;width:72px;height:72px;border-radius:50%;padding:0;background:conic-gradient(#ffe29a,#c8963a,#ffe29a,#8a6420,#ffe29a);box-shadow:0 0 0 2px #000,3px 3px 0 2px #000,0 0 14px rgba(255,209,102,.3)}
-#watch .face{position:absolute;inset:5px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#4a2a50,#1a0e20);box-shadow:inset 0 0 0 2px #000,inset 0 3px 6px rgba(0,0,0,.7);overflow:hidden}
-#watch .face::before{content:"";position:absolute;inset:2px;border-radius:50%;background:repeating-conic-gradient(from -1.5deg,#ffd166 0 3deg,transparent 3deg 30deg);-webkit-mask:radial-gradient(circle,transparent 0 24px,#000 24px);mask:radial-gradient(circle,transparent 0 24px,#000 24px)}
-#watch #wday{position:absolute;left:50%;top:60%;transform:translateX(-50%);font-size:8px;line-height:1;padding:2px 3px;background:#f4ead0;color:#2a1b2d;border:1px solid #000;border-radius:2px;white-space:nowrap;letter-spacing:.5px}
-#watch .hand{position:absolute;left:50%;top:50%;width:3px;margin-left:-1.5px;border-radius:2px;transform-origin:50% 100%;background:var(--cream)}
-#watch .hand.h{height:15px;margin-top:-15px;background:var(--yel);box-shadow:0 0 0 1px #000}
-#watch .hand.m{width:2px;margin-left:-1px;height:22px;margin-top:-22px;background:#fff;box-shadow:0 0 0 1px #000}
-#watch u{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#ff4d6d;box-shadow:0 0 0 1px #000}
+/* the watch at the top left is a small round gauge in the dashboard's style: chrome ring, dark face, ticks and needle hands */
+#watch{position:absolute;left:12px;top:12px;width:76px;height:76px;border-radius:50%;box-sizing:border-box;background:radial-gradient(circle at 50% 30%,#3d2842,#120a18 75%);box-shadow:inset 0 0 0 2px #000,0 0 0 2px #c9c0cd,0 0 0 4px #000,3px 4px 6px rgba(0,0,0,.7)}
+#watch svg{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);pointer-events:none}
+#watch svg text{fill:#f4ead0;font:700 9px "Quicksand",sans-serif;text-anchor:middle;dominant-baseline:central;opacity:.9}
+#watch #wday{position:absolute;left:50%;top:60%;transform:translateX(-50%);font-size:8px;line-height:1;padding:2px 4px;background:#0c0610;color:var(--cream);border-radius:2px;box-shadow:0 0 0 1px #000,0 0 0 2px #5a4a60;white-space:nowrap;letter-spacing:.5px;font-weight:700}
+#watch .hand{position:absolute;left:50%;top:50%;border-radius:2px 2px 0 0;transform-origin:50% 100%;box-shadow:0 0 0 1px #000}
+#watch .hand.h{width:4px;margin-left:-2px;height:19px;margin-top:-19px;background:linear-gradient(#f4ead0,#c9c0cd)}
+#watch .hand.m{width:3px;margin-left:-1.5px;height:28px;margin-top:-28px;background:linear-gradient(#ff6a4d,#c21f2f)}
+#watch .hub{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#8a7a90 60%,#2a1b2d);box-shadow:0 0 0 1px #000}
+/* behind the plexiglass: warning lamps above the fuel dial and a compass with a pointer to the next target above the engine dial */
+#dash #mid{display:grid;grid-template-columns:auto auto auto;grid-template-rows:auto auto;align-items:end;justify-items:center;padding:12px 14px 5px;border-radius:52px 52px 14px 14px/44px 44px 14px 14px}
+#dash #gFuel{grid-column:1;grid-row:2}#dash #br{grid-column:2;grid-row:1/3}#dash #gEng{grid-column:3;grid-row:2}
+#lamps{grid-column:1;grid-row:1;display:grid;grid-template-columns:repeat(2,26px);gap:3px;margin-bottom:3px}
+#lamps u{display:block;text-decoration:none;text-align:center;font-size:12px;line-height:19px;height:19px;border-radius:3px;background:#0c0610;box-shadow:inset 0 0 0 1px #000,0 0 0 1px #4a3a52;filter:grayscale(1) brightness(.45);transition:filter .15s}
+#lamps u.on{filter:none;background:#2a1018;box-shadow:inset 0 0 0 1px #000,0 0 0 1px #ff4d6d,0 0 7px #ff4d6d}
+#lamps u.ok.on{background:#0f2a1c;box-shadow:inset 0 0 0 1px #000,0 0 0 1px #7bd88f,0 0 7px #7bd88f}
+body.calm #lamps u{transition:none}
+#nav{grid-column:3;grid-row:1;display:flex;align-items:center;gap:6px;margin-bottom:3px;padding:2px 7px 2px 4px;border-radius:4px;background:linear-gradient(#08161a,#10262b);box-shadow:inset 0 2px 4px rgba(0,0,0,.8),0 0 0 1px #000,0 0 0 2px #5a4a60;color:#9be3c4;min-width:0}
+#navA{flex:none;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#10262b,#061014);box-shadow:inset 0 0 0 1px #2c6a64;position:relative}
+#navA i{position:absolute;left:50%;top:50%;width:10px;height:16px;margin:-8px 0 0 -5px;background:#ff4fd8;clip-path:polygon(50% 0,100% 100%,50% 75%,0 100%);transition:transform .12s;filter:drop-shadow(0 0 3px #ff4fd8)}
+#navA.off i{background:#3a4a4a;filter:none}
+#navT{line-height:1.05;white-space:nowrap}#navT b{font-size:12px;color:var(--cream);display:block}#navT span{font-size:9px}
 </style>
 </head>
 <body>
@@ -235,7 +248,7 @@ body.calm #dash .dial.low b{animation:none}
   <div id="scan"></div><div id="vig"></div>
   <div id="hud" class="hidden">
     <canvas id="mini" width="116" height="83"></canvas>
-    <div id="watch" title="Day and time"><div class="face"><b id="wday"></b><i id="wh" class="hand h"></i><i id="wm" class="hand m"></i><u></u></div></div>
+    <div id="watch" title="Day and time"><svg viewBox="0 0 100 100" aria-hidden="true"><line x1="50.0" y1="4.0" x2="50.0" y2="13.0" stroke="#f4ead0" stroke-width="2.4"/><line x1="73.0" y1="10.2" x2="70.0" y2="15.4" stroke="#f4ead0" stroke-width="1.4"/><line x1="89.8" y1="27.0" x2="84.6" y2="30.0" stroke="#f4ead0" stroke-width="1.4"/><line x1="96.0" y1="50.0" x2="87.0" y2="50.0" stroke="#f4ead0" stroke-width="2.4"/><line x1="89.8" y1="73.0" x2="84.6" y2="70.0" stroke="#f4ead0" stroke-width="1.4"/><line x1="73.0" y1="89.8" x2="70.0" y2="84.6" stroke="#f4ead0" stroke-width="1.4"/><line x1="50.0" y1="96.0" x2="50.0" y2="87.0" stroke="#f4ead0" stroke-width="2.4"/><line x1="27.0" y1="89.8" x2="30.0" y2="84.6" stroke="#f4ead0" stroke-width="1.4"/><line x1="10.2" y1="73.0" x2="15.4" y2="70.0" stroke="#f4ead0" stroke-width="1.4"/><line x1="4.0" y1="50.0" x2="13.0" y2="50.0" stroke="#f4ead0" stroke-width="2.4"/><line x1="10.2" y1="27.0" x2="15.4" y2="30.0" stroke="#f4ead0" stroke-width="1.4"/><line x1="27.0" y1="10.2" x2="30.0" y2="15.4" stroke="#f4ead0" stroke-width="1.4"/><text x="50.0" y="20.0">12</text><text x="80.0" y="50.0">3</text><text x="50.0" y="80.0">6</text><text x="20.0" y="50.0">9</text></svg><b id="wday"></b><i id="wh" class="hand h"></i><i id="wm" class="hand m"></i><u class="hub"></u></div>
     <div id="dash" class="panel">
       <div id="tl">
         <div class="top"><div id="lcd"><div id="money">$ 0</div></div><div id="heat"><b>★</b><b>★</b><b>★</b><b>★</b><b>★</b></div></div>
@@ -243,6 +256,8 @@ body.calm #dash .dial.low b{animation:none}
         <div id="chips"><span id="permit"></span><span id="fleet"></span><span id="hotline" class="hidden"><span id="hotTxt"></span><div id="hotBar"><i></i></div></span><span id="wpinfo"></span><span id="romline"></span></div>
       </div>
       <div id="mid">
+        <div id="lamps"><u id="lFuel" title="Fuel">⛽</u><u id="lEng" title="Engine">🔧</u><u id="lHeat" title="Police">🚨</u><u id="lPax" class="ok" title="Passengers">👥</u></div>
+        <div id="nav"><div id="navA" class="off"><i></i></div><div id="navT"><b id="navH">N</b><span id="navD">–</span></div></div>
         <div class="dial" id="gFuel"><svg viewBox="0 0 100 100" aria-hidden="true"><line x1="17.5" y1="82.5" x2="23.8" y2="76.2" stroke="#ff4d6d" stroke-width="2.2"/><line x1="4.9" y1="59.0" x2="8.8" y2="58.2" stroke="#ff4d6d" stroke-width="1.2"/><line x1="7.5" y1="32.4" x2="11.2" y2="33.9" stroke="#a58cae" stroke-width="1.2"/><line x1="24.4" y1="11.8" x2="26.7" y2="15.1" stroke="#a58cae" stroke-width="1.2"/><line x1="50.0" y1="4.0" x2="50.0" y2="13.0" stroke="#f4ead0" stroke-width="2.2"/><line x1="75.6" y1="11.8" x2="73.3" y2="15.1" stroke="#a58cae" stroke-width="1.2"/><line x1="92.5" y1="32.4" x2="88.8" y2="33.9" stroke="#a58cae" stroke-width="1.2"/><line x1="95.1" y1="59.0" x2="91.2" y2="58.2" stroke="#a58cae" stroke-width="1.2"/><line x1="82.5" y1="82.5" x2="76.2" y2="76.2" stroke="#f4ead0" stroke-width="2.2"/><text x="28.8" y="71.2">E</text><text x="71.2" y="71.2">F</text></svg><b id="gFuelL">FUEL</b><span id="fuelTxt"></span><i class="needle"></i><u class="hub"></u></div>
         <div id="br"><svg viewBox="0 0 100 100" aria-hidden="true"><line x1="17.5" y1="82.5" x2="25.3" y2="74.7" stroke="#f4ead0" stroke-width="2.2"/><line x1="10.8" y1="74.0" x2="15.0" y2="71.4" stroke="#a58cae" stroke-width="1.2"/><line x1="6.3" y1="64.2" x2="11.0" y2="62.7" stroke="#a58cae" stroke-width="1.2"/><line x1="4.1" y1="53.6" x2="9.1" y2="53.2" stroke="#a58cae" stroke-width="1.2"/><line x1="4.6" y1="42.8" x2="9.5" y2="43.6" stroke="#a58cae" stroke-width="1.2"/><line x1="7.5" y1="32.4" x2="17.7" y2="36.6" stroke="#f4ead0" stroke-width="2.2"/><line x1="12.8" y1="23.0" x2="16.8" y2="25.9" stroke="#a58cae" stroke-width="1.2"/><line x1="20.1" y1="15.0" x2="23.4" y2="18.8" stroke="#a58cae" stroke-width="1.2"/><line x1="29.1" y1="9.0" x2="31.4" y2="13.5" stroke="#a58cae" stroke-width="1.2"/><line x1="39.3" y1="5.3" x2="40.4" y2="10.1" stroke="#a58cae" stroke-width="1.2"/><line x1="50.0" y1="4.0" x2="50.0" y2="15.0" stroke="#f4ead0" stroke-width="2.2"/><line x1="60.7" y1="5.3" x2="59.6" y2="10.1" stroke="#a58cae" stroke-width="1.2"/><line x1="70.9" y1="9.0" x2="68.6" y2="13.5" stroke="#a58cae" stroke-width="1.2"/><line x1="79.9" y1="15.0" x2="76.6" y2="18.8" stroke="#a58cae" stroke-width="1.2"/><line x1="87.2" y1="23.0" x2="83.2" y2="25.9" stroke="#a58cae" stroke-width="1.2"/><line x1="92.5" y1="32.4" x2="82.3" y2="36.6" stroke="#f4ead0" stroke-width="2.2"/><line x1="95.4" y1="42.8" x2="90.5" y2="43.6" stroke="#a58cae" stroke-width="1.2"/><line x1="95.9" y1="53.6" x2="90.9" y2="53.2" stroke="#ff4d6d" stroke-width="1.2"/><line x1="93.7" y1="64.2" x2="89.0" y2="62.7" stroke="#ff4d6d" stroke-width="1.2"/><line x1="89.2" y1="74.0" x2="85.0" y2="71.4" stroke="#ff4d6d" stroke-width="1.2"/><line x1="82.5" y1="82.5" x2="74.7" y2="74.7" stroke="#ff4d6d" stroke-width="2.2"/><text x="29.5" y="70.5" id="sn0">0</text><text x="23.2" y="38.9" id="sn1">0</text><text x="50.0" y="21.0" id="sn2">0</text><text x="76.8" y="38.9" id="sn3">0</text><text x="70.5" y="70.5" id="sn4">0</text></svg><div id="spd">0<small> km/h</small></div><i class="needle"></i><u class="hub"></u></div>
         <div class="dial" id="gEng"><svg viewBox="0 0 100 100" aria-hidden="true"><line x1="17.5" y1="82.5" x2="23.8" y2="76.2" stroke="#ff4d6d" stroke-width="2.2"/><line x1="4.9" y1="59.0" x2="8.8" y2="58.2" stroke="#ff4d6d" stroke-width="1.2"/><line x1="7.5" y1="32.4" x2="11.2" y2="33.9" stroke="#a58cae" stroke-width="1.2"/><line x1="24.4" y1="11.8" x2="26.7" y2="15.1" stroke="#a58cae" stroke-width="1.2"/><line x1="50.0" y1="4.0" x2="50.0" y2="13.0" stroke="#f4ead0" stroke-width="2.2"/><line x1="75.6" y1="11.8" x2="73.3" y2="15.1" stroke="#a58cae" stroke-width="1.2"/><line x1="92.5" y1="32.4" x2="88.8" y2="33.9" stroke="#a58cae" stroke-width="1.2"/><line x1="95.1" y1="59.0" x2="91.2" y2="58.2" stroke="#a58cae" stroke-width="1.2"/><line x1="82.5" y1="82.5" x2="76.2" y2="76.2" stroke="#f4ead0" stroke-width="2.2"/><text x="28.8" y="71.2">!</text><text x="71.2" y="71.2">OK</text></svg><b id="gEngL">ENGINE</b><span id="brkTxt"></span><i class="needle"></i><u class="hub"></u></div>
@@ -17025,6 +17040,27 @@ function hud() {
   el.spd.innerHTML = Math.round(Math.hypot(me.vx, me.vy) * 0.32) + '<small> km/h</small>';
   // the ring round the speedometer fills with the speed, up to the engine's top speed
   $('br').style.setProperty('--p', clamp(Math.hypot(me.vx, me.vy) / ENG[me.engine].maxV, 0, 1).toFixed(3));
+  {
+    // warning lamps behind the plexiglass: low fuel (grass for a horse), weak engine (tired horse), police after you, passengers on board
+    const hz = isHorse();
+    $('lFuel').textContent = hz ? '🌾' : '⛽';
+    $('lEng').textContent = hz ? '💤' : '🔧';
+    $('lFuel').classList.toggle('on', me.fuel < 15);
+    $('lEng').classList.toggle('on', 100 - me.brk < 25);
+    $('lHeat').classList.toggle('on', !!S.chasing);
+    $('lPax').classList.toggle('on', me.pax.length > 0);
+    // compass: heading letter, and a pointer to the waypoint (or the first passenger's stop) relative to the way the car faces
+    const hd = ((((me.a * 180) / Math.PI + 90) % 360) + 360) % 360,
+      tg = S.wps[0] || (me.pax[0] && me.pax[0].dest) || null,
+      na = $('navA');
+    $('navH').textContent = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(hd / 45) % 8];
+    na.classList.toggle('off', !tg);
+    if (tg) {
+      const ang = Math.atan2(tg.y - me.y, tg.x - me.x) - me.a;
+      na.firstChild.style.transform = 'rotate(' + ((ang * 180) / Math.PI + 90).toFixed(0) + 'deg)';
+      $('navD').textContent = Math.round(Math.hypot(tg.x - me.x, tg.y - me.y) / 6) + ' m';
+    } else $('navD').textContent = '–';
+  }
   // the speedometer's numerals follow the engine's top speed (km/h), rounded to 5
   {
     const mx = Math.round((ENG[me.engine].maxV * 0.32) / 5) * 5;
