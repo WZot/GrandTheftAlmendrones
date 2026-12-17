@@ -16463,12 +16463,14 @@ function render() {
     const cone = headCone(),
       cut = c => {
         // a flying DeLorean floats above the road: its headlights rise with it (same lift as in drawCar0)
-        const sx = c.x - CX,
-          sy = c.y - CY - (c === me && S.fly ? Math.round(9 + Math.sin(S.flyT * 3) * 1.5) : 0);
+        // the player's car also shakes while it rocks (see rockOffset), and its lights go with it
+        const ro = c === me ? rockOffset() : {x: 0, y: 0, a: 0},
+          sx = c.x - CX + ro.x,
+          sy = c.y - CY + ro.y - (c === me && S.fly ? Math.round(9 + Math.sin(S.flyT * 3) * 1.5) : 0);
         if (sx < -130 || sx > VW + 130 || sy < -130 || sy > VH + 130) return;
         lmg.save();
         lmg.translate(Math.round(sx), Math.round(sy));
-        lmg.rotate(c.a);
+        lmg.rotate(c.a + ro.a);
         lmg.drawImage(cone, c.L / 2 - 6, -35);
         lmg.restore();
       };
@@ -16504,12 +16506,13 @@ function render() {
     }
     ctx.fillStyle = '#fff0a8';
     const hl = c => {
-      const sx = c.x - CX,
-        sy = c.y - CY - (c === me && S.fly ? Math.round(9 + Math.sin(S.flyT * 3) * 1.5) : 0);
+      const ro = c === me ? rockOffset() : {x: 0, y: 0, a: 0},
+        sx = c.x - CX + ro.x,
+        sy = c.y - CY + ro.y - (c === me && S.fly ? Math.round(9 + Math.sin(S.flyT * 3) * 1.5) : 0);
       if (sx < -60 || sx > VW + 60 || sy < -60 || sy > VH + 60) return;
       ctx.save();
       ctx.translate(Math.round(sx), Math.round(sy));
-      ctx.rotate(c.a);
+      ctx.rotate(c.a + ro.a);
       const lx = c.L / 2 - 1,
         ly = c.W / 2 - 2.5;
       ctx.globalAlpha = a * 0.3;
