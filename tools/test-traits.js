@@ -38,9 +38,9 @@ run(async page=>{
     for(let i=0;i<60;i++)G.updateTraits(0.1);return {left:me.pax.length,heat:S.heat}})()`);
   ok(fine.left===1&&fine.heat===0,'an informer stays quiet when you drive legally');
   // roll gating and share
-  const roll=await E(`(()=>{const S=__G.S;S.delivered=0;let a=0;for(let i=0;i<500;i++)if(__G.rollTrait())a++;S.delivered=10;let b=0;for(let i=0;i<4000;i++)if(__G.rollTrait())b++;return {a,share:b/4000}})()`);
-  ok(roll.a===0,'no traits before the third delivered fare');
-  ok(roll.share>0.26&&roll.share<0.38,'about a third of fares get a trait ('+roll.share.toFixed(2)+')');
+  const roll=await E(`(()=>{const S=__G.S;S.delivered=0;let a=0;for(let i=0;i<500;i++){const t=__G.rollTrait();if(t&&t!=="free")a++}S.delivered=10;let b=0;for(let i=0;i<4000;i++)if(__G.rollTrait())b++;return {a,share:b/4000}})()`);
+  ok(roll.a===0,'no traits except freelancers before the third delivered fare');
+  ok(roll.share>0.42&&roll.share<0.54,'about half of fares get a trait ('+roll.share.toFixed(2)+')');
   // save round trip and sanitizing
   const sv=await E(`(()=>{const G=__G,me=G.me;me.pax.length=0;const d=G.paradas[5];
     me.pax.push({dest:d,fare:30,est:50,t:3,col:'#abcdef',bail:0,trait:'drunk',rough:0});
