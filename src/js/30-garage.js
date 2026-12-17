@@ -9,6 +9,7 @@
  * Changes: cars, peds, fx, cps, paradas queues, S, me, S.cam, FLN, RIVN.
  */
 function setup() {
+  removeAurelio();
   cars.length = 0;
   peds.length = 0;
   fx.length = 0;
@@ -27,6 +28,7 @@ function setup() {
     lost: 0,
     fleetEarn: 0,
     won: false,
+    ended: false,
     cpTimer: 30,
     newsTimer: 22,
     spawnT: 0.5,
@@ -301,6 +303,7 @@ function buy(id) {
       toast(_t('New almendrón joins your fleet! ({0}/5)', fn + 2), 'good');
       if (fn + 2 >= 5 && !S.won) {
         S.won = true;
+        ensureAurelio();
         setTimeout(() => {
           if (S.mode === 'play') showWin();
         }, 300);
@@ -344,11 +347,15 @@ function closeGarage() {
  */
 function showWin() {
   S.mode = 'won';
+  $('winH').textContent = '¡VIVA EL ALMENDRÓN!';
   $('winTxt').innerHTML = _t(
     'Five almendrones roll through Havana. <br><br>Fares delivered: <b>{0}</b> · Earned: <b>${1}</b><br>Fares lost to stalls: ${2}',
     S.delivered,
     Math.floor(S.earned + S.fleetEarn),
     Math.floor(S.lost)
   );
+  if (!S.done.last)
+    $('winTxt').innerHTML +=
+      '<br><br><i>' + _t('Don Aurelio is waiting by the garage. He has one last ride for you.') + '</i>';
   $('win').classList.remove('hidden');
 }

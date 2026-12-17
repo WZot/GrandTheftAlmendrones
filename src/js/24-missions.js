@@ -48,6 +48,13 @@ const MD = {
     en: 'Get rum, ice, music and food. Everything will go wrong.',
     es: 'Necesito ron, hielo, música y comida para el cumpleaños. Ya verás que todo sale mal.'
   },
+  last: {
+    title: 'La Última Carrera',
+    giver: 'Don Aurelio',
+    rew: 300,
+    en: 'Don Aurelio wants one last ride: a farewell tour of four places that mattered to him.',
+    es: 'Quiero ver la ciudad una vez más, mijo. Cuatro lugares, un viejo y tu almendrón. Es la última carrera.'
+  },
   repair: {
     title: 'La Reparación Imposible',
     giver: 'Orestes',
@@ -304,6 +311,7 @@ const MPT = {
     toast(_t('Gift bought! Find {0}', m.name), 'good');
     romGive(m, _t('Give the gift to {0}', m.name));
   },
+  laststop: o => lastStop(o),
   romgive: o => {
     const m = o.follow;
     if (!mamaPos(m)) {
@@ -373,6 +381,9 @@ function startMission(id) {
         );
       }
       mkPt('house', rsp(400), 'Birthday house');
+      break;
+    case 'last':
+      startLastRide();
       break;
     case 'repair':
       d.parts = 0;
@@ -455,6 +466,7 @@ function completeMission(bonus) {
   S.mpts = [];
   S.blackout = false;
   sfxCash();
+  if (M.id === 'last') return; // the ending (24a-ending.js) replaces the usual result dialog
   const n = Object.keys(S.done).length;
   setTimeout(
     () =>
@@ -640,6 +652,9 @@ function missionLines() {
             ? 'Catch Fifí: go near, slow down!'
             : 'Return Fifí to Doña Marta.'
       );
+      break;
+    case 'last':
+      l.push(_t('Farewell tour: stop {0} of {1} (follow the marker)', M.stage + 1, LAST_STOPS));
       break;
     case 'wifi':
       l.push(_t('Signal: {0}', '▮'.repeat(d.bars || 0) + '▯'.repeat(5 - (d.bars || 0))));

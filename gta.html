@@ -287,7 +287,7 @@ h1,h2,h3,.card h2,#money,.logo2{font-family:var(--disp)!important;font-weight:40
   <div id="jump" class="modal hidden" style="background:rgba(40,0,10,.35);align-items:flex-start;padding-top:120px"><div class="card"><h2 style="color:#ff4d6d">¡SE APAGÓ EL MOTOR!</h2><div data-i18n="Engine stalled. Passengers are bailing out!">Engine stalled. Passengers are bailing out!</div><div id="jbar"><i></i></div><div class="big" data-i18n="MASH <kbd>SPACE</kbd>">MASH <kbd>SPACE</kbd></div></div></div>
   <div id="pull" class="modal hidden"><div class="card" style="width:520px"><h2>🚨 ¡ALTO, COMPAÑERO!</h2><div class="pullreason" id="pullWhy"></div><div id="pullTxt" style="font-size:13px"></div><div class="center"><button class="btn" id="bribeBtn" data-i18n="[B] Bribe">[B] Bribe</button> <button class="btn pink" id="floorBtn" data-i18n="[F] Floor it!">[F] Floor it!</button></div></div></div>
   <div id="garage" class="modal hidden"><div class="card" style="width:640px"><h2 data-i18n="🔧 TALLER DE CHICHO">🔧 TALLER DE CHICHO</h2><div id="chicho" style="font-size:12px;color:#bda9c4;margin-bottom:6px"></div><div class="shop" id="shop"></div><div class="center"><button class="btn pink" id="leaveBtn" data-i18n="Leave garage (Esc)">Leave garage (Esc)</button></div></div></div>
-  <div id="win" class="modal hidden"><div class="card center" style="width:520px"><h2>¡VIVA EL ALMENDRÓN!</h2><div id="winTxt"></div><div class="center"><button class="btn" id="contBtn" data-i18n="Keep hustling">Keep hustling</button> <button class="btn pink" id="restartBtn" data-i18n="New game">New game</button></div></div></div>
+  <div id="win" class="modal hidden"><div class="card center" style="width:520px"><h2 id="winH">¡VIVA EL ALMENDRÓN!</h2><div id="winTxt"></div><div class="center"><button class="btn" id="contBtn" data-i18n="Keep hustling">Keep hustling</button> <button class="btn pink" id="restartBtn" data-i18n="New game">New game</button></div></div></div>
 </div>
 
 <script>
@@ -1529,7 +1529,34 @@ Object.assign(STR_ES,{
  "Bribes -{0}%":"Sobornos -{0}%",
  "Fines -{0}%":"Multas -{0}%",
  "Friends at the station: -{0}% on the price.":"Amigos en la estación: -{0}% en el precio.",
- "Perks":"Ventajas"
+ "Perks":"Ventajas",
+ "\"Here I took my wife dancing in 1961. The band is gone, mijo, but the floor is still here.\"":"\"Aquí saqué a bailar a mi esposa en el 61. La orquesta se fue, mijo, pero el piso sigue aquí.\"",
+ "\"In '59 this street was full of tram bells. Now it is the sound of your engine. Do not tune her too well, I like her grumpy.\"":"\"En el 59 esta calle estaba llena de campanas de tranvía. Ahora es el ruido de tu motor. No la afines demasiado, me gusta gruñona.\"",
+ "\"I taught my daughter to drive around here. She learned faster than you, and with less shouting.\"":"\"Aquí le enseñé a manejar a mi hija. Aprendió más rápido que tú y con menos gritos.\"",
+ "\"Stop here. Look at the water. Tonight the whole city will be candles and generators, and I have never seen it more beautiful. Keep the car, mijo. Chicho knows how to keep her alive. And do not let anyone turn her into a museum.\"":"\"Para aquí. Mira el agua. Esta noche toda la ciudad será velas y plantas eléctricas, y nunca la vi más hermosa. Quédate con el carro, mijo. Chicho sabe mantenerla viva. Y no dejes que nadie la convierta en museo.\"",
+ "Last ride: {0}":"Última carrera: {0}",
+ "Slow down so he can get a good look.":"Baja la velocidad para que pueda mirar bien.",
+ "(Stop {0} of {1})":"(Parada {0} de {1})",
+ "Say goodbye":"Despedirse",
+ "Drive on":"Seguir",
+ "You finished the story. Havana keeps going.":"Terminaste la historia. La Habana sigue.",
+ "Farewell tour: stop {0} of {1} (follow the marker)":"Paseo de despedida: parada {0} de {1} (sigue el marcador)",
+ "Don Aurelio is waiting by the garage. He has one last ride for you.":"Don Aurelio te espera junto al taller. Tiene una última carrera para ti.",
+ "Don Aurelio steps out, leaves the keys of his old garage on the seat and walks into the evening without looking back.":"Don Aurelio se baja, deja las llaves de su viejo taller en el asiento y se pierde en la tarde sin mirar atrás.",
+ "Half the city knows your name now. The other half thinks it does.":"La mitad de la ciudad ya sabe tu nombre. La otra mitad cree que lo sabe.",
+ "Some doors in Havana open when you knock. Others you never tried.":"Algunas puertas de La Habana se abren cuando tocas. Otras ni las probaste.",
+ "Hardly anyone knows your name yet. Aurelio said that suits a good driver.":"Casi nadie sabe tu nombre todavía. Aurelio decía que eso le conviene a un buen chofer.",
+ "You were never arrested. Either you were careful, or someone owed you a favour.":"Nunca te arrestaron. O fuiste cuidadoso, o alguien te debía un favor.",
+ "You spent {0} night as a guest of the state. They still talk about your bribe.":"Pasaste {0} noche como invitado del Estado. Todavía hablan de tu soborno.",
+ "You spent {0} nights as guests of the state. They still talk about your bribe.":"Pasaste {0} noches como invitado del Estado. Todavía hablan de tu soborno.",
+ "The police station keeps a chair with your name on it.":"En la estación de policía hay una silla con tu nombre.",
+ "Your love life was mostly the radio and the road.":"Tu vida amorosa fue sobre todo la radio y la carretera.",
+ "Someone still listens for the sound of your engine.":"Alguien todavía espera el ruido de tu motor.",
+ "Several people wave when they hear your engine. It is complicated.":"Varias personas saludan cuando oyen tu motor. Es complicado.",
+ "You have a roof of your own: {0}.":"Tienes un techo propio: {0}.",
+ "Your home is still the front seat.":"Tu casa sigue siendo el asiento delantero.",
+ "You carried {0} fares and earned ${1} in all.":"Llevaste {0} pasajeros y ganaste ${1} en total.",
+ "The city will change. The almendrones will not. Not yet.":"La ciudad va a cambiar. Los almendrones no. Todavía no."
 });
 // Page translation layer: translates text that reaches the page or canvas without going through _t() (HTML text nodes,
 // title attributes, canvas fillText/strokeText) using STR_ES and the gender table GV, and runs the language switcher.
@@ -8212,6 +8239,13 @@ const MD = {
     en: 'Get rum, ice, music and food. Everything will go wrong.',
     es: 'Necesito ron, hielo, música y comida para el cumpleaños. Ya verás que todo sale mal.'
   },
+  last: {
+    title: 'La Última Carrera',
+    giver: 'Don Aurelio',
+    rew: 300,
+    en: 'Don Aurelio wants one last ride: a farewell tour of four places that mattered to him.',
+    es: 'Quiero ver la ciudad una vez más, mijo. Cuatro lugares, un viejo y tu almendrón. Es la última carrera.'
+  },
   repair: {
     title: 'La Reparación Imposible',
     giver: 'Orestes',
@@ -8468,6 +8502,7 @@ const MPT = {
     toast(_t('Gift bought! Find {0}', m.name), 'good');
     romGive(m, _t('Give the gift to {0}', m.name));
   },
+  laststop: o => lastStop(o),
   romgive: o => {
     const m = o.follow;
     if (!mamaPos(m)) {
@@ -8537,6 +8572,9 @@ function startMission(id) {
         );
       }
       mkPt('house', rsp(400), 'Birthday house');
+      break;
+    case 'last':
+      startLastRide();
       break;
     case 'repair':
       d.parts = 0;
@@ -8619,6 +8657,7 @@ function completeMission(bonus) {
   S.mpts = [];
   S.blackout = false;
   sfxCash();
+  if (M.id === 'last') return; // the ending (24a-ending.js) replaces the usual result dialog
   const n = Object.keys(S.done).length;
   setTimeout(
     () =>
@@ -8805,6 +8844,9 @@ function missionLines() {
             : 'Return Fifí to Doña Marta.'
       );
       break;
+    case 'last':
+      l.push(_t('Farewell tour: stop {0} of {1} (follow the marker)', M.stage + 1, LAST_STOPS));
+      break;
     case 'wifi':
       l.push(_t('Signal: {0}', '▮'.repeat(d.bars || 0) + '▯'.repeat(5 - (d.bars || 0))));
       l.push(_t('Download: <b>{0} / 2000 MB</b> {1}', Math.floor(d.dl), bar(d.dl / 20, '#33e0ff')));
@@ -8850,6 +8892,167 @@ const bar = (p, c) =>
   '%;background:' +
   c +
   '"></i></span>';
+/* ==================== the ending: Don Aurelio's last ride ==================== */
+// After the player owns five almendrones (S.won), Don Aurelio, who built the first engine of the player's car, appears near
+// the garage and asks for one last ride: a farewell tour of four landmarks. The mission is 'last' (see MD in 24-missions.js);
+// each stop is a mission point of kind 'laststop' (handler in the MPT table), and the stage counts the stops done.
+// The last stop ends the story with an epilogue built from the player's record (showEnding). Playing on afterwards is allowed.
+// Depends on: MD, MPT, mkPt, rmPt, completeMission (24-missions.js), paradas, NPCS, SPOTS, GARAGE_Z, S, me, perks and repIdx (27-romance.js).
+// Called from: 30-garage.js (win), 28-save.js (load), 30-garage.js setup (new game), 25-npcs.js (dialogue).
+// Number of stops in the farewell tour. The last one triggers the epilogue.
+const LAST_STOPS = 4;
+// What Don Aurelio says at each stop (English; Spanish versions live in STR_ES). Index = stop number.
+const LAST_LINES = [
+  '"Here I took my wife dancing in 1961. The band is gone, mijo, but the floor is still here."',
+  '"In \'59 this street was full of tram bells. Now it is the sound of your engine. Do not tune her too well, I like her grumpy."',
+  '"I taught my daughter to drive around here. She learned faster than you, and with less shouting."',
+  '"Stop here. Look at the water. Tonight the whole city will be candles and generators, and I have never seen it more beautiful. Keep the car, mijo. Chicho knows how to keep her alive. And do not let anyone turn her into a museum."'
+];
+/**
+ * Puts Don Aurelio next to the garage, as a mission giver NPC for the mission 'last'. Does nothing if he is already there
+ * or the game is not won yet.
+ * Uses/changes: NPCS (adds one entry with mid 'last'), reads S.won, SPOTS, GARAGE_Z.
+ */
+function ensureAurelio() {
+  if (!S.won || S.done.last || NPCS.some(n => n.mid === 'last')) return;
+  let best = SPOTS[0],
+    bd = 1e9;
+  for (const p of SPOTS) {
+    const d = Math.hypot(p.x - GARAGE_Z.x - 60, p.y - GARAGE_Z.y);
+    if (d < bd && d > 50) {
+      bd = d;
+      best = p;
+    }
+  }
+  NPCS.push({type: 'giver', mid: 'last', name: 'Don Aurelio', x: best.x, y: best.y, col: '#d9d4c7'});
+}
+/**
+ * Removes Don Aurelio (new game, or loading a save that is not won yet).
+ * Uses/changes: NPCS.
+ */
+function removeAurelio() {
+  for (let i = NPCS.length - 1; i >= 0; i--) if (NPCS[i].mid === 'last') NPCS.splice(i, 1);
+}
+/**
+ * Picks the position of stop i: a landmark taxi stop at least 500 px from the player and from the other stop picks.
+ * @param {number} i Stop number 0 to LAST_STOPS - 1. @returns {{x:number,y:number,name:string}} the chosen stop.
+ * Uses: paradas (entries with lm = true), me.
+ */
+function lastStopSpot(i) {
+  const lms = paradas.filter(p => p.lm);
+  const far = lms.filter(p => Math.hypot(p.x - me.x, p.y - me.y) > 500);
+  return pick(far.length ? far : lms);
+}
+/**
+ * Starts the farewell tour: creates the first stop (called from startMission('last')).
+ * Uses/changes: S.mpts through mkPt.
+ */
+function startLastRide() {
+  const p = lastStopSpot(0);
+  mkPt('laststop', p, _t('Last ride: {0}', p.name), {i: 0, r: 46});
+}
+/**
+ * Handler for a 'laststop' mission point: shows Don Aurelio's line for this stop and creates the next stop, or ends the
+ * story after the last one.
+ * @param {Object} o The mission point (o.i is the stop number).
+ * Uses/changes: S.mission.stage, S.mpts; calls completeMission, showEnding.
+ */
+function lastStop(o) {
+  const sp = Math.hypot(me.vx, me.vy);
+  if (sp > 140) {
+    toast(_t('Slow down so he can get a good look.'));
+    return;
+  }
+  rmPt(o);
+  const i = o.i;
+  S.mission.stage = i + 1;
+  const last = i >= LAST_STOPS - 1;
+  if (!last) {
+    const p = lastStopSpot(i + 1);
+    mkPt('laststop', p, _t('Last ride: {0}', p.name), {i: i + 1, r: 46});
+  }
+  showTalk('Don Aurelio', _t(LAST_LINES[i]) + '<br><br><i>' + _t('(Stop {0} of {1})', i + 1, LAST_STOPS) + '</i>', [
+    {
+      label: last ? _t('Say goodbye') : _t('Drive on'),
+      fn: () => {
+        if (last) setTimeout(finishLastRide, 120);
+      }
+    }
+  ]);
+}
+/**
+ * Pays the reward, marks the ending as seen, and shows the epilogue.
+ * Uses/changes: completeMission (S.done.last, S.money), S.ended, S.achv.
+ */
+function finishLastRide() {
+  completeMission(0);
+  removeAurelio();
+  S.ended = true;
+  achieve('La Última Carrera', _t('You finished the story. Havana keeps going.'));
+  setTimeout(showEnding, 500);
+}
+/**
+ * Builds the epilogue as a list of HTML paragraphs from the player's record: reputation, arrests, love life, home, and totals.
+ * @returns {string[]} Paragraphs, already translated.
+ * Uses: S.rep (repIdx), S.jails, S.aff, S.props, PROPS, S.delivered, S.earned, S.fleetEarn.
+ */
+function epilogue() {
+  const out = [],
+    ri5 = repIdx(),
+    jails = S.jails || 0,
+    friends = perks().friends,
+    homes = PROPS.filter(p => S.props[p.id]);
+  out.push(
+    _t(
+      'Don Aurelio steps out, leaves the keys of his old garage on the seat and walks into the evening without looking back.'
+    )
+  );
+  out.push(
+    ri5 >= 4
+      ? _t('Half the city knows your name now. The other half thinks it does.')
+      : ri5 >= 2
+        ? _t('Some doors in Havana open when you knock. Others you never tried.')
+        : _t('Hardly anyone knows your name yet. Aurelio said that suits a good driver.')
+  );
+  out.push(
+    jails === 0
+      ? _t('You were never arrested. Either you were careful, or someone owed you a favour.')
+      : jails <= 2
+        ? _p(
+            jails,
+            'You spent {0} night as a guest of the state. They still talk about your bribe.',
+            'You spent {0} nights as guests of the state. They still talk about your bribe.'
+          )
+        : _t('The police station keeps a chair with your name on it.')
+  );
+  out.push(
+    friends === 0
+      ? _t('Your love life was mostly the radio and the road.')
+      : friends === 1
+        ? _t('Someone still listens for the sound of your engine.')
+        : _t('Several people wave when they hear your engine. It is complicated.')
+  );
+  out.push(
+    homes.length
+      ? _t('You have a roof of your own: {0}.', homes[homes.length - 1].n)
+      : _t('Your home is still the front seat.')
+  );
+  out.push(_t('You carried {0} fares and earned ${1} in all.', S.delivered, Math.floor(S.earned + S.fleetEarn)));
+  out.push('<i>' + _t('The city will change. The almendrones will not. Not yet.') + '</i>');
+  return out;
+}
+/**
+ * Shows the ending in the win dialog: title FIN, the epilogue paragraphs, and the buttons to keep driving or start again.
+ * Uses/changes: S.mode ('won'), #winTxt, #winH.
+ */
+function showEnding() {
+  S.mode = 'won';
+  $('winH').textContent = 'FIN';
+  $('winTxt').innerHTML = epilogue()
+    .map(t => '<p style="margin:7px 0">' + t + '</p>')
+    .join('');
+  $('win').classList.remove('hidden');
+}
 /* ==================== NPCs ==================== */
 // Talking to NPCs and the list of things the player can use with E. NPCS is built in 09-spots.js; each NPC has a type
 // (giver, coffee, domino, fixer, gossip, florist, realtor, tailor). Uses S, me, MD, showTalk. Called from 31-update.js
@@ -11981,6 +12184,7 @@ function sanitizeSave(d) {
   if ('miniMode' in iS) o.S.miniMode = sInt(iS.miniMode, 0, 2, 0);
   if ('chopKnown' in iS) o.S.chopKnown = !!iS.chopKnown;
   if ('won' in iS) o.S.won = !!iS.won;
+  if ('ended' in iS) o.S.ended = !!iS.ended;
   if ('voice' in iS) o.S.voice = !!iS.voice;
   if ('done' in iS) o.S.done = sMap(iS.done, 0, 1);
   if ('aff' in iS) o.S.aff = sMap(iS.aff, 0, 100);
@@ -12179,6 +12383,7 @@ const prepareSave = d => {
 // Mission point kinds that may appear in a save (matches the kinds used by mkPt).
 const PT_KINDS = [
   'gas',
+  'laststop',
   'pigyard',
   'pkg',
   'deliver',
@@ -12331,6 +12536,7 @@ function snapshot() {
     'lost',
     'fleetEarn',
     'won',
+    'ended',
     'shortage',
     'startHour',
     'station',
@@ -12457,6 +12663,8 @@ function applySave(d) {
     retranslate();
   }
   Object.assign(S, d.S);
+  removeAurelio();
+  ensureAurelio();
   S.heat = 0;
   S.chasing = 0;
   S.permitWas = S.permit;
@@ -12770,6 +12978,7 @@ function drawFoot() {
  * Changes: cars, peds, fx, cps, paradas queues, S, me, S.cam, FLN, RIVN.
  */
 function setup() {
+  removeAurelio();
   cars.length = 0;
   peds.length = 0;
   fx.length = 0;
@@ -12788,6 +12997,7 @@ function setup() {
     lost: 0,
     fleetEarn: 0,
     won: false,
+    ended: false,
     cpTimer: 30,
     newsTimer: 22,
     spawnT: 0.5,
@@ -13062,6 +13272,7 @@ function buy(id) {
       toast(_t('New almendrón joins your fleet! ({0}/5)', fn + 2), 'good');
       if (fn + 2 >= 5 && !S.won) {
         S.won = true;
+        ensureAurelio();
         setTimeout(() => {
           if (S.mode === 'play') showWin();
         }, 300);
@@ -13105,12 +13316,16 @@ function closeGarage() {
  */
 function showWin() {
   S.mode = 'won';
+  $('winH').textContent = '¡VIVA EL ALMENDRÓN!';
   $('winTxt').innerHTML = _t(
     'Five almendrones roll through Havana. <br><br>Fares delivered: <b>{0}</b> · Earned: <b>${1}</b><br>Fares lost to stalls: ${2}',
     S.delivered,
     Math.floor(S.earned + S.fleetEarn),
     Math.floor(S.lost)
   );
+  if (!S.done.last)
+    $('winTxt').innerHTML +=
+      '<br><br><i>' + _t('Don Aurelio is waiting by the garage. He has one last ride for you.') + '</i>';
   $('win').classList.remove('hidden');
 }
 /* ==================== update loop ==================== */
@@ -14336,7 +14551,7 @@ function pauseStats() {
     ['Fleet', S.fleetN() + 1 + '/5'],
     ['Fares done', S.delivered],
     ['Earned', '$' + Math.floor(S.earned + S.fleetEarn)],
-    ['Missions', Object.keys(S.done).length + '/7'],
+    ['Missions', Object.keys(S.done).filter(k => k !== 'last').length + '/7'],
     ['Reputation', repTitle()],
     ['Perks', perkText() || '–'],
     ['Charisma', charisma()],
@@ -15057,6 +15272,11 @@ window.__G = {
   STR_ES,
   _t,
   _p,
+  ensureAurelio,
+  lastStop,
+  epilogue,
+  showEnding,
+  LAST_LINES,
   perks,
   perkText,
   TRAITS,

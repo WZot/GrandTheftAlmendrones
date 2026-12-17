@@ -132,6 +132,7 @@ function sanitizeSave(d) {
   if ('miniMode' in iS) o.S.miniMode = sInt(iS.miniMode, 0, 2, 0);
   if ('chopKnown' in iS) o.S.chopKnown = !!iS.chopKnown;
   if ('won' in iS) o.S.won = !!iS.won;
+  if ('ended' in iS) o.S.ended = !!iS.ended;
   if ('voice' in iS) o.S.voice = !!iS.voice;
   if ('done' in iS) o.S.done = sMap(iS.done, 0, 1);
   if ('aff' in iS) o.S.aff = sMap(iS.aff, 0, 100);
@@ -330,6 +331,7 @@ const prepareSave = d => {
 // Mission point kinds that may appear in a save (matches the kinds used by mkPt).
 const PT_KINDS = [
   'gas',
+  'laststop',
   'pigyard',
   'pkg',
   'deliver',
@@ -482,6 +484,7 @@ function snapshot() {
     'lost',
     'fleetEarn',
     'won',
+    'ended',
     'shortage',
     'startHour',
     'station',
@@ -608,6 +611,8 @@ function applySave(d) {
     retranslate();
   }
   Object.assign(S, d.S);
+  removeAurelio();
+  ensureAurelio();
   S.heat = 0;
   S.chasing = 0;
   S.permitWas = S.permit;

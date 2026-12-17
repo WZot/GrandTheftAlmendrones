@@ -68,7 +68,7 @@ function pauseStats() {
     ['Fleet', S.fleetN() + 1 + '/5'],
     ['Fares done', S.delivered],
     ['Earned', '$' + Math.floor(S.earned + S.fleetEarn)],
-    ['Missions', Object.keys(S.done).length + '/7'],
+    ['Missions', Object.keys(S.done).filter(k => k !== 'last').length + '/7'],
     ['Reputation', repTitle()],
     ['Perks', perkText() || '–'],
     ['Charisma', charisma()],
