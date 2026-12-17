@@ -298,17 +298,136 @@ const HAIRS=['#1b1010','#4a2a14','#8a5a2c','#d9b24a','#b03a2e','#9a9a9a'];
 let CH={name:'',g:'m',sk:2,hc:0};
 try{const j=JSON.parse(localStorage.getItem('gta_char')||'null');if(j&&typeof j==='object'){CH.name=String(j.name||'').slice(0,14);CH.g=j.g==='f'?'f':'m';CH.sk=Math.max(0,Math.min(5,j.sk|0));CH.hc=Math.max(0,Math.min(5,j.hc|0))}}catch(e){}
 const FEM=()=>CH.g==='f';
-const GW=w=>new RegExp('(?<![A-Za-zÀ-ÿ])'+w+'(?![A-Za-zÀ-ÿ])','g');
-const GSW=[[/El Rey de las Mamacitas/g,'La Reina de los Papacitos'],[/las mamacitas/g,'los papacitos'],[/\bmamacitas\b/g,'papacitos'],[/\bMamacitas\b/g,'Papacitos'],[/\bmamacita\b/g,'papacito'],
- [/\bShe\b/g,'He'],[/\bshe\b/g,'he'],[/\bherself\b/g,'himself'],[/\b([Hh])er (?!(?:to|again|home|back|up|out|a|the)\b)(?=[a-z])/g,(m,c)=>c+'is '],[/\bher\b/g,'him'],[/\bHer\b/g,'Him'],
- [/\bboyfriend\b/g,'girlfriend'],[/\ba lady of\b/g,'a gentleman of'],
- [/You buy him a cafecito/g,'You buy her a cafecito'],[/\bHe backs off/g,'She backs off'],[/\bHe shoves you/g,'She shoves you'],[/\bHe vanishes/g,'She vanishes'],[/\bhe kicks your bumper/g,'she kicks your bumper'],[/Pay him off/g,'Pay her off'],
- [GW('Ella'),'Él'],[GW('ella'),'él'],[GW('furiosa'),'furioso'],[/la acompañas/g,'lo acompañas'],[/Llévala/g,'Llévalo'],[/Búscala/g,'Búscalo'],
- [/novio celoso/g,'novia celosa'],[/un ex anda/g,'una ex anda'],[/el novio de/g,'la novia de'],[/hecho una furia/g,'hecha una furia'],[/el ex de/g,'la ex de'],[/una dama de su clase/g,'un caballero de su clase'],
- [/Mi rey/g,'Mi reina'],[/esa jevita/g,'ese papi'],[/MI jevita/g,'MI papito'],[/Un hombre con estilo/g,'Una mujer con estilo'],
- [GW('muchacho'),'muchacha'],[/Mi hermano/g,'Mi hermana'],[GW('campeón'),'campeona'],[/COMPAÑERO/g,'COMPAÑERA'],[GW('compañero'),'compañera'],
- [/Linen suit/g,'Linen dress'],[/Red silk shirt/g,'Red silk blouse'],[/Pomade quiff/g,'High bun'],[/Sharp fade/g,'Sleek bob'],[/Traje de lino/g,'Vestido de lino'],[/Camisa roja de seda/g,'Blusa roja de seda'],[/Tupé con brillantina/g,'Moño alto'],[/Degradado fino/g,'Corte bob']];
-function gsw(s){if(/Fif[ií]/.test(s))return s;for(const[r,v]of GSW)s=s.replace(r,v);return s}
+/* Gender variants. When the player is a woman the love interests are men (and the other way round), so these whole texts
+   swap she/he, her/his, mamacita/papacito, Spanish endings and the wardrobe items. Looked up by _t() and by the page lookup. */
+const GV=new Map([
+ ["She got out of the stalled car!","He got out of the stalled car!"],
+ [" (pink ♥ marker follows her routine)"," (pink ♥ marker follows his routine)"],
+ ["\"¡Tranca! Siéntate, muchacho, que te enseñamos cómo se juega.\" (They never stop playing.)","\"¡Tranca! Siéntate, muchacha, que te enseñamos cómo se juega.\" (They never stop playing.)"],
+ ["\"¡Tranca! Siéntate, muchacho, que te enseñamos cómo se juega.\" (Nunca dejan de jugar.)","\"¡Tranca! Siéntate, muchacha, que te enseñamos cómo se juega.\" (Nunca dejan de jugar.)"],
+ ["Red silk shirt","Red silk blouse"],
+ ["Camisa roja de seda","Blusa roja de seda"],
+ ["Linen suit","Linen dress"],
+ ["Traje de lino","Vestido de lino"],
+ ["Sharp fade","Sleek bob"],
+ ["Degradado fino","Corte bob"],
+ ["Pomade quiff","High bun"],
+ ["Tupé con brillantina","Moño alto"],
+ ["A guy yells from the corner: «¡Asere, esa jevita está fuera de tu liga!»","A guy yells from the corner: «¡Asere, ese papi está fuera de tu liga!»"],
+ ["Un tipo grita desde la esquina: «¡Asere, esa jevita está fuera de tu liga!»","Un tipo grita desde la esquina: «¡Asere, ese papi está fuera de tu liga!»"],
+ ["\"¿Y tú quién eres?\" She barely looks up.","\"¿Y tú quién eres?\" He barely looks up."],
+ ["\"Mi rey… ¿qué vamos a hacer hoy?\" She lights up.","\"Mi reina… ¿qué vamos a hacer hoy?\" He lights up."],
+ ["\"Mi rey… ¿qué vamos a hacer hoy?\" Se le ilumina la cara.","\"Mi reina… ¿qué vamos a hacer hoy?\" Se le ilumina la cara."],
+ ["· has a jealous boyfriend","· has a jealous girlfriend"],
+ ["· tiene un novio celoso","· tiene un novia celosa"],
+ ["· un ex anda rondando","· una ex anda rondando"],
+ ["(she likes a certain style…)","(he likes a certain style…)"],
+ ["(a ella le gusta cierto estilo…)","(a él le gusta cierto estilo…)"],
+ ["\"Ay, ya, ya… no seas pesado.\" She walks off for a moment. (-6)","\"Ay, ya, ya… no seas pesado.\" He walks off for a moment. (-6)"],
+ ["\"Eso se lo dices a todas, ¿no?\" Too direct for a lady of her class. (-5)","\"Eso se lo dices a todas, ¿no?\" Too direct for a gentleman of his class. (-5)"],
+ ["\"Eso se lo dices a todas, ¿no?\" Demasiado directo para una dama de su clase. (-5)","\"Eso se lo dices a todas, ¿no?\" Demasiado directo para un caballero de su clase. (-5)"],
+ ["She laughs and tucks her hair back. \"","He laughs and tucks his hair back. \""],
+ ["She rolls her eyes. \"Ay, por favor.\" (-4)","He rolls his eyes. \"Ay, por favor.\" (-4)"],
+ ["You buy him a cafecito and a handshake. He backs off, grumbling. (+2 rep)","You buy her a cafecito and a handshake. She backs off, grumbling. (+2 rep)"],
+ ["He shoves you and swipes $20 \"for the trouble\". (-$20, -2 rep)","She shoves you and swipes $20 \"for the trouble\". (-$20, -2 rep)"],
+ ["Pay him off ($50)","Pay her off ($50)"],
+ ["\"Esto no se lo cuentes a nadie.\" He vanishes. (-$50)","\"Esto no se lo cuentes a nadie.\" She vanishes. (-$50)"],
+ ["You flee, but he kicks your bumper on the way out. She is mad. (-8 affection)","You flee, but she kicks your bumper on the way out. He is mad. (-8 affection)"],
+ ["Huyes, pero te patea el parachoques al salir. Ella está furiosa. (-8 cariño)","Huyes, pero te patea el parachoques al salir. Él está furioso. (-8 cariño)"],
+ ["What will you give her? She likes: ","What will you give him? He likes: "],
+ ["Her eyes shine. \"¡Qué lindo, justo lo que quería!\"","His eyes shine. \"¡Qué lindo, justo lo que quería!\""],
+ ["(+4: she opens up)","(+4: he opens up)"],
+ ["Ask what she would like","Ask what he would like"],
+ ["She loves ","He loves "],
+ ["  ★ her favourite","  ★ his favourite"],
+ ["Nice moves! She laughs and keeps up.","Nice moves! He laughs and keeps up."],
+ ["¡Buenos pasos! Ella ríe y te sigue el ritmo.","¡Buenos pasos! Él ríe y te sigue el ritmo."],
+ ["Passable. You step on her toes twice.","Passable. You step on his toes twice."],
+ ["Two cafés arrive. She stirs hers and asks what you dream about.","Two cafés arrive. He stirs hers and asks what you dream about."],
+ ["Llegan dos cafés. Ella revuelve el suyo y pregunta con qué sueñas.","Llegan dos cafés. Él revuelve el suyo y pregunta con qué sueñas."],
+ ["The bill is bigger than expected. She watches your face.","The bill is bigger than expected. He watches your face."],
+ ["La cuenta es mayor de lo esperado. Ella te mira la cara.","La cuenta es mayor de lo esperado. Él te mira la cara."],
+ ["The coffee is gone. She waits for your move.","The coffee is gone. He waits for your move."],
+ ["Se acabó el café. Ella espera tu jugada.","Se acabó el café. Él espera tu jugada."],
+ ["Sunset on the sand. She asks if you ever stop working.","Sunset on the sand. He asks if you ever stop working."],
+ ["Atardecer en la arena. Ella pregunta si alguna vez dejas de trabajar.","Atardecer en la arena. Él pregunta si alguna vez dejas de trabajar."],
+ ["A wave soaks the picnic blanket. She bursts out laughing and looks at you.","A wave soaks the picnic blanket. He bursts out laughing and looks at you."],
+ ["Una ola empapa la manta del picnic. Ella se echa a reír y te mira.","Una ola empapa la manta del picnic. Él se echa a reír y te mira."],
+ ["The stars come out. Silence. She leans closer.","The stars come out. Silence. He leans closer."],
+ ["Salen las estrellas. Silencio. Ella se acerca.","Salen las estrellas. Silencio. Él se acerca."],
+ ["Music thumping. She shouts over it: \"What do you do for fun?\"","Music thumping. He shouts over it: \"What do you do for fun?\""],
+ ["La música retumba. Ella grita: \"¿Qué haces para divertirte?\"","La música retumba. Él grita: \"¿Qué haces para divertirte?\""],
+ ["The DJ switches to a slow bolero. She raises an eyebrow.","The DJ switches to a slow bolero. He raises an eyebrow."],
+ ["El DJ pone un bolero lento. Ella levanta una ceja.","El DJ pone un bolero lento. Él levanta una ceja."],
+ ["Last song. She asks if you will walk her home.","Last song. He asks if you will walk him home."],
+ ["Última canción. Ella pregunta si la acompañas a casa.","Última canción. Él pregunta si lo acompañas a casa."],
+ ["She admires your place. \"Not bad for a mechanic,\" she says.","He admires your place. \"Not bad for a mechanic,\" he says."],
+ ["Ella admira tu casa. \"Nada mal para un mecánico\", dice.","Él admira tu casa. \"Nada mal para un mecánico\", dice."],
+ ["Candles low. She asks about your plans.","Candles low. He asks about your plans."],
+ ["Las velas se consumen. Ella pregunta por tus planes.","Las velas se consumen. Él pregunta por tus planes."],
+ ["The sea sparkles beyond the car. She looks at you.","The sea sparkles beyond the car. He looks at you."],
+ ["El mar brilla más allá del carro. Ella te mira.","El mar brilla más allá del carro. Él te mira."],
+ ["The radio plays an old bolero. She hums along.","The radio plays an old bolero. He hums along."],
+ ["La radio toca un bolero viejo. Ella tararea.","La radio toca un bolero viejo. Él tararea."],
+ ["She smiles: that was exactly right.","He smiles: that was exactly right."],
+ ["She grins. \"Not bad.\"","He grins. \"Not bad.\""],
+ ["She looks away politely. Awkward.","He looks away politely. Awkward."],
+ ["A perfect night. She kisses your cheek, then, surprise, your lips. \"Llámame mañana.\"","A perfect night. He kisses your cheek, then, surprise, your lips. \"Llámame mañana.\""],
+ ["A nice evening. She smiles at the door. \"Lo pasé bien.\"","A nice evening. He smiles at the door. \"Lo pasé bien.\""],
+ [" She tips you $25."," He tips you $25."],
+ [" Ella te da $25 de propina."," Él te da $25 de propina."],
+ ["Take her to ","Take him to "],
+ ["Llévala a ","Llévalo a "],
+ ["You park by the sea. She watches the waves. Mood: ","You park by the sea. He watches the waves. Mood: "],
+ ["Estacionas junto al mar. Ella mira las olas. Ánimo: ","Estacionas junto al mar. Él mira las olas. Ánimo: "],
+ [" left. Find her again!"," left. Find him again!"],
+ [" se fue. ¡Búscala otra vez!"," se fue. ¡Búscalo otra vez!"],
+ ["\"¡Ay, qué detalle más lindo!\" She hugs you. (+25 affection, +5 rep, +$20)","\"¡Ay, qué detalle más lindo!\" He hugs you. (+25 affection, +5 rep, +$20)"],
+ ["She asked to get out!","He asked to get out!"],
+ ["She got tired of waiting.","He got tired of waiting."],
+ ["Sin ella, cada Lada es una amenaza. Actual: ","Sin él, cada Lada es una amenaza. Actual: "],
+ [" mamacitas hang out at the café, beach, club and neighbourhood parties (pink ♥ on the map). Compliment, dance, give gifts and go on dates. Dress well at the boutique (S) and buy a home from the realtor (H)."," papacitos hang out at the café, beach, club and neighbourhood parties (pink ♥ on the map). Compliment, dance, give gifts and go on dates. Dress well at the boutique (S) and buy a home from the realtor (H)."],
+ [" las mamacitas andan por el café, la playa, la discoteca y las fiestas del barrio (♥ rosa en el mapa). Piropea, baila, da regalos y sal en citas. Vístete bien en la boutique (S) y compra una casa con la inmobiliaria (H)."," los papacitos andan por el café, la playa, la discoteca y las fiestas del barrio (♥ rosa en el mapa). Piropea, baila, da regalos y sal en citas. Vístete bien en la boutique (S) y compra una casa con la inmobiliaria (H)."],
+ ["Romance: mamacitas hang out at the café, beach and club ♥","Romance: papacitos hang out at the café, beach and club ♥"],
+ ["Romance: las mamacitas andan por el café, la playa y el club ♥","Romance: los papacitos andan por el café, la playa y el club ♥"],
+ ["A ella le brillan los ojos. \"¡Qué lindo, justo lo que quería!\"","A él le brillan los ojos. \"¡Qué lindo, justo lo que quería!\""],
+ ["\n• \"!\" amarillo = pasajero esperando. Acércate, baja la velocidad y toca el claxon <b>H</b>. Círculo cian = destino; frena dentro para cobrar. Los viajes rápidos dan hasta +50% de propina.<br>\n• Más pasajeros = más dinero, pero peor manejo. Más de 6 atrae policías e inspectores.<br>\n• <b>Sin licencia</b> = la policía solo se fija si llevas pasajeros (los carros vacíos se dejan en paz). Primero una advertencia, luego una multa chica y después una persecución. Compra una en el taller ($120, 4 min). Repinta tu carro para despistar.<br>\n• Motor al 0% = se apaga y los pasajeros se bajan. Cinta (T) o repara en el taller. Vigila la gasolina.<br>\n• <b>Misiones:</b> Los personajes con un <b>?</b> amarillo dan trabajos (mira el mapa). Los vecinos venden chismes, la del café vende energía y los veteranos del dominó aceptan apuestas.<br>\n• <b>Guardar:</b> use <b>Guardar partida</b> en este menú. Guarda tu dinero, carro, mejoras, flota, romances y propiedades en este navegador. El juego también guarda solo cada minuto, y <b>Continuar</b> en la pantalla de inicio carga la partida más reciente. Los pasajeros y las misiones activas no se guardan.<br>\n• <b>A pie:</b> estaciona y pulsa <b>G</b> para bajarte. Camina (Shift para correr) para hablar con la gente, atrapar gallinas y visitar casas y la boutique. Cuidado con el tráfico. Pulsa G junto al carro para subir.<br>\n• <b>Escóndete:</b> estaciona sin pasajeros lejos de la policía unos segundos y la presión baja rápido.<br>\n• <b>¿Te cazaron?</b> Si un policía te acorrala y no puedes pagar ni huir, vas preso y luego vuelves al taller.<br>\n• <b>Romance:</b> las mamacitas andan por el café, la playa, la discoteca y las fiestas del barrio (♥ rosa en el mapa). Piropea, baila, da regalos y sal en citas. Vístete bien en la boutique (S) y compra una casa con la inmobiliaria (H).<br>\n• Meta: tener <b>5 almendrones</b>. Compra carros para la flota en el taller de Chicho (marcador amarillo en el minimapa).","\n• \"!\" amarillo = pasajero esperando. Acércate, baja la velocidad y toca el claxon <b>H</b>. Círculo cian = destino; frena dentro para cobrar. Los viajes rápidos dan hasta +50% de propina.<br>\n• Más pasajeros = más dinero, pero peor manejo. Más de 6 atrae policías e inspectores.<br>\n• <b>Sin licencia</b> = la policía solo se fija si llevas pasajeros (los carros vacíos se dejan en paz). Primero una advertencia, luego una multa chica y después una persecución. Compra una en el taller ($120, 4 min). Repinta tu carro para despistar.<br>\n• Motor al 0% = se apaga y los pasajeros se bajan. Cinta (T) o repara en el taller. Vigila la gasolina.<br>\n• <b>Misiones:</b> Los personajes con un <b>?</b> amarillo dan trabajos (mira el mapa). Los vecinos venden chismes, la del café vende energía y los veteranos del dominó aceptan apuestas.<br>\n• <b>Guardar:</b> use <b>Guardar partida</b> en este menú. Guarda tu dinero, carro, mejoras, flota, romances y propiedades en este navegador. El juego también guarda solo cada minuto, y <b>Continuar</b> en la pantalla de inicio carga la partida más reciente. Los pasajeros y las misiones activas no se guardan.<br>\n• <b>A pie:</b> estaciona y pulsa <b>G</b> para bajarte. Camina (Shift para correr) para hablar con la gente, atrapar gallinas y visitar casas y la boutique. Cuidado con el tráfico. Pulsa G junto al carro para subir.<br>\n• <b>Escóndete:</b> estaciona sin pasajeros lejos de la policía unos segundos y la presión baja rápido.<br>\n• <b>¿Te cazaron?</b> Si un policía te acorrala y no puedes pagar ni huir, vas preso y luego vuelves al taller.<br>\n• <b>Romance:</b> los papacitos andan por el café, la playa, la discoteca y las fiestas del barrio (♥ rosa en el mapa). Piropea, baila, da regalos y sal en citas. Vístete bien en la boutique (S) y compra una casa con la inmobiliaria (H).<br>\n• Meta: tener <b>5 almendrones</b>. Compra carros para la flota en el taller de Chicho (marcador amarillo en el minimapa)."],
+ [" <small>· tiene un novio celoso</small>"," <small>· tiene un novia celosa</small>"],
+ [" <small>· un ex anda rondando</small>"," <small>· una ex anda rondando</small>"],
+ ["Ella se ríe y se acomoda el pelo. \"{0}\" (+{1})","Él se ríe y se acomoda el pelo. \"{0}\" (+{1})"],
+ ["Sin ella, cada Lada es una amenaza. Actual: {0}s.","Sin él, cada Lada es una amenaza. Actual: {0}s."],
+ ["{0} se fue. ¡Búscala otra vez!","{0} se fue. ¡Búscalo otra vez!"],
+ ["Estacionas junto al mar. Ella mira las olas. Ánimo: {0}%.","Estacionas junto al mar. Él mira las olas. Ánimo: {0}%."],
+ ["Llévala a <b>{0}</b>","Llévalo a <b>{0}</b>"],
+ ["el ex de {0}, llega con flores marchitas y ojos de telenovela: ","la ex de {0}, llega con flores marchitas y ojos de telenovela: "],
+ ["el novio de {0}, llega hecho una furia con los puños cerrados: ","la novia de {0}, llega hecha una furia con los puños cerrados: "],
+ ["¿Qué estilo? <small>(a ella le gusta cierto estilo…)</small>","¿Qué estilo? <small>(a él le gusta cierto estilo…)</small>"],
+ ["{0}\"Un hombre con estilo abre todas las puertas… y algunos corazones.\"<br>Carisma: <b style=\"color:var(--yel)\">{1}</b> (ropa + reputación)<br>Efectivo ${2}","{0}\"Una mujer con estilo abre todas las puertas… y algunos corazones.\"<br>Carisma: <b style=\"color:var(--yel)\">{1}</b> (ropa + reputación)<br>Efectivo ${2}"],
+ ["\"¡Tranca! Siéntate, muchacho, que te enseñamos cómo se juega.\" (Nunca dejan de jugar.)<br>Apostar ${0} en una mano?","\"¡Tranca! Siéntate, muchacha, que te enseñamos cómo se juega.\" (Nunca dejan de jugar.)<br>Apostar ${0} en una mano?"],
+ ["\"Documentos, compañero. Ay, qué problema… tal vez podemos <i>resolverlo</i>.\"","\"Documentos, compañera. Ay, qué problema… tal vez podemos <i>resolverlo</i>.\""],
+ ["Todo en orden, compañero. (-${0})","Todo en orden, compañera. (-${0})"],
+ ["Se rompió el refrigerador y solo se arregla con piezas de una lavadora soviética. Búscalas por los patios.","Se rompió el refrigerador y solo se arregla con piezas de una lavadora soviética. Búscalos por los patios."],
+ ["Find {0} (pink ♥ marker follows her routine)","Find {0} (pink ♥ marker follows his routine)"],
+ ["\"¡Tranca! Siéntate, muchacho, que te enseñamos cómo se juega.\" (They never stop playing.)<br>Bet ${0} on a hand?","\"¡Tranca! Siéntate, muchacha, que te enseñamos cómo se juega.\" (They never stop playing.)<br>Bet ${0} on a hand?"],
+ ["El Rey de las Mamacitas","La Reina de los Papacitos"],
+ ["{0}\"Un hombre con estilo abre todas las puertas… y algunos corazones.\"<br>Charisma: <b style=\"color:var(--yel)\">{1}</b> (outfit + reputation)<br>Cash ${2}","{0}\"Una mujer con estilo abre todas las puertas… y algunos corazones.\"<br>Charisma: <b style=\"color:var(--yel)\">{1}</b> (outfit + reputation)<br>Cash ${2}"],
+ ["<div style=\"color:#ffd166;font-size:12px;margin-bottom:6px\"><i>A guy yells from the corner: «¡Asere, esa jevita está fuera de tu liga!»</i></div>","<div style=\"color:#ffd166;font-size:12px;margin-bottom:6px\"><i>A guy yells from the corner: «¡Asere, ese papi está fuera de tu liga!»</i></div>"],
+ [" <small>· has a jealous boyfriend</small>"," <small>· has a jealous girlfriend</small>"],
+ ["Which approach? <small>(she likes a certain style…)</small>","Which approach? <small>(he likes a certain style…)</small>"],
+ ["She laughs and tucks her hair back. \"{0}\" (+{1})","He laughs and tucks his hair back. \"{0}\" (+{1})"],
+ ["{0}'s boyfriend, storms over with clenched fists: ","{0}'s girlfriend, storms over with clenched fists: "],
+ ["<i>\"¿Qué haces con MI jevita, asere?\"</i>","<i>\"¿Qué haces con MI papito, asere?\"</i>"],
+ ["What will you give her? She likes: {0}.","What will you give him? He likes: {0}."],
+ ["<br><small>(+4: she opens up)</small>","<br><small>(+4: he opens up)</small>"],
+ ["She loves <b>{0}</b> ★. Hit ←↓↑→ (or WASD) when the arrows reach the line.","He loves <b>{0}</b> ★. Hit ←↓↑→ (or WASD) when the arrows reach the line."],
+ ["Take her to <b>{0}</b>","Take him to <b>{0}</b>"],
+ ["You park by the sea. She watches the waves. Mood: {0}%.","You park by the sea. He watches the waves. Mood: {0}%."],
+ ["{0} left. Find her again!","{0} left. Find him again!"],
+ ["¡Asere, esa jevita está fuera de tu liga!","¡Asere, ese papi está fuera de tu liga!"],
+ ["¡Dale, campeón, que tú puedes!","¡Dale, campeona, que tú puedes!"],
+ ["Mi hermano, con eso no llegas a Marianao.","Mi hermana, con eso no llegas a Marianao."],
+ ["\n• Yellow \"!\" = waiting passenger. Get close, slow down, honk <b>H</b>. Cyan ring = drop-off; slow down inside it to get paid. Quick trips tip up to +50%.<br>\n• More passengers = more money but heavier handling. Over 6 attracts cops and inspectors.<br>\n• <b>No permit</b> = the police only care while you carry passengers (empty cars are left alone). First a warning, then a small fine, then a chase. Buy one at the garage ($120, 4 min). Paint your car to shake the heat.<br>\n• Engine at 0% = stall; passengers bail. Tape (T) or repair at the garage. Keep an eye on fuel.<br>\n• <b>Missions:</b> NPCs with a yellow <b>?</b> give jobs (see the map). Neighbours sell gossip, the coffee lady sells a boost, domino veterans take bets.<br>\n• <b>Saving:</b> use <b>Save game</b> in this menu. It keeps your money, car, upgrades, fleet, romance and property progress in this browser. The game also autosaves every minute, and <b>Continue</b> on the title screen loads the newest save. Passengers and active missions aren't saved.<br>\n• <b>On foot:</b> park, press <b>G</b> to get out. Walk (Shift to run) to talk to people, catch chickens, visit homes and the boutique. Watch out for traffic. Press G next to the car to get back in.<br>\n• <b>Lie low:</b> park with no passengers away from cops for a few seconds and the heat cools down fast.<br>\n• <b>Busted?</b> If a cop corners you and you can't pay or flee, it's prison, then back to the garage.<br>\n• <b>Romance:</b> mamacitas hang out at the café, beach, club and neighbourhood parties (pink ♥ on the map). Compliment, dance, give gifts and go on dates. Dress well at the boutique (S) and buy a home from the realtor (H).<br>\n• Goal: own <b>5 almendrones</b>. Buy fleet cars at Chicho's garage (yellow marker on the minimap).","\n• Yellow \"!\" = waiting passenger. Get close, slow down, honk <b>H</b>. Cyan ring = drop-off; slow down inside it to get paid. Quick trips tip up to +50%.<br>\n• More passengers = more money but heavier handling. Over 6 attracts cops and inspectors.<br>\n• <b>No permit</b> = the police only care while you carry passengers (empty cars are left alone). First a warning, then a small fine, then a chase. Buy one at the garage ($120, 4 min). Paint your car to shake the heat.<br>\n• Engine at 0% = stall; passengers bail. Tape (T) or repair at the garage. Keep an eye on fuel.<br>\n• <b>Missions:</b> NPCs with a yellow <b>?</b> give jobs (see the map). Neighbours sell gossip, the coffee lady sells a boost, domino veterans take bets.<br>\n• <b>Saving:</b> use <b>Save game</b> in this menu. It keeps your money, car, upgrades, fleet, romance and property progress in this browser. The game also autosaves every minute, and <b>Continue</b> on the title screen loads the newest save. Passengers and active missions aren't saved.<br>\n• <b>On foot:</b> park, press <b>G</b> to get out. Walk (Shift to run) to talk to people, catch chickens, visit homes and the boutique. Watch out for traffic. Press G next to the car to get back in.<br>\n• <b>Lie low:</b> park with no passengers away from cops for a few seconds and the heat cools down fast.<br>\n• <b>Busted?</b> If a cop corners you and you can't pay or flee, it's prison, then back to the garage.<br>\n• <b>Romance:</b> papacitos hang out at the café, beach, club and neighbourhood parties (pink ♥ on the map). Compliment, dance, give gifts and go on dates. Dress well at the boutique (S) and buy a home from the realtor (H).<br>\n• Goal: own <b>5 almendrones</b>. Buy fleet cars at Chicho's garage (yellow marker on the minimap)."],
+]);
 I18N_PAIRS.push(["CREATE YOUR CHARACTER","CREA TU PERSONAJE"],["EDIT CHARACTER","EDITAR PERSONAJE"],["Your name","Tu nombre"],["I am a","Soy"],["♂ Man","♂ Hombre"],["♀ Woman","♀ Mujer"],["Skin tone","Tono de piel"],["Hair colour","Color de pelo"],["Start hustling","A resolver"],["Save changes","Guardar cambios"],["Cancel","Cancelar"],["Character updated.","Personaje actualizado."],["🧑 Character","🧑 Personaje"],["Romance: papacitos hang out at the café, beach and club ♥","Romance: los papacitos andan por el café, la playa y el club ♥"],["Romance: mamacitas hang out at the café, beach and club ♥","Romance: las mamacitas andan por el café, la playa y el club ♥"]);
 I18N_PAIRS.push(["⬇ Export to file","⬇ Exportar a archivo"],["⬆ Import from file","⬆ Importar de archivo"],["📁 Load save from file","📁 Cargar partida de archivo"],["Save exported to a file.","Partida exportada a un archivo."],["Could not export the save.","No se pudo exportar la partida."],["Could not read that file.","No se pudo leer ese archivo."],["That file is not a valid Almendrones save.","Ese archivo no es una partida válida de Almendrones."],["Save loaded from file.","Partida cargada desde archivo."]);
 I18N_PAIRS.push(["no taxi permit","sin permiso de taxi"],["overloaded","sobrecargado"],[" · 👮 watching: "," · 👮 vigilando: "],
@@ -330,7 +449,11 @@ let LANG='en';try{LANG=localStorage.getItem('gta_lang')==='es'?'es':'en'}catch(e
 /* i18n core: call _t(template, arg0, arg1) with an English template that has {0} and {1} placeholders. In Spanish the template is looked up in STR_ES
    (missing entries fall back to the English template, which the old layer below still translates by pieces). */
 const STR_ES={};
-function _t(k,...a){const s=(LANG==='es'&&STR_ES[k])||k;return a.length?s.replace(/\{(\d+)\}/g,(m,i)=>+i<a.length?a[+i]:m):s}
+function _t(k,...a){let s=(LANG==='es'&&STR_ES[k])||k;if(FEM()){const g=GV.get(s);if(g!==undefined)s=g}return a.length?s.replace(/\{(\d+)\}/g,(m,i)=>+i<a.length?a[+i]:m):s}
+Object.assign(STR_ES,{
+ "Romance: papacitos hang out at the café, beach and club ♥":"Romance: los papacitos se juntan en el café, la playa y el club ♥",
+ "Romance: mamacitas hang out at the café, beach and club ♥":"Romance: las mamacitas se juntan en el café, la playa y el club ♥",
+});
 Object.assign(STR_ES,{
  "Chicho: \"{0}\" — You have <b style=\"color:var(--yel)\">${1}</b>":"Chicho: \"{0}\" — Tienes <b style=\"color:var(--yel)\">${1}</b>",
 });
@@ -657,7 +780,7 @@ function trExact(t){
   const nums=[],key=t.replace(/\d+(?:[.,:]\d+)*/g,x=>{nums.push(x);return'{'+(nums.length-1)+'}'});
   if(nums.length){o=STR_ES[key];if(o!==undefined)return o.replace(/\{(\d+)\}/g,(q,i)=>nums[+i]??q)}
   const b=/^(.+?)(\s+[$×(+]?\d[\s\S]*)$/.exec(t);if(b){const r=trExact(b[1]);if(r!==undefined)return r+b[2]}}
-function tr(s){const f=FEM();if((LANG!=='es'&&!f)||!s)return s;const mk=LANG+(f?'f':'m')+s;let r=trMemo.get(mk);if(r!==undefined)return r;r=s;if(LANG==='es'){const t=s.trim(),o=trExact(s)??trExact(t);if(o!==undefined)r=s.replace(t,()=>o);else if(window.__AUDIT&&/[A-Za-z]{3,}/.test(t.replace(/<[^>]+>/g,' ')))window.__AUDIT.add(t)}if(f)r=gsw(r);if(trMemo.size>5000)trMemo.clear();trMemo.set(mk,r);return r}
+function tr(s){const f=FEM();if((LANG!=='es'&&!f)||!s)return s;const mk=LANG+(f?'f':'m')+s;let r=trMemo.get(mk);if(r!==undefined)return r;r=s;if(LANG==='es'){const t=s.trim(),o=trExact(s)??trExact(t);if(o!==undefined)r=s.replace(t,()=>o);else if(window.__AUDIT&&/[A-Za-z]{3,}/.test(t.replace(/<[^>]+>/g,' ')))window.__AUDIT.add(t)}if(f){const t2=r.trim(),g=GV.get(t2);if(g!==undefined)r=r.replace(t2,()=>g)}if(trMemo.size>5000)trMemo.clear();trMemo.set(mk,r);return r}
 function retranslate(){trMemo.clear();i18nWalk(document.body,true);if(LANG==='es'||FEM())i18nWalk(document.body)}
 function trNode(n){const d=n.data;if(n._es!==undefined&&d===n._es)return;const r=tr(d);if(r!==d){n._en=d;n._es=r;n.data=r}else n._es=undefined}
 function trAttr(el){const v=el.getAttribute('title');if(v===null)return;if(el._tes!==undefined&&v===el._tes)return;const r=tr(v);if(r!==v){el._ten=v;el._tes=r;el.setAttribute('title',r)}else el._tes=undefined}
@@ -1642,7 +1765,7 @@ function openPull(why,src){
   if(S.mode!=='play'||S.pullImmune>0)return;
   const hh=Math.max(0,S.heat),cost=Math.round(15+10*hh+6*hh*hh+me.pax.length*4);S.pullCost=cost;S.mode='pull';S.pullSrc=src;
   $('pullWhy').textContent=why;
-  $('pullTxt').innerHTML='"Documentos, compañero. Ay, qué problema… tal vez podemos <i>resolverlo</i>."<br><br>'+_t('Bribe price: <b style="color:var(--yel)">${0}</b> (you have ${1})',cost,Math.floor(S.money));
+  $('pullTxt').innerHTML=_t('"Documentos, compañero. Ay, qué problema… tal vez podemos <i>resolverlo</i>."')+'<br><br>'+_t('Bribe price: <b style="color:var(--yel)">${0}</b> (you have ${1})',cost,Math.floor(S.money));
   $('bribeBtn').disabled=S.money<cost;S.pullT=(S.money<cost&&(me.stall||me.fuel<=0))?3:12;$('pullTxt').innerHTML+='<br><b id="pullTm" style="color:#ff4d6d"></b>';$('pull').classList.remove('hidden');me.vx*=.2;me.vy*=.2;sfxSiren(true);
 }
 function closePull(){S.pullImmune=6;cars.forEach(c=>{c.near=0});$('pull').classList.add('hidden');S.mode='play'}
@@ -2180,7 +2303,7 @@ function doCompliment(m,k){const ch=charisma()+ownTier();m.fl=(m.fl||0)+1;let re
 function dramaChance(m){return(m.bf||m.ex)&&(S.aff[m.id]||0)>25&&!(m.dcd>0)&&Math.random()<.3}
 function drama(m,cb){const who=m.bf?{n:m.bf,k:'bf'}:m.ex?{n:m.ex,k:'ex'}:null;if(!who){cb(true);return}m.dcd=90;const ch=charisma();
   const end=(t,ok)=>{showTalk(_t("¡DRAMA!"),t,[{label:'Continue',fn:()=>{cb(ok);return'keep'}}])};
-  showTalk(_t("¡DRAMA!"),who.k==='bf'?'<b>'+who.n+'</b>, '+_t("{0}'s boyfriend, storms over with clenched fists: ",m.name)+'<i>"¿Qué haces con MI jevita, asere?"</i>':'<b>'+who.n+'</b>, '+_t("{0}'s ex, arrives with wilted flowers and telenovela eyes: ",m.name)+'<i>"Mi vida, tenemos que hablar…"</i>',[
+  showTalk(_t("¡DRAMA!"),who.k==='bf'?'<b>'+who.n+'</b>, '+_t("{0}'s boyfriend, storms over with clenched fists: ",m.name)+_t('<i>"¿Qué haces con MI jevita, asere?"</i>'):'<b>'+who.n+'</b>, '+_t("{0}'s ex, arrives with wilted flowers and telenovela eyes: ",m.name)+'<i>"Mi vida, tenemos que hablar…"</i>',[
     {label:'Stay calm and talk it out',fn:()=>{if(Math.random()<.35+ch*.04){addRep(2);end('You buy him a cafecito and a handshake. He backs off, grumbling. (+2 rep)',true)}else{S.money=Math.max(0,S.money-20);addRep(-2);end('He shoves you and swipes $20 "for the trouble". (-$20, -2 rep)',false)}return'keep'}},
     {label:'Pay him off ($50)',dis:S.money<50,fn:()=>{S.money-=50;sfxCash();end('"Esto no se lo cuentes a nadie." He vanishes. (-$50)',true);return'keep'}},
     {label:'Dance-off!',fn:()=>{startDance(m,'reggaeton',{cb:(sc)=>{if(sc>=.55){addRep(6);end(_t("The crowd roars. {0} bows out. (+6 rep)",who.n),true)}else{S.money=Math.max(0,S.money-30);addRep(-3);end('You lose the dance-off. Humiliating. (-$30, -3 rep)',false)}}})}},
@@ -2777,7 +2900,7 @@ function chPaint(){document.querySelectorAll('#charc .chseg .btn').forEach(b=>b.
   [['chSkin',SKINS,'sk'],['chHair',HAIRS,'hc']].forEach(([id,arr,k])=>{const e=$(id);e.innerHTML='';arr.forEach((c,i)=>{const d=document.createElement('i');d.style.background=c;if(CH[k]===i)d.className='on';d.onclick=()=>{CH[k]=i;chPaint()};e.appendChild(d)})});
   drawAvatar($('chPrev'));
   $('chName').placeholder=FEM()?'La Mecánica':'El Mecánico';
-  $('chNote').textContent=FEM()?'Romance: papacitos hang out at the café, beach and club ♥':'Romance: mamacitas hang out at the café, beach and club ♥'}
+  $('chNote').textContent=FEM()?_t('Romance: papacitos hang out at the café, beach and club ♥'):_t('Romance: mamacitas hang out at the café, beach and club ♥')}
 function chGender(g){if(CH.g===g)return;CH.g=g;applyGender();retranslate();chPaint()}
 function openChar(mode){CHM=mode;CHBAK=Object.assign({},CH);S.chPrev=S.mode;
   $('pause').classList.add('hidden');$('title').classList.add('hidden');
@@ -2830,7 +2953,7 @@ function frame(now){
 }
 i18nInit();
 requestAnimationFrame(frame);
-window.__G={X:{MAMAS,NPCS,MD,PROPS,npcTalk,propMenu,dateMenu,danceMenu,drama,openGarage,openRivals,openMap,openPull,startMission,startRomMission,missionLines,dateLines,shopRows,pauseStats,showTalk,toast,mapPOIs,failMission,gatherInteractables},hasPair:v=>I18N.m.has(v)||I18N_FULL[v.trim()]!==undefined,pairs:()=>[...I18N.m],full:()=>I18N_FULL,draft:s=>{const t=s.trim(),o=I18N_FULL[t];return o!==undefined?s.replace(t,o):s.replace(I18N.re,x=>I18N.m.get(x)||x)},STR_ES,_t,MW,crews,CHOP_Z,toggleFoot,stealCar,nearestParked,openChop,hitPed,stains,peds,prepareSave,sanitizeSave,migrateSave,snapshot,STATIONS,BEACHES,MCH,tileAt,T,checkSink,openGarage,openPull,PARKS,loadGame,newestSave,readSave,MAMAS,PROPS,VEN,mamaMenu,mamaPos,startDance,danceKey,runDate,startRide,buyProp,propMenu,boutique,charisma,addRep,startRomMission,drama,heckle,bust,openRivals,setZoom,setMini,renderRivals,startMission,MD,NPCS,animals,gatherInteractables,completeMission,showTalk,megas,world,tiles,S,me,cars,peds,paradas,cps,update,startGame,K,openGarage,buy,render,TS,hud};
+window.__G={GV,X:{MAMAS,NPCS,MD,PROPS,npcTalk,propMenu,dateMenu,danceMenu,drama,openGarage,openRivals,openMap,openPull,startMission,startRomMission,missionLines,dateLines,shopRows,pauseStats,showTalk,toast,mapPOIs,failMission,gatherInteractables},hasPair:v=>I18N.m.has(v)||I18N_FULL[v.trim()]!==undefined,pairs:()=>[...I18N.m],full:()=>I18N_FULL,draft:s=>{const t=s.trim(),o=I18N_FULL[t];return o!==undefined?s.replace(t,o):s.replace(I18N.re,x=>I18N.m.get(x)||x)},STR_ES,_t,MW,crews,CHOP_Z,toggleFoot,stealCar,nearestParked,openChop,hitPed,stains,peds,prepareSave,sanitizeSave,migrateSave,snapshot,STATIONS,BEACHES,MCH,tileAt,T,checkSink,openGarage,openPull,PARKS,loadGame,newestSave,readSave,MAMAS,PROPS,VEN,mamaMenu,mamaPos,startDance,danceKey,runDate,startRide,buyProp,propMenu,boutique,charisma,addRep,startRomMission,drama,heckle,bust,openRivals,setZoom,setMini,renderRivals,startMission,MD,NPCS,animals,gatherInteractables,completeMission,showTalk,megas,world,tiles,S,me,cars,peds,paradas,cps,update,startGame,K,openGarage,buy,render,TS,hud};
 })();
 </script>
 </body>

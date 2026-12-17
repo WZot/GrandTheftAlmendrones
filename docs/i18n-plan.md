@@ -58,3 +58,11 @@ The conversion touches most of the 2,100 lines and would be hard to review as on
 - **Audit:** I ran every NPC, property, love interest, mission, garage, map and pull-over screen in Spanish with a log of texts the table did not know. Real English leftovers went from about 130 to none (what remains in the log is Spanish text, names and street names). More mixed sites were converted to `_t()` (bribe, wardrobe, gifts, mission lines, dance title, Chicho's greeting).
 - **Still open:** gender. The 43 `GSW` rules still rewrite finished text when the player is a woman. The next step is real per-gender templates for the romance text, then deleting `GSW`.
 - Run `node tools/i18n-check.js` before committing text changes (0 problems now).
+
+### Update: gender rules replaced by an explicit table
+
+- The 43 regex rules (`GSW`) are gone. `GV` is a plain table of 126 whole texts with their other-gender version ("She laughs…" / "He laughs…", "Traje de lino" / "Vestido de lino"). It was generated from the old rules, so it can be read and corrected line by line.
+- `_t()` looks the template up in `GV` when the player is a woman, before the values are filled in; the page lookup does the same for whole texts. Names are never touched.
+- **Checked:** the all-screens tour ran in English and Spanish, as a man and as a woman. Every romance, drama and wardrobe text came out with the right gender, and the character screen hint was missing Spanish (fixed).
+- **To add gendered text now:** write both versions and add the pair to `GV`.
+- **Still open:** a plural helper, native-speaker review, and removing the page observer and the `fillText` patch (optional, see the shortcut note above).
