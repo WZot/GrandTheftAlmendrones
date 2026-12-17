@@ -1,4 +1,16 @@
 /* ==================== heat, checkpoints, news ==================== */
+// Police pressure: pull-over dialog (bribe or flee), arrest and jail, heat cooling and backup,
+// checkpoints, and the radio news / fuel shortage events.
+// Depends on: S, me, cars, cps, STATIONS (21-audio.js), showTalk-style DOM dialogs, toast, sfx*.
+// Called from: 31-update.js (updateHeat, updateCheckpoints, updateNews), 14-ai-cars.js (openPull),
+// 34-input.js (bribe, floorIt), 36-main.js (bust, drawJail, jailEnd), 26-animals.js and 21-audio.js (bulletin, speak).
+/**
+ * Stops the player at a police pull-over and opens the bribe / flee dialog.
+ * Bribe price rises with heat and passenger count. Sets a countdown S.pullT (12 s, or 3 s if the player cannot pay and is stalled or out of fuel); 36-main.js ticks it and calls bust() at zero.
+ * @param {string} why - reason shown in the dialog
+ * @param {string} src - where the stop came from (for example "cp" for a checkpoint), stored in S.pullSrc
+ * Uses/changes: S (mode, heat, money, pullCost, pullSrc, pullT, pullImmune), me (vx, vy dampened), DOM
+ */
 function openPull(why, src) {
   if (S.mode !== 'play' || S.pullImmune > 0) return;
   const hh = Math.max(0, S.heat),
@@ -12,6 +24,7 @@ function openPull(why, src) {
     '<br><br>' +
     _t('Bribe price: <b style="color:var(--yel)">${0}</b> (you have ${1})', cost, Math.floor(S.money));
   $('bribeBtn').disabled = S.money < cost;
+  // short fuse when the player can neither pay nor drive away
   S.pullT = S.money < cost && (me.stall || me.fuel <= 0) ? 3 : 12;
   $('pullTxt').innerHTML += '<br><b id="pullTm" style="color:#ff4d6d"></b>';
   $('pull').classList.remove('hidden');
@@ -19,6 +32,10 @@ function openPull(why, src) {
   me.vy *= 0.2;
   sfxSiren(true);
 }
+/**
+ * Closes the pull-over dialog and gives 6 s of immunity (S.pullImmune) from new pull-overs. Resets every car's "near" counter.
+ * Uses/changes: S.mode, S.pullImmune, cars, DOM
+ */
 function closePull() {
   S.pullImmune = 6;
   cars.forEach(c => {
@@ -27,6 +44,10 @@ function closePull() {
   $('pull').classList.add('hidden');
   S.mode = 'play';
 }
+/**
+ * B key in the pull-over dialog: pays the bribe, clears heat, calms all cops and marks every checkpoint done. Starts a 30 s bribe cooldown (S.bribeCd).
+ * Uses/changes: S (money, heat, bribeCd), cars, cps
+ */
 function bribe() {
   if (S.mode !== 'pull' || S.money < S.pullCost) return;
   S.money -= S.pullCost;
@@ -43,6 +64,11 @@ function bribe() {
   toast(_t('Todo en orden, compañero. (-${0})', S.pullCost), 'good');
   sfxCash();
 }
+/**
+ * F key in the pull-over dialog: tries to flee. Fails (arrest) when out of fuel, or 50% of the time with a stalled engine.
+ * Otherwise raises heat, stuns cops within 160 px for 1.8 s and gives the car a forward kick.
+ * Uses/changes: S.heat, me (vx, vy, stall, brk), cars, cps
+ */
 function floorIt() {
   if (S.mode !== 'pull') return;
   if (me.fuel <= 0 || (me.stall && Math.random() < 0.5)) {
@@ -64,6 +90,11 @@ function floorIt() {
   closePull();
   toast(_t('¡A TODA MÁQUINA! Cops on your tail.'), 'warn');
 }
+/**
+ * Arrests the player: closes open dialogs, takes a fine (30% of money, max $400), starts the jail scene (S.jail, drawn by drawJail), resets heat and cops, fails pig/romance missions, drops passengers and costs 3 reputation.
+ * @param {string} why - reason shown on the arrest screen
+ * Uses/changes: S (money, jails, jail, heat, chasing, date, mission, foot, mode), me (pax, vx, vy), cars, cps, DOM
+ */
 function bust(why) {
   if (S.mode === 'jail') return;
   ['pull', 'talk', 'jump', 'dance'].forEach(id => {
@@ -93,6 +124,10 @@ function bust(why) {
   if (window.__addRep) window.__addRep(-3);
   sfxCrash(80);
 }
+/**
+ * Ends the jail scene: loses the stolen car, puts the player back at the garage with at least 40 fuel and 12 s of pull-over immunity, advances the clock by 8 game hours and returns to play.
+ * Uses/changes: me, S (heat, pullImmune, clock, station, intr, newsTimer, cam, mode), cars, cps, DOM
+ */
 function jailEnd() {
   dropStolen();
   $('jail').classList.add('hidden');
@@ -107,6 +142,7 @@ function jailEnd() {
       c.near = 0;
     }
   });
+  // S.clock is in seconds, 15 s per game hour (see hourNow), so this skips 8 game hours
   S.clock += 15 * 8;
   if (S.jail.station >= 0 && S.jail.station < STATIONS.length) S.station = S.jail.station;
   S.intr = 0;
@@ -116,6 +152,10 @@ function jailEnd() {
   S.mode = 'play';
   toast(_t('Released after {0} days. Chicho kept your car safe. (-${1})', S.jail.days, S.jail.fine), 'warn');
 }
+/**
+ * Draws the three-part arrest cutscene to the #jcv canvas (320x180) from S.jail.t: patrol car and ¡ARRESTADO! (0 to 1.8 s), the cell with a day counter (to 5.6 s), then release. 36-main.js calls jailEnd after 6.8 s.
+ * Uses/changes: reads S.jail, UIF
+ */
 function drawJail() {
   const c = $('jcv').getContext('2d'),
     J = S.jail,
@@ -208,6 +248,11 @@ function drawJail() {
     c.fillText('Te sueltan… y te tiran las llaves del almendrón.', 160, 172);
   }
 }
+/**
+ * Per-frame heat logic. Counts chasing cops, cools heat when none is within 380 px, and handles "lying low" (standing still without passengers for 2.5 s cools faster and makes distant cops lose track). At heat 2 or more it calls backup: promotes a nearby patrol cop or spawns a new one. At zero heat it removes surplus distant cops.
+ * @param {number} dt - frame time in seconds
+ * Uses/changes: S (heat, chasing, lowT, lowW, copCD), cars, me
+ */
 function updateHeat(dt) {
   let chasing = 0,
     near = false;
@@ -220,6 +265,7 @@ function updateHeat(dt) {
   S.chasing = chasing;
   if (!near && S.heat > 0) S.heat = Math.max(0, S.heat - 0.1 * dt);
   {
+    // "lying low": nearly stopped (speed < 16), no passengers, no cop chasing within 380 px
     const still = Math.hypot(me.vx, me.vy) < 16 && me.pax.length === 0 && !near;
     S.lowT = still ? (S.lowT || 0) + dt : 0;
     if (S.lowT > 2.5 && (S.heat > 0 || chasing > 0)) {
@@ -234,6 +280,7 @@ function updateHeat(dt) {
     }
     if (!still) S.lowW = 0;
   }
+  // at heat 2+, keep 2 + floor(heat) cops chasing: promote a patrol cop within 700 px, else spawn one (cap 5 + floor(heat))
   // backup
   if (S.heat >= 2) {
     S.copCD -= dt;
@@ -263,9 +310,20 @@ function updateHeat(dt) {
     }
   }
 }
+/**
+ * Street-corner name for the intersection grid cell (i, j), for example for checkpoint announcements.
+ * @param {number} i - vertical-street index (0 to BX)
+ * @param {number} j - horizontal-street index (0 to BY)
+ * @returns {string} "<horizontal street> y <vertical street>"
+ */
 function intersectionName(i, j) {
   return HST[j] + ' y ' + VST[i];
 }
+/**
+ * Places a police checkpoint on a random road intersection at least 300 px from the player (up to 12 tries, at most 2 active). Lasts 75 s, trigger radius 58 px.
+ * @param {boolean} announce - also broadcast a news bulletin
+ * Uses/changes: cps, me
+ */
 function spawnCheckpoint(announce) {
   if (cps.length >= 2) return;
   for (let t = 0; t < 12; t++) {
@@ -284,6 +342,11 @@ function spawnCheckpoint(announce) {
     return;
   }
 }
+/**
+ * Per-frame checkpoint logic: spawns a new one every 35 to 60 s, expires old ones, and when the player drives inside one either opens a pull-over (no permit with passengers, or more than 6 passengers) or waves the player through.
+ * @param {number} dt - frame time in seconds
+ * Uses/changes: S (cpTimer, mode, permit), cps, me
+ */
 function updateCheckpoints(dt) {
   S.cpTimer -= dt;
   if (S.cpTimer <= 0) {
@@ -312,6 +375,7 @@ function updateCheckpoints(dt) {
     }
   }
 }
+// Radio news items as [Spanish, English] pairs, picked at random by updateNews.
 const NEWS = [
   ['Se informa de calor intenso en la capital: treinta y cuatro grados.', 'Heat wave: 34°C in the capital.'],
   ['Choque en el Malecón. Se recomienda evitar la zona.', 'Crash on the Malecón. Avoid the area.'],
@@ -323,6 +387,11 @@ const NEWS = [
   ],
   ['Se avecina lluvia en el litoral norte.', 'Rain expected on the north coast.']
 ];
+/**
+ * Per-frame news timer. Every 28 to 50 s sends a bulletin: 30% chance of a 75 s fuel shortage (if none is active), otherwise a random item from NEWS.
+ * @param {number} dt - frame time in seconds
+ * Uses/changes: S (intr, newsTimer, shortage, station)
+ */
 function updateNews(dt) {
   if (S.intr > 0) S.intr -= dt;
   S.newsTimer -= dt;
@@ -342,6 +411,14 @@ function updateNews(dt) {
     }
   }
 }
+/**
+ * Shows a news ticker line and reads it aloud. Silent when the radio is off; non-important items only play on the news station.
+ * Temporarily ducks the music (S.intr) and plays radio static.
+ * @param {string} es - Spanish text (also spoken)
+ * @param {string} en - English text for the ticker
+ * @param {boolean} important - play on any station
+ * Uses/changes: S (ticker, intr, station)
+ */
 function bulletin(es, en, important) {
   if (S.station === 0) return;
   if (!important && STATIONS[S.station].kind !== 'news') return;
@@ -350,6 +427,11 @@ function bulletin(es, en, important) {
   sfxStatic(1.2);
   speak(es);
 }
+/**
+ * Reads Spanish text aloud with the browser speech synthesis (low pitch, es-ES). Does nothing when muted, voice is off or unsupported.
+ * @param {string} t - text to speak
+ * Uses/changes: reads MUTE, S.voice
+ */
 function speak(t) {
   if (MUTE || !S.voice || !('speechSynthesis' in window)) return;
   try {

@@ -1,4 +1,11 @@
+// Sidewalk spots and fixed NPC placement. Builds SPOTS (usable sidewalk positions), picks spread-out spots for the
+// mission givers, gossips, cafe, domino players and fixers, and for the date venues (VEN).
+// Depends on: tiles, idx, T, paradas, GARAGE_Z, BEACHES, MCH, TS, mulberry. Used by 18-theft.js, 24-missions.js,
+// 25-npcs.js (NPCS), 26-animals.js (SPOTS), 22-bigmap.js, 27-romance.js (takeSpot, VEN).
+
 /* ==================== spots & NPC placement ==================== */
+// Candidate sidewalk positions: {x, y (tile centre in pixels), d (unit vector pointing from the spot to the adjacent road), tx, ty (tile)}.
+// Only tiles on a straight sidewalk strip with road on one side are included.
 const SPOTS = [];
 for (let ty = 1; ty < MCH; ty++)
   for (let tx = 1; tx < MW - 1; tx++) {
@@ -14,8 +21,17 @@ for (let ty = 1; ty < MCH; ty++)
     else if (tiles[idx(tx + 1, ty)] === T.ROAD && tu && td) d = [1, 0];
     if (d) SPOTS.push({x: (tx + 0.5) * TS, y: (ty + 0.5) * TS, d, tx, ty});
   }
+// USED = spots already handed out by takeSpot(). spr0 = seeded random generator, so placement is the same every run.
 const USED = [],
   spr0 = mulberry(31337);
+/**
+ * Picks a random spot from SPOTS that is at least minD pixels from every spot already used, 50 px from any pickup
+ * point and 90 px from the garage zone, and marks it as used. After 500 failed tries it returns a random spot anyway
+ * (which is not marked as used).
+ * @param {number} [minD=150] Minimum distance in pixels to other used spots.
+ * @returns {{x:number,y:number,d:number[],tx:number,ty:number}} A SPOTS entry.
+ * Uses/changes: reads SPOTS, paradas, GARAGE_Z; pushes to USED; advances spr0.
+ */
 function takeSpot(minD) {
   for (let t = 0; t < 500; t++) {
     const p = SPOTS[Math.floor(spr0() * SPOTS.length)];
@@ -39,8 +55,12 @@ function takeSpot(minD) {
   }
   return SPOTS[Math.floor(spr0() * SPOTS.length)];
 }
+// Fixed NPCs standing on the sidewalk: {type, name, x, y, col, mid (givers only)}. Types: giver, gossip, coffee, domino, fixer.
+// Filled below; col is the shirt colour.
 const NPCS = [];
+// Shirt colours for NPC sprites.
 const NCOL = ['#e86a6a', '#f2c14e', '#5ec4b6', '#8ecae6', '#fff', '#9b6bd0', '#ff9f68', '#9be3c4'];
+// Mission givers as [mission id, name]; one NPC is placed for each, at least 260 px from other used spots.
 const GIVERS = [
   ['gas', 'Yoel'],
   ['pig', 'Don Ernesto'],
@@ -77,5 +97,6 @@ for (let i = 0; i < 2; i++) {
   NPCS.push({type: 'fixer', name: 'El que arregla todo', x: p.x, y: p.y, col: '#ff9f1c'});
 }
 
+// Date venues: cafe, club and fiesta are SPOTS entries; beach is a point {x, y} in pixels on the first beach, in the sea-side sand.
 const VEN = {cafe: takeSpot(280), club: takeSpot(280), fiesta: takeSpot(280)};
 VEN.beach = {x: ((BEACHES[0].x0 + BEACHES[0].x1) / 2 + 7) * TS, y: (MCH + 3.5) * TS};

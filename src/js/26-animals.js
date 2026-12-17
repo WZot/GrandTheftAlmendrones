@@ -1,8 +1,24 @@
 /* ==================== animals ==================== */
+// Street animals (chickens, pigs, dogs, cats on wrecks), parked wrecks, world reset, and the drawing of NPCs,
+// animals and mission markers. Animals live in the animals array: {k, x, y, dx, dy, sp, state, t, life, ...}.
+// Uses S, me, cars, SPOTS, tile helpers. Called from 31-update.js (update*), 32-render.js (draw*), 30-garage.js (resetWorldLife).
+/* ==================== animals ==================== */
+/**
+ * Tells whether the tile at a world position is not solid.
+ * @param {number} x world x in pixels.
+ * @param {number} y world y in pixels.
+ * @returns {boolean} true if the tile type is not in SOLIDT.
+ */
 function walkable(x, y) {
   const t = tileAt(Math.floor(x / TS), Math.floor(y / TS));
   return !SOLIDT[t];
 }
+/**
+ * Spawns one animal of kind k near the player (260 to 560 px away) at a random spot: a chicken that crosses the road,
+ * a running pig (with toast and bulletin), or a sleeping dog on a road tile. Gives up after 30 tries.
+ * @param {string} k 'chicken', 'pig' or 'dog'.
+ * Uses/changes: animals; reads me, SPOTS.
+ */
 function spawnAnimal(k) {
   for (let t = 0; t < 30; t++) {
     const p = SPOTS[Math.floor(Math.random() * SPOTS.length)];
@@ -84,6 +100,12 @@ function spawnAnimal(k) {
     }
   }
 }
+/**
+ * Finds the closest sidewalk, plaza or grass tile within 6 tiles by searching square rings outward (distance in tiles squared).
+ * @param {number} x world x in pixels.
+ * @param {number} y world y in pixels.
+ * @returns {{x:number,y:number}|null} tile centre in pixels, or null if none found.
+ */
 function nearestSide(x, y) {
   let best = null,
     bd = 1e9;
@@ -103,6 +125,13 @@ function nearestSide(x, y) {
       }
   return best;
 }
+/**
+ * Per-frame animal update: spawn timers (chicken 5 to 10 s, pig 60 to 100 s, dog 6 to 12 s), then movement for each animal
+ * by kind. Chickens flee from the player and expire, pigs wander, dogs sleep until a car or the player comes near,
+ * then run to the nearest sidewalk and sit. Animals over 800 px away are removed (the mission chicken is kept).
+ * @param {number} dt frame time in seconds.
+ * Uses/changes: animals, S.chT, S.pgT, S.dgT; reads S.foot, K, me, cars, S.hail.
+ */
 function updateAnimals(dt) {
   S.chT = (S.chT || 0) - dt;
   if (S.chT <= 0) {
@@ -119,6 +148,7 @@ function updateAnimals(dt) {
     S.dgT = rand(6, 12);
     if (animals.filter(a => a.k === 'dog' && a.state === 'sleep').length < 6) spawnAnimal('dog');
   }
+  // A0 is the player (car or on foot); spd is the player's speed in pixels per second (on foot: 95 running, 58 walking)
   const A0 = ACT(),
     spd = S.foot ? (S.foot.mv > 0 ? (K.run ? 95 : 58) : 0) : Math.hypot(me.vx, me.vy);
   for (let i = animals.length - 1; i >= 0; i--) {
@@ -132,6 +162,7 @@ function updateAnimals(dt) {
     }
     if (a.k === 'chicken') {
       if (a.mission) {
+        // mission chicken: wanders (new random direction every 1.2 s), runs directly away from the player when approached fast
         a.flee -= dt;
         if (dm < 80 && spd > (S.foot ? 70 : 40)) a.flee = 0.8;
         const sp = a.flee > 0 ? 55 : 22;
@@ -159,6 +190,8 @@ function updateAnimals(dt) {
         }
         continue;
       }
+      // ordinary chicken: walks across the road; flees at triple speed for 0.6 s if the player comes within 44 px fast.
+      // state 'done' is set once it has crossed the road and reached the sidewalk; it is then removed after 5 s
       let sp = a.sp;
       if (dm < 44 && spd > 50) a.flee = 0.6;
       if (a.flee > 0) {
@@ -236,6 +269,11 @@ function updateAnimals(dt) {
   }
 }
 /* wrecks with cats */
+/**
+ * Places up to 10 static wrecked cars at sidewalk spots, spaced at least 220 px apart and away from stops and the garage;
+ * about 75% get a cat. Wrecks are pushed to cars with static: true.
+ * Uses/changes: cars; reads SPOTS, paradas, GARAGE_Z.
+ */
 function makeWrecks() {
   const used = [];
   for (let t = 0; t < 300 && used.length < 10; t++) {
@@ -283,6 +321,11 @@ function makeWrecks() {
     });
   }
 }
+/**
+ * Per-frame: a cat on a wreck jumps off and runs to the nearest sidewalk when the player hails nearby or drives past fast.
+ * Also moves running cats and removes them after 7 s.
+ * Uses/changes: cars (cat flag), animals; reads me, S.hail.
+ */
 function updateWrecks() {
   for (const c of cars) {
     if (!c.static || !c.cat) continue;
@@ -313,11 +356,17 @@ function updateWrecks() {
     const dx = t.x - a.x,
       dy = t.y - a.y,
       l = Math.hypot(dx, dy) || 1;
+    // fixed step of 1/60 s per call, assuming updateWrecks runs once per frame at 60 fps
     a.x += (dx / l) * a.sp * (1 / 60);
     a.y += (dy / l) * a.sp * (1 / 60);
     if (a.life > 7) animals.splice(i, 1);
   }
 }
+/**
+ * Resets mission, on-foot, buff and animal state for a new world (called from 30-garage.js), then makes wrecks,
+ * parked cars and 6 sleeping dogs, and resets romance state through window.__romReset if it exists.
+ * Uses/changes: S (foot, mission, mpts, done, blackout, buff, missionPay), animals, cars.
+ */
 function resetWorldLife() {
   S.foot = null;
   S.mission = null;
@@ -332,6 +381,11 @@ function resetWorldLife() {
   for (let i = 0; i < 6; i++) spawnAnimalNear('dog');
   window.__romReset && window.__romReset();
 }
+/**
+ * Spawns a sleeping dog on a road tile more than 300 px from the player. Only the 'dog' kind is supported; k is not used.
+ * @param {string} k animal kind (ignored).
+ * Uses/changes: animals.
+ */
 function spawnAnimalNear(k) {
   for (let t = 0; t < 40; t++) {
     const i = ri(0, BX),
@@ -359,6 +413,14 @@ function spawnAnimalNear(k) {
   }
 }
 /* ---- drawing ---- */
+/**
+ * Draws a tiny person (shadow, shirt, head, hair) at a screen position.
+ * @param {number} sx screen x in pixels.
+ * @param {number} sy screen y in pixels.
+ * @param {string} shirt shirt colour.
+ * @param {string} [hair] hair colour; default dark.
+ * Uses/changes: draws on ctx.
+ */
 function drawPerson(sx, sy, shirt, hair) {
   ctx.fillStyle = 'rgba(20,10,30,.3)';
   ctx.fillRect(sx - 1, sy + 1, 4, 2);
@@ -369,6 +431,11 @@ function drawPerson(sx, sy, shirt, hair) {
   ctx.fillStyle = hair || '#2a1b2d';
   ctx.fillRect(sx - 1, sy - 5, 3, 1);
 }
+/**
+ * Draws every NPC on screen with its props (stall, table and so on), a bobbing marker (? for a free mission, check for done, ... for gossip)
+ * and the name when the player is within 80 px.
+ * Uses/changes: draws on ctx; reads NPCS, CX, CY, S.mission, S.done, S.anim.
+ */
 function drawNPCs() {
   ctx.font = 'bold 7px monospace';
   ctx.textAlign = 'center';
@@ -454,6 +521,10 @@ function drawNPCs() {
     }
   }
 }
+/**
+ * Draws all animals on screen by kind; sleeping dogs show z letters, the mission chicken has a bobbing marker.
+ * Uses/changes: draws on ctx; reads animals, CX, CY, S.anim.
+ */
 function drawAnimals() {
   for (const a of animals) {
     const sx = Math.round(a.x - CX),
@@ -503,6 +574,13 @@ function drawAnimals() {
     }
   }
 }
+/**
+ * Draws a cat sitting on a wreck.
+ * @param {Object} c the wreck (not used in the body).
+ * @param {number} sx screen x in pixels.
+ * @param {number} sy screen y in pixels.
+ * Uses/changes: draws on ctx.
+ */
 function drawCatOnWreck(c, sx, sy) {
   ctx.fillStyle = '#ff9f4a';
   ctx.fillRect(sx - 2, sy - 2, 4, 3);
@@ -512,6 +590,11 @@ function drawCatOnWreck(c, sx, sy) {
   ctx.fillStyle = '#000';
   ctx.fillRect(sx + 3, sy - 3, 1, 1);
 }
+/**
+ * Draws mission point markers (light beam, bobbing square, label when within 130 px) and, for the wifi mission,
+ * expanding rings around the live hotspot when it is within 300 px.
+ * Uses/changes: draws on ctx; reads S.mpts, S.mission, CX, CY, S.anim.
+ */
 function drawMpts() {
   for (const p of S.mpts) {
     if (p.hidden) continue;

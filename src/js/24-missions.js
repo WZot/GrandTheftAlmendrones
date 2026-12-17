@@ -1,4 +1,10 @@
 /* ==================== missions ==================== */
+// Story missions: definitions (MD), mission points (markers the player uses with E, handled by the MPT table),
+// and the per-frame mission logic. Mission state is S.mission = {id, stage, t, d}, with mission data in d.
+// Uses S, me, animals, SPOTS, NPCS, showTalk/toast. Called from 25-npcs.js (accept), 15-player.js (crash, fail),
+// 16-passengers.js (pig), 27-romance.js (mkPt, rsp), 28-save.js, 31-update.js and 33-hud.js.
+// Mission definitions by id: title, giver name, base reward ($), English text and Spanish text shown at acceptance.
+// The romance mission 'rom' is added to MD at runtime by 27-romance.js (and on load by 28-save.js).
 const MD = {
   gas: {
     title: 'La Gran Cacería de Gasolina',
@@ -50,8 +56,18 @@ const MD = {
     es: 'Se rompió el refrigerador y solo se arregla con piezas de una lavadora soviética. Búscalas por los patios.'
   }
 };
+/**
+ * Picks a random sidewalk spot (from SPOTS) for a mission marker.
+ * Tries up to 300 times for a spot between minP and maxP pixels from the player (maxP defaults to 2800)
+ * and at least 140 px from existing mission points; falls back to any random spot.
+ * @param {number} minP minimum distance from the player, in pixels.
+ * @param {number} [maxP] maximum distance from the player, in pixels.
+ * @returns {{x:number,y:number,d:number[],tx:number,ty:number}} a SPOTS entry.
+ * Uses/changes: reads SPOTS, me, S.mpts.
+ */
 function rsp(minP, maxP) {
   for (let t = 0; t < 300; t++) {
+    // rejection sampling: random spot, retry until it is in range and clear of other points
     const p = SPOTS[Math.floor(Math.random() * SPOTS.length)];
     const d = Math.hypot(p.x - me.x, p.y - me.y);
     if (d < minP || d > (maxP || 2800)) continue;
@@ -60,17 +76,39 @@ function rsp(minP, maxP) {
   }
   return SPOTS[Math.floor(Math.random() * SPOTS.length)];
 }
+/**
+ * Creates a mission point at p and adds it to S.mpts. The point is plain data (kind, x, y, label, r = trigger radius in pixels)
+ * plus an fn closure that calls MPT[kind], so it can be saved and rebuilt from its kind.
+ * @param {string} kind key into the MPT handler table.
+ * @param {{x:number,y:number}} p world position in pixels.
+ * @param {string} label text shown near the marker.
+ * @param {Object} [extra] extra fields merged into the point (for example price, item, i, follow, r).
+ * @returns {Object} the new mission point.
+ * Uses/changes: pushes onto S.mpts.
+ */
 function mkPt(kind, p, label, extra) {
   const o = Object.assign({kind, x: p.x, y: p.y, label, r: 34}, extra || {});
   o.fn = () => MPT[kind](o);
   S.mpts.push(o);
   return o;
 } /* mission point: kind picks the handler in MPT, so it can be saved and rebuilt */
+/**
+ * Removes a mission point from S.mpts (does nothing if it is not there).
+ * @param {Object} o a mission point returned by mkPt.
+ * Uses/changes: S.mpts.
+ */
 function rmPt(o) {
   const i = S.mpts.indexOf(o);
   if (i >= 0) S.mpts.splice(i, 1);
 }
+/**
+ * Finds the mission-giver NPC for a mission id.
+ * @param {string} id mission id (key of MD).
+ * @returns {Object|undefined} the NPCS entry whose mid equals id. Its x and y are used as a mission point position.
+ * Uses/changes: reads NPCS.
+ */
 const giverNPC = id => NPCS.find(n => n.mid === id);
+// Neighbour names and clue texts for the chicken mission; clue i is shown by the 'clue' handler (3 clues).
 const CHICKEN = {
   names: ['Nena la de al lado', 'Chino el de la esquina', 'Abuelo Pepe'],
   lines: [
@@ -79,12 +117,20 @@ const CHICKEN = {
     '"Fifí? Está por la zona, escondida. Mira bien, ¡se mueve rápido!"'
   ]
 };
+// Party mission sellers by item: [seller label, excuse shown when a seller has a mishap].
 const PARTY = {
   rum: ['Rum seller', '"Se me acabó… ¡se me cayó la última botella!"'],
   ice: ['Ice vendor', '"El camión del hielo se descompuso."'],
   music: ['Cassette guy', '"El casete se enredó, hermano."'],
   food: ['Lechón guy', '"Se me quemó el lechón. Pasa por el otro."']
 };
+/**
+ * Adds the mission chicken (Fifi) to animals at (x, y) and stores it in S.mission.d.chicken.
+ * Also called by 28-save.js when restoring a saved mission.
+ * @param {number} x world x in pixels.
+ * @param {number} y world y in pixels.
+ * Uses/changes: animals, S.mission.d.chicken.
+ */
 function spawnChicken(x, y) {
   const c = {
     k: 'chicken',
@@ -105,6 +151,12 @@ function spawnChicken(x, y) {
   animals.push(c);
   S.mission.d.chicken = c;
 }
+/**
+ * Chicken mission step: places the marker for neighbour clue i, or after the third clue (i >= 3)
+ * spawns the chicken somewhere 300 to 1800 px away and moves the mission to stage 3.
+ * @param {number} i index of the clue to place (0 to 2), or 3 to finish the clue chain.
+ * Uses/changes: S.mission (stage, d), S.mpts, animals.
+ */
 function nextClue(i) {
   const M = S.mission,
     d = M.d;
@@ -118,6 +170,8 @@ function nextClue(i) {
   mkPt('clue', rsp(200, 1600), d.names[i], {i});
 }
 /* what happens when the player uses a mission point (E); state lives in S.mission.d so it can be saved */
+// Handlers for mission points, keyed by point kind. Each takes the point and runs when the player uses it (E).
+// State lives in S.mission.d and the point's own fields so it can be saved; stage numbers are per mission.
 const MPT = {
   gas: o => gasSeller(o),
   pigyard: o => {
@@ -127,6 +181,7 @@ const MPT = {
       toast(_t('No free seat for a pig!'), 'warn');
       return;
     }
+    // pick a stop more than 900 px away as the pig's destination (later stops replace earlier ones with 30% chance)
     let best = null;
     paradas.forEach(p => {
       const dd = Math.hypot(p.x - me.x, p.y - me.y);
@@ -134,7 +189,7 @@ const MPT = {
     });
     best = best || paradas[0];
     me.pax.push({pig: true, dest: best, fare: 0, est: 90, t: 0, col: '#ffb6c1', bail: 0});
-    d.anx = 0;
+    d.anx = 0; // pig stress, 0 to 100; at 100 the pig escapes (see updateMissions)
     M.stage = 1;
     rmPt(o);
     toast(_t('The pig is aboard! Smooth driving…'), 'good');
@@ -259,10 +314,23 @@ const MPT = {
     finishRom(m);
   }
 };
+/**
+ * Romance mission helper: places the 'give it to her' point at the girl's current position (the cafe if she has none)
+ * and marks it to follow her via the follow field.
+ * @param {Object} m the romance character.
+ * @param {string} label marker text.
+ * Uses/changes: S.mpts (through mkPt); reads mamaPos and VEN.
+ */
 function romGive(m, label) {
   const p = mamaPos(m) || VEN.cafe;
   mkPt('romgive', p, label, {follow: m, r: 46});
 }
+/**
+ * Starts mission id: creates a fresh S.mission (stage 0, timer 0, empty data d) and the first mission points,
+ * and sets up per-mission data such as timers and counters. Called when the player accepts at a giver NPC.
+ * @param {string} id key of MD.
+ * Uses/changes: S.mission, S.mpts, S.blackout (blackout mission).
+ */
 function startMission(id) {
   S.mission = {id, stage: 0, t: 0, d: {}};
   S.mpts = [];
@@ -314,6 +382,13 @@ function startMission(id) {
   sfxBoard();
   toast(_t('MISSION: {0}', MD[id].title), 'good');
 }
+/**
+ * Opens the dialog for a gas seller point: buy a can at the point's price, haggle once (60% chance of a cheaper
+ * price, else 30% dearer; the dialog is shown again), or leave. The third can completes the mission.
+ * @param {Object} p a 'gas' mission point with price and hag fields.
+ * @returns {string} 'keep', the dialog return value that keeps the talk window open.
+ * Uses/changes: S.money, S.mission.d.cans, S.mpts.
+ */
 function gasSeller(p) {
   const d = S.mission.d;
   showTalk(
@@ -357,6 +432,12 @@ function gasSeller(p) {
   );
   return 'keep';
 }
+/**
+ * Finishes the current mission: pays the reward plus an optional bonus, records it in S.done,
+ * gives the extra rewards for gas and repair, clears mission state, and shows a summary 80 ms later.
+ * @param {number} [bonus] extra dollars added to the base reward in MD.
+ * Uses/changes: S.money, S.missionPay, S.done, S.mission, S.mpts, S.blackout, me.fuel, me.tape.
+ */
 function completeMission(bonus) {
   const M = S.mission;
   if (!M) return;
@@ -394,6 +475,12 @@ function completeMission(bonus) {
     80
   );
 }
+/**
+ * Ends the current mission as failed, with a warning toast, and removes any pig passenger.
+ * Also called from 15-player.js and 19-heat.js (swimming, arrest) for pig and romance missions.
+ * @param {string} msg reason shown in the toast.
+ * Uses/changes: S.mission, S.mpts, S.blackout, me.pax.
+ */
 function failMission(msg) {
   if (!S.mission) return;
   toast(_t('MISSION FAILED: {0}', msg), 'warn');
@@ -402,9 +489,20 @@ function failMission(msg) {
   S.blackout = false;
   me.pax = me.pax.filter(p => !p.pig);
 }
+/**
+ * Called by 16-passengers.js when the pig passenger reaches its stop. Completes the mission with a bonus
+ * of 60 minus the pig's stress (d.anx), not below 0.
+ * Uses/changes: S.mission (through completeMission).
+ */
 function pigDelivered() {
   completeMission(Math.max(0, Math.floor(60 - (S.mission ? S.mission.d.anx : 0))));
 }
+/**
+ * Called from 15-player.js on a crash with impact above 20. Passes it to the romance code, then adds stress
+ * (55% of the impact) to the pig during stage 1, and breaks the party rum if the impact is over 45.
+ * @param {number} imp impact strength.
+ * Uses/changes: S.mission.d (anx, items); calls missionCrashDate.
+ */
 function missionCrash(imp) {
   missionCrashDate(imp);
   const M = S.mission;
@@ -415,6 +513,13 @@ function missionCrash(imp) {
     toast(_t('¡Se rompió el ron! Buy another bottle.'), 'warn');
   }
 }
+/**
+ * Per-frame mission update, called from 31-update.js: ticks the coffee buff, the mission clock M.t
+ * and the per-mission logic (pig stress and escape, blackout and wifi timers, wifi hotspot and download,
+ * party ice melting, catching the chicken).
+ * @param {number} dt frame time in seconds.
+ * Uses/changes: S.buff, S.mission, animals, me.pax, S.mpts.
+ */
 function updateMissions(dt) {
   if (S.buff > 0) {
     S.buff -= dt;
@@ -426,6 +531,7 @@ function updateMissions(dt) {
   M.t += dt;
   const sp = Math.hypot(me.vx, me.vy);
   if (M.id === 'pig' && M.stage === 1) {
+    // sideways velocity (perpendicular to the car heading me.a) = drifting; stress falls 4/s, rises when slip > 100
     const slip = Math.abs(-me.vx * Math.sin(me.a) + me.vy * Math.cos(me.a));
     d.anx = Math.max(0, d.anx - 4 * dt + (slip > 100 ? (slip - 100) * 0.05 * dt : 0));
     if (!me.pax.some(p => p.pig)) {
@@ -477,6 +583,7 @@ function updateMissions(dt) {
     d.dist = dist;
     d.bars = clamp(5 - Math.floor(dist / 110), 0, 5);
     if (dist < 46 && sp < 30) {
+      // inside the 46 px ring and nearly stopped: download 62 MB/s up to 2000 MB
       d.dl = Math.min(2000, d.dl + 62 * dt);
       if (d.dl >= 2000) completeMission(Math.floor(d.tl * 0.3));
     }
@@ -490,6 +597,7 @@ function updateMissions(dt) {
   }
   if (M.id === 'chicken' && d.chicken && !d.caught) {
     const c = d.chicken;
+    // caught if within 24 px while on foot, or while driving slower than 70
     if (Math.hypot(ACT().x - c.x, ACT().y - c.y) < 24 && (S.foot || sp < 70)) {
       d.caught = true;
       animals.splice(animals.indexOf(c), 1);
@@ -500,6 +608,12 @@ function updateMissions(dt) {
     }
   }
 }
+/**
+ * Builds the mission panel for the HUD (33-hud.js): the title and a list of HTML status lines for the active mission,
+ * or the date lines when a date is on and no mission is active.
+ * @returns {Object|null} {title, lines} for the active mission, dateLines() during a date, or null when there is nothing to show.
+ * Uses/changes: reads S.mission, S.date.
+ */
 function missionLines() {
   const M = S.mission;
   if (!M) return S.date ? dateLines() : null;
@@ -560,6 +674,12 @@ function missionLines() {
   }
   return {title: def.title, lines: l};
 }
+/**
+ * Returns an HTML progress bar string, 70 px wide.
+ * @param {number} p percent filled (clamped to 0 to 100).
+ * @param {string} c fill colour (CSS).
+ * @returns {string} HTML. Also used by 27-romance.js.
+ */
 const bar = (p, c) =>
   '<span style="display:inline-block;width:70px;height:7px;background:#1a0f1c;border:1px solid #000;vertical-align:middle"><i style="display:block;height:100%;width:' +
   clamp(p, 0, 100) +

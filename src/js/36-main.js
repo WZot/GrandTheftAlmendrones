@@ -1,13 +1,23 @@
+// Startup and the requestAnimationFrame loop: runs the fixed-step update and the per-mode timers, then draws.
+// Uses: S, me, update, render, hud, engAudio and the mode handlers (bust, jailEnd, sinkEnd, renderRivals, ...) from other files.
+// Called by: nothing; this file runs last and starts the game when the script loads.
 /* ==================== main loop ==================== */
 setup();
 S.mode = 'title';
+// last: timestamp of the previous frame (ms). acc: leftover seconds not yet spent on fixed update steps.
 let last = performance.now(),
   acc = 0;
+/**
+ * One animation frame: advances the simulation, handles timed modes, then renders and updates the HUD and engine sound.
+ * @param {number} now Timestamp in ms from requestAnimationFrame.
+ * Uses/changes: S.anim, S.mode, S.pullT, S.jail, S.sink, S.rivT, S.cam, me position while sinking.
+ */
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   S.anim += dt;
   if (S.mode === 'play') {
+    // Fixed 1/60 s steps; at most 4 per frame, and if the cap is hit the backlog is dropped instead of catching up.
     acc += dt;
     let n = 0;
     while (acc >= 1 / 60 && n < 4) {
@@ -33,6 +43,7 @@ function frame(now) {
     k.t += dt;
     me.x += k.vx * dt;
     me.y += k.vy * dt;
+    // Sinking car drifts and slows (velocity is multiplied by 0.2 per second); the camera follows it.
     k.vx *= Math.pow(0.2, dt);
     k.vy *= Math.pow(0.2, dt);
     S.cam.x += (me.x - S.cam.x) * Math.min(1, dt * 3);
@@ -59,6 +70,8 @@ function frame(now) {
 }
 i18nInit();
 requestAnimationFrame(frame);
+// Test hook: exposes internals on window.__G for tests and debugging; the minified release removes this statement.
+/*DEBUG-START*/
 window.__G = {
   missionSnap,
   paxSnap,
@@ -183,3 +196,4 @@ window.__G = {
   TS,
   hud
 };
+/*DEBUG-END*/

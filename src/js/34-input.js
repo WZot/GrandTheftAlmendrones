@@ -1,5 +1,14 @@
+// Keyboard, mouse and button wiring, plus the zoom/minimap/pause/title flow.
+// Uses: S, me, K (held-key table), the DOM helper $, and handlers defined in other files (openGarage, bribe, useTape, ...).
+// Called by: setZoom and setMini from 28-save.js (loadGame); pauseStats from 06-i18n-page.js; startGame and beginGame from the title and character screens.
 /* ==================== input & flow ==================== */
+// Current zoom factor (1.3 default, clamped to 0.8..2.2): the visible area is 480*Z by 300*Z world pixels, so a bigger Z shows more of the map.
 let Z = 1.3;
+/**
+ * Sets the zoom, rounded to steps of 0.05, and resizes the canvas to match (480x300 times Z).
+ * @param {number} z Requested zoom; clamped to 0.8..2.2.
+ * Uses/changes: Z, VW, VH, cv, ctx and the #zTxt label.
+ */
 function setZoom(z) {
   Z = clamp(Math.round(z * 20) / 20, 0.8, 2.2);
   VW = Math.round(480 * Z);
@@ -10,6 +19,10 @@ function setZoom(z) {
   const t = $('zTxt');
   if (t) t.textContent = _t('zoom {0}%', Math.round(100 / Z));
 }
+/**
+ * Applies S.miniMode to the minimap: 0 large, 1 small, 2 hidden. Also moves the mission panel so it sits below the minimap.
+ * Uses/changes: reads S.miniMode; changes #mini, #mpanel and #miniBtn.
+ */
 function setMini() {
   const m = S.miniMode || 0,
     e = $('mini');
@@ -19,10 +32,17 @@ function setMini() {
   const b = $('miniBtn');
   if (b) b.textContent = _t('Minimap: {0}', [_t('large'), _t('small'), _t('hidden')][m]);
 }
+/**
+ * Title-screen start: initialises audio and opens the character creator in 'new' mode (which then calls beginGame).
+ */
 function startGame() {
   auInit();
   openChar('new');
 }
+/**
+ * Leaves the title screen, builds a fresh world with setup() and starts play with the two intro toasts.
+ * Uses/changes: S.mode, S.permitWas (remembers the permit value for later change detection).
+ */
 function beginGame() {
   auInit();
   $('title').classList.add('hidden');
@@ -34,6 +54,10 @@ function beginGame() {
   setTimeout(() => toast(_t('Need fuel/permit? The garage is right behind you. Watch the engine health!')), 3600);
   window.focus();
 }
+/**
+ * Fills the pause menu's stats tab (name, money, fleet, missions, heat, permit, engine) and the voice button label.
+ * Uses: S, me, CH, repTitle(), charisma(). Also called after a language change while paused.
+ */
 function pauseStats() {
   {
     const e = $('pName');
@@ -66,6 +90,11 @@ function pauseStats() {
     .join('');
   $('voiceBtn').textContent = S.voice ? _t('News voice: ON') : _t('News voice: OFF');
 }
+/**
+ * Shows one tab of the pause menu and dims the other tab buttons.
+ * @param {string} t Tab id: 'stats', 'keys' or 'tips'.
+ * Uses/changes: S.pTab.
+ */
 function pTab(t) {
   S.pTab = t;
   document.querySelectorAll('.ptab').forEach(e => e.classList.toggle('hidden', e.id !== 'pt-' + t));
@@ -74,6 +103,11 @@ function pTab(t) {
   if (c) c.scrollTop = 0;
 }
 document.querySelectorAll('.ptb').forEach(b => (b.onclick = () => pTab(b.dataset.t)));
+/**
+ * Pauses or resumes. Only switches between 'play' and 'paused'; in any other mode it does nothing.
+ * @param {boolean} on True to pause (opens the menu on the last used tab), false to resume.
+ * Uses/changes: S.mode.
+ */
 function pause(on) {
   if (on && S.mode === 'play') {
     S.mode = 'paused';
@@ -85,6 +119,7 @@ function pause(on) {
     $('pause').classList.add('hidden');
   }
 }
+// Maps KeyboardEvent.code to a held-key name in K. Used for movement and run (Shift) only; other keys are handled in the keydown switch.
 const KM = {
   ArrowUp: 'up',
   KeyW: 'up',
@@ -98,6 +133,8 @@ const KM = {
   ShiftLeft: 'run',
   ShiftRight: 'run'
 };
+// Main key handler. Which keys do anything depends on S.mode: each non-play mode has its own small block below that returns early.
+// Held keys (K) are set before the auto-repeat check; one-shot actions are skipped for e.repeat.
 addEventListener('keydown', e => {
   if (e.target && e.target.tagName === 'INPUT') return;
   if (S.mode === 'char') {
@@ -114,6 +151,7 @@ addEventListener('keydown', e => {
     if (e.code === 'Enter') startGame();
     return;
   }
+  // Won screen and jail ignore keys (they use buttons / timers).
   if (S.mode === 'won') {
     return;
   }
@@ -129,6 +167,7 @@ addEventListener('keydown', e => {
   if (S.mode === 'talk') {
     if (e.code === 'Escape') closeTalk();
     else if (/^Digit[1-9]$/.test(e.code)) {
+      // Digit1..Digit9 click the matching dialogue button.
       const b = $('tkBtns').children[+e.code.slice(5) - 1];
       if (b) b.click();
     }
@@ -146,6 +185,7 @@ addEventListener('keydown', e => {
       if (/^Digit[1-3]$/.test(e.code)) pTab(T[+e.code.slice(5) - 1]);
       else if (e.code === 'ArrowRight' || e.code === 'ArrowLeft') {
         const i = T.indexOf(S.pTab || 'stats');
+        // +1 steps right; +2 modulo 3 is the same as one step left.
         pTab(T[(i + (e.code === 'ArrowRight' ? 1 : 2)) % 3]);
       }
     }
@@ -161,6 +201,7 @@ addEventListener('keydown', e => {
     return;
   }
   if (S.mode !== 'play') return;
+  // Stalled engine: each Space/Enter press adds 20% of the jump-start bar; at 99% or more the engine restarts with brk (damage) set to 42.
   if (me.stall && (e.code === 'Space' || e.code === 'Enter')) {
     me.stall.prog = Math.min(1, me.stall.prog + 0.2);
     if (me.stall.prog >= 0.99) {
@@ -189,6 +230,7 @@ addEventListener('keydown', e => {
         if (Math.hypot(me.vx, me.vy) > 110) toast(_t('Slow down first!'), 'warn');
         else openChop();
       } else if (S.zone && S.zone.k === 'gas') {
+        // Refuel price: 1.5 pesos per missing fuel unit (tank is 0..100).
         const c = Math.ceil((100 - me.fuel) * 1.5);
         if (me.fuel > 98) toast(_t('Tank is full.'));
         else if (S.money < c) toast(_t('Not enough pesos for a full tank.'), 'warn');
@@ -251,10 +293,12 @@ addEventListener('keydown', e => {
       break;
   }
 });
+// Releases the held-key flag for movement keys.
 addEventListener('keyup', e => {
   const k = KM[e.code];
   if (k) K[k] = 0;
 });
+// Losing window focus clears all held keys and auto-pauses during play so the car does not keep driving.
 addEventListener('blur', () => {
   for (const k in K) K[k] = 0;
   if (S.mode === 'play') pause(true);

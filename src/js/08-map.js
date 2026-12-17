@@ -1,9 +1,36 @@
+// Map data and generator. genMap() fills the tile grid (roads, sidewalks, buildings, plazas, parks, beaches),
+// the lot colours, palms, neon signs, merged "superblocks" and the pickup points (paradas) once at load.
+// Depends on: constants in 07-constants.js (TS, P, BX, BY, MW, MCH, MH, T, BEACHES, VST, HST), mulberry, mixc.
+// Used by: 09-spots.js, 10-world-prerender.js (drawing), 13-physics.js (collisions), 14-ai-cars.js (roads), 16-passengers.js.
+
 /* ==================== map ==================== */
+// The map: tiles holds one tile type (T.*) per cell, row by row (see idx); lotId holds the building lot number per cell.
 const tiles = new Uint8Array(MW * MH),
   lotId = new Uint16Array(MW * MH);
+/**
+ * Index of tile (x, y) in tiles and lotId.
+ * @param {number} x Tile column.
+ * @param {number} y Tile row.
+ * @returns {number}
+ */
 const idx = (x, y) => y * MW + x;
+/**
+ * Tile type at a tile position. Outside the map it returns T.WALL.
+ * @param {number} x Tile column.
+ * @param {number} y Tile row.
+ * @returns {number} A T.* value.
+ * Uses/changes: reads tiles.
+ */
 const tileAt = (x, y) => (x < 0 || y < 0 || x >= MW || y >= MH ? T.WALL : tiles[y * MW + x]);
+/**
+ * True if the tile blocks movement (outside the map, or a type marked solid in SOLIDT).
+ * @param {number} x Tile column.
+ * @param {number} y Tile row.
+ * @returns {boolean}
+ * Uses/changes: reads tiles.
+ */
 const solidTile = (x, y) => x < 0 || y < 0 || x >= MW || y >= MH || SOLIDT[tiles[y * MW + x]] === 1;
+// Wall colours for building lots (CSS hex). One is picked per lot.
 const WALLS = [
   '#f2c6a0',
   '#a8d8c8',
@@ -16,9 +43,15 @@ const WALLS = [
   '#e8d3b0',
   '#88c4c0'
 ];
+// Per lot number: LOTW = wall colour, LOTR = roof colour, LOTK = roof kind (1 = red tile roof, 0 = other).
+// A block has 4 lots (numbered (by * BX + bx) * 4 + quadrant); superblocks get numbers after those.
 const LOTW = [],
   LOTR = [],
   LOTK = [];
+// Filled by genMap: palms = all palms {x, y} in pixels; palmGrid = the same palms by tile index (ty * MW + tx);
+// signs = neon signs {x, y, w, h, c}; BV and BH = closed road segments as "i,j" keys (see edgeOk in 07-constants.js);
+// megas = merged superblock buildings {x0, y0, x1, y1, kind, name} in tiles; SUPERUSED = blocks already merged ("bx,by" keys);
+// PARKS = big parks {x0, y0, x1, y1, xm, ym, yb, kind, name, ...extra shape data}, tile bounds and a centre point.
 const palms = [],
   palmGrid = {},
   signs = [],
@@ -27,7 +60,9 @@ const palms = [],
   megas = [],
   SUPERUSED = {},
   PARKS = [];
+// Colours for neon signs.
 const NEON = ['#ff4fa3', '#33e0ff', '#ffe14d', '#7dff7a', '#ff7a3d'];
+// Special blocks by "bx,by" block position: k is the kind (plaza, landmark, garage, gas...), n the name drawn on the map.
 const SP = {
   '1,2': {k: 'plaza', n: 'Plaza Vieja'},
   '3,3': {k: 'plaza', n: 'Parque Central'},
@@ -45,15 +80,29 @@ const SP = {
   '7,1': {k: 'gas'},
   '10,5': {k: 'gas'}
 };
+// Zones in pixels: x, y = centre and r = radius. The garage zone is where the player can use the garage;
+// GAS_Z has one zone per gas station in SP (same order).
 const GARAGE_Z = {x: (3 * P + 4 + 5) * TS, y: (7 * P + 4 + 8) * TS, r: 42};
 const GAS_Z = [
   [2, 4],
   [7, 1],
   [10, 5]
 ].map(([bx, by]) => ({x: (bx * P + 4 + 5) * TS, y: (by * P + 4 + 3.5) * TS, r: 32}));
+/**
+ * Top left corner of a block's 10 x 10 tile area (just inside its surrounding road).
+ * @param {number} bx Block column, 0..BX-1.
+ * @param {number} by Block row, 0..BY-1.
+ * @returns {{x:number,y:number}} Pixels.
+ */
 function blockO(bx, by) {
   return {x: (bx * P + 4) * TS, y: (by * P + 4) * TS};
 }
+/**
+ * Adds a palm at a pixel position, but only if that tile is sidewalk, plaza, grass or sand.
+ * @param {number} x Pixels.
+ * @param {number} y Pixels.
+ * Uses/changes: reads tiles; pushes to palms and palmGrid.
+ */
 function addPalm(x, y) {
   const tt = tileAt(Math.floor(x / TS), Math.floor(y / TS));
   if (tt !== T.SIDE && tt !== T.PLAZA && tt !== T.GRASS && tt !== T.SAND) return;
@@ -62,6 +111,11 @@ function addPalm(x, y) {
   const k = Math.floor(y / TS) * MW + Math.floor(x / TS);
   (palmGrid[k] = palmGrid[k] || []).push(p);
 }
+/**
+ * Builds the whole city once at load: tile types, special blocks, lots, big parks, superblocks and sidewalk palms.
+ * Uses its own seeded random generators so the map is the same on every run.
+ * Uses/changes: writes tiles, lotId, LOTW, LOTR, LOTK, palms, palmGrid, BV, BH, megas, SUPERUSED, PARKS.
+ */
 function genMap() {
   for (let y = 0; y < MH; y++)
     for (let x = 0; x < MW; x++) {
@@ -69,6 +123,8 @@ function genMap() {
       if (y > MCH) t = T.SEA;
       else if (y === MCH) t = T.WALL;
       else {
+        // Every P tiles a 4 tile wide road runs along each axis. Inside a block (10 x 10) the outer ring is sidewalk,
+        // the rest building. Special blocks (SP) are overwritten below.
         const rx = x % P < 4,
           ry = y % P < 4;
         if (rx || ry) t = T.ROAD;
@@ -80,6 +136,7 @@ function genMap() {
       }
       tiles[idx(x, y)] = t;
     }
+  // Sand strip below the sea wall. Its depth wobbles with two sine waves; a palm every 10 columns.
   BEACHES.forEach(b => {
     for (let x = b.x0; x <= b.x1; x++) {
       const dep = 5 + Math.round(1.4 * Math.sin(x * 0.33) + Math.sin(x * 0.11 + 1));
@@ -139,6 +196,7 @@ function genMap() {
           }
       }
       // lots
+      // Four lots per block (quadrants). Landmarks override the random colours.
       const rr = mulberry(bx * 977 + by * 131 + 7);
       for (let q = 0; q < 4; q++) {
         const li = (by * BX + bx) * 4 + q;
@@ -178,6 +236,7 @@ function genMap() {
       for (let ly = 1; ly <= 8; ly++)
         for (let lx = 1; lx <= 8; lx++) {
           const i = bt(bx, by, lx, ly);
+          // Lot number: block base + 1 if in the east half + 2 if in the south half.
           if (tiles[i] === T.BLDG) lotId[i] = (by * BX + bx) * 4 + (lx >= 5 ? 1 : 0) + (ly >= 5 ? 2 : 0);
         }
     }
@@ -190,6 +249,7 @@ function genMap() {
       const j = Math.floor(pr() * (i + 1));
       [order2[i], order2[j]] = [order2[j], order2[i]];
     }
+    // PS = park sizes in blocks [width, height]; PN = park names. Blocks are visited in a shuffled order and at most 7 parks are made.
     const PS = [
         [2, 2],
         [3, 2],
@@ -224,6 +284,7 @@ function genMap() {
           }
       if (!ok) continue;
       for (let y = by; y < by + h; y++) for (let x = bx; x < bx + w; x++) SUPERUSED[x + ',' + y] = 1;
+      // Tile bounds of the merged area: from the first inner tile of the top left block to the last of the bottom right.
       const x0 = bx * P + 5,
         x1 = (bx + w - 1) * P + 12,
         y0 = by * P + 5,
@@ -231,6 +292,7 @@ function genMap() {
         W = x1 - x0 + 1,
         H = y1 - y0 + 1;
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) tiles[idx(x, y)] = T.GRASS;
+      // Park style, one of seven in rotation. Each style sets xm, ym (a centre point, in tiles), water, paths and palmD (palm chance per grass tile).
       const K = ['plaza', 'forest', 'lake', 'botanic', 'river', 'lovers', 'sports'][np % 7];
       let xm = x0 + Math.floor(W * 0.68),
         ym = y0 + Math.floor(H * 0.68),
@@ -362,6 +424,7 @@ function genMap() {
           for (let x = x0; x <= x1; x++) {
             const u = (x + 0.5 - cx) / sc,
               v = (-(y + 0.5 - cy) / sc) * 1.05;
+            // Heart shaped lake: the curve (x^2 + y^2 - 1)^3 - x^2 * y^3 < 0 with the y axis flipped.
             if (Math.pow(u * u + v * v - 1, 3) - u * u * v * v * v < 0) set(x, y, T.SEA);
           }
         vpath(x0 + 2);
@@ -396,6 +459,7 @@ function genMap() {
           for (let y = y0 + 2; y < y0 + 6; y++) for (let x = x1 - 7; x < x1 - 1; x++) set(x, y, T.PLAZA);
         }
       }
+      // Turn the road or cobble ring around the merged area into sidewalk.
       for (let x = x0 - 1; x <= x1 + 1; x++)
         for (const y of [y0 - 1, y1 + 1]) {
           const t = tiles[idx(x, y)];
@@ -406,6 +470,7 @@ function genMap() {
           const t = tiles[idx(x, y)];
           if (t === T.COBBLE || t === T.ROAD) tiles[idx(x, y)] = T.SIDE;
         }
+      // Close the road segments inside the merged area to AI cars (read by edgeOk).
       for (let x = bx + 1; x <= bx + w - 1; x++) for (let y = by; y < by + h; y++) BV.add(x + ',' + y);
       for (let y = by + 1; y <= by + h - 1; y++) for (let x = bx; x < bx + w; x++) BH.add(x + ',' + y);
       PARKS.push(Object.assign({x0, y0, x1, y1, xm, ym, yb, kind: K, name: PN[np % PN.length]}, G));
@@ -429,6 +494,7 @@ function genMap() {
       const j = Math.floor(mr() * (i + 1));
       [order[i], order[j]] = [order[j], order[i]];
     }
+    // SHAPES = size in blocks [width, height] of a superblock; MN = building names. About 60 percent of blocks are tried.
     const SHAPES = [
       [2, 1],
       [1, 2],
@@ -464,6 +530,7 @@ function genMap() {
           }
       if (!ok) continue;
       for (let y = by; y < by + h; y++) for (let x = bx; x < bx + w; x++) SUPERUSED[x + ',' + y] = 1;
+      // Same tile bounds as for parks.
       const x0 = bx * P + 5,
         x1 = (bx + w - 1) * P + 12,
         y0 = by * P + 5,
@@ -478,6 +545,7 @@ function genMap() {
           tiles[idx(x, y)] = T.BLDG;
           lotId[idx(x, y)] = li;
         }
+      // Turn the road or cobble ring around the merged area into sidewalk.
       for (let x = x0 - 1; x <= x1 + 1; x++)
         for (const y of [y0 - 1, y1 + 1]) {
           const t = tiles[idx(x, y)];
@@ -488,6 +556,7 @@ function genMap() {
           const t = tiles[idx(x, y)];
           if (t === T.COBBLE || t === T.ROAD) tiles[idx(x, y)] = T.SIDE;
         }
+      // Close the road segments inside the merged area to AI cars (read by edgeOk).
       for (let x = bx + 1; x <= bx + w - 1; x++) for (let y = by; y < by + h; y++) BV.add(x + ',' + y);
       for (let y = by + 1; y <= by + h - 1; y++) for (let x = bx; x < bx + w; x++) BH.add(x + ',' + y);
       megas.push({x0, y0, x1, y1, kind, name: MN[Math.floor(mr() * MN.length)]});
@@ -508,6 +577,8 @@ function genMap() {
 genMap();
 
 /* paradas (bus-stop style pickup points) */
+// Pickup point specs: [node column i, node row j, corner, name]. The corner (se, sw, ne, nw) says which sidewalk corner of
+// the junction is used. Named entries are landmarks; the loop below adds an unnamed one at every third junction.
 const PSPEC = [
   [4, 3, 'se', 'Capitolio'],
   [3, 3, 'se', 'Parque Central'],
@@ -529,6 +600,8 @@ for (let i = 0; i <= BX; i++)
     if (!c || PSPEC.some(p => p[0] === i && p[1] === j)) continue;
     PSPEC.push([i, j, c]);
   }
+// Pickup points: {i, j, tx, ty (tile), x, y (pixels), name, lm (true for landmarks), q (queue of waiting passengers), id}.
+// Only kept where the chosen tile is sidewalk. Unnamed ones are called "<east-west street> y <north-south street>".
 const paradas = PSPEC.map(([i, j, c, name]) => {
   let tx, ty;
   if (c === 'se') {
@@ -558,6 +631,7 @@ const paradas = PSPEC.map(([i, j, c, name]) => {
 })
   .filter(p => tileAt(p.tx, p.ty) === T.SIDE)
   .map((p, n) => ((p.id = n), p));
+// Add one pickup point at the top left outer corner of each park, if that tile is sidewalk.
 PARKS.forEach(pk => {
   const tx = pk.x0 - 1,
     ty = pk.y0 - 1;

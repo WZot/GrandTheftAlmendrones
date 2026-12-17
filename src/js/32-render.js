@@ -1,4 +1,12 @@
 /* ==================== render ==================== */
+// Canvas rendering of the world each frame: cars, pedestrians, markers, effects, day/night lighting, siren lights
+// and off-screen arrows. Uses the pre-drawn "world" canvas, S, me, cars, peds, fx, paradas, ctx, VW/VH (view size)
+// and CX/CY (camera top-left in world pixels). render() is called once per frame from 36-main.js;
+// ped() is also called from 17-accidents.js.
+/**
+ * Draws a car; the player car fades out while sinking in water (S.sink).
+ * @param {Object} c A car entry (or me). Uses: S.sink, ctx.
+ */
 function drawCar(c) {
   if (c === me && S.sink) {
     const k = Math.min(1, S.sink.t / 3.2);
@@ -10,6 +18,10 @@ function drawCar(c) {
   }
   drawCar0(c);
 }
+/**
+ * Draws one car sprite and its shadow at its rotated screen position, plus passengers seen in the player car, ambulance light and police light bar.
+ * @param {Object} c A car entry (or me) with spr, x, y, a. Uses: CX, CY, S.anim, me.pax.
+ */
 function drawCar0(c) {
   const s = c.spr,
     sx = Math.round(c.x - CX),
@@ -60,6 +72,10 @@ function drawCar0(c) {
   ctx.restore();
   if (c.static && c.cat) drawCatOnWreck(c, sx, sy);
 }
+/**
+ * Draws a pedestrian (standing, jumping, or lying down for the st states) at its screen position.
+ * @param {Object} p A ped with x, y, col, jump and optional st ("down" blinks a red cross).
+ */
 function ped(p) {
   const sx = Math.round(p.x - CX),
     jo = p.jump > 0 ? -Math.round(Math.sin(((0.25 - p.jump) / 0.25) * Math.PI) * 2) : 0,
@@ -91,9 +107,18 @@ function ped(p) {
 }
 /* Camera margins: the camera may scroll past the world edge by as much as the HUD panels take up,
    so the car is never hidden behind a panel when driving along the top, bottom or right edge. */
+/**
+ * MG is the current camera margin, MGT the target, in canvas pixels (l, r, t, b).
+ */
 const MG = {l: 0, r: 0, t: 0, b: 0},
   MGT = {l: 0, r: 0, t: 0, b: 0};
+// Frames until the HUD margins are measured again.
 let mgTick = 0;
+/**
+ * Measures how much of the canvas the HUD panels cover, so the camera can scroll past the world edge by that amount.
+ * Panel boxes are converted from page pixels to the 960x600 stage and then to canvas pixels.
+ * @returns {{l: number, r: number, t: number, b: number}} Margins in canvas pixels; zero on the title screen or when the HUD is hidden.
+ */
 function hudMargins() {
   const o = {l: 0, r: 0, t: 0, b: 0};
   if (S.mode === 'title' || $('hud').classList.contains('hidden')) return o;
@@ -133,6 +158,10 @@ function hudMargins() {
   o.b = Math.round(b * fy);
   return o;
 }
+/**
+ * Re-measures the margins every 12 frames and eases MG toward them (18% per frame) so the camera does not jump when panels open.
+ * Changes: MG, MGT, mgTick.
+ */
 function updateMargins() {
   if (mgTick-- <= 0) {
     mgTick = 12;
@@ -143,10 +172,16 @@ function updateMargins() {
     MG[k] = Math.abs(d) < 0.5 ? MGT[k] : MG[k] + d * 0.18;
   }
 }
+// Offscreen light map canvas (lmc, lmg is its context), used for the night lighting pass in render().
 const lmc = document.createElement('canvas'),
   lmg = lmc.getContext('2d');
+// Caches for the headlight cone and the siren beam sprites (built on first use).
 let coneImg = null,
   beamImg = null;
+/**
+ * Builds and caches the blurred siren sprites: a wedge beam (red, blue, white) and a small round core glow for each color.
+ * @returns {Object} {r, cr, red, blue, white, cRed, cBlue, cWhite}: canvases plus beam radius r and core radius cr, in pixels.
+ */
 function beamSprites() {
   if (beamImg) return beamImg;
   const r = 46,
@@ -192,6 +227,10 @@ function beamSprites() {
     cWhite: mk('255,255,255', 0)
   });
 }
+/**
+ * Builds and caches one headlight cone sprite (124x70 px, blurred, warm white) used in the light map.
+ * @returns {HTMLCanvasElement}
+ */
 function headCone() {
   if (coneImg) return coneImg;
   const c = document.createElement('canvas');
@@ -215,6 +254,11 @@ function headCone() {
   g.fill();
   return (coneImg = c);
 }
+/**
+ * Draws a whole frame: world background, sea shimmer, markers, pedestrians, cars, effects, palm canopies, day/night lighting, siren beams, floating text, off-screen arrows and a red warning tint.
+ * Sets the camera (CX, CY) from S.cam with shake and the HUD margins.
+ * Uses/changes: CX, CY, ctx, S, me, cars, peds, fx, cps, paradas, palms, signs.
+ */
 function render() {
   updateMargins();
   const sh = S.shake,
@@ -222,11 +266,13 @@ function render() {
     mr = Math.round(MG.r),
     mt = Math.round(MG.t),
     mb = Math.round(MG.b);
+  // Camera top-left: the camera center minus half the view, plus a small random shake, clamped so it may go past the world edge only by the HUD margins.
   CX = clamp(Math.round(S.cam.x - VW / 2 + (Math.random() - 0.5) * sh * 1.2), -ml, WPX - VW + mr);
   CY = clamp(Math.round(S.cam.y - VH / 2 + (Math.random() - 0.5) * sh * 1.2), -mt, HPX - VH + mb);
   const T0 = S.anim;
   ctx.globalCompositeOperation = 'source-over';
   ctx.globalAlpha = 1;
+  // Camera is outside the world: fill with dark color and copy only the part of the world that exists; the bottom row is stretched to continue the open sea south.
   if (CX < 0 || CY < 0 || CX + VW > WPX || CY + VH > HPX) {
     ctx.fillStyle = '#1a0f1c';
     ctx.fillRect(0, 0, VW, VH);
@@ -239,6 +285,7 @@ function render() {
       if (CY + VH > HPX) ctx.drawImage(world, x0, HPX - 1, x1 - x0, 1, x0 - CX, HPX - CY, x1 - x0, CY + VH - HPX);
     } /* open sea continues south */
   } else ctx.drawImage(world, CX, CY, VW, VH, 0, 0, VW, VH);
+  // Sea shimmer: rows of small white dashes whose horizontal offset and alpha follow a sine of time and position, plus sparkles along the shoreline.
   // sea shimmer
   const seaY = (MCH + 1) * TS - CY;
   if (seaY < VH) {
@@ -453,6 +500,7 @@ function render() {
       ctx.drawImage(palmSh, sx - 22 + 9, sy - 26 + 6);
       ctx.drawImage(palmSpr, sx - 22 + sw, sy - 26);
     }
+  // Lighting. Night strength n above 0.15 uses a light map: fill it with the darkness color, add headlight cones with "lighter", then multiply it over the frame so lamps reveal the scene. Lighter n just multiplies a flat color. Blackout forces full night.
   // day/night
   const h = hourNow();
   let L = lightAt(h);
@@ -543,6 +591,7 @@ function render() {
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
   }
+  // Siren beacon: two blurry beams rotate around chasing cops and ambulances, 180 degrees apart, with a core glow whose color follows the beam sign of sin(ang).
   // siren beacon: two blurry beams spin round the light bar, red and blue
   for (const c of cars) {
     if ((c.kind === 'cop' && c.state === 'chase') || c.kind === 'amb') {
@@ -612,6 +661,7 @@ function render() {
     const ex = clamp(VW / 2 + Math.cos(a) * 400, m, VW - m),
       ey = clamp(VH / 2 + Math.sin(a) * 400, m, VH - m);
     // project on rect edge
+    // Arrow position: scale the direction vector until it hits the screen rectangle (inset by m = 12 px) on whichever axis comes first. The ex, ey values above are not used.
     const kx = Math.abs(Math.cos(a)) > 1e-4 ? (VW / 2 - m) / Math.abs(Math.cos(a)) : 1e9,
       ky = Math.abs(Math.sin(a)) > 1e-4 ? (VH / 2 - m) / Math.abs(Math.sin(a)) : 1e9,
       k = Math.min(kx, ky);
@@ -634,6 +684,7 @@ function render() {
     ctx.fill();
     ctx.restore();
   }
+  // Pulsing red screen tint while engine damage (me.brk) is above 85 and the car is not stalled.
   // jump-start / pulled-over tint
   if (me.brk > 85 && !me.stall) {
     ctx.fillStyle = 'rgba(255,40,40,' + (0.04 + 0.04 * Math.sin(S.anim * 10)) + ')';

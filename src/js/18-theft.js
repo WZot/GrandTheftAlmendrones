@@ -1,6 +1,22 @@
 /* ==================== stealing cars, the chop shop ==================== */
+// Stealing parked cars and selling them at the chop shop (desguace).
+// Depends on: cars, peds, me, S, SPOTS, paradas, GARAGE_Z, CHOP_Z, carSprite (sprites), toast/showTalk/sfx*.
+// Called from: 15-player.js (VK, dropStolen), 29-onfoot.js (stealCar, returnToOwn, nearestParked),
+// 31-update.js (copSeesAt, HOT_MAX), 26-animals.js (makeParked), 28-save.js (parkedEntry),
+// 34-input.js (openChop), 32-render.js (drawChop), 19-heat.js (dropStolen).
+// VK: top-speed factor per car model (applied to max speed in 15-player.js). HOT_MAX: seconds a stolen car stays "hot".
 const VK = {alm: 1, mosk: 0.9, lada: 0.92},
   HOT_MAX = 45; /* speed factor of each model; seconds a stolen car stays "hot" */
+/**
+ * Builds the record for a static parked car (kind "parked", or "mine" for the player's own car) from a sprite.
+ * Used so that parked, left-behind and saved cars share one shape.
+ * @param {number} x - world x in pixels
+ * @param {number} y - world y in pixels
+ * @param {number} a - heading in radians
+ * @param {{L:number,W:number}} spr - car sprite (its L and W set the car size)
+ * @param {Object} extra - fields merged over the defaults (model t, col, seed, fuel, brk, locked, ...)
+ * @returns {Object} an entry ready to push into cars
+ */
 function parkedEntry(x, y, a, spr, extra) {
   return Object.assign(
     {
@@ -23,6 +39,12 @@ function parkedEntry(x, y, a, spr, extra) {
     extra
   );
 }
+/**
+ * Scatters up to 14 parked, stealable cars on sidewalk-lined parking spots at game start.
+ * Skips spots near other parked cars (110 px), bus stops (60 px), the garage (110 px) and the chop shop (90 px).
+ * Model mix is about 50% almendron, 28% moskvitch, 22% lada; 30% are locked and 20% have an alarm.
+ * Uses/changes: reads SPOTS, paradas, GARAGE_Z, CHOP_Z; pushes into cars
+ */
 function makeParked() {
   const used = cars.filter(c => c.static).map(c => ({x: c.x, y: c.y}));
   let n = 0;
@@ -64,6 +86,13 @@ function makeParked() {
     );
   }
 }
+/**
+ * Finds the closest parked car to a point, so the player on foot can get in.
+ * @param {{x:number,y:number}} f - position to search from (the on-foot player)
+ * @param {number} maxD - maximum distance in pixels
+ * @returns {Object|null} the nearest car with kind "parked", or null
+ * Uses/changes: reads cars
+ */
 function nearestParked(f, maxD) {
   let best = null,
     bd = maxD;
@@ -77,11 +106,24 @@ function nearestParked(f, maxD) {
   }
   return best;
 }
+/**
+ * Tells whether any cop car is within maxD pixels of a point with a clear line of sight to it.
+ * @param {number} x - world x
+ * @param {number} y - world y
+ * @param {number} maxD - range in pixels
+ * @returns {boolean}
+ * Uses/changes: reads cars
+ */
 function copSeesAt(x, y, maxD) {
   for (const k of cars)
     if (k.kind === 'cop' && Math.hypot(k.x - x, k.y - y) < maxD && clearLine(k.x, k.y, x, y)) return true;
   return false;
 }
+/**
+ * If the player is driving a stolen car, leaves a parked copy of it (same model, colour, fuel, wear) where it stands.
+ * Does nothing when driving the player's own car.
+ * Uses/changes: reads me; pushes into cars
+ */
 function leaveCurrentVehicle() {
   /* the car the player drives now stays parked where it is */
   if (me.stolen)
@@ -98,6 +140,13 @@ function leaveCurrentVehicle() {
       })
     );
 }
+/**
+ * Gets the player into a parked car (G key). Refuses with passengers aboard; locked cars need a second press to force.
+ * Switches the player into the car, remembers or parks the previous car, starts the hot timer, and sets heat
+ * depending on who saw it (cop, alarm, 2 or more nearby pedestrians).
+ * @param {Object} c - parked car entry from cars
+ * Uses/changes: me, cars, peds, S (myCar, wps, foot, zone, hotT, heat, shake, chopKnown)
+ */
 function stealCar(c) {
   if (me.pax.length) {
     toast(_t('Drop your passengers off first.'), 'warn');
@@ -111,6 +160,7 @@ function stealCar(c) {
   const seen = copSeesAt(c.x, c.y, 230);
   let crowd = 0;
   for (const q of peds) if (!q.st && Math.hypot(q.x - c.x, q.y - c.y) < 100) crowd++;
+  // first theft: remember the player's own car so returnToOwn() can bring it back
   if (!S.myCar) {
     const own = parkedEntry(me.x, me.y, me.a, me.spr, {kind: 'mine'});
     cars.push(own);
@@ -152,6 +202,10 @@ function stealCar(c) {
     );
   }
 }
+/**
+ * Switches the player back from a stolen car to their own almendron (S.myCar). The stolen car is left parked.
+ * Uses/changes: me, cars, S (myCar, foot, zone, hotT, wps)
+ */
 function returnToOwn() {
   const o = S.myCar;
   if (!o) return;
@@ -175,6 +229,10 @@ function returnToOwn() {
   sfxBoard();
   toast(_t('Back in your almendrón.'));
 }
+/**
+ * Removes the borrowed car and the stored own car after arrest or sinking. The player restarts from the garage (see jailEnd).
+ * Uses/changes: me.stolen, cars, S (myCar, hotT, wps)
+ */
 function dropStolen() {
   /* arrested or sunk: the borrowed car is gone, you start from the garage again */
   if (!me.stolen) return;
@@ -189,10 +247,20 @@ function dropStolen() {
   S.wps = S.wps.filter(w => w.label !== 'Your almendrón');
   refreshSprite();
 }
+/**
+ * Price the chop shop offers for the stolen car being driven.
+ * Base price by model, reduced by engine wear (me.brk), and 30% less while the car is still hot.
+ * @returns {number} dollars, rounded
+ * Uses/changes: reads me, S.hotT
+ */
 const chopValue = () => {
   const base = {alm: 260, mosk: 190, lada: 170}[me.stolen.t] || 180;
   return Math.round(base * (1 - me.brk / 160) * (S.hotT > 0 ? 0.7 : 1));
 };
+/**
+ * Opens the chop shop dialog. With no stolen car it only shows a refusal. Otherwise offers: sell, strip for parts (60% of price plus 2 duct tape), or re-plate and repaint for $60 (only while hot, clears the hot timer).
+ * Uses/changes: S.money, S.hotT, me.stolen
+ */
 function openChop() {
   if (!me.stolen) {
     showTalk(_t('Desguace "El Tornillo"'), _t('"Aquí solo compramos carros que no son tuyos, hermano."'), [
@@ -228,6 +296,12 @@ function openChop() {
     ]
   );
 }
+/**
+ * Completes a chop shop deal: pays, adds duct tape (max 6), removes the stolen car, and puts the player on foot beside the shop with the own car marked on the map.
+ * @param {number} amt - dollars paid
+ * @param {number} tape - duct tape rolls received
+ * Uses/changes: me, cars, S (money, myCar, hotT, wps, foot, cam)
+ */
 function chopSell(amt, tape) {
   S.money += amt;
   me.tape = Math.min(6, me.tape + tape);
@@ -254,6 +328,10 @@ function chopSell(amt, tape) {
   S.cam.y = S.foot.y;
   toast(_t('Sold. +${0}. Your almendrón is marked on the map; walk back to it.', amt), 'good');
 }
+/**
+ * Draws the chop shop (a small yard with the DESGUACE sign) in world space. Skipped when off screen. Pulses an orange outline once the player has learned of it.
+ * Uses/changes: reads CX, CY (camera), VW, VH, S.chopKnown, S.anim; draws to ctx
+ */
 function drawChop() {
   const sx = Math.round(CHOP_Z.x - CX),
     sy = Math.round(CHOP_Z.y - CY);

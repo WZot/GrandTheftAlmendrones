@@ -1,5 +1,12 @@
 /* ==================== audio ==================== */
+// Sound: Web Audio engine, skid and siren loops, sound effects, procedural radio music and speech.
+// Depends on: S, me, cars, ENG (engine types), clamp, and the browser Web Audio / speech APIs.
+// Called from: 34-input.js and 35-character.js (auInit, setMute, nextStation), 36-main.js (engAudio),
+// 15..31 (sfx* effects), 19-heat.js and 27-romance.js (tone, nz, STATIONS, speak users).
+// AU: Web Audio state (context, master gain, noise buffer, engine/skid/siren/radio nodes), filled by auInit.
 const AU = {ctx: null};
+// STATIONS: radio dial, index = S.station (0 is off). bpm: tempo; kind: style (son, salsa, rumba, bolero, news).
+// ch: 4-bar chord loop as [root Hz, semitone offsets]; sc: melody notes in Hz. Missing ch/sc fall back to SON_/SAL_ tables.
 const STATIONS = [
   {name: '— RADIO OFF —'},
   {name: 'Son del Malecón 91.2', bpm: 92, kind: 'son'},
@@ -54,10 +61,16 @@ const STATIONS = [
   },
   {name: 'Noticiero AM 640', kind: 'news'}
 ];
+// MUTE: sound off; persisted in localStorage key gta_mute.
 let MUTE = false;
 try {
   MUTE = localStorage.getItem('gta_mute') === '1';
 } catch (e) {}
+/**
+ * Turns all sound on or off, saves the choice, suspends or resumes the audio context, stops speech and updates the mute buttons.
+ * @param {boolean} m - true to mute
+ * Uses/changes: MUTE, AU.ctx, DOM (.muteBtn, #muteP)
+ */
 function setMute(m) {
   MUTE = !!m;
   try {
@@ -77,6 +90,10 @@ function setMute(m) {
   const p = document.getElementById('muteP');
   if (p) p.textContent = MUTE ? '🔇 Sound: OFF' : '🔊 Sound: ON';
 }
+/**
+ * Creates the audio graph on first call (needs a user gesture, so input handlers call it): master gain, noise buffer, engine, skid, siren and radio chains, and starts the 40 ms radioTick timer. Later calls only resume a suspended context. If Web Audio is unavailable AU.ctx stays null.
+ * Uses/changes: AU
+ */
 function auInit() {
   if (AU.ctx) {
     if (AU.ctx.state === 'suspended' && !MUTE) AU.ctx.resume();
@@ -98,6 +115,7 @@ function auInit() {
       d = nb.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     AU.noise = nb;
+    // engine: two oscillators (sawtooth + square) through a low-pass filter, with an LFO on the sawtooth level for the idle rumble
     // engine
     const ef = c.createBiquadFilter();
     ef.type = 'lowpass';
@@ -156,6 +174,7 @@ function auInit() {
     AU.siren.connect(AU.master);
     so.start();
     AU.so = so;
+    // radio chain: high-pass, tanh waveshaper (distortion) and low-pass, with a noise loop for static
     // radio chain
     AU.rin = c.createGain();
     AU.rin.gain.value = 1;
@@ -197,6 +216,17 @@ function auInit() {
     AU.ctx = null;
   }
 }
+/**
+ * Schedules one oscillator note with a fast attack and exponential decay.
+ * @param {number} f - frequency in Hz
+ * @param {number} t - start time on the audio clock (seconds)
+ * @param {number} d - duration in seconds
+ * @param {string} type - oscillator waveform
+ * @param {number} v - peak gain
+ * @param {number} [lp] - optional low-pass cutoff in Hz
+ * @param {AudioNode} [dest] - output node, default AU.rin (the radio chain)
+ * Uses/changes: AU
+ */
 function tone(f, t, d, type, v, lp, dest) {
   const c = AU.ctx,
     o = c.createOscillator();
@@ -219,6 +249,17 @@ function tone(f, t, d, type, v, lp, dest) {
   o.start(t);
   o.stop(t + d + 0.05);
 }
+/**
+ * Schedules a burst of filtered noise from the shared noise buffer with exponential decay.
+ * @param {number} t - start time (seconds)
+ * @param {number} d - duration in seconds
+ * @param {number} f - filter frequency in Hz
+ * @param {number} q - filter Q
+ * @param {number} v - starting gain
+ * @param {string} [type] - filter type, default bandpass
+ * @param {AudioNode} [dest] - output node, default AU.master
+ * Uses/changes: AU
+ */
 function nz(t, d, f, q, v, type, dest) {
   const c = AU.ctx,
     s = c.createBufferSource();
@@ -236,7 +277,14 @@ function nz(t, d, f, q, v, type, dest) {
   s.start(t, Math.random());
   s.stop(t + d + 0.02);
 }
+// A(): true when audio exists and is running (not muted, not suspended). Every sfx* function checks it first.
 const A = () => AU.ctx && AU.ctx.state === 'running';
+/**
+ * Car horn (two square tones). Quieter the farther the source is from the player horizontally.
+ * @param {number} [v] - volume scale, default 1
+ * @param {number} [x] - source world x; when given, volume fades over 500 px
+ * Uses/changes: reads me.x
+ */
 function sfxHonk(v, x) {
   if (!A()) return;
   const t = AU.ctx.currentTime;
@@ -244,58 +292,91 @@ function sfxHonk(v, x) {
   if (x !== undefined) vol *= clamp(1 - Math.abs(x - me.x) / 500, 0.1, 1);
   [311, 392].forEach(f => tone(f, t, 0.32, 'square', vol, 1800, AU.master));
 }
+/**
+ * Collision thud plus noise, louder with impact.
+ * @param {number} imp - impact strength (volume scales as imp/110 and imp/150, clamped)
+ */
 function sfxCrash(imp) {
   if (!A()) return;
   const t = AU.ctx.currentTime;
   nz(t, 0.3, 380, 0.8, clamp(imp / 110, 0.1, 0.8), 'lowpass');
   tone(70, t, 0.2, 'sine', clamp(imp / 150, 0.1, 0.5), null, AU.master);
 }
+/**
+ * Short low thud.
+ */
 function sfxThud() {
   if (!A()) return;
   const t = AU.ctx.currentTime;
   tone(80, t, 0.12, 'sine', 0.25, null, AU.master);
   nz(t, 0.1, 500, 1, 0.15, 'lowpass');
 }
+/**
+ * Short pop (noise burst plus low square blip).
+ */
 function sfxPop() {
   if (!A()) return;
   const t = AU.ctx.currentTime;
   nz(t, 0.09, 900, 0.6, 0.4, 'highpass');
   tone(120, t, 0.07, 'square', 0.12, 900, AU.master);
 }
+/**
+ * Engine stalling sound.
+ */
 function sfxStall() {
   if (!A()) return;
   const t = AU.ctx.currentTime;
   nz(t, 0.5, 300, 0.7, 0.5, 'lowpass');
   tone(90, t, 0.6, 'sawtooth', 0.2, 400, AU.master);
 }
+/**
+ * Engine starting sound (four rising sawtooth notes).
+ */
 function sfxStart() {
   if (!A()) return;
   const t = AU.ctx.currentTime;
   for (let i = 0; i < 4; i++) tone(60 + i * 14, t + i * 0.07, 0.1, 'sawtooth', 0.2, 500, AU.master);
 }
+/**
+ * Single starter-crank tick.
+ */
 function sfxCrank() {
   if (!A()) return;
   const t = AU.ctx.currentTime;
   tone(160, t, 0.08, 'sawtooth', 0.16, 500, AU.master);
   nz(t, 0.06, 700, 1, 0.2, 'bandpass');
 }
+/**
+ * Two-note rising chime for boarding, stealing and map waypoints.
+ */
 function sfxBoard() {
   if (!A()) return;
   const t = AU.ctx.currentTime;
   tone(523, t, 0.09, 'triangle', 0.12, null, AU.master);
   tone(784, t + 0.08, 0.12, 'triangle', 0.12, null, AU.master);
 }
+/**
+ * Two-note coin sound for money events.
+ */
 function sfxCash() {
   if (!A()) return;
   const t = AU.ctx.currentTime;
   tone(1175, t, 0.08, 'square', 0.06, 3000, AU.master);
   tone(1568, t + 0.07, 0.18, 'square', 0.06, 3000, AU.master);
 }
+/**
+ * Duct tape ripping noise.
+ */
 function sfxTape() {
   if (!A()) return;
   const t = AU.ctx.currentTime;
   nz(t, 0.35, 2800, 0.5, 0.25, 'highpass');
 }
+/**
+ * Radio static burst that fades out over d seconds (to a low hiss on the news station, silent otherwise).
+ * @param {number} d - fade time in seconds
+ * Uses/changes: S.station, AU.st
+ */
 function sfxStatic(d) {
   if (!A() || !AU.st) return;
   const t = AU.ctx.currentTime;
@@ -303,9 +384,15 @@ function sfxStatic(d) {
   AU.st.gain.setValueAtTime(0.5, t);
   AU.st.gain.linearRampToValueAtTime(STATIONS[S.station].kind === 'news' ? 0.14 : 0.0, t + d);
 }
+// Empty stub: openPull calls sfxSiren(true) but does nothing. The real siren is driven in engAudio.
 function sfxSiren() {}
+// siren state: sirT = time of next pitch flip, sirF = current pitch (0 or 1)
 let sirT = 0,
   sirF = 0;
+/**
+ * Radio sequencer, run every 40 ms by setInterval. Schedules notes about 0.15 s ahead of the audio clock, one step per eighth note of the station tempo (60 / bpm / 2 s). Resets its timeline when it has fallen behind or the station changed.
+ * Uses/changes: AU (next, step), S.station
+ */
 function radioTick() {
   const c = AU.ctx;
   if (!c || c.state !== 'running') return;
@@ -324,6 +411,7 @@ function radioTick() {
     AU.next += sd;
   }
 }
+// Default chord loops (4 bars of [root Hz, semitone offsets]) and melody notes (Hz) for son and salsa stations.
 const SON_CH = [
   [110, [0, 3, 7]],
   [146.8, [0, 3, 7]],
@@ -338,12 +426,20 @@ const SAL_CH = [
 ];
 const SON_SC = [440, 523.3, 587.3, 659.3, 784],
   SAL_SC = [523.3, 587.3, 659.3, 784, 880];
+// PHR: four melody phrases of 8 steps; each value indexes the station scale (sc), -1 is a rest.
 const PHR = [
   [0, -1, 1, -1, 2, -1, 1, 0],
   [2, -1, 3, 2, -1, 1, -1, 0],
   [4, 3, -1, 2, -1, 1, 0, -1],
   [0, 1, 2, -1, 3, 4, -1, 2]
 ];
+/**
+ * Plays one step of the bolero and rumba patterns (bass, chord arpeggio, percussion, occasional melody note).
+ * @param {Object} st - station from STATIONS (needs ch and sc)
+ * @param {number} n - running step counter (8 steps per bar)
+ * @param {number} t - audio-clock start time
+ * Uses/changes: AU
+ */
 function playOther(st, n, t) {
   const bar = Math.floor(n / 8) % 4,
     s = n % 8,
@@ -381,6 +477,13 @@ function playOther(st, n, t) {
     if (ph >= 0 && bar % 2) tone(st.sc[ph] * 0.5, t, 0.25, 'triangle', 0.06, 2500);
   }
 }
+/**
+ * Plays one step of the radio music at time t. Bolero and rumba go to playOther; son and salsa are built here (bass, arpeggio, clave-like hits, hi-hat, salsa extras, melody).
+ * @param {Object} st - station from STATIONS
+ * @param {number} n - running step counter (8 steps per bar, chord changes each bar)
+ * @param {number} t - audio-clock start time
+ * Uses/changes: AU
+ */
 function playStep(st, n, t) {
   if (st.kind === 'bolero' || st.kind === 'rumba') {
     playOther(st, n, t);
@@ -420,12 +523,18 @@ function playStep(st, n, t) {
   const ph = PHR[(bar + Math.floor(n / 32)) % 4][s];
   if (ph >= 0) tone((st.sc || (sal ? SAL_SC : SON_SC))[ph], t, sal ? 0.2 : 0.3, 'triangle', 0.07, 3000);
 }
+/**
+ * Per-frame update of the continuous sounds: engine pitch, filter and volume from speed, throttle and engine type (v8, diesel or default); skid noise from sideways speed; siren volume from the nearest chasing cop or ambulance within 600 px; radio volume (ducked during news, silent on title or pause) and static.
+ * Uses/changes: reads me, S, cars, ENG; sets AU node parameters
+ */
 function engAudio() {
   if (!AU.ctx) return;
   const e = AU.eng,
     c = AU.ctx,
     t = c.currentTime,
     en = ENG[me.engine];
+  // (me.fuel > 0 || true) is always true, so fuel does not affect "run"
+  // rpm is a 0..1 estimate from speed, throttle and a small idle offset
   const run = S.mode !== 'title' && !me.stall && !S.foot && (me.fuel > 0 || true),
     sp = Math.hypot(me.vx, me.vy),
     rpm = clamp(sp / en.maxV, 0, 1) * 0.7 + Math.max(0, me.thr) * 0.25 + 0.12;
@@ -453,6 +562,7 @@ function engAudio() {
   e.lg.gain.setTargetAtTime(dep, t, 0.1);
   const vol = run && S.mode === 'play' ? 0.05 + 0.07 * rpm : run && S.mode !== 'title' ? 0.025 : 0;
   e.eg.gain.setTargetAtTime(me.cough > 0 ? vol * 0.2 : vol, t, 0.08);
+  // sideways speed component; skid noise starts above 65 and reaches full at 185
   const slip = Math.abs(-me.vx * Math.sin(me.a) + me.vy * Math.cos(me.a));
   AU.skid.gain.setTargetAtTime(S.mode === 'play' ? clamp((slip - 65) / 120, 0, 1) * 0.07 : 0, t, 0.05);
   // siren
@@ -462,6 +572,7 @@ function engAudio() {
       md = Math.min(md, Math.hypot(c.x - me.x, c.y - me.y));
   });
   AU.siren.gain.setTargetAtTime(md < 600 && S.mode !== 'title' ? clamp(1 - md / 600, 0, 1) * 0.045 : 0, t, 0.1);
+  // alternate siren pitch between 900 and 660 Hz every 0.38 s
   if (t > sirT) {
     sirT = t + 0.38;
     sirF ^= 1;
@@ -478,6 +589,11 @@ function engAudio() {
     AU.st.gain.setTargetAtTime(0.05 + Math.random() * 0.08, t, 0.03);
   } else AU.st.gain.setTargetAtTime(0, t, 0.1);
 }
+/**
+ * Tunes the radio by d stations (wraps around), plays static, and on the news station shows a ticker and speaks an intro.
+ * @param {number} [d] - step, default 1 (use -1 for back)
+ * Uses/changes: S (station, ticker), AU
+ */
 function nextStation(d) {
   S.station = (S.station + (d || 1) + STATIONS.length) % STATIONS.length;
   if (AU.ctx) {

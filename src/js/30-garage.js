@@ -1,4 +1,13 @@
 /* ==================== garage ==================== */
+// New-game setup, Chicho's garage shop and the win screen.
+// Uses S, me, cars, peds, fx, cps, paradas, ENG, PAINTS, FLEETP and the shop DOM elements.
+// setup() is called from 34-input.js, 35-character.js, 36-main.js and loadGame (28-save.js); buy, openGarage and
+// closeGarage are called from the input handlers; S.fleetN is used by the HUD and input files.
+/**
+ * Resets the whole world for a new game: state values, the player car, and the starting traffic, buses, rivals, police and waiting passengers.
+ * Also used by loadGame before a save is applied on top.
+ * Changes: cars, peds, fx, cps, paradas queues, S, me, S.cam, FLN, RIVN.
+ */
 function setup() {
   cars.length = 0;
   peds.length = 0;
@@ -50,6 +59,7 @@ function setup() {
     stolen: null
   });
   refreshSprite();
+  // Starting counts: 26 civilian cars, 4 buses, 5 rivals, 5 police (placeOnRoad keeps them at least 300 px from the player), 12 passengers.
   for (let i = 0; i < 26; i++) {
     const c = newCar('civ');
     if (placeOnRoad(c, 0)) cars.push(c);
@@ -73,7 +83,18 @@ function setup() {
   S.cam.x = me.x;
   S.cam.y = me.y;
 }
+/**
+ * Fuel price per percent of tank: 2.5 during a fuel shortage, otherwise 1.
+ * @returns {number} Pesos per percent.
+ * Uses: S.shortage.
+ */
 const fuelPrice = () => (S.shortage > 0 ? 2.5 : 1);
+/**
+ * Builds the list of shop rows (sections and items) from the current money, car and upgrades.
+ * Each item row has id, name, description, price, button label and a disabled flag.
+ * @returns {Object[]} Rows for renderShop; a row with sec is a section header.
+ * Uses: S, me, ENG, PAINTS, FLEETP, fuelPrice.
+ */
 function shopRows() {
   const rows = [];
   const m = Math.floor(S.money);
@@ -168,7 +189,15 @@ function shopRows() {
   else rows.push({n: 'Fleet complete!', d: 'Five cars on the road.', label: '✔', dis: true, id: 'x'});
   return rows;
 }
+/**
+ * Counts the hired fleet cars on the road (not including the player car).
+ * @returns {number}
+ */
 S.fleetN = () => cars.filter(c => c.kind === 'fleet').length;
+/**
+ * Redraws the shop HTML from shopRows() and sets Chicho's random remark and the money line.
+ * Uses: DOM elements shop and chicho, S.money.
+ */
 function renderShop() {
   const sh = $('shop');
   let h = '';
@@ -204,6 +233,12 @@ function renderShop() {
       Math.floor(S.money)
     );
 }
+/**
+ * Handles one shop purchase by row id: repair, fuel, tape, permit, engine, parts, paint or fleet car. Does nothing if the player cannot afford it.
+ * Paint also clears the wanted level and sends cops back to patrol. The fifth car sets the win flag.
+ * @param {string} id Row id from shopRows (for example "eng_v8", "paint2", "fleet").
+ * Changes: S.money, S.permit, S.heat, S.won, S.winPending, me, cars. Redraws the shop.
+ */
 function buy(id) {
   const m = S.money;
   if (id === 'repair' && m >= 40) {
@@ -275,6 +310,10 @@ function buy(id) {
   sfxCash();
   renderShop();
 }
+/**
+ * Opens the garage screen and freezes the car. Refused while driving a stolen car.
+ * Uses/changes: S.mode (set to "garage"), me.stolen.
+ */
 function openGarage() {
   if (S.mode !== 'play') return;
   if (me.stolen) {
@@ -286,6 +325,10 @@ function openGarage() {
   renderShop();
   $('garage').classList.remove('hidden');
 }
+/**
+ * Closes the garage and returns to play mode; shows the win screen if the win was reached while shopping.
+ * Uses/changes: S.mode, S.winPending, S.won.
+ */
 function closeGarage() {
   $('garage').classList.add('hidden');
   if (S.mode === 'garage') S.mode = 'play';
@@ -294,6 +337,10 @@ function closeGarage() {
     setTimeout(showWin, 200);
   }
 }
+/**
+ * Shows the win screen with fares delivered, money earned (own plus fleet) and fares lost.
+ * Changes: S.mode (set to "won").
+ */
 function showWin() {
   S.mode = 'won';
   $('winTxt').innerHTML = _t(

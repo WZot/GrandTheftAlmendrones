@@ -1,17 +1,31 @@
+// Draws the whole city once into the offscreen canvas "world" (ground, buildings, road markings, bridges, landmarks,
+// park and beach details, palm trunks), builds the palm sprites, and makes the minimap base image.
+// Depends on: the map data in 08-map.js, constants in 07-constants.js, shade, mixc, mulberry, clamp, ri, pk.
+// Used by: 32-render.js (draws world, palmSpr, palmSh), 22-bigmap.js and 33-hud.js (miniBase), 36-main.js.
+// Texture speckles use Math.random, so the pixels differ a little on every load.
+
 /* ==================== world pre-render ==================== */
+// Offscreen canvas of the whole map (WPX x HPX pixels). Drawn once at load; 32-render.js copies the visible part each frame.
 const world = document.createElement('canvas');
 world.width = WPX;
 world.height = HPX;
 const wg = world.getContext('2d');
 wg.imageSmoothingEnabled = false;
+// Palm crown sprite and its shadow, both 44 x 44 px canvases. Created at the end of decor().
 let palmSpr = null,
   palmSh = null;
+/**
+ * Paints the static world into the "world" canvas: ground texture per tile, building roofs, curbs, building shadows,
+ * lane markings, crosswalks and park bridges. Then calls decor() for landmarks and details.
+ * Uses/changes: reads tiles, idx, tileAt, T, MW, MH, MCH, BX, BY, P; draws to wg; may push to signs through drawB.
+ */
 function renderWorld() {
   const g = wg;
   const R = (x, y, w, h, c) => {
     g.fillStyle = c;
     g.fillRect(x, y, w, h);
   };
+  // Ground pass: one tile at a time, by tile type. Buildings are drawn by drawB.
   for (let ty = 0; ty < MH; ty++)
     for (let tx = 0; tx < MW; tx++) {
       const t = tiles[idx(tx, ty)],
@@ -125,6 +139,7 @@ function renderWorld() {
       if (e !== T.BLDG && e !== T.SEA) g.fillRect(X + 16, Y + 3, 4, 16);
     }
   // lane markings
+  // Lane markings: yellow dashed centre lines. Dashes are skipped inside junction areas.
   const rd = (x, y) => x >= 0 && y >= 0 && x < MW && y < MCH && tiles[idx(x, y)] === T.ROAD;
   // a junction only exists where roads of both axes meet; elsewhere the centre line runs on
   const isJ = (i, j) =>
@@ -175,6 +190,8 @@ function renderWorld() {
   {
     const sea = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH && tiles[idx(x, y)] === T.SEA,
       pl = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH && tiles[idx(x, y)] === T.PLAZA;
+    // Bridge deck type of a PLAZA tile: 1 = deck running east-west (water above and below), 2 = deck running
+    // north-south (water left and right), 0 = not a bridge.
     const kind = (x, y) => {
       if (!pl(x, y)) return 0;
       const up = sea(x, y - 1) || sea(x, y - 2),
@@ -277,6 +294,7 @@ function renderWorld() {
   }
   decor(g, R);
 }
+// Roof colour palettes, six roof styles; roofOf() picks the style and one colour from it.
 const ROOFS = [
   ['#b85c3f', '#c4683f', '#a94f38', '#cf7a4a'],
   ['#9aa3a8', '#8a9aa6', '#a8553a', '#7a8c80', '#b9b09a'],
@@ -285,11 +303,28 @@ const ROOFS = [
   ['#d9604a', '#4aa3b8', '#e0b34a', '#8a5ac8', '#3f9a6a'],
   ['#7fae86', '#8fbf7a', '#6f9f7e']
 ];
+/**
+ * Picks the roof style and colour for a building lot, always the same for the same lot.
+ * @param {number} li Lot number (index into LOTK).
+ * @returns {[number, string]} [style 0..5, roof colour]. The style is the index into ROOFS and selects the texture in drawB.
+ * Uses/changes: reads LOTK.
+ */
 function roofOf(li) {
   const st = (li * 5 + (LOTK[li] ? 0 : 2)) % 6,
     pal = ROOFS[st];
   return [st, pal[(li * 3 + 1) % pal.length]];
 }
+/**
+ * Draws one building tile: roof texture by style, then the wall edge on sides that face outside the building
+ * (a taller facade with windows on the south side, a thin shaded wall on the east side). Interior roof tiles get
+ * random rooftop clutter (laundry lines, satellite dishes, boxes, plants...). Some south facades get a door or a neon sign.
+ * @param {CanvasRenderingContext2D} g Target context (the world canvas).
+ * @param {number} tx Tile column.
+ * @param {number} ty Tile row.
+ * @param {number} X Tile left edge in pixels (tx * TS).
+ * @param {number} Y Tile top edge in pixels (ty * TS).
+ * Uses/changes: reads lotId, LOTW, tileAt; may push neon signs to signs.
+ */
 function drawB(g, tx, ty, X, Y) {
   const R = (x, y, w, h, c) => {
     g.fillStyle = c;
@@ -304,6 +339,8 @@ function drawB(g, tx, ty, X, Y) {
     nE = tileAt(tx + 1, ty) !== T.BLDG,
     nN = tileAt(tx, ty - 1) !== T.BLDG,
     nW = tileAt(tx - 1, ty) !== T.BLDG;
+  // nN, nS, nW, nE = true when the neighbour on that side is not building. fh = height of the south facade and
+  // fw = width of the east wall, in pixels, when those sides are exposed.
   const fh = nS ? 5 : 0,
     fw = nE ? 2 : 0;
   R(X, Y, 16, 16, rc);
@@ -359,6 +396,8 @@ function drawB(g, tx, ty, X, Y) {
     R(X + 16 - fw - 2, Y, 2, 16 - fh, w);
     R(X + 16 - fw, Y, fw, 16, shade(w, -34));
   }
+  // Tile with building on all four sides: pick at most one rooftop item by a single random roll
+    // (each range of r is one item; about 56 percent of interior tiles get one).
   if (!nN && !nS && !nW && !nE) {
     const r = Math.random(),
       sh = 'rgba(0,0,0,.22)';
@@ -440,7 +479,16 @@ function drawB(g, tx, ty, X, Y) {
     }
   }
 }
+/**
+ * Draws the details on top of the base world: courtyards, landmark art for each special block (Capitolio, hotels,
+ * fort, plazas, stadium, market, park, garage, gas stations), beach umbrellas and the beach bar, the details of the
+ * big parks, superblock roofs, then palm trunks, unlit neon boards and the palm sprites.
+ * @param {CanvasRenderingContext2D} g Context of the world canvas.
+ * @param {function(number,number,number,number,string):void} R Fills a rectangle: R(x, y, w, h, colour).
+ * Uses/changes: reads SP, PARKS, megas, BEACHES, palms, signs; creates palmSpr and palmSh; draws to g.
+ */
 function decor(g, R) {
+  // Same as the global pk().
   const pk2 = a => a[Math.floor(Math.random() * a.length)];
   const label = (t, cx, cy, col) => {
     g.font = 'bold 7px monospace';
@@ -457,6 +505,7 @@ function decor(g, R) {
     g.arc(x, y, r, 0, 7);
     g.fill();
   };
+  // Per block: landmark art by SP kind, or an optional courtyard in ordinary blocks.
   for (let by = 0; by < BY; by++)
     for (let bx = 0; bx < BX; bx++) {
       const sp = SP[bx + ',' + by],
@@ -592,6 +641,7 @@ function decor(g, R) {
         signs.push({x: px - 8, y: py - 2, w: 20, h: 10, c: '#ffe14d', big: 1});
       }
     }
+  // Beach: umbrellas with towels, a pair of posts with a white strip, the beach name, and on the first beach a bar ("chiringuito").
   BEACHES.forEach((b, bi) => {
     const rr = mulberry(900 + bi);
     for (let k = 0; k < 18; k++) {
@@ -625,6 +675,7 @@ function decor(g, R) {
     }
     label(b.name.toUpperCase(), ((b.x0 + b.x1) / 2) * TS, (MCH + 4.3) * TS, '#8a6f3a');
   });
+  // Park details by kind (plaza, forest, lake, botanic, river, lovers, sports): fountains, benches, flower beds, lamps, name.
   PARKS.forEach(pk => {
     const px = (pk.xm + 1) * TS,
       py = (pk.ym + 1) * TS,
@@ -884,6 +935,7 @@ function decor(g, R) {
         KD === 'sports' ? '#fff' : '#2f5a3a'
       );
   });
+  // Superblock roofs by kind: 0 = a roof garden with a fountain, 1 = vertical roof lines and blue panels, 2 = a blue pool-like rectangle. Then rooftop boxes and the name.
   megas.forEach(m => {
     const X = m.x0 * TS,
       Y = m.y0 * TS,
@@ -965,6 +1017,7 @@ function decor(g, R) {
   palmSh.width = palmSh.height = 44;
   const sg = palmSh.getContext('2d');
   for (let k = 0; k < 9; k++) {
+    // Palm crown: 9 fronds spread evenly around the centre, each a line of 2 px dots 19 px long that droops by t * t * 4 px toward the tip.
     const a = (k * Math.PI * 2) / 9 + 0.2;
     for (let t = 0; t <= 1; t += 0.04) {
       const x = 22 + Math.cos(a) * t * 19,
@@ -987,10 +1040,14 @@ function decor(g, R) {
   sg.fillRect(0, 0, 44, 44);
 }
 genWorldDone();
+/**
+ * Runs renderWorld(). A thin wrapper, called once right above its definition at load.
+ */
 function genWorldDone() {
   renderWorld();
 }
 
+// Minimap: #mini is the on-screen canvas (one pixel per tile); miniBase holds the static map colours, one pixel per tile.
 /* minimap base */
 const mini = $('mini'),
   mg = mini.getContext('2d');
@@ -1001,6 +1058,7 @@ miniBase.width = MW;
 miniBase.height = MH;
 (function () {
   const g = miniBase.getContext('2d');
+  // Minimap colour per tile type (index = T.* value).
   const col = {
     0: '#1d7a95',
     1: '#7b7f89',

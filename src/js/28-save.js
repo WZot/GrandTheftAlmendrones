@@ -1,11 +1,22 @@
 /* ==================== save / load (localStorage) ==================== */
+// Save and load. Two localStorage slots: SAVEK (manual save) and AUTOK (autosave every 60 s).
+// A save is plain JSON made by snapshot() and always passes through prepareSave() before use.
+// Uses S, me, CH, MAMAS, cars, paradas, MD and setup(). 35-character.js calls prepareSave, snapshot,
+// loadGame, writeSave, readSave, newestSave and refreshSaveUI (file import/export, load buttons); 36-main.js exposes some of them.
+// localStorage keys: manual save slot and autosave slot.
 const SAVEK = 'gta_almendrones_save_v1',
   AUTOK = 'gta_almendrones_auto_v1';
 /* ---- save validation and migration ----
    Every save (browser storage or imported file) goes through prepareSave() before the game touches it:
    migrateSave() upgrades old versions, sanitizeSave() whitelists keys and clamps every value. */
+// Current save format version. Bump it and add an entry to SAVE_MIGRATIONS when the format changes.
 const SAVE_VER = 1;
 const SAVE_MIGRATIONS = {}; /* SAVE_MIGRATIONS[n]=d=>d upgrades a version n save to version n+1 */
+/**
+ * Upgrades a parsed save to SAVE_VER by running the SAVE_MIGRATIONS steps in order.
+ * @param {*} d Parsed JSON of unknown shape.
+ * @returns {Object|null} The upgraded save, or null if it is not an object or its version is missing, unknown or newer.
+ */
 function migrateSave(d) {
   if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
   let v = d.v | 0;
@@ -19,21 +30,57 @@ function migrateSave(d) {
   }
   return d;
 }
+/**
+ * Sanitizer: coerces v to a finite number clamped to [lo, hi].
+ * @param {*} v Raw value. @param {number} lo Minimum. @param {number} hi Maximum. @param {number} def Used when v is not a finite number.
+ * @returns {number}
+ */
 const sNum = (v, lo, hi, def) => {
   v = Number(v);
   return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : def;
 };
+/**
+ * Sanitizer: like sNum but rounded to an integer.
+ * @param {*} v Raw value. @param {number} lo Minimum. @param {number} hi Maximum. @param {number} def Fallback.
+ * @returns {number}
+ */
 const sInt = (v, lo, hi, def) => Math.round(sNum(v, lo, hi, def));
+/**
+ * Sanitizer: returns o only if it is a plain object (not null, not an array).
+ * @param {*} o Raw value.
+ * @returns {Object|null}
+ */
 const sObj = o => (o && typeof o === 'object' && !Array.isArray(o) ? o : null);
+/**
+ * Sanitizer: true if k is a safe object key (1 to 32 letters, digits, underscore or dash).
+ * @param {string} k Key from the save file.
+ * @returns {boolean}
+ */
 const sKey = k => /^[A-Za-z0-9_-]{1,32}$/.test(k);
+/**
+ * Sanitizer: turns v into a string with HTML-sensitive characters, quotes and control characters removed, cut to n characters.
+ * @param {*} v Raw value. @param {number} n Maximum length.
+ * @returns {string}
+ */
 const sText = (v, n) =>
   String(v == null ? '' : v)
     .replace(/[<>&"'`\u0000-\u001f]/g, '')
     .slice(0, n);
+/**
+ * Sanitizer for labels: like sText but keeps apostrophes (so names such as "Chicho's" survive).
+ * @param {*} v Raw value. @param {number} n Maximum length.
+ * @returns {string}
+ */
 const sLabel = (v, n) =>
   String(v == null ? '' : v)
     .replace(/[<>&"`\u0000-\u001f]/g, '')
     .slice(0, n); /* like sText but keeps apostrophes */
+/**
+ * Sanitizer for a flat map of numbers (flags, counters, inventory). Drops bad keys and non-numeric values, clamps the rest.
+ * @param {*} o Raw object. @param {number} lo Minimum value. @param {number} hi Maximum value.
+ * @param {string[]} [allowed] If given, only these keys are kept.
+ * @returns {Object<string, number>}
+ */
 function sMap(o, lo, hi, allowed) {
   const r = {},
     src = sObj(o);
@@ -45,6 +92,13 @@ function sMap(o, lo, hi, allowed) {
   }
   return r;
 }
+/**
+ * Builds a clean save from untrusted data: copies only known keys, clamps every number, validates colors and ids.
+ * Keys missing from the input stay missing in the output; setup() supplies the defaults for them on load.
+ * @param {Object|null} d A save already upgraded by migrateSave().
+ * @returns {Object|null} The cleaned save, or null if the S or me sections are missing.
+ * Uses: SAVE_VER, STYLE, ENG, MD, MAMAS, PT_KINDS, paradas, GARAGE_Z, WPX, HPX (read only).
+ */
 function sanitizeSave(d) {
   const iS = sObj(d && d.S),
     iM = sObj(d && d.me);
@@ -54,6 +108,7 @@ function sanitizeSave(d) {
   if (ic)
     o.ch = {name: sText(ic.name, 14), g: ic.g === 'f' ? 'f' : 'm', sk: sInt(ic.sk, 0, 5, 2), hc: sInt(ic.hc, 0, 5, 0)};
   /* game state: only keys present in the file are kept, the rest come from setup() */
+  // nums: allowed [min, max] for each numeric S field. Times are in seconds; hotT, permit and shortage are timers.
   const big = 1e9,
     nums = {
       money: [0, big],
@@ -99,6 +154,7 @@ function sanitizeSave(d) {
   if ('brk' in iM) m.brk = sNum(iM.brk, 0, 100, 0);
   if ('fuel' in iM) m.fuel = sNum(iM.fuel, 0, 100, 100);
   m.engine = ENG[iM.engine] ? iM.engine : 'v8';
+  // Owned engines: only known engine ids, and the equipped engine always counts as owned.
   m.own = sMap(iM.own, 0, 1, Object.keys(ENG));
   m.own[m.engine] = 1;
   const iu = sObj(iM.up) || {};
@@ -114,6 +170,7 @@ function sanitizeSave(d) {
       rust: sInt(v.rust, 0, 40, 0)
     };
   }
+  // The parked own car is only kept together with a valid stolen-car record (o.veh).
   if (sObj(d.myCar) && o.veh) {
     const q = d.myCar;
     o.myCar = {
@@ -153,6 +210,7 @@ function sanitizeSave(d) {
       });
     }
   /* passengers and mission in progress */
+  // At most 10 passengers; an entry whose destination stop index is out of range is dropped.
   if (Array.isArray(d.pax))
     o.pax = d.pax
       .slice(0, 10)
@@ -168,6 +226,7 @@ function sanitizeSave(d) {
         pig: !!q.pig
       }))
       .filter(q => q.dest >= 0);
+  // Mission in progress. Per-mission fields are whitelisted in the switch below. r.bad marks a mission that cannot be restored (wifi with fewer than 4 spots, romance with an unknown love interest) and it is then dropped.
   const sm = sObj(d.mission);
   if (sm && (MD[sm.id] || sm.id === 'rom')) {
     const sd = sObj(sm.d) || {},
@@ -254,6 +313,11 @@ function sanitizeSave(d) {
     }
   return o;
 }
+/**
+ * Full validation pipeline for a save from storage or a file: migrateSave, then sanitizeSave.
+ * @param {*} d Parsed JSON.
+ * @returns {Object|null} A clean save, or null if anything fails.
+ */
 const prepareSave = d => {
   try {
     return sanitizeSave(migrateSave(d));
@@ -262,6 +326,7 @@ const prepareSave = d => {
   }
 };
 /* ----- mission and passengers in the save ----- */
+// Mission point kinds that may appear in a save (matches the kinds used by mkPt).
 const PT_KINDS = [
   'gas',
   'pigyard',
@@ -278,6 +343,12 @@ const PT_KINDS = [
   'jeweller',
   'romgive'
 ];
+/**
+ * Serializes the active mission (S.mission) and its map points (S.mpts) for the save.
+ * Only the data each mission type needs is copied; handlers are rebuilt from the kind in restoreMission.
+ * @returns {Object|null} Null when no mission is active.
+ * Uses: S.mission, S.mpts.
+ */
 function missionSnap() {
   const M = S.mission;
   if (!M) return null;
@@ -339,6 +410,12 @@ function missionSnap() {
     }))
   };
 }
+/**
+ * Serializes the passengers in the car as plain data, with the destination stored as an index into paradas.
+ * Passengers on a date (p.date) are left out, which is why a date in progress is not saved.
+ * @returns {Object[]}
+ * Uses: me.pax, paradas.
+ */
 function paxSnap() {
   return me.pax
     .filter(p => !p.date)
@@ -353,6 +430,12 @@ function paxSnap() {
     }))
     .filter(p => p.dest >= 0);
 }
+/**
+ * Rebuilds S.mission, S.mpts and mission side effects (blackout flag, chicken, wifi spots) from a sanitized saved mission.
+ * Mission points are recreated through mkPt.
+ * @param {Object|null} sm Mission section of a sanitized save.
+ * Uses/changes: S.mission, S.mpts, S.blackout, MD.rom.
+ */
 function restoreMission(sm) {
   if (!sm) return;
   const id = sm.id;
@@ -381,7 +464,13 @@ function restoreMission(sm) {
     mkPt(q.kind, q, q.label, ex);
   }
 }
+/**
+ * Builds the save object from the live game state (version, time, character, S, player car, love interests, fleet, mission, passengers).
+ * @returns {Object} A deep copy that is safe to JSON.stringify.
+ * Uses: S, me, CH, MAMAS, cars, Z.
+ */
 function snapshot() {
+  // Fields of S that are saved. Keep in sync with the nums table and the other S fields in sanitizeSave.
   const S_KEYS = [
     'money',
     'permit',
@@ -437,8 +526,14 @@ function snapshot() {
   cars.forEach(c => {
     if (c.kind === 'fleet' && c.fs) o.fleet.push(Object.assign({}, c.fs));
   });
+  // Round trip through JSON to detach the result from live objects.
   return JSON.parse(JSON.stringify(o));
 }
+/**
+ * Reads and validates one localStorage slot.
+ * @param {string} k SAVEK or AUTOK.
+ * @returns {Object|null} A clean save, or null if empty, unreadable or invalid.
+ */
 function readSave(k) {
   try {
     const r = localStorage.getItem(k);
@@ -448,6 +543,11 @@ function readSave(k) {
     return null;
   }
 }
+/**
+ * Writes the current game to one localStorage slot.
+ * @param {string} k SAVEK or AUTOK.
+ * @returns {boolean} False if storage is blocked or full.
+ */
 function writeSave(k) {
   try {
     localStorage.setItem(k, JSON.stringify(snapshot()));
@@ -456,11 +556,20 @@ function writeSave(k) {
     return false;
   }
 }
+/**
+ * Picks the newer of the manual and the autosave by timestamp.
+ * @returns {Object|null} A clean save, or null if neither exists.
+ */
 function newestSave() {
   const a = readSave(SAVEK),
     b = readSave(AUTOK);
   return a && b ? (a.t >= b.t ? a : b) : a || b;
 }
+/**
+ * Manual save: writes SAVEK, shows a toast and the saved indicator, and warns that a date in progress is not saved.
+ * Does nothing unless the game is in play or paused mode.
+ * Uses: S.mode, S.date.
+ */
 function saveGame() {
   if (S.mode !== 'play' && S.mode !== 'paused') return;
   const ok = writeSave(SAVEK);
@@ -478,6 +587,12 @@ function saveGame() {
   }
   refreshSaveUI();
 }
+/**
+ * Applies a sanitized save to a freshly set-up game: character, S, player car, parked car, love interests, fleet, waypoints, on-foot position, passengers and mission.
+ * Transient state (velocity, heat, stall) is reset rather than restored.
+ * @param {Object} d Result of prepareSave().
+ * Changes: CH, S, me, cars, MAMAS, setup state. Writes the character to localStorage (gta_char).
+ */
 function applySave(d) {
   if (d.ch) {
     CH.name = String(d.ch.name || '').slice(0, 14);
@@ -531,6 +646,12 @@ function applySave(d) {
   S.cam.x = (S.foot || me).x;
   S.cam.y = (S.foot || me).y;
 }
+/**
+ * Starts a loaded game: hides the menus, runs setup() for defaults, then applySave().
+ * @param {Object|null} d Sanitized save.
+ * @returns {boolean} False if d is empty.
+ * Uses/changes: S.mode, S.station, AU.next.
+ */
 function loadGame(d) {
   if (!d) return false;
   ['pause', 'pull', 'talk', 'jump', 'jail', 'dance', 'rivals', 'garage', 'bigmap', 'win'].forEach(id => {
@@ -549,6 +670,10 @@ function loadGame(d) {
   toast(_t('Game loaded. Your car is where you left it.'), 'good');
   return true;
 }
+/**
+ * Updates the Load button (manual save) and the title-screen continue button (newest save), including their tooltips.
+ * Uses: SAVEK, AUTOK via readSave and newestSave.
+ */
 function refreshSaveUI() {
   const a = readSave(SAVEK),
     n = newestSave();
@@ -563,7 +688,12 @@ function refreshSaveUI() {
     if (n) cb.title = _t('Saved {0}', new Date(n.t).toLocaleString());
   }
 }
+// True after the first autosave failure warning, so the toast is shown only once.
 let autoWarned = false;
+/**
+ * Flashes the "Saved" indicator for about 2.1 seconds.
+ * Uses: the #saveInd element and showSaved.t as the hide timer.
+ */
 function showSaved() {
   const e = $('saveInd');
   e.textContent = _t('💾 Saved');
@@ -574,6 +704,10 @@ function showSaved() {
   clearTimeout(showSaved.t);
   showSaved.t = setTimeout(() => e.classList.add('hidden'), 2100);
 }
+/**
+ * Writes the autosave slot; on failure warns once per session.
+ * @returns {boolean} True if written.
+ */
 function autoSave() {
   const ok = writeSave(AUTOK);
   if (ok) showSaved();
@@ -583,6 +717,7 @@ function autoSave() {
   }
   return ok;
 }
+// Autosave once a minute while playing, but not during a date or while the police pull-over panel is open.
 setInterval(() => {
   if (S.mode === 'play' && !S.date && $('pull').classList.contains('hidden')) autoSave();
 }, 60000);

@@ -1,8 +1,23 @@
 /* ==================== NPCs ==================== */
+// Talking to NPCs and the list of things the player can use with E. NPCS is built in 09-spots.js; each NPC has a type
+// (giver, coffee, domino, fixer, gossip, florist, realtor, tailor). Uses S, me, MD, showTalk. Called from 31-update.js
+// (gatherInteractables) and 34-input.js (interact); calls startMission in 24-missions.js. Drawing is in 26-animals.js.
+/* ==================== NPCs ==================== */
+/**
+ * Text shown for an NPC when the player is near: giver NPCs show their mission title, or '(done)' once completed.
+ * @param {Object} n an NPCS entry.
+ * @returns {string} the label.
+ * Uses/changes: reads S.done, MD.
+ */
 function npcLabel(n) {
   return n.type === 'giver' ? (S.done[n.mid] ? n.name + ' (done)' : n.name + ': ' + MD[n.mid].title) : n.name;
 }
 
+/**
+ * Collects everything the player can use with E this frame: NPCs, visible mission points, property props, and romance characters.
+ * @returns {Object[]} entries {x, y, r (reach in pixels), label, ref}; interact(ref) runs the action.
+ * Uses/changes: reads NPCS, S.mpts, PROPS, S.props, mamaList().
+ */
 function gatherInteractables() {
   const a = [];
   for (const n of NPCS) a.push({x: n.x, y: n.y, r: 40, label: npcLabel(n), ref: n});
@@ -19,6 +34,10 @@ function gatherInteractables() {
   mamaList().forEach(m => a.push(m));
   return a;
 }
+/**
+ * Runs the action for the chosen interactable: romance menu, NPC dialog, or the ref's fn (mission point or prop).
+ * @param {Object} ref the ref field of an entry from gatherInteractables.
+ */
 function interact(ref) {
   if (ref.mama) {
     mamaMenu(ref);
@@ -27,6 +46,12 @@ function interact(ref) {
   if (ref.type) npcTalk(ref);
   else if (ref.fn) ref.fn();
 }
+/**
+ * Opens the dialog for an NPC by type: mission giver (offer, busy or thanks), coffee seller (+25% power for 45 s via S.buff),
+ * domino game (45% to win the $20 bet), fixer (engine patch, duct tape), or hands off to gossip, florist, realtor and tailor menus.
+ * @param {Object} n an NPCS entry.
+ * Uses/changes: S.money, S.buff, me.brk, me.tape, S.mission (through startMission).
+ */
 function npcTalk(n) {
   if (n.type === 'giver') {
     const def = MD[n.mid];
@@ -130,6 +155,12 @@ function npcTalk(n) {
   else if (n.type === 'realtor') realtorMenu();
   else if (n.type === 'tailor') boutique();
 }
+/**
+ * Dialog for the neighbour who sells hints for $5. The hint depends on the active mission (wifi, gas, chicken), else a checkpoint,
+ * else a tourist fare waiting at a stop, else a random rumour. Paying adds a waypoint to the hinted place.
+ * @param {Object} n the gossip NPC (not used in the body).
+ * Uses/changes: S.money; adds a waypoint with addWp; reads S.mission, S.mpts, cps, paradas.
+ */
 function gossip(n) {
   const M = S.mission;
   let msg,

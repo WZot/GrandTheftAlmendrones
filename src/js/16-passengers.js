@@ -1,4 +1,10 @@
 /* ==================== passengers ==================== */
+/**
+ * Adds one waiting passenger to a random taxi stop, with a destination at least 420 px away. Does nothing if 20 are already waiting.
+ * Fare is 8 + distance / 14 dollars (x2.2 for a tourist at a landmark stop, 35% chance there). est is the expected ride time in
+ * seconds, used for the tip. pat is how long they wait before leaving (seconds).
+ * Uses/changes: paradas[].q (stop queues).
+ */
 function spawnPax() {
   let waiting = 0;
   paradas.forEach(p => (waiting += p.q.length));
@@ -30,6 +36,13 @@ function spawnPax() {
     return;
   }
 }
+/**
+ * Per-frame update of waiting and riding passengers. Spawns new ones, makes them walk to the player's car after a honk (S.hail),
+ * boards them (up to capacity()), and pays them out when the car reaches their destination slowly enough.
+ * @param {number} dt Seconds.
+ * Uses/changes: S.spawnT, S.hail, S.money, S.earned, S.delivered, me.pax, paradas queues. Pig and date passengers from missions
+ * go to pigDelivered / rideArrived instead of paying.
+ */
 function updatePax(dt) {
   S.spawnT -= dt;
   if (S.spawnT <= 0) {
@@ -53,6 +66,8 @@ function updatePax(dt) {
           if (d < 120 && clearLine(q.x, q.y, me.x, me.y)) q.state = 'come';
         }
       } else {
+        // "come" state: the passenger walks toward the player's car at 46 px/s, and gives up if it is over 200 px away,
+        // out of sight, or the car is stalled.
         // come
         const dx = me.x - q.x,
           dy = me.y - q.y,
@@ -96,6 +111,7 @@ function updatePax(dt) {
           } else pigDelivered();
           continue;
         }
+        // Tip: up to 50% of the fare, shrinking to 0 as the ride time q.t reaches the estimate q.est.
         const bonus = Math.round(q.fare * 0.5 * Math.max(0, 1 - q.t / q.est));
         const tot = q.fare + bonus;
         S.money += tot;
@@ -109,6 +125,13 @@ function updatePax(dt) {
     }
   }
 }
+/**
+ * Creates a pedestrian at (x, y) walking in a random horizontal direction, and adds it to peds. Keeps peds at 60 or fewer by
+ * removing the first one that is not hurt.
+ * @param {number} x World x. @param {number} y World y. @param {boolean} [walkAway] Passed by some callers; not used here.
+ * @returns {object} The new pedestrian.
+ * Uses/changes: peds.
+ */
 function spawnPed(x, y, walkAway) {
   const p = {
     x,
@@ -128,6 +151,13 @@ function spawnPed(x, y, walkAway) {
   }
   return p;
 }
+/**
+ * Per-frame update of pedestrians: tops up to 30 around the player (160 to 420 px away, on walkable tiles), removes far ones,
+ * moves them along sidewalks, plazas, grass and sand, and makes them run from a fast player car.
+ * Hurt pedestrians (p.st) stay still; after 75 s a 'down' one gets up and flees.
+ * @param {number} dt Seconds.
+ * Uses/changes: peds; reads me.
+ */
 function updatePeds(dt) {
   while (peds.length < 30) {
     let ok = false;

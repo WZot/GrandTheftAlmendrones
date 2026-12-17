@@ -1,4 +1,14 @@
 /* ==================== romance, style, homes ==================== */
+/*
+ * Romance layer: reputation and titles, wardrobe (style) and charisma, gifts, homes for sale,
+ * the "mamacitas" (love interests: schedules, compliments, drama, gifts, chat), the dance
+ * minigame, dates, romance missions, and drawing of venues/homes/love interests.
+ * Depends on shared state S, me, cars, peds, NPCS, VEN, takeSpot, showTalk/toast, sfx helpers.
+ * Called from: 25-npcs.js (menus), 31-update.js (updateRomance), 32-render.js (draw*),
+ * 24-missions.js, 16-passengers.js, 15-player.js (date hooks), 34-input.js and 36-main.js.
+ */
+// ---- reputation ----
+// Reputation titles: [minimum S.rep, title]. S.rep runs 0..130; index 5 is the top title.
 const REPT = [
   [0, 'Desconocido'],
   [8, 'Piropeador'],
@@ -7,6 +17,11 @@ const REPT = [
   [65, 'Don Juan de La Habana'],
   [100, 'El Rey de las Mamacitas']
 ];
+/**
+ * Index into REPT of the title that S.rep currently reaches.
+ * @returns {number} 0..5
+ * Uses: S.rep
+ */
 const repIdx = () => {
   let k = 0;
   REPT.forEach((r, i) => {
@@ -14,7 +29,17 @@ const repIdx = () => {
   });
   return k;
 };
+/**
+ * Display name of the player's current reputation title.
+ * @returns {string}
+ */
 const repTitle = () => REPT[repIdx()][1];
+/**
+ * Changes reputation (clamped to 0..130), toasts a new title when the rank goes up, and
+ * grants the "Rey" achievement on reaching the top title.
+ * @param {number} n Amount to add (may be negative).
+ * Uses/changes: S.rep, S.achv.rey
+ */
 function addRep(n) {
   const b = repIdx();
   S.rep = clamp(S.rep + n, 0, 130);
@@ -27,6 +52,12 @@ function addRep(n) {
     }
   }
 }
+/**
+ * Shows the achievement banner for about 5.2 seconds and plays the cash and board sounds.
+ * @param {string} t Title line (inserted as HTML).
+ * @param {string} s Small subtitle line (inserted as HTML).
+ * Uses/changes: #achv element, S.achT (timer id)
+ */
 function achieve(t, s) {
   const e = $('achv');
   e.innerHTML = '🏆 <b>' + t + '</b><br><small>' + s + '</small>';
@@ -36,7 +67,11 @@ function achieve(t, s) {
   sfxCash();
   sfxBoard();
 }
+// Exposed on window so 19-heat.js (loaded earlier) can call it.
 window.__addRep = addRep;
+// ---- wardrobe ----
+// Clothing catalogue per slot: [slot label, [[item name, price in $, charisma bonus], ...]].
+// Index 0 of each list is the free default; S.style[slot] holds the equipped index.
 const STYLE = {
   shirt: [
     'Shirts',
@@ -81,11 +116,21 @@ const STYLE = {
     ]
   ]
 };
+/**
+ * Player charisma: sum of the equipped items' bonuses plus 1 per 12 reputation points.
+ * @returns {number}
+ * Uses: S.style, S.rep, STYLE
+ */
 function charisma() {
   let c = 0;
   for (const k in STYLE) c += STYLE[k][1][S.style[k]][2];
   return c + Math.floor(S.rep / 12);
 }
+/**
+ * Highest tier (1..5) among owned properties, 0 if none. Adds to charisma checks.
+ * @returns {number}
+ * Uses: PROPS, S.props
+ */
 const ownTier = () => {
   let t = 0;
   PROPS.forEach(p => {
@@ -93,6 +138,12 @@ const ownTier = () => {
   });
   return t;
 };
+/**
+ * Draws the player's portrait (60x70 canvas pixels) from skin, hair colour, gender and the
+ * equipped style items.
+ * @param {HTMLCanvasElement} [cv] Target canvas; does nothing if missing.
+ * Uses: S.style, CH (character choices), SKINS, HAIRS, FEM()
+ */
 function drawAvatar(cv) {
   if (!cv) return;
   const g = cv.getContext('2d'),
@@ -164,6 +215,12 @@ function drawAvatar(cv) {
     R(48, 59, 2, 2, '#7bd');
   }
 }
+/**
+ * Tailor shop menu. Without a slot it lists the style categories; with a slot it lists the
+ * items to buy or equip. Re-opens itself after each action ('keep').
+ * @param {string} [slot] Key of STYLE ('shirt', 'hair', ...).
+ * Uses/changes: S.money, S.sown (owned items, key slot+index), S.style
+ */
 function boutique(slot) {
   const av =
     '<canvas id="avc" width="60" height="70" style="float:left;margin:0 14px 6px 0;border:2px solid #000;width:96px;image-rendering:pixelated"></canvas>';
@@ -230,6 +287,8 @@ function boutique(slot) {
   );
   drawAvatar($('avc'));
 }
+// ---- gifts and florist ----
+// Giftable items: key -> [name, price in $]. Counts are kept in S.inv[key].
 const GIFTS = {
   flores: ['Roses', 12],
   ron: ['Bottle of rum', 18],
@@ -237,6 +296,10 @@ const GIFTS = {
   casete: ['Cassette tape', 10],
   joya: ['Gold earrings', 60]
 };
+/**
+ * Florist menu: buy one gift item at a time and add it to the inventory.
+ * Uses/changes: S.money, S.inv
+ */
 function floristMenu() {
   showTalk(
     _t('Floristería y regalos'),
@@ -263,6 +326,7 @@ function floristMenu() {
   );
 }
 /* homes */
+// Property catalogue: price in $, rent in $ per minute. Order sets the tier (1..5) in PROPS.
 const PROPD = [
   {id: 'cuarto', n: 'Cuarto en un solar', price: 1200, rent: 3, desc: 'A tiny room in Centro Habana. A roof, mostly.'},
   {
@@ -288,14 +352,22 @@ const PROPD = [
     desc: 'A pool. In Havana. People will talk.'
   }
 ];
+// Chop-shop (desguace) zone: centre in world pixels and radius 46. Placed here so it shares takeSpot()'s spacing.
 const CHOP_Z = (() => {
   const p = takeSpot(260);
   return {x: p.x, y: p.y, r: 46};
 })();
+// Properties placed in the world: PROPD plus x/y (world pixels) and tier (1-based index).
 const PROPS = PROPD.map((d, i) => {
   const p = takeSpot(240);
   return Object.assign({}, d, {x: p.x, y: p.y, tier: i + 1});
 });
+/**
+ * Buys a property if affordable and not already owned; +2 rep, and the achievement for
+ * owning all five.
+ * @param {object} p Entry of PROPS.
+ * Uses/changes: S.money, S.props, S.achv.land
+ */
 function buyProp(p) {
   if (S.props[p.id] || S.money < p.price) return;
   S.money -= p.price;
@@ -308,7 +380,14 @@ function buyProp(p) {
     achieve('Terrateniente', 'You own every property for sale in Havana.');
   }
 }
+/**
+ * Sleeps until 07:00: advances the clock, repairs the engine (me.brk), clears heat and
+ * the police chase, and sets cop cars back to patrol.
+ * Uses/changes: S.clock, me.brk, S.heat, cps, cars
+ */
 function restAt() {
+  // Hours until 07:00, wrapped to 1..24 (at exactly 07:00 it sleeps a full day).
+  // The clock runs 15 clock units per game hour, hence "* 15".
   const h = hourNow(),
     need = (((7 - h) % 24) + 24) % 24 || 24;
   S.clock += need * 15;
@@ -323,6 +402,12 @@ function restAt() {
   });
   toast(_t('You slept until 07:00. Engine checked, cops forgot you.'), 'good');
 }
+/**
+ * Menu for one property. Not owned: offer to buy. Owned: collect the accumulated rent
+ * (shared by all properties), sleep, or open the wardrobe.
+ * @param {object} p Entry of PROPS.
+ * Uses/changes: S.props, S.money, S.rentAcc
+ */
 function propMenu(p) {
   if (!S.props[p.id]) {
     showTalk(
@@ -379,6 +464,10 @@ function propMenu(p) {
     {label: 'Leave', pink: 1}
   ]);
 }
+/**
+ * Realtor menu: buy any property from a list, or mark unowned ones as map waypoints.
+ * Uses/changes: PROPS, S.props, S.money, waypoints via addWp
+ */
 function realtorMenu() {
   showTalk(
     _t('Yunior, agente inmobiliario'),
@@ -406,7 +495,17 @@ function realtorMenu() {
   );
 }
 /* mamacitas */
+// Opening hours shown on venue signs and the map. Must match the sched hours in MAMAS.
 const VOPEN = {cafe: '08–20h', beach: '10–19h', club: '20–05h', fiesta: '17–01h'};
+/*
+ * The love interests. Fields: pers/pers2 = preferred compliment/date answer style (full/half match);
+ * dance = favourite dance style (DSTY); likes = gift keys she likes; bf/ex = jealous boyfriend or
+ * ex who can cause a drama scene; tier = difficulty (needs charisma >= tier*2-2 for dates);
+ * quest = type of romance mission; tourist = tips after a clean date; sched = [start hour, end hour,
+ * venue key], hours above 24 mean after midnight; bio = three story lines unlocked by chatting.
+ * Runtime fields set by romReset(): fl (compliment flood counter), dcd (drama cooldown, s),
+ * story (bio lines told), qdone (quest finished).
+ */
 const MAMAS = [
   {
     id: 'yan',
@@ -534,6 +633,8 @@ const MAMAS = [
   }
 ];
 
+// Replacement name, nickname, ex/boyfriend and bio for each love interest, used when
+// the player character is female (see applyGender).
 const MALE_ALT = {
   yan: {
     name: 'Yunier',
@@ -592,7 +693,12 @@ const MALE_ALT = {
     ]
   }
 };
+// Snapshot of the original MAMAS text fields, filled on first applyGender().
 const MALE_ORIG = {};
+/**
+ * Rewrites name, nick, bf, ex and bio of every MAMAS entry for the current player gender.
+ * Uses/changes: MAMAS, MALE_ORIG, FEM()
+ */
 function applyGender() {
   MAMAS.forEach(m => {
     if (!MALE_ORIG[m.id]) MALE_ORIG[m.id] = {name: m.name, nick: m.nick, bf: m.bf, ex: m.ex, bio: m.bio};
@@ -605,6 +711,10 @@ function applyGender() {
   });
 }
 applyGender();
+/**
+ * Resets all romance, style, property and achievement state for a new game.
+ * Uses/changes: S.rep, S.aff, S.inv, S.style, S.sown, S.props, S.rentAcc, S.date, S.achv, MAMAS runtime fields
+ */
 function romReset() {
   S.rep = 0;
   S.aff = {};
@@ -626,14 +736,28 @@ function romReset() {
     m.qdone = 0;
   });
 }
+// Exposed on window for 26-animals.js (new-game setup).
 window.__romReset = romReset;
 romReset();
+/**
+ * Venue key where a love interest is right now, from her schedule and the game hour.
+ * @param {object} m Entry of MAMAS.
+ * @returns {string|null} 'cafe'|'beach'|'club'|'fiesta', or null if she is away.
+ */
 function venueOf(m) {
   const h = hourNow(),
+    // Hours 0..4 are treated as 24..28 so schedules like [21, 29] run past midnight.
     hh = h < 5 ? h + 24 : h;
   for (const s of m.sched) if (hh >= s[0] && hh < s[1]) return s[2];
   return null;
 }
+/**
+ * World position of a love interest: her venue's spot plus a small offset that depends
+ * on her index so they do not overlap.
+ * @param {object} m Entry of MAMAS.
+ * @returns {{x:number, y:number, v:string}|null} Pixels and venue key; null if she is away.
+ * Uses: VEN
+ */
 function mamaPos(m) {
   const v = venueOf(m);
   if (!v || !VEN[v]) return null;
@@ -647,6 +771,10 @@ function mamaPos(m) {
   ][MAMAS.indexOf(m) % 6];
   return {x: VEN[v].x + o[0], y: VEN[v].y + o[1], v};
 }
+/**
+ * Interaction targets for all love interests currently at a venue.
+ * @returns {Array<{x:number,y:number,r:number,label:string,mama:object}>}
+ */
 function mamaList() {
   const a = [];
   for (const m of MAMAS) {
@@ -655,6 +783,7 @@ function mamaList() {
   }
   return a;
 }
+// Registers the realtor, tailor and florist as on-foot NPCs at random spots.
 [
   ['realtor', 'Yunior (inmobiliaria)', '#334'],
   ['tailor', 'Sastre Lázaro (moda)', '#ffd166'],
@@ -663,6 +792,11 @@ function mamaList() {
   const p = takeSpot(260);
   NPCS.push({type: t, name: n, x: p.x, y: p.y, col: c});
 });
+/**
+ * Menu button that returns to a love interest's main menu.
+ * @param {object} m Entry of MAMAS.
+ * @returns {object} Button descriptor for showTalk.
+ */
 const BACK = m => ({
   label: 'Back',
   pink: 1,
@@ -671,14 +805,22 @@ const BACK = m => ({
     return 'keep';
   }
 });
+/**
+ * Main menu for talking to a love interest: shows her mood text and affection, and
+ * leads to compliment, dance, gift, chat and date menus.
+ * @param {{mama: object}} r Interaction target (as from mamaList).
+ * Uses: S.aff, charisma(), ownTier(), repTitle()
+ */
 function mamaMenu(r) {
   const m = r.mama,
     a = Math.floor(S.aff[m.id] || 0),
     ch = charisma();
+  // Heckle line shows when her tier is well above the player's charisma and affection is low.
   const heck =
     m.tier * 2 - 2 > ch + ownTier() * 2 && a < 30
       ? '<div style="color:#ffd166;font-size:12px;margin-bottom:6px"><i>A guy yells from the corner: «¡Asere, esa jevita está fuera de tu liga!»</i></div>'
       : '';
+  // Mood text by affection band: <15, <40, <70, otherwise.
   const mood =
     a < 15
       ? '"¿Y tú quién eres?" She barely looks up.'
@@ -739,11 +881,17 @@ function mamaMenu(r) {
     ]
   );
 }
+// ---- compliments ----
+// Compliment styles: key -> [label, line]. Keys match MAMAS pers/pers2.
 const COMP = {
   poetic: ['Poetic', '"Tus ojos son el Malecón al atardecer, y yo sin paraguas."'],
   funny: ['Funny', '"Si fueras un almendrón, te compraba aunque no tuvieras motor."'],
   direct: ['Direct', '"Estás tremenda, mi reina. Te invito a lo que tú quieras."']
 };
+/**
+ * Lets the player pick a compliment style for a love interest.
+ * @param {object} m Entry of MAMAS.
+ */
 function complimentMenu(m) {
   showTalk(
     _t('Compliment {0}', m.name),
@@ -759,6 +907,14 @@ function complimentMenu(m) {
       .concat([BACK(m)])
   );
 }
+/**
+ * Resolves a compliment. Success chance rises with style match, charisma and affection;
+ * saying more than 4 compliments in a short time annoys her (m.fl decays in updateRomance).
+ * A successful compliment can trigger a drama scene.
+ * @param {object} m Entry of MAMAS.
+ * @param {string} k Compliment style key of COMP.
+ * Uses/changes: S.aff, m.fl, addRep
+ */
 function doCompliment(m, k) {
   const ch = charisma() + ownTier();
   m.fl = (m.fl || 0) + 1;
@@ -767,6 +923,7 @@ function doCompliment(m, k) {
     d = -6;
     res = '"Ay, ya, ya… no seas pesado." She walks off for a moment. (-6)';
   } else {
+    // match: 1 = her main style, 0.5 = second style, 0 = other. p = success probability.
     const match = k === m.pers ? 1 : k === m.pers2 ? 0.5 : 0,
       p = 0.25 + match * 0.35 + ch * 0.03 + (S.aff[m.id] || 0) * 0.002;
     if (m.tier >= 4 && k === 'direct' && ch < 4) {
@@ -798,9 +955,23 @@ function doCompliment(m, k) {
     }
   ]);
 }
+// ---- drama scenes ----
+/**
+ * Whether a jealous boyfriend or ex shows up: she must have one, affection above 25,
+ * no recent drama (cooldown) and a 30% roll.
+ * @param {object} m Entry of MAMAS.
+ * @returns {boolean}
+ */
 function dramaChance(m) {
   return (m.bf || m.ex) && (S.aff[m.id] || 0) > 25 && !(m.dcd > 0) && Math.random() < 0.3;
 }
+/**
+ * Drama scene with her boyfriend or ex. Four choices (talk, pay, dance-off, run) change
+ * money, reputation and sometimes affection, then call cb. Starts a 90 s cooldown (m.dcd).
+ * @param {object} m Entry of MAMAS.
+ * @param {function(boolean=):void} cb Called after the scene; argument is true if the player handled it well.
+ * Uses/changes: S.money, S.aff, damage(), startDance
+ */
 function drama(m, cb) {
   const who = m.bf ? {n: m.bf, k: 'bf'} : m.ex ? {n: m.ex, k: 'ex'} : null;
   if (!who) {
@@ -889,6 +1060,11 @@ function drama(m, cb) {
     ]
   );
 }
+/**
+ * Gift menu: spend one inventory item; liked items give +26 affection, others +9.
+ * @param {object} m Entry of MAMAS.
+ * Uses/changes: S.inv, S.aff, addRep
+ */
 function giftMenu(m) {
   const items = Object.keys(GIFTS).filter(k => S.inv[k] > 0);
   showTalk(
@@ -931,6 +1107,13 @@ function giftMenu(m) {
       .concat([BACK(m)])
   );
 }
+/**
+ * Chat: tells the next bio line if affection is at least 12 per line already told (+4 affection),
+ * otherwise asks for more affection. After three lines it gives small talk. Once story >= 1
+ * and no mission is running, offers her romance mission.
+ * @param {object} m Entry of MAMAS.
+ * Uses/changes: m.story, S.aff, S.mission
+ */
 function chat(m) {
   const s = m.story || 0,
     a = S.aff[m.id] || 0;
@@ -981,11 +1164,17 @@ function chat(m) {
     });
   showTalk(m.name, t, b);
 }
+// ---- dance minigame ----
+// Dance styles: name and tempo in beats per minute.
 const DSTY = {
   salsa: {n: 'Salsa', bpm: 96},
   reggaeton: {n: 'Reguetón', bpm: 92},
   casino: {n: 'Casino (rueda)', bpm: 88}
 };
+/**
+ * Lets the player choose a dance style; her favourite is marked with a star.
+ * @param {object} m Entry of MAMAS.
+ */
 function danceMenu(m) {
   showTalk(
     _t('Dance with {0}', m.name),
@@ -1001,12 +1190,25 @@ function danceMenu(m) {
       .concat([BACK(m)])
   );
 }
+// Current dance state, or null when not dancing. Set by startDance, cleared by finishDance.
 let D = null;
+// DKEYS: key code -> lane (0 left, 1 down, 2 up, 3 right). DCOL: lane arrow colours.
 const DKEYS = {ArrowLeft: 0, KeyA: 0, ArrowDown: 1, KeyS: 1, ArrowUp: 2, KeyW: 2, ArrowRight: 3, KeyD: 3},
   DCOL = ['#ff4fd8', '#33e0ff', '#7bd88f', '#ffd166'];
+/**
+ * Builds the note chart for a dance style and switches the game to dance mode.
+ * Each note is {t: seconds from start, l: lane 0..3}. Notes are shifted 2.4 s so there is a lead-in.
+ * @param {object} m Entry of MAMAS.
+ * @param {string} sty Key of DSTY.
+ * @param {{cb?: function(number, object):void}} opt If cb is given it gets the score instead of danceResult.
+ * Uses/changes: D, S.mode, #talk and #dance elements
+ */
 function startDance(m, sty, opt) {
   const beat = 60 / DSTY[sty].bpm,
     N = [];
+  // salsa: one note per beat for 30 beats, skipping every 4th beat (b % 4 === 3).
+  // reggaeton: 5 bars of the pattern below (beat offsets within a bar, in beats), lanes alternate
+  // between middle lanes and outer lanes. casino: one note per beat, new random lane every 2 beats.
   if (sty === 'salsa') {
     for (let b = 0; b < 30; b++) {
       if (b % 4 === 3) continue;
@@ -1050,6 +1252,12 @@ function startDance(m, sty, opt) {
   $('dance').classList.remove('hidden');
   S.mode = 'dance';
 }
+/**
+ * Key handler for dance mode. Esc ends the dance. A lane key hits the closest unhit note in
+ * that lane if within the timing window: PERFECT under 0.07 s, GOOD otherwise; else MISS.
+ * @param {KeyboardEvent} e
+ * Uses/changes: D (counters, combo, feedback)
+ */
 function danceKey(e) {
   if (!D) return;
   if (e.code === 'Escape') {
@@ -1059,6 +1267,7 @@ function danceKey(e) {
   const l = DKEYS[e.code];
   if (l === undefined) return;
   if (e.preventDefault) e.preventDefault();
+  // Hit window in seconds either side of the note: wider (0.22) for her favourite style, else 0.17.
   const win = D.sty === D.m.dance ? 0.22 : 0.17;
   let best = null,
     bd = 9;
@@ -1092,6 +1301,12 @@ function danceKey(e) {
   }
   D.fbT = 0.5;
 }
+/**
+ * Per-frame dance update: advances time, marks notes missed once they are past the hit
+ * window, plays a beat click (stronger on every 4th beat), redraws and ends after the last note.
+ * @param {number} dt Seconds since last frame.
+ * Uses/changes: D, audio (AU) via tone()
+ */
 function danceStep(dt) {
   if (!D) return;
   D.t += dt;
@@ -1119,8 +1334,19 @@ function danceStep(dt) {
   drawDance();
   if (D && D.t > D.end) finishDance();
 }
+// Exposed on window for the main loop (36-main.js) and key handler (34-input.js).
 window.__danceStep = danceStep;
 window.__danceKey = danceKey;
+/**
+ * Draws one arrow shape on the dance canvas, rotated for the lane.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x Centre x in canvas pixels.
+ * @param {number} y Centre y in canvas pixels.
+ * @param {number} l Lane 0..3 (left, down, up, right).
+ * @param {string} col Fill colour (stroke colour when outline).
+ * @param {number} sc Scale factor.
+ * @param {boolean} outline True for the empty target arrow.
+ */
 function arrow(c, x, y, l, col, sc, outline) {
   c.save();
   c.translate(x, y);
@@ -1148,6 +1374,11 @@ function arrow(c, x, y, l, col, sc, outline) {
   }
   c.restore();
 }
+/**
+ * Draws the dance screen (480x270 canvas): background, dancers, target arrows, falling
+ * notes (150 px per second toward the line at y=208), feedback text and progress bar.
+ * Uses: D
+ */
 function drawDance() {
   const c = $('dcv').getContext('2d'),
     W = 480,
@@ -1222,6 +1453,11 @@ function drawDance() {
   c.fillStyle = '#ff4fd8';
   c.fillRect(150, 30, 180 * clamp(D.t / D.end, 0, 1), 6);
 }
+/**
+ * Ends the dance and returns to play mode. Score = (perfect + 0.6 * good) / total notes.
+ * The result handler runs after 40 ms: opt.cb if given, otherwise danceResult.
+ * Uses/changes: D, S.mode
+ */
 function finishDance() {
   const d = D;
   if (!d) return;
@@ -1234,6 +1470,15 @@ function finishDance() {
     else danceResult(d.m, d.sty, sc, d);
   }, 40);
 }
+/**
+ * Applies the dance outcome by score band (0.75, 0.5, 0.25): affection and reputation change,
+ * with a bonus for her favourite style; shows the result.
+ * @param {object} m Entry of MAMAS.
+ * @param {string} sty Dance style key.
+ * @param {number} sc Score 0..1.
+ * @param {object} d Final dance state (per, best used for display).
+ * Uses/changes: S.aff, addRep
+ */
 function danceResult(m, sty, sc, d) {
   const pref = sty === m.dance;
   let da, rp, t;
@@ -1280,6 +1525,7 @@ function danceResult(m, sty, sc, d) {
   );
 }
 /* dates */
+// Date types: key -> [menu label with price, cost in $].
 const DTYPE = {
   cafe: ['Café date ($15)', 15],
   beach: ['Beach picnic ($25)', 25],
@@ -1287,6 +1533,12 @@ const DTYPE = {
   home: ['Dinner at your home ($30)', 30],
   ride: ['Sunset ride in your almendrón (free)', 0]
 };
+/**
+ * Date menu. Needs affection of at least 30 and charisma + 2 x home tier of at least
+ * tier*2-2. Home dates need an apartment or better; the ride needs an empty car.
+ * @param {object} m Entry of MAMAS.
+ * Uses: S.aff, charisma(), ownTier(), me.pax, S.money
+ */
 function dateMenu(m) {
   const a = S.aff[m.id] || 0,
     ch = charisma() + ownTier() * 2,
@@ -1323,6 +1575,7 @@ function dateMenu(m) {
       .concat([BACK(m)])
   );
 }
+// Answer lines for dates, one set per round (3 rounds), keyed by style (poetic/funny/direct).
 const DOPT = [
   {
     poetic: '"Eres la canción que no me sé, pero quiero cantar."',
@@ -1340,6 +1593,7 @@ const DOPT = [
     direct: '"¿Te puedo besar?"'
   }
 ];
+// Narration shown each round, per date type (3 lines each).
 const DQ = {
   cafe: [
     'Two cafés arrive. She stirs hers and asks what you dream about.',
@@ -1367,6 +1621,17 @@ const DQ = {
     'You park by the sea wall. Waves crash.'
   ]
 };
+/**
+ * Runs one round of a date; after round 3 calls endDate. Round 0 charges the cost; in round 1 a
+ * drama scene may interrupt (70% at the club, 45% otherwise), which can spoil "clean". Each answer
+ * scores 1 (main style), 0.6 (second) or 0, plus 0.3 with a charisma-based chance.
+ * @param {object} m Entry of MAMAS.
+ * @param {string} type Key of DTYPE.
+ * @param {number} round 0..3
+ * @param {number} score Accumulated score.
+ * @param {boolean} clean False once a drama scene went badly.
+ * @param {boolean} noDrama True to skip the cost charge and drama check (continuations).
+ */
 function runDate(m, type, round, score, clean, noDrama) {
   if (round === 3) {
     endDate(m, type, score, clean);
@@ -1409,6 +1674,16 @@ function runDate(m, type, round, score, clean, noDrama) {
     }))
   );
 }
+/**
+ * Finishes a date by total score: >= 2 great, >= 1.2 good, else bad. Changes affection and
+ * reputation, counts the date, counts clean dates (10 clean dates give an achievement),
+ * and tourists tip $25.
+ * @param {object} m Entry of MAMAS.
+ * @param {string} type Date type key.
+ * @param {number} score Total score over 3 rounds.
+ * @param {boolean} clean No trouble during the date.
+ * Uses/changes: S.aff, S.dates, S.cleanDates, S.money, S.achv.don
+ */
 function endDate(m, type, score, clean) {
   const g = score >= 2 ? 2 : score >= 1.2 ? 1 : 0;
   let txt, d, rp;
@@ -1449,6 +1724,12 @@ function endDate(m, type, score, clean) {
     achieve('Don Juan de La Habana', '10 clean dates without trouble!');
   }
 }
+/**
+ * Starts the "sunset ride": puts her in the car as a passenger with a date flag, picks a
+ * far destination stop (over 700 px away if possible) and starts the mood meter at 100.
+ * @param {object} m Entry of MAMAS.
+ * Uses/changes: me.pax, S.date, paradas
+ */
 function startRide(m) {
   if (me.pax.length) {
     toast(_t('Empty your car first.'), 'warn');
@@ -1464,6 +1745,11 @@ function startRide(m) {
   S.date = {m, mood: 100};
   toast(_t('♥ {0} is in your car. Drive smoothly to {1}!', m.name, best.name), 'good');
 }
+/**
+ * Text for the mission HUD panel during a ride date.
+ * @returns {{title:string, lines:string[]}}
+ * Uses: S.date, me.pax
+ */
 function dateLines() {
   const d = S.date,
     p = me.pax.find(x => x.date);
@@ -1476,6 +1762,12 @@ function dateLines() {
     ]
   };
 }
+/**
+ * Ends a ride date early: -12 affection, -2 reputation, removes her from the car.
+ * Called from updateRomance and from 15-player.js.
+ * @param {string} msg Reason shown in the toast.
+ * Uses/changes: S.date, S.aff, me.pax
+ */
 function dateFail(msg) {
   if (!S.date) return;
   const m = S.date.m;
@@ -1485,6 +1777,12 @@ function dateFail(msg) {
   S.date = null;
   me.pax = me.pax.filter(p => !p.date);
 }
+/**
+ * Called when the date passenger reaches the stop. Mood above 80 scores 1, above 50 scores
+ * 0.6, otherwise 0.2; then continues as round 1 of a 'ride' date (counts as clean if mood > 50).
+ * @param {object} m Entry of MAMAS.
+ * Uses/changes: S.date
+ */
 function rideArrived(m) {
   const d = S.date || {mood: 50};
   S.date = null;
@@ -1499,10 +1797,21 @@ function rideArrived(m) {
     }
   ]);
 }
+/**
+ * Lowers date mood after a crash. Called from 24-missions.js.
+ * @param {number} imp Impact strength; mood drops by 0.6 times it.
+ * Uses/changes: S.date.mood
+ */
 function missionCrashDate(imp) {
   if (S.date) S.date.mood -= imp * 0.6;
 }
 /* romance missions */
+/**
+ * Starts her romance mission (200 s limit): florist for roses, two cassette sellers, or a
+ * jeweller, depending on m.quest. Refused if another mission is active.
+ * @param {object} m Entry of MAMAS.
+ * Uses/changes: S.mission, S.mpts, MD.rom
+ */
 function startRomMission(m) {
   if (S.mission) {
     toast(_t('Finish your current mission first.'), 'warn');
@@ -1523,6 +1832,11 @@ function startRomMission(m) {
   else mkPt('jeweller', rsp(200), 'Jeweller: buy a gift ($40)');
   toast(_t('ROMANCE MISSION: {0}', m.name), 'good');
 }
+/**
+ * Completes the romance mission: +25 affection, +5 reputation, +$20.
+ * @param {object} m Entry of MAMAS.
+ * Uses/changes: S.mission, S.mpts, m.qdone, S.aff, S.money
+ */
 function finishRom(m) {
   S.mission = null;
   S.mpts = [];
@@ -1542,6 +1856,12 @@ function finishRom(m) {
   ]);
 }
 /* shouts, rent, per-frame */
+/**
+ * Makes a nearby pedestrian (25 to 200 px away) shout a random line, shown as floating text and
+ * a toast. Avoids repeating the last line; the "out of your league" line only appears
+ * near a love interest and with low charisma; high charisma often gives a praise line.
+ * Uses/changes: peds, me, S.lastHeck
+ */
 function heckle() {
   let near = null,
     bd = 200;
@@ -1569,8 +1889,16 @@ function heckle() {
   ftxt(near.x, near.y - 14, t, '#ffd166');
   toast(_t('Someone shouts: {0}', t));
 }
+/**
+ * Per-frame romance update (called from 31-update.js): rent income, compliment-flood and drama
+ * cooldown decay, timed heckles (every 80 to 140 s), mission points that follow a love interest,
+ * ride-date mood, and the romance mission timeout.
+ * @param {number} dt Seconds since last frame.
+ * Uses/changes: S.rentAcc, S.hecklT, S.mpts, S.date, S.mission, MAMAS
+ */
 function updateRomance(dt) {
   S.hecklT -= dt;
+  // Rent is $ per minute, so divide by 60 for per second.
   S.rentAcc += (PROPS.reduce((a, p) => a + (S.props[p.id] ? p.rent : 0), 0) / 60) * dt;
   MAMAS.forEach(m => {
     if (m.fl > 0) m.fl = Math.max(0, m.fl - dt / 20);
@@ -1594,6 +1922,8 @@ function updateRomance(dt) {
     const dd = S.date;
     if (!me.pax.some(p => p.date)) S.date = null;
     else {
+      // slip: sideways speed of the car (component perpendicular to heading). Mood drains above 110,
+      // drains faster when stalled, and recovers slowly (faster with the radio on, S.station > 0).
       const slip = Math.abs(-me.vx * Math.sin(me.a) + me.vy * Math.cos(me.a));
       if (slip > 110) dd.mood -= (slip - 110) * 0.05 * dt;
       if (me.stall) dd.mood -= 6 * dt;
@@ -1612,8 +1942,14 @@ function updateRomance(dt) {
   if (S.pendDrama && S.mode === 'talk' && false) {
   }
 }
+// Exposed on window for 31-update.js.
 window.__romUpdate = updateRomance;
 /* drawing */
+/**
+ * Draws the café, club and fiesta venue signs/props in screen space (camera CX, CY). The
+ * club sign glows between 19:00 and 06:00. The beach venue is not drawn here.
+ * Uses: VEN, VOPEN, ctx, hourNow()
+ */
 function drawVenues() {
   ctx.font = 'bold 7px monospace';
   ctx.textAlign = 'center';
@@ -1671,6 +2007,11 @@ function drawVenues() {
     }
   }
 }
+/**
+ * Draws the property buildings on screen: a for-sale sign if unowned, a green flag if owned.
+ * Shows the name (and price) when the player is within 110 px.
+ * Uses: PROPS, S.props, ctx, me
+ */
 function drawProps() {
   for (const p of PROPS) {
     const sx = Math.round(p.x - CX),
@@ -1710,6 +2051,11 @@ function drawProps() {
     }
   }
 }
+/**
+ * Draws the love interests that are at a venue, with a small bob, a heart once affection is 30
+ * or more, and her name when the player is within 90 px.
+ * Uses: MAMAS, mamaPos, S.aff, ctx, FEM()
+ */
 function drawMamas() {
   ctx.font = 'bold 7px monospace';
   ctx.textAlign = 'center';

@@ -54,6 +54,10 @@ English and Spanish, switchable at any time from the title or pause menu.
 
 `gta.html` is built from `src/`. Edit `src/page.html` or a file in `src/js/`, then run `node tools/build.js`. The files are joined in name order into one script (no module loader, so the game still works from a double-click and file URLs). `node tools/build.js --check` fails if `gta.html` is out of date; run it before committing.
 
+## Release build
+
+`node tools/minify.js` writes `dist/gta.min.html` (needs `npm install` once): the same single file with the test hook (`window.__G`) removed, the script minified with terser, and CSS comments stripped. About 580 KB becomes about 326 KB (115 KB gzipped). `node tools/test-release.js` checks that it loads without errors. `--keep-debug` keeps the hook so the other tests can run on the minified code (`GAME_FILE=dist/gta.min.debug.html node tools/test-smoke.js`). `dist/` is not committed.
+
 ## Tests
 
 Need Node 22 or newer and Chrome (set `CHROME` if it is not in the usual place). No packages to install.

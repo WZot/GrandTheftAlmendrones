@@ -1,6 +1,14 @@
+// Character creator screen (name, gender, skin, hair), save export/import, and the click wiring for most buttons in the page.
+// Uses: S, CH (character settings), the DOM helper $, and helpers from other files (drawAvatar, applyGender, retranslate, snapshot, loadGame).
+// Called by: startGame and the keydown handler in 34-input.js (chCancel on Escape); the rest is bound to DOM events at load.
 /* ==================== character creator ==================== */
+// CHM: 'new' (from the title screen) or 'edit' (from the pause menu). CHBAK: copy of CH taken on open, restored on cancel.
 let CHM = 'new',
   CHBAK = null;
+/**
+ * Redraws the creator: gender buttons, skin and hair swatches, avatar preview, name placeholder and the romance note.
+ * Uses/changes: reads CH; swatch clicks write CH.sk / CH.hc and repaint.
+ */
 function chPaint() {
   document.querySelectorAll('#charc .chseg .btn').forEach(b => b.classList.toggle('on', b.dataset.g === CH.g));
   [
@@ -26,6 +34,11 @@ function chPaint() {
     ? _t('Romance: papacitos hang out at the café, beach and club ♥')
     : _t('Romance: mamacitas hang out at the café, beach and club ♥');
 }
+/**
+ * Switches the character's gender and refreshes text and preview. Does nothing if unchanged.
+ * @param {string} g Gender code stored in CH.g (taken from the button's data-g; 'm' is the default).
+ * Uses/changes: CH.g.
+ */
 function chGender(g) {
   if (CH.g === g) return;
   CH.g = g;
@@ -33,6 +46,11 @@ function chGender(g) {
   retranslate();
   chPaint();
 }
+/**
+ * Opens the character creator.
+ * @param {string} mode 'new' (shows Start, no Cancel) or 'edit' (shows Save changes and Cancel).
+ * Uses/changes: CHM, CHBAK, S.chPrev (previous mode), S.mode becomes 'char'.
+ */
 function openChar(mode) {
   CHM = mode;
   CHBAK = Object.assign({}, CH);
@@ -52,6 +70,10 @@ function openChar(mode) {
     } catch (e) {}
   }, 50);
 }
+/**
+ * Accepts the creator: stores the name (max 14 characters) and CH in localStorage ('gta_char'), then starts the game (new) or returns to the pause menu (edit).
+ * Uses/changes: CH.name, S.mode.
+ */
 function chConfirm() {
   CH.name = $('chName').value.trim().slice(0, 14);
   try {
@@ -71,6 +93,10 @@ function chConfirm() {
     toast(_t('Character updated.'), 'good');
   }
 }
+/**
+ * Cancels editing and restores CH from CHBAK, then returns to the pause menu. Ignored in 'new' mode.
+ * Uses/changes: CH, S.mode.
+ */
 function chCancel() {
   if (CHM === 'new') return;
   Object.assign(CH, CHBAK);
@@ -89,6 +115,10 @@ $('chName').addEventListener('keydown', e => {
   if (e.key === 'Escape') chCancel();
 });
 
+/**
+ * Downloads the current game as a JSON file (name based on the character and date). Only works while playing or paused.
+ * Uses: snapshot() from 28-save.js; adds game: 'almendrones' to the data.
+ */
 function exportFile() {
   if (S.mode !== 'play' && S.mode !== 'paused') return;
   try {
@@ -110,6 +140,11 @@ function exportFile() {
     toast(_t('Could not export the save.'), 'warn');
   }
 }
+/**
+ * Reads a save file chosen by the user, validates it and loads it. Rejects files over 2,000,000 characters or invalid saves with a toast.
+ * @param {File} f File from the file input (may be undefined).
+ * Uses/changes: through loadGame, writeSave and refreshSaveUI in 28-save.js.
+ */
 function importFile(f) {
   if (!f) return;
   const r = new FileReader();
@@ -182,6 +217,7 @@ $('voiceBtn').onclick = () => {
   }
   pauseStats();
 };
+// Restart needs two clicks within 3 seconds (S.rsArm); the first click only arms it. Then all overlays are hidden and a new world is built.
 $('newBtn').onclick = () => {
   const b = $('newBtn');
   if (!S.rsArm) {
@@ -221,6 +257,7 @@ $('tabRiv').onclick = () => setRivTab('riv');
 $('tabFleet').onclick = () => setRivTab('fleet');
 $('zIn').onclick = () => setZoom(Z - 0.1);
 $('zOut').onclick = () => setZoom(Z + 0.1);
+// Mouse wheel zooms the view during play and on the title screen (wheel down zooms out).
 $('stage').addEventListener(
   'wheel',
   e => {
@@ -249,6 +286,10 @@ $('restartBtn').onclick = () => {
   S.mode = 'play';
   S.permitWas = S.permit;
 };
+/**
+ * Scales the 960x600 stage to fit the browser window and sets the --ui CSS variable (UI size factor, between 0.75 and 1).
+ * Runs once at load and on every window resize.
+ */
 function fit() {
   const s = Math.min(innerWidth / 960, innerHeight / 600);
   document.documentElement.style.setProperty('--ui', Math.min(1, Math.max(0.75, 1.35 / s)).toFixed(3));

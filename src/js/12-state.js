@@ -1,4 +1,12 @@
+// Global game state: engine types, fleet prices, the state object S, input keys K, the player vehicle "me" and the
+// shared entity lists (cars, peds, fx, cps). Everything here is plain data; no functions except NOPERM.
+// Depends on: nothing at load time (NOPERM reads S and me when called).
+// Read and written by almost every later file.
+
 /* ==================== game state ==================== */
+// Engine types the player can own. n = name, d = description, accel and maxV (maxV in px per second) set speed,
+// loadPen = acceleration loss per passenger, torque = how little top speed drops with passengers (higher = less),
+// fuel = fuel use multiplier, wear = damage multiplier, snd = engine sound id, price = shop price in dollars (v8 is the starting engine).
 const ENG = {
   v8: {
     n: 'Chevy V8 (dying)',
@@ -36,9 +44,23 @@ const ENG = {
     price: 420
   }
 };
+// Prices in dollars for the fleet cars you can buy (index 0..3, see 30-garage.js).
 const FLEETP = [500, 900, 1500, 2400];
+// Font stack used for text drawn on the canvas UI.
 const UIF = 'Quicksand,"Trebuchet MS",sans-serif';
+/**
+ * True when the taxi permit has run out and the player is carrying passengers (police then treat it as a violation).
+ * @returns {boolean}
+ * Uses/changes: reads S.permit, me.pax.
+ */
 const NOPERM = () => S.permit <= 0 && me.pax.length > 0;
+// Main game state. Fields are added by other files too (S.foot, S.jail, S.buff, S.done, S.mpts...).
+// mode = current screen or state ('title', 'play', 'paused', 'rivals', 'talk', 'map', 'garage', 'jail', 'pull', 'sink', 'won'...); clock = game seconds (15 seconds = 1 game hour from startHour);
+// cam = camera centre in pixels; shake = screen shake; money, earned, lost, delivered, fleetEarn = score numbers;
+// heat = police attention; permit = seconds of taxi permit left; bribeCd, copCD = cooldowns in seconds;
+// cpTimer, newsTimer, spawnT = seconds until the next checkpoint, news item and passenger spawn;
+// shortage = while above 0, gas stations are closed; station = radio station index; voice = speech on or off;
+// hail = while above 0 waiting passengers walk to the car (set by honking); won = game won; zone = a zone the player is in, or null.
 const S = {
   mode: 'title',
   clock: 0,
@@ -67,7 +89,11 @@ const S = {
   zone: null,
   chaseNear: 0
 };
+// Held keys: 1 while pressed, 0 otherwise. Set in 34-input.js.
 const K = {up: 0, down: 0, left: 0, right: 0, space: 0, run: 0};
+// The player's vehicle. x, y in pixels, a = heading in radians, vx, vy = velocity in pixels per second, L and W = size in pixels,
+// pax = passengers on board, brk = damage 0..100, fuel 0..100, engine = key into ENG, own = engines owned,
+// up = upgrades (wheel, shocks, bench), stall = stall state or null, spr = current sprite (from carSprite).
 const me = {
   kind: 'player',
   x: 816,
@@ -93,9 +119,11 @@ const me = {
   spr: null,
   hitCD: 0
 };
+// Shared lists: cars = traffic, police and parked cars (all cars except the player's), peds = pedestrians, fx = short-lived effects, cps = police checkpoints (pushed in 19-heat.js).
 const cars = [],
   peds = [],
   fx = [],
   cps = [];
+// Camera top left corner in pixels (CX, CY). Computed every frame in 32-render.js from S.cam, the view size and screen shake.
 let CX = 0,
   CY = 0;

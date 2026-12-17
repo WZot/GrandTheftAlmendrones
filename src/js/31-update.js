@@ -1,5 +1,15 @@
 /* ==================== update loop ==================== */
+// Per-frame game logic and the day/night clock.
+// update(dt) is called by frame() in 36-main.js at a fixed 1/60 s step while S.mode is "play"; it calls the update*
+// functions of the other files (player, AI cars, missions, peds, heat...), handles car collisions and sets S.zone
+// (the context prompt) and the camera. lightAt and hourNow are used by render() and by the HUD and romance code.
+/**
+ * Ambient light for a time of day, interpolated between keyframes.
+ * @param {number} h Hour of day, 0 to 24.
+ * @returns {{c: number[], n: number}} c is the darkness color [r, g, b] used to multiply the scene, n is the night strength from 0 (day) to 1 (full night).
+ */
 function lightAt(h) {
+  // Keyframes [hour, [r, g, b], night strength]; the table wraps back to the 0:00 value at 24.
   const KF = [
     [0, [38, 48, 96], 1],
     [5, [55, 66, 118], 0.9],
@@ -21,13 +31,24 @@ function lightAt(h) {
     }
   return {c: [255, 255, 255], n: 0};
 }
+/**
+ * Current in-game hour. The game clock runs 15 times faster than real seconds (S.clock / 15 hours per second of clock).
+ * @returns {number} Hour 0 to 24.
+ * Uses: S.startHour, S.clock.
+ */
 const hourNow = () => (((S.startHour + S.clock / 15) % 24) + 24) % 24;
+/**
+ * One fixed simulation step: timers (permit, bribe, shortage), player, walker, AI cars, missions, collisions, passengers, peds, effects, police heat, then the interaction zone and camera.
+ * @param {number} dt Step length in seconds (1/60).
+ * Changes: S (clock, timers, zone, cam, shake, bustT...), me, cars (dead cars are removed), S.wps.
+ */
 function update(dt) {
   S.clock += dt;
   S.pullImmune = Math.max(0, (S.pullImmune || 0) - dt);
   S.permit = Math.max(0, S.permit - dt);
   S.bribeCd = Math.max(0, S.bribeCd - dt);
   S.shortage = Math.max(0, S.shortage - dt);
+  // S.permitWas holds last step's permit time so the expiry and 30-second warnings fire once, when the value crosses the limit.
   if (S.permitWas > 0 && S.permit <= 0)
     toast(
       me.pax.length
@@ -42,6 +63,7 @@ function update(dt) {
   updateFoot(dt);
   updatePedHits(dt);
   updateCrews(dt);
+  // Stolen car stays "hot" at full HOT_MAX while a cop can see it; otherwise the timer runs down.
   if (me.stolen && S.hotT > 0) {
     if (copSeesAt(me.x, me.y, 300)) S.hotT = HOT_MAX;
     else {
@@ -63,6 +85,7 @@ function update(dt) {
   updateAnimals(dt);
   updateWrecks();
   {
+    // Busted when cornered: a chasing cop within 38 px while the player is slower than 22 px/s. After 3 seconds of this (S.bustT) the player is arrested; the timer drains twice as fast when free.
     let cor = false;
     const sp0 = Math.hypot(me.vx, me.vy);
     for (const c of cars)
@@ -79,6 +102,7 @@ function update(dt) {
     }
   }
   if (window.__romUpdate) window.__romUpdate(dt);
+  // Pairwise car collisions. Pairs farther apart than 0.55 times the sum of their lengths are skipped before the exact carVsCar test. Hits above impulse 22 hurt the player (buses 1.4 times more); a hard cop hit (above 40) adds 0.5 heat at most every 2 s.
   const all = [me, ...cars];
   for (let i = 0; i < all.length; i++) {
     const a = all[i];
@@ -123,6 +147,7 @@ function update(dt) {
   updateCheckpoints(dt);
   updateNews(dt);
   updateHeat(dt);
+  // Interaction zone for the HUD prompt and the E/G keys. Later checks override earlier ones: garage, gas pumps (hidden above 140 px/s), car/own car/stealable car near the walker, scrapyard, then the nearest NPC or interactable (only below 110 px/s).
   // zones
   S.zone = null;
   const sp = Math.hypot(me.vx, me.vy);
@@ -161,6 +186,7 @@ function update(dt) {
     }
     if (best) S.zone = {k: 'npc', ref: best.mama ? best : best.ref, t: '[E] ' + best.label};
   }
+  // Camera leads the car by 0.38 s of velocity (no lead on foot) and eases toward the target; screen shake decays by 14 per second.
   // camera
   const AC = S.foot || me,
     tx = AC.x + (S.foot ? 0 : me.vx * 0.38),

@@ -1,4 +1,10 @@
 /* ==================== player ==================== */
+/**
+ * Builds the handling values for the player's car (same shape as SPEC entries) from engine type, passenger count,
+ * stolen car type, fuel, the speed buff and upgrades (wheels).
+ * @returns {{accel:number,maxV:number,brake:number,grip:number,turn:number}} Values in px/s, px/s^2 and rad/s.
+ * Uses: me, ENG, VK, S.buff. An empty tank caps maxV at 38 and cuts accel to 30%.
+ */
 function mySpec() {
   const e = ENG[me.engine],
     n = me.pax.length;
@@ -13,7 +19,12 @@ function mySpec() {
     turn: (2.75 * (me.up.wheel ? 1.2 : 1)) / (1 + 0.035 * n)
   };
 }
+// Maximum passengers the player can carry normally: 6, or 8 with the bench upgrade.
 const capacity = () => 6 + (me.up.bench ? 2 : 0);
+/**
+ * Draws the sprite of the player's own almendrón from its colour and engine (diesel gets a smokestack).
+ * @returns {object} Sprite from carSprite. Uses: me.color, me.engine.
+ */
 function ownSprite() {
   return carSprite({
     t: 'alm',
@@ -26,6 +37,10 @@ function ownSprite() {
     stack: me.engine === 'diesel' ? 1 : 0
   });
 }
+/**
+ * Rebuilds me.spr, me.L and me.W: from the stolen car if one is being driven, otherwise the player's own car (25 x 12 px).
+ * Call after the car, colour or engine changes. Uses/changes: me.spr, me.L, me.W.
+ */
 function refreshSprite() {
   if (me.stolen) {
     const v = me.stolen;
@@ -38,11 +53,20 @@ function refreshSprite() {
   me.L = 25;
   me.W = 12;
 }
+/**
+ * Applies crash damage to the player's car. Hard hits (above 20) are reported to the mission code, and hits above 26 add engine wear.
+ * @param {number} imp Impact speed in px/s. @param {number} [mult] Extra wear multiplier (default 1).
+ * Uses/changes: me.brk (engine wear, 0 to 100; 100 means stalled), ENG wear and the shocks upgrade.
+ */
 function damage(imp, mult) {
   if (imp > 20) missionCrash(imp);
   const m = ENG[me.engine].wear * (me.up.shocks ? 0.65 : 1) * (mult || 1);
   if (imp > 26) me.brk += (imp - 26) * 0.14 * m;
 }
+/**
+ * Checks the point just ahead of the car (nose plus 0.05 s of movement) and starts the sinking sequence if it is sea.
+ * Only runs in play mode, on wheels, at 20 px/s or faster. Uses: me, S.mode, S.foot, S.sink.
+ */
 function checkSink() {
   if (S.mode !== 'play' || S.foot || S.sink) return;
   const sp = Math.hypot(me.vx, me.vy);
@@ -54,6 +78,11 @@ function checkSink() {
     py = me.y + dy * f + me.vy * 0.05;
   if (tileAt(Math.floor(px / TS), Math.floor(py / TS)) === T.SEA) startSink(dx, dy, sp);
 }
+/**
+ * Starts the sinking sequence: closes open dialogs, stops the car, and shows the message (passengers are dropped later, in sinkEnd).
+ * @param {number} dx Unit heading x. @param {number} dy Unit heading y. @param {number} sp Speed in px/s (drift is capped at 70).
+ * Uses/changes: S.sink, S.mode ('sink'), me velocity and stall, DOM message.
+ */
 function startSink(dx, dy, sp) {
   ['pull', 'talk', 'jump', 'dance', 'garage', 'bigmap'].forEach(id => {
     const e = $(id);
@@ -73,6 +102,11 @@ function startSink(dx, dy, sp) {
     (me.pax.length ? '<small>' + _t('Your passengers swam to shore. No tip.') + '</small>' : '');
   m.classList.remove('hidden');
 }
+/**
+ * Ends the sinking sequence: charges Chicho up to 15% of the money (max 150), fails sea-related missions, drops passengers,
+ * puts the car back at the garage, clears heat and sends cops back to patrol, then returns to play mode.
+ * Uses/changes: S, me, cars (cops), S.mission via failMission, S.cam.
+ */
 function sinkEnd() {
   dropStolen();
   const m = $('sinkMsg');
@@ -100,6 +134,10 @@ function sinkEnd() {
   S.mode = 'play';
   toast(_t('Chicho fished your almendrón out of the sea and rebuilt the engine. (-${0})', fee), 'warn');
 }
+/**
+ * Draws the sinking effect on screen: ripple rings, rising bubbles and a fade to dark blue over time.
+ * Uses: S.sink.t (advanced elsewhere), me, camera CX/CY, canvas ctx.
+ */
 function drawSink() {
   const k = S.sink;
   if (!k) return;
@@ -129,6 +167,12 @@ function drawSink() {
   ctx.fillRect(0, 0, VW, VH);
   ctx.restore();
 }
+/**
+ * Per-frame update of the player's car in play mode. Reads the keys, runs stepCar, then applies engine wear from crashes,
+ * sliding and rough ground, fuel use, stalling (passengers bail out) and smoke, spark and skid effects.
+ * @param {number} dt Seconds.
+ * Uses/changes: me (brk, fuel, stall, cough, pax, thr), S (shake, lost), peds via spawnPed, the wear layer wg; reads K.
+ */
 function updatePlayer(dt) {
   checkSink();
   const n = me.pax.length,
@@ -144,6 +188,7 @@ function updatePlayer(dt) {
   }
   str = S.foot ? 0 : K.right - K.left;
   if (S.foot) hand = true;
+  // A badly worn engine coughs now and then: throttle is cut for 0.28 s.
   if (me.brk > 85 && !me.stall && me.cough <= 0 && Math.random() < dt * 1.1) {
     me.cough = 0.28;
     sfxPop();
@@ -164,6 +209,7 @@ function updatePlayer(dt) {
     sfxCrash(info.imp);
     spark(me.x + Math.cos(me.a) * 10, me.y + Math.sin(me.a) * 10, 5);
   }
+  // Engine wear this frame: sliding, cobble, grass and kerb driving at speed, plain speed, and overloading.
   let add = 0;
   const slip = Math.abs(info.vl);
   if (slip > 75) add += (slip - 75) * 0.025 * dt;
@@ -173,6 +219,7 @@ function updatePlayer(dt) {
   if (sp > 20) add += 0.05 * dt * (1 + 0.1 * n);
   if (n > 6 && sp > 80) add += 0.3 * dt;
   me.brk = Math.min(100, me.brk + add * w);
+  // Hitting the kerb at speed adds a wear jump and a shake.
   if (me.prevT === T.ROAD && info.tt === T.SIDE && sp > 85) {
     me.brk += (sp - 85) * 0.035 * w;
     S.shake = Math.min(5, S.shake + 1.5);
@@ -188,6 +235,8 @@ function updatePlayer(dt) {
     if (was > 0 && me.fuel <= 0) toast(_t('¡Sin gasolina! Limping on fumes: the passengers push.'), 'warn');
   }
   // stall
+  // Stall: the engine dies, each passenger gets a random bail-out time, and the player must mash SPACE (me.stall.prog)
+  // to restart. Progress decays over time; at 0.95 the engine restarts with wear set to 42.
   if (me.brk >= 100 && !me.stall) {
     me.brk = 100;
     me.stall = {prog: 0, t: 0};
@@ -237,6 +286,10 @@ function updatePlayer(dt) {
     wg.fillRect(Math.round(rx - px * 4), Math.round(ry - py * 4), 2, 2);
   }
 }
+/**
+ * Uses one roll of duct tape to repair 24 points of engine wear. Refuses if none is left or the engine is nearly fine (wear < 8).
+ * Uses/changes: me.tape, me.brk. Called from the key handler in 34-input.js.
+ */
 function useTape() {
   if (me.tape <= 0) {
     toast(_t('No duct tape left! Buy more at the garage.'), 'warn');

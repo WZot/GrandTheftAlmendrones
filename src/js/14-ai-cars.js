@@ -1,4 +1,5 @@
 /* ==================== AI cars ==================== */
+// Handling per car kind: accel and brake in px/s^2, maxV in px/s, grip = sideways damping rate, turn = steering rate in rad/s.
 const SPEC = {
   civ: {accel: 130, maxV: 95, brake: 170, grip: 8, turn: 3.1},
   rival: {accel: 215, maxV: 150, brake: 230, grip: 8, turn: 3.0},
@@ -7,6 +8,12 @@ const SPEC = {
   bus: {accel: 90, maxV: 72, brake: 130, grip: 7, turn: 2.3},
   amb: {accel: 230, maxV: 150, brake: 240, grip: 9, turn: 3.1}
 };
+/**
+ * Creates a car object of the given kind with its colours, mass, cruise speed and sprite. It is not placed or added to cars.
+ * @param {string} kind One of civ, bus, rival, cop, amb, fleet.
+ * @returns {object} Car with physics fields (x, y, a, vx, vy, mass, L, W), ctrl, AI state and a sprite.
+ * The caller positions it with placeOnRoad and pushes it into cars.
+ */
 function newCar(kind) {
   const c = {
     kind,
@@ -84,6 +91,14 @@ function newCar(kind) {
   c.W = c.spr.W;
   return c;
 }
+/**
+ * Puts a car on a random road lane, heading along it, at cruise speed. Skips spots that overlap other cars.
+ * With minD, the spot must be at least minD px from the player; for the first 25 tries also at most 2.4 * minD.
+ * @param {object} c Car to place (position, heading, node and direction fields are set).
+ * @param {number} [minD] Minimum distance from the player in px.
+ * @returns {boolean} False if no free spot was found in 30 tries.
+ * Uses/changes: reads me and cars; writes c.
+ */
 function placeOnRoad(c, minD) {
   for (let tries = 0; tries < 30; tries++) {
     const i = ri(0, BX),
@@ -122,6 +137,18 @@ function placeOnRoad(c, minD) {
    The next turn is chosen early (peekDir) so the car can slow down for it, and the car steers at a point
    a short distance ahead along its path (lane line, a short diagonal across the junction, then the next
    lane line). That rounds the corner instead of aiming at the node and swinging wide into the other lane. */
+/**
+ * Chooses the direction to leave junction node (ni, nj) in. A U-turn is only allowed at a dead end.
+ * With a goal, picks the direction whose next node is closest to it (unless a random roll below noise says otherwise);
+ * without a goal it wanders, preferring to keep straight half the time.
+ * @param {object} c Car (cd is its current direction index into DIRS).
+ * @param {number} ni Node column.
+ * @param {number} nj Node row.
+ * @param {number} [goalX] Goal x in px, or undefined to wander.
+ * @param {number} [goalY] Goal y in px.
+ * @param {number} [noise] Chance 0..1 of ignoring the goal.
+ * @returns {number} Direction index 0..3 (right, down, left, up).
+ */
 function pickDir(c, ni, nj, goalX, goalY, noise) {
   let opts = [];
   for (let d = 0; d < 4; d++) {
@@ -145,6 +172,13 @@ function pickDir(c, ni, nj, goalX, goalY, noise) {
   }
   return best;
 }
+/**
+ * Returns the direction the car will take at the next node, deciding it once and caching it in c.pk / c.pd.
+ * This lets the car see the coming turn early so it can slow down and line up.
+ * @param {object} c Car. @param {number} [goalX] @param {number} [goalY] @param {number} [noise] See pickDir.
+ * @returns {number} Direction index 0..3.
+ * Uses/changes: writes c.pk, c.pd.
+ */
 function peekDir(c, goalX, goalY, noise) {
   const [dx, dy] = DIRS[c.cd],
     ni = c.ci + dx,
@@ -156,6 +190,11 @@ function peekDir(c, goalX, goalY, noise) {
   }
   return c.pd;
 }
+/**
+ * Commits to the next node: moves the car onto the next road segment (ci, cj, cd) using the direction from peekDir.
+ * @param {object} c Car. @param {number} [goalX] @param {number} [goalY] @param {number} [noise] See pickDir.
+ * Uses/changes: writes c.ci, c.cj, c.cd and clears c.pk.
+ */
 function chooseDir(c, goalX, goalY, noise) {
   const [dx, dy] = DIRS[c.cd],
     ni = c.ci + dx,
@@ -166,6 +205,13 @@ function chooseDir(c, goalX, goalY, noise) {
   c.cj = nj;
   c.cd = best;
 }
+/**
+ * Computes the lane geometry for the car's current segment: the end of its lane, the start of the next lane, where the
+ * two lane lines cross, how far away those are, and whether it is time to switch to the next segment (commit).
+ * @param {object} c Car. @param {number} [gx] @param {number} [gy] @param {number} [noise] Goal and noise for peekDir.
+ * @returns {object} dx, dy (current direction), nx, ny (next node), rem (distance to node along the lane), nd (next direction),
+ * ex, ey, turn (0 straight, 1 right, 2 left, 3 u-turn), x1, y1 (lane end), x2, y2 (next lane start), cx, cy (crossing), remC, commit.
+ */
 function laneGeom(c, gx, gy, noise) {
   const [dx, dy] = DIRS[c.cd],
     nx = NX(c.ci + dx),
@@ -173,6 +219,7 @@ function laneGeom(c, gx, gy, noise) {
     rem = (nx - c.x) * dx + (ny - c.y) * dy;
   const nd = peekDir(c, gx, gy, noise),
     [ex, ey] = DIRS[nd];
+  // Turn type from the change of direction index: same = straight, +1 = right, +2 = reverse, +3 = left.
   const turn =
     nd === c.cd
       ? 0
@@ -198,6 +245,13 @@ function laneGeom(c, gx, gy, noise) {
   else commit = rem < 2;
   return {dx, dy, nx, ny, rem, nd, ex, ey, turn, x1, y1, x2, y2, cx, cy, remC, commit};
 }
+/**
+ * Returns the point a car should steer toward: a look-ahead point on its lane line, rounding corners through the lane crossing.
+ * Also sets c.vlim, the speed limit that lets the car take the coming turn inside its lane.
+ * @param {object} c Car. @param {number} [gx] @param {number} [gy] Goal in px, or undefined to wander. @param {number} [noise] 0..1.
+ * @returns {{x:number,y:number}} Target point in world px.
+ * Uses/changes: may advance the car to the next segment (chooseDir); writes c.vlim.
+ */
 function navTarget(c, gx, gy, noise) {
   let g;
   for (let k = 0; k < 3; k++) {
@@ -213,6 +267,8 @@ function navTarget(c, gx, gy, noise) {
     Ld = clamp(16 + spd * 0.5, 24, 56);
   /* slow down so the turn can be made inside the lane: limit shrinks to a corner speed at the turning point */
   const dist = Math.max(0, turn === 1 || turn === 2 ? g.remC : g.rem);
+  // Corner speed limit: v^2 = vc^2 + 2 * 140 * (distance - 8), i.e. the speed from which a 140 px/s^2 brake still
+  // reaches the corner speed vc (54 right, 60 left, 28 u-turn) 8 px before the turn point.
   c.vlim = turn ? Math.sqrt([0, 54, 60, 28][turn] ** 2 + 2 * 140 * Math.max(0, dist - 8)) : 1e9;
   if (turn === 0) {
     const r = Math.max(0, g.rem);
@@ -236,6 +292,13 @@ function navTarget(c, gx, gy, noise) {
   const t = (c.x - cx) * ex + (c.y - cy) * ey;
   return {x: cx + ex * (t + Ld), y: cy + ey * (t + Ld)}; /* already past the crossing point */
 }
+/**
+ * Finds how far ahead the nearest obstacle is, in a narrow corridor in front of the car, within about 75 px.
+ * Checks other cars, living pedestrians, animals that are not sitting (cats are ignored) and the player.
+ * @param {object} c Car. @param {number} [ang] Look direction in radians; defaults to the car heading.
+ * @returns {number} Distance in px from the car centre to the obstacle edge, or 1e9 if nothing is ahead.
+ * Uses/changes: reads cars, peds, animals, me.
+ */
 function frontBlock(c, ang) {
   let best = 1e9;
   const fa = ang === undefined ? c.a : ang,
@@ -261,6 +324,17 @@ function frontBlock(c, ang) {
   chk(me);
   return best;
 }
+/**
+ * Steers and throttles an AI car toward (tx, ty) at up to the cruise speed, slowing for obstacles and big heading errors.
+ * It only sets c.ctrl; stepCar applies it. If blocked for 2.5 to 4.5 s the car "ghosts" for 2 s (ignores obstacles) to clear jams.
+ * If it barely moves while it should, it reverses with opposite steering for a moment (c.stuck).
+ * @param {object} c Car. @param {number} dt Seconds.
+ * @param {number} tx Target x (px).
+ * @param {number} ty Target y (px).
+ * @param {number} cruise Desired speed in px/s.
+ * @param {boolean} [noAvoid] Skip obstacle avoidance.
+ * Uses/changes: writes c.ctrl, c.wait, c.ghost, c.stuck; reads c.vlim.
+ */
 function driveTo(c, dt, tx, ty, cruise, noAvoid) {
   const da = wrapA(Math.atan2(ty - c.y, tx - c.x) - c.a);
   let str = clamp(da * 2.2, -1, 1),
@@ -275,6 +349,7 @@ function driveTo(c, dt, tx, ty, cruise, noAvoid) {
       const tb = frontBlock(c, Math.atan2(ty - c.y, tx - c.x));
       if (tb < b) b = tb;
     } /* also look where the car is turning to */
+    // Stop within 22 px of an obstacle; between 22 and 60 px the speed ramps up linearly.
     if (b < 22) v = 0;
     else if (b < 60) v = Math.min(v, (cruise * (b - 22)) / 38);
     if (b < 60 && spd < 6) c.wait = (c.wait || 0) + dt;
@@ -297,9 +372,21 @@ function driveTo(c, dt, tx, ty, cruise, noAvoid) {
   c.ctrl.str = str;
   c.ctrl.hand = false;
 }
+/**
+ * True if the car is outside the camera view by more than m px.
+ * @param {object} c Car. @param {number} m Margin in px.
+ * @returns {boolean}
+ * Uses/changes: reads the camera (CX, CY) and view size (VW, VH).
+ */
 function offscreen(c, m) {
   return c.x < CX - m || c.x > CX + VW + m || c.y < CY - m || c.y > CY + VH + m;
 }
+/**
+ * Per-frame update of one AI car: picks the behaviour by kind, steps the physics, and moves cars that are too far from the player.
+ * Civilians, buses and fleet cars just follow the lanes; fleet cars also earn money on a timer.
+ * @param {object} c Car. @param {number} dt Seconds.
+ * Uses/changes: S.money and S.fleetEarn (fleet cars), c.fs stats, c.ctrl, car position; reads me.
+ */
 function updateAI(c, dt) {
   if (c.kind === 'cop') copAI(c, dt);
   else if (c.kind === 'rival') rivalAI(c, dt);
@@ -327,6 +414,7 @@ function updateAI(c, dt) {
   const info = stepCar(c, dt, c.spec, c.ctrl);
   const d = Math.hypot(c.x - me.x, c.y - me.y);
   if (c.kind !== 'amb' && (c.kind !== 'cop' || c.state === 'patrol')) {
+    // Teleport far-away cars to a road near the player (cops only while patrolling; ambulances are left alone).
     if (d > 950 && c.kind !== 'fleet') {
       if (placeOnRoad(c, 380)) {
         c.stuck = 0;
@@ -334,7 +422,12 @@ function updateAI(c, dt) {
     } else if (d > 1400 && c.kind === 'fleet') placeOnRoad(c, 300);
   }
 }
+// Counter used to hand out rival driver names in order.
 let RIVN = 0;
+/**
+ * Gives a rival car its stats record (name from a fixed list, fares, earnings, stolen fares, top speed, time).
+ * @param {object} c Rival car. Uses/changes: writes c.st and advances RIVN.
+ */
 function initRival(c) {
   const nm = [
     'El Pichón',
@@ -349,6 +442,12 @@ function initRival(c) {
   c.st = {name: nm[RIVN % nm.length], fares: 0, earn: 0, stolen: 0, top: 0, t: 0};
   RIVN++;
 }
+/**
+ * Rival taxi driver: looks for waiting passengers within 300 px at the taxi stops, skips ones the player is clearly closer to,
+ * picks them up when within 22 px, and earns a random fare when its 14 s hold timer runs out.
+ * @param {object} c Rival car. @param {number} dt Seconds.
+ * Uses/changes: removes passengers from paradas queues, writes c.st, c.paxN, c.hold, c.ctrl; reads me.
+ */
 function rivalAI(c, dt) {
   if (!c.st) initRival(c);
   c.st.t += dt;
@@ -369,6 +468,7 @@ function rivalAI(c, dt) {
         const d = Math.hypot(q.x - c.x, q.y - c.y);
         if (d > 300) continue;
         const dm = Math.hypot(me.x - q.x, me.y - q.y);
+        // Leave the passenger to the player when the player is clearly closer.
         if (dm < d * 1.25 && dm < 260) continue;
         if (d < bd && !(q.state === 'come' && dm < 45)) {
           bd = d;
@@ -396,16 +496,31 @@ function rivalAI(c, dt) {
     driveTo(c, dt, tgt.x, tgt.y, cr);
   } else driveTo(c, dt, t.x, t.y, cr);
 }
+// Counter used to hand out fleet driver names in order.
 let FLN = 0;
+/**
+ * Gives a fleet car (bought at the garage) its stats record: name, trips, earnings, top speed, time, purchase cost.
+ * @param {object} c Fleet car. @param {number} cost Purchase price in dollars (0 if unknown).
+ * Uses/changes: writes c.fs and advances FLN.
+ */
 function initFleet(c, cost) {
   const nm = ['Tío Rolando', 'Yuniesky', 'El Gallego', 'Mayra la Chofer'];
   c.fs = {name: nm[FLN % nm.length], trips: 0, earn: 0, top: 0, t: 0, cost: cost || 0};
   FLN++;
 }
+/**
+ * Switches the rivals panel between its Rivals and Fleet tabs and redraws it.
+ * @param {string} t Tab name; 'fleet' shows the fleet, anything else the rivals.
+ * Uses/changes: S.rivTab.
+ */
 function setRivTab(t) {
   S.rivTab = t;
   renderRivals();
 }
+/**
+ * Opens the rivals/fleet panel from play or pause and hides the pause menu.
+ * Uses/changes: S.mode becomes 'rivals'; shows and hides DOM elements.
+ */
 function openRivals() {
   if (S.mode !== 'play' && S.mode !== 'paused') return;
   S.mode = 'rivals';
@@ -413,10 +528,18 @@ function openRivals() {
   renderRivals();
   $('rivals').classList.remove('hidden');
 }
+/**
+ * Closes the rivals/fleet panel and returns to play mode.
+ * Uses/changes: S.mode, DOM.
+ */
 function closeRivals() {
   $('rivals').classList.add('hidden');
   S.mode = 'play';
 }
+/**
+ * Builds the Fleet tab HTML: one row per fleet car plus a row for the player, and a summary of fleet income.
+ * Uses/changes: writes the #rivBody innerHTML and tab opacity; reads cars, S, me.
+ */
 function renderFleet() {
   const fl = cars.filter(c => c.kind === 'fleet');
   fl.forEach(c => {
@@ -489,6 +612,10 @@ function renderFleet() {
   $('tabRiv').style.opacity = 0.6;
   $('tabFleet').style.opacity = 1;
 }
+/**
+ * Builds the Rivals tab HTML (drivers sorted by earnings, with the player on top). Delegates to renderFleet when the fleet tab is active.
+ * Uses/changes: writes the #rivBody innerHTML; reads cars, S, me.
+ */
 function renderRivals() {
   if (S.rivTab === 'fleet') {
     renderFleet();
@@ -572,6 +699,11 @@ function renderRivals() {
   );
   $('rivBody').innerHTML = h;
 }
+/**
+ * Puts a cop into chase state and raises the player's heat to at least 1 (2 for a stolen car), with a warning toast.
+ * @param {object} c Cop car. @param {string|null} why Short reason shown to the player; 'stolen car' is special-cased.
+ * Uses/changes: c.state, c.lost, c.near, S.heat.
+ */
 function startChase(c, why) {
   c.state = 'chase';
   c.lost = 0;
@@ -582,6 +714,11 @@ function startChase(c, why) {
     toast(why ? _t('¡Policía! They are after you: {0}.', why) : '¡Policía! They spotted you.', 'warn');
   }
 }
+/**
+ * Handles a minor offence seen by a cop as a strike ladder: 1st strike a warning, 2nd a fine, later ones start a chase.
+ * @param {object} c Cop car. @param {string} why Offence text for the toast.
+ * Uses/changes: S.strikes, S.copWarnCd (25 s cooldown), S.money; may call startChase.
+ */
 function copMinor(c, why) {
   S.strikes = (S.strikes || 0) + 1;
   S.copWarnCd = 25;
@@ -595,6 +732,11 @@ function copMinor(c, why) {
     toast(_t('Multa: ${0} ({1}). Next time they will pull you over.', amt, why), 'warn');
   } else startChase(c, why);
 }
+/**
+ * Police behaviour. Patrol: follow the lanes and watch the player. Chase: drive at the player, and pull them over when close.
+ * @param {object} c Cop car. @param {number} dt Seconds.
+ * Uses/changes: c.state, c.notice, c.lost, c.near, c.ctrl; S.heat, S.copWatch; may open the pull-over dialog (openPull); reads me.
+ */
 function copAI(c, dt) {
   const dx = me.x - c.x,
     dy = me.y - c.y,
@@ -613,6 +755,7 @@ function copAI(c, dt) {
     const minor = NOPERM() || me.pax.length > 6,
       why = NOPERM() ? 'no taxi permit' : 'overloaded';
     const inView = S.bribeCd <= 0 && S.mode === 'play' && dist < 240 && (dist < 90 || clearLine(c.x, c.y, me.x, me.y));
+    // hot: driving a stolen car while the theft is still recent (S.hotT).
     const hot = me.stolen && S.hotT > 0;
     if (inView && (S.heat > 0 || hot)) startChase(c, hot && S.heat <= 0 ? 'stolen car' : null);
     else if (inView && minor && dist < 170) {
@@ -629,6 +772,8 @@ function copAI(c, dt) {
       return;
     }
   }
+  // In the chase state the cop aims 0.25 s ahead of the player when it has line of sight within 300 px,
+  // otherwise it follows the roads toward the player. It gives up after 6 s out of sight or beyond 480 px.
   // chase
   const los = clearLine(c.x, c.y, me.x, me.y);
   if (los) c.lost = Math.max(0, c.lost - dt * 2);

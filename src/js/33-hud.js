@@ -1,4 +1,8 @@
+// Per-frame HUD: DOM text/bars for money, heat, permit, fuel, seats, radio, prompts, plus the minimap overlay.
+// Uses: S, me, cars, NPCS, PROPS and the DOM helper $ from earlier files.
+// Called by: toast() from many gameplay files; hud() once per frame from 36-main.js.
 /* ==================== HUD ==================== */
+// Cached references to HUD DOM elements, looked up once at load.
 const el = {
   money: $('money'),
   sub: $('sub'),
@@ -17,7 +21,13 @@ const el = {
   prompt: $('prompt'),
   jbar: $('jbar').firstElementChild
 };
+// The five heat-star elements inside #heat, in order.
 const heatEls = [...el.heat.children];
+/**
+ * Shows a short message in the toast stack; at most 4 stay on screen and each removes itself after 3.8 s.
+ * @param {string} m Message text (already translated by the caller if needed).
+ * @param {string} [k] Extra CSS class, e.g. 'good' or 'warn'.
+ */
 function toast(m, k) {
   const d = document.createElement('div');
   d.className = 'toast ' + (k || '');
@@ -27,6 +37,12 @@ function toast(m, k) {
   while (t.children.length > 4) t.removeChild(t.firstChild);
   setTimeout(() => d.remove(), 3800);
 }
+/**
+ * Refreshes the whole HUD from game state; called every frame. Does nothing on the title screen.
+ * Text blocks that are costly to rebuild (romance line, mission panel, seats, prompt) are only written when the string changed.
+ * Also redraws the minimap each frame (and the big map when S.mode is 'map').
+ * Uses/changes: reads S, me, cars, paradas, cps, NPCS, PROPS, GAS_Z, GARAGE_Z; caches last strings in S.romh, S.mph, S.hudSeats, S.hudPrompt.
+ */
 function hud() {
   if (S.mode === 'title') return;
   const h = hourNow(),
@@ -34,6 +50,7 @@ function hud() {
     mm = Math.floor((h - hh) * 60),
     day = 1 + Math.floor((S.startHour + S.clock / 15) / 24);
   el.money.textContent = '$ ' + Math.floor(S.money);
+  // District name from the player's x position, with the Malecón (sea wall) taking priority near the south edge.
   const dist = me.x < (6 * P + 4) * TS ? 'Habana Vieja' : me.x < (9 * P + 4) * TS ? 'Centro Habana' : 'Vedado';
   el.sub.textContent =
     'Día ' +
@@ -44,6 +61,7 @@ function hud() {
     String(mm).padStart(2, '0') +
     ' · ' +
     (me.y > MCH * TS - 80 ? 'Malecón' : dist);
+  // Heat stars: S.heat is fractional, so round up (the 1e-6 avoids a star appearing from float noise).
   const hl = Math.ceil(S.heat - 1e-6);
   heatEls.forEach((b, i) => (b.className = i < hl ? 'on' : ''));
   el.heat.className = S.chasing ? 'chase' : '';
@@ -104,6 +122,7 @@ function hud() {
   {
     const hp = clamp(100 - me.brk, 0, 100);
     el.brk.style.width = hp + '%';
+    // Hue 0..120 (red to green) follows remaining engine health.
     el.brk.style.background = 'hsl(' + Math.round(hp * 1.2) + ',72%,52%)';
     el.brkT.textContent = Math.ceil(hp) + '%';
   }
@@ -149,6 +168,7 @@ function hud() {
   const stalled = !!me.stall && S.mode === 'play';
   $('jump').classList.toggle('hidden', !stalled);
   if (stalled) el.jbar.style.width = Math.round(me.stall.prog * 100) + '%';
+  // Minimap: miniBase is the pre-rendered map; dots are drawn on top at 1 pixel per tile (world pixels / TS).
   // minimap
   if (S.mode === 'map') drawMap();
   mg.drawImage(miniBase, 0, 0);

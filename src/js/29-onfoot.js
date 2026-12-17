@@ -1,5 +1,19 @@
 /* ==================== on foot ==================== */
+// Player on foot: getting out of the car, walking, being run over, and drawing the character.
+// S.foot holds the walker (null while driving). Uses S, me, cars, K (keys), tileAt, SOLIDT, SKINS, HAIRS, CH.
+// toggleFoot is called from 34-input.js; update() in 31-update.js calls updateFoot; render() calls drawFoot;
+// ACT and walkOk are also used by missions, animals and accidents (24-, 26-, 17-).
+/**
+ * The actor the player controls right now: the walker if on foot, otherwise the car.
+ * @returns {Object} S.foot or me (both have x and y).
+ */
 const ACT = () => S.foot || me;
+/**
+ * Tells whether a walker may stand at a point: none of four points around it (about 3 px left/right, 2 px up, 3 px down) may be on a solid tile.
+ * @param {number} x World x in pixels. @param {number} y World y in pixels.
+ * @returns {boolean}
+ * Uses: tileAt, SOLIDT, TS.
+ */
 function walkOk(x, y) {
   for (const [ox, oy] of [
     [-3, -2],
@@ -12,6 +26,11 @@ function walkOk(x, y) {
   }
   return true;
 }
+/**
+ * Handles the G key: gets out of the car, or gets back in / takes a parked car when close enough.
+ * Getting out needs the car almost stopped and a free spot at either side of it. Messages explain why it fails.
+ * Uses/changes: S.foot, S.zone, me.vx, me.vy, S.myCar. Calls returnToOwn or stealCar when near those cars.
+ */
 function toggleFoot() {
   if (S.mode !== 'play') return;
   if (S.foot) {
@@ -38,6 +57,7 @@ function toggleFoot() {
     toast(_t('Stop the car first!'), 'warn');
     return;
   }
+  // Unit vector pointing to the car's side (sx, sy); the walker appears there, or on the other side if blocked.
   const sx = Math.cos(me.a - Math.PI / 2),
     sy = Math.sin(me.a - Math.PI / 2),
     d = me.W * 0.5 + 9;
@@ -59,6 +79,11 @@ function toggleFoot() {
       : 'You got out. Walk with WASD, Shift to run. [G] next to the car to get back in.'
   );
 }
+/**
+ * Per-frame update of the walker: WASD movement (Shift runs), knockback, and getting run over by moving cars.
+ * @param {number} dt Seconds since the last update.
+ * Uses/changes: S.foot, S.money, S.shake, K, cars, rep (via addRep).
+ */
 function updateFoot(dt) {
   const f = S.foot;
   if (!f) return;
@@ -73,6 +98,7 @@ function updateFoot(dt) {
     if (l) {
       dx /= l;
       dy /= l;
+      // Speed in px/s: 95 running, 58 walking. X and Y are tested separately so the walker slides along walls.
       const sp = K.run ? 95 : 58,
         nx = f.x + dx * sp * dt,
         ny = f.y + dy * sp * dt;
@@ -82,6 +108,7 @@ function updateFoot(dt) {
       if (dx) f.face = dx > 0 ? 1 : -1;
     }
   }
+  // Knockback from being hit: velocity decays by 10% per update and stops below 4 px/s.
   if (f.kx) {
     const nx = f.x + f.kx * dt,
       ny = f.y + f.ky * dt;
@@ -91,6 +118,7 @@ function updateFoot(dt) {
     f.ky *= 0.9;
     if (Math.abs(f.kx) < 4) f.kx = f.ky = 0;
   }
+  // Hit by any non-static car moving faster than 45 px/s: lose up to $15, stunned for 1.3 s, knocked back, -1 reputation.
   if (f.stun <= 0)
     for (const c of cars) {
       if (c.static) continue;
@@ -109,6 +137,11 @@ function updateFoot(dt) {
       }
     }
 }
+/**
+ * Draws the walker as small rectangles (legs swing with f.ph, hat/shades/hair from S.style, skin and hair from CH).
+ * Flashes white while stunned and shows a bobbing marker above the head.
+ * Uses: S.foot, S.style, S.anim, CX, CY, ctx, SKINS, HAIRS, CH, FEM.
+ */
 function drawFoot() {
   const f = S.foot;
   if (!f) return;

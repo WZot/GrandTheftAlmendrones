@@ -1,9 +1,15 @@
 /* ==================== road accidents: pedestrians, blood, ambulance ==================== */
+// Blood stains on the ground: {x, y, t (age in seconds), s (random seed), big}. At most 24; they fade out and expire after 80 s.
 const stains = [];
+// Whether blood is shown (setting; true unless localStorage gta_blood is '0').
 let BLOOD = true;
 try {
   BLOOD = localStorage.getItem('gta_blood') !== '0';
 } catch (e) {}
+/**
+ * Turns blood on or off, saves the choice, updates the button label, and clears existing stains when turning off.
+ * @param {boolean} b New setting. Uses/changes: BLOOD, stains, localStorage, #bloodBtn.
+ */
 function setBlood(b) {
   BLOOD = !!b;
   try {
@@ -13,11 +19,20 @@ function setBlood(b) {
   if (e) e.textContent = BLOOD ? _t('🩸 Blood: ON') : _t('🩸 Blood: OFF');
   if (!BLOOD) stains.length = 0;
 }
+/**
+ * Adds a blood stain (ignored when blood is off); drops the oldest if there are more than 24.
+ * @param {number} x World x. @param {number} y World y. @param {boolean} big Larger stain for a fatality.
+ * Uses/changes: stains.
+ */
 function addStain(x, y, big) {
   if (!BLOOD) return;
   stains.push({x, y, t: 0, s: ri(1, 9999), big: big ? 1 : 0});
   if (stains.length > 24) stains.shift();
 }
+/**
+ * Draws the stains in view as small dark-red dots (pattern from each stain's seed). Full opacity for 45 s, then fades by 80 s.
+ * Uses: stains, camera CX/CY, canvas ctx.
+ */
 function drawStains() {
   for (const q of stains) {
     const sx = Math.round(q.x - CX),
@@ -41,10 +56,15 @@ function drawStains() {
     ctx.globalAlpha = 1;
   }
 }
+// True if world point (x, y) is on ground a pedestrian may stand on (sidewalk, plaza, cobble, grass, sand).
 const pedGround = (x, y) => {
   const t = tileAt(Math.floor(x / TS), Math.floor(y / TS));
   return t === T.SIDE || t === T.PLAZA || t === T.COBBLE || t === T.GRASS || t === T.SAND;
 };
+/**
+ * True if any cop car within maxD px has a clear line to the player.
+ * @param {number} maxD Distance in px. @returns {boolean} Uses: cars, me.
+ */
 function copSees(maxD) {
   for (const c of cars)
     if (c.kind === 'cop' && Math.hypot(c.x - me.x, c.y - me.y) < maxD && clearLine(c.x, c.y, me.x, me.y)) return true;
@@ -53,7 +73,14 @@ function copSees(maxD) {
 /* How hard the player's car hit someone decides what happens: a nudge (the person jumps away, shouts), a
    knock-down (injured, ambulance called) or, at high speed, a fatality. Witnesses (a cop or a small crowd)
    decide how much heat it causes. */
+/**
+ * Applies the result of the player's car hitting pedestrian p at speed sp (px/s): marks it down or dead, adds a stain, slows the car,
+ * sets heat and reputation by whether it was seen, makes passengers flee on a fatality, and calls an ambulance.
+ * @param {object} p Pedestrian. @param {number} sp Car speed in px/s.
+ * Uses/changes: p.st, p.amb, S.heat, S.shake, S.lost, me.vx, me.vy, me.pax, peds (witness count within 110 px).
+ */
 function hitPed(p, sp) {
+  // 150 px/s or more is always fatal; from 95 px/s there is a 40% chance.
   const fatal = sp >= 150 || (sp >= 95 && Math.random() < 0.4);
   p.st = fatal ? 'dead' : 'down';
   p.t = 0;
@@ -68,6 +95,7 @@ function hitPed(p, sp) {
   spark(p.x, p.y, 3);
   let crowd = 0;
   for (const q of peds) if (q !== p && !q.st && Math.hypot(q.x - p.x, q.y - p.y) < 110) crowd++;
+  // Seen if a cop with line of sight is within 260 px or three or more other pedestrians are near.
   const seen = copSees(260) || crowd >= 3;
   if (fatal) {
     S.heat = Math.max(S.heat, seen ? 3 : 1.5);
@@ -95,6 +123,12 @@ function hitPed(p, sp) {
   }
   spawnAmbulance(p);
 }
+/**
+ * Per-frame accident logic: ages and expires stains, moves pedestrians that are jumping aside, lets the player stay to help a downed
+ * pedestrian, lets pedestrians dodge a fast car, and detects car hits against pedestrians (bump if slower than 22 px/s, else hitPed).
+ * @param {number} dt Seconds.
+ * Uses/changes: stains, peds (jump, dodged, bump, helped), S.heat, reputation via addRep; reads me.
+ */
 function updatePedHits(dt) {
   for (const q of stains) q.t += dt;
   while (stains.length && stains[0].t > 80) stains.shift();
@@ -133,6 +167,7 @@ function updatePedHits(dt) {
     const f = dx * ca + dy * sa,
       l = -dx * sa + dy * ca;
     if (sp > 55 && !p.dodged && f > 0 && f < sp * 0.45 + 14 && Math.abs(l) < 16) {
+      // About 62% of pedestrians (p.rd below 0.62) jump sideways in time; the rest stay put.
       p.dodged = 1; /* a car is coming: some people jump aside in time */
       if (p.rd < 0.62) {
         const side = l >= 0 ? 1 : -1;
@@ -165,6 +200,11 @@ function updatePedHits(dt) {
   }
   for (const p of peds) if (p.bump > 0) p.bump -= dt;
 }
+/**
+ * Sends an ambulance to pedestrian p. At most 2 ambulances exist at once; if the limit is reached or no road spot is found,
+ * p.amb is cleared so nobody comes.
+ * @param {object} p Hurt pedestrian. Uses/changes: cars (adds an 'amb' car with c.tgt = p), p.amb.
+ */
 function spawnAmbulance(p) {
   if (cars.filter(c => c.kind === 'amb').length >= 2) {
     p.amb = 0;
@@ -178,7 +218,12 @@ function spawnAmbulance(p) {
 /* The ambulance drives to the road point closest to the patient, stops, and a two-person crew walks the rest of
    the way (across grass, plazas, whatever is walkable, so patients deep inside a park are reached too),
    treats the patient, walks back and climbs in before the ambulance leaves. */
+// Ambulance crew members currently walking: {x, y, car, mode ('out', 'work', 'back'), off, work, t, stuck}.
 const crews = [];
+/**
+ * Spawns the two crew members on either side of a stopped ambulance. Uses/changes: crews.
+ * @param {object} c The ambulance car.
+ */
 function deployCrew(c) {
   const px = -Math.sin(c.a),
     py = Math.cos(c.a);
@@ -197,6 +242,11 @@ function deployCrew(c) {
       stuck: 0
     });
 }
+/**
+ * Treats the ambulance target once: a dead pedestrian is removed, a downed one gets up and runs off.
+ * @param {object} c The ambulance (uses c.treated flag). @param {object} p The patient.
+ * Uses/changes: peds, p.st, p.flee.
+ */
 function crewTreat(c, p) {
   if (c.treated || !p) return;
   c.treated = 1;
@@ -210,6 +260,12 @@ function crewTreat(c, p) {
     ftxt(p.x, p.y - 14, _t('Gracias, doctor'), '#7bd88f');
   }
 }
+/**
+ * Moves each crew member: out to the patient (mode out), 3.5 s of treatment (work), back to the ambulance (back).
+ * Members are removed when the ambulance is gone or they reach it again (c.crewIn counts them).
+ * @param {number} dt Seconds.
+ * Uses/changes: crews, c.crewIn, peds via crewTreat. Walks at 64 px/s on walkOk tiles.
+ */
 function updateCrews(dt) {
   for (let i = crews.length - 1; i >= 0; i--) {
     const q = crews[i],
@@ -274,6 +330,10 @@ function updateCrews(dt) {
     }
   }
 } /* fail-safe if a crew member is boxed in */
+/**
+ * Draws the crew members in view (pedestrian sprite plus a red cross, and a flashing dot while treating).
+ * Uses: crews, camera CX/CY, S.anim, canvas ctx.
+ */
 function drawCrews() {
   for (const q of crews) {
     const sx = q.x - CX,
@@ -291,6 +351,13 @@ function drawCrews() {
     }
   }
 }
+/**
+ * Ambulance behaviour as a state machine: go (drive toward the patient) -> stop (brake with the handbrake) -> wait (crew works)
+ * -> leave (drive away on the lanes; the car is marked dead once over 900 px from the player).
+ * It goes to stop when within 46 px of the patient or when it has started moving away from the closest point it reached.
+ * @param {object} c Ambulance car (c.tgt is the patient). @param {number} dt Seconds.
+ * Uses/changes: c.state, c.bestD, c.tt (wait timer), c.dead, c.ctrl, crews.
+ */
 function ambAI(c, dt) {
   const p = c.tgt;
   if (c.state === 'go') {

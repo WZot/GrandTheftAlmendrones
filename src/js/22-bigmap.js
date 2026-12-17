@@ -1,25 +1,51 @@
 /* ==================== big map & waypoints ==================== */
+// Full-screen map (M key): waypoint handling, POI list and map drawing.
+// Depends on: S, me, cars, cps, paradas, miniBase (pre-rendered map), NPCS, PROPS, VEN, GAS_Z, CHOP_Z, GARAGE_Z.
+// Called from: 34-input.js (openMap, closeMap), 33-hud.js (drawMap), 18-theft.js (S.wps use), 24..27 (S.mpts, S.wps).
 S.wps = [];
 S.mapMX = -1;
 S.mapMY = -1;
+// mapcv: big map canvas; mc: its 2D context
 const mapcv = $('mapcv'),
   mc = mapcv.getContext('2d');
+// MSC: map pixels per tile (the world is MW x MH tiles)
 const MSC = Math.min(mapcv.width / MW, mapcv.height / MH);
+// LMS: landmark bus stops (paradas flagged lm)
 const LMS = paradas.filter(p => p.lm);
+/**
+ * Opens the big map overlay (M key) if the game is in play mode.
+ * Uses/changes: S.mode, DOM
+ */
 function openMap() {
   if (S.mode !== 'play') return;
   S.mode = 'map';
   $('bigmap').classList.remove('hidden');
 }
+/**
+ * Closes the big map and returns to play mode.
+ * Uses/changes: S.mode, DOM
+ */
 function closeMap() {
   $('bigmap').classList.add('hidden');
   if (S.mode === 'map') S.mode = 'play';
 }
+/**
+ * Adds a waypoint (max 6; the oldest is dropped) and plays a sound.
+ * @param {number} x - world x in pixels
+ * @param {number} y - world y in pixels
+ * @param {string} [label] - name, default "Waypoint"
+ * Uses/changes: S.wps
+ */
 function addWp(x, y, label) {
   if (S.wps.length >= 6) S.wps.shift();
   S.wps.push({x, y, label: label || 'Waypoint'});
   sfxBoard();
 }
+/**
+ * Builds the list of points of interest for the map: chop shop (once known), garage, gas stations, landmarks, NPCs, quest givers, mission points, venues, properties and girlfriends' homes. Used both for drawing and for click and hover picking.
+ * @returns {Array<{x:number,y:number,n:string,c:string,k:string,t?:string}>} x, y world pixels; n name; c colour; k kind code (g garage, f fuel, q quest, m mission, l landmark, n other); t NPC subtype
+ * Uses/changes: S (chopKnown, shortage, done, mpts, props), NPCS, VEN, PROPS
+ */
 function mapPOIs() {
   const a = [];
   if (S.chopKnown) a.push({x: CHOP_Z.x, y: CHOP_Z.y, n: 'Desguace (chop shop)', c: '#ff9f1c', k: 'm'});
@@ -76,6 +102,12 @@ function mapPOIs() {
   mamaList().forEach(m => a.push({x: m.x, y: m.y, n: m.label, c: '#ff6fa5', k: 'n', t: 'mama'}));
   return a;
 }
+/**
+ * Handles a click on the map canvas. Clicking an existing waypoint removes it. A left click on a POI (within 14 map pixels) adds a waypoint there; elsewhere it adds one on the clicked tile, or on the nearest non-solid tile within 9 tiles.
+ * @param {MouseEvent} e - the click event
+ * @param {boolean} right - true for right click (only removes waypoints)
+ * Uses/changes: S.wps
+ */
 function mapClick(e, right) {
   const r = mapcv.getBoundingClientRect(),
     mx = ((e.clientX - r.left) * mapcv.width) / r.width,
@@ -154,6 +186,7 @@ $('wpClear').onclick = () => {
   S.wps.length = 0;
 };
 $('mapClose').onclick = closeMap;
+// MAPC: map marker colour by NPC type
 const MAPC = {
   coffee: '#d9a066',
   domino: '#f1f1f1',
@@ -165,6 +198,10 @@ const MAPC = {
   v: '#ff9ac0',
   mama: '#ff6fa5'
 };
+/**
+ * Draws the big map each frame: base map, street names, waiting passengers, drop-offs, checkpoints, fleet and chasing cars, POI markers, waypoints, the line to the first waypoint, the player arrow, and a tooltip with distance.
+ * Uses/changes: reads S, me, cars, cps, paradas; draws to mc
+ */
 function drawMap() {
   const g = mc,
     sc = MSC;
@@ -186,6 +223,7 @@ function drawMap() {
   for (let j = 0; j < BY; j++) {
     g.fillText(HST[j].slice(0, 8), 2, (j * P + 2) * sc - 6);
   }
+  // world pixels to map pixels
   const P2 = (x, y) => [(x / TS) * sc, (y / TS) * sc];
   // paradas waiting
   paradas.forEach(p => {
@@ -363,8 +401,10 @@ function drawMap() {
     });
     const wx = (S.mapMX / sc) * TS,
       wy = (S.mapMY / sc) * TS;
+    // nearest street intersection indices (blocks are P tiles apart, offset 2)
     const ni = clamp(Math.round((wx / TS - 2) / P), 0, BX),
       nj = clamp(Math.round((wy / TS - 2) / P), 0, BY);
+    // distance in metres: 6 world pixels is taken as 1 m
     tip = best
       ? best.n + ' — ' + Math.round(Math.hypot(best.x - me.x, best.y - me.y) / 6) + ' m'
       : 'Near ' + HST[nj] + ' y ' + VST[ni] + ' — ' + Math.round(Math.hypot(wx - me.x, wy - me.y) / 6) + ' m';

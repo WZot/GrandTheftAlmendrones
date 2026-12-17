@@ -4,7 +4,7 @@
 const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),http=require('http');
 const CANDIDATES=[process.env.CHROME,'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].filter(Boolean);
 const CHROME=CANDIDATES.find(p=>fs.existsSync(p));
-const GAME='file://'+path.join(__dirname,'..','gta.html');
+const GAME='file://'+path.resolve(process.env.GAME_FILE||path.join(__dirname,'..','gta.html'));   /* GAME_FILE: test another build, e.g. the minified one */
 const get=u=>new Promise((res,rej)=>http.get(u,r=>{let b='';r.on('data',d=>b+=d);r.on('end',()=>res(b))}).on('error',rej));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 module.exports=async function run(test){
