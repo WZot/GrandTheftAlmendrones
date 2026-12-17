@@ -27,7 +27,7 @@ html,body{margin:0;height:100%;background:#120c14;overflow:hidden;font-family:"Q
 #mini.sm{width:150px;height:109px}
 #hud>*{zoom:var(--ui,1)}.modal .card{zoom:var(--ui,1);max-height:calc(528px / var(--ui,1))!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--yel) #1a0f1c}
 .modal{padding:36px 0;box-sizing:border-box}
-#pause .card>.center{position:sticky;bottom:-16px;background:#2a1b2d;padding:10px 0 4px;margin-top:6px;border-top:1px dashed #5b4560}
+#pause .card>.center{position:sticky;bottom:-16px;background:#2a1b2d;padding:8px 0 2px;margin-top:4px;border-top:1px dashed #5b4560}
 #achv{position:absolute;left:50%;top:64px;transform:translateX(-50%);background:#2a1b2d;border:3px solid var(--yel);padding:10px 20px;text-align:center;z-index:60;box-shadow:4px 4px 0 #000;font-size:16px;color:var(--yel)}
 #zoomctl{position:absolute;left:50%;top:6px;transform:translateX(-50%);pointer-events:auto;display:flex;gap:4px;align-items:center;font-size:11px;opacity:.75}
 #zoomctl .btn{padding:1px 8px!important;font-size:13px!important}
@@ -140,12 +140,12 @@ h1,h2,h3,.card h2,#money,.logo2{font-family:var(--disp)!important;font-weight:40
 .btn.pink{background:linear-gradient(#ffb3c9,#ff86a8)}
 .btn.pink:hover:not(:disabled){background:linear-gradient(#ffd0dd,#ff9db9)}
 #pause .card>.center.pfoot{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;align-items:stretch;padding-top:12px}
-.pfoot .btn,.pfoot .lbtn{margin:0!important;width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;white-space:nowrap}
-.pfoot .pri{grid-column:1/5;min-height:46px;font-size:17px!important;letter-spacing:1px;background:linear-gradient(#ffe39a,#ffc24d);animation:none}
+.pfoot .btn,.pfoot .lbtn,.pgrid .btn,#pause .lbtn{margin:0!important;width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;white-space:nowrap}
+.pfoot .pri{grid-column:1/5;min-height:42px;font-size:17px!important;letter-spacing:1px;background:linear-gradient(#ffe39a,#ffc24d);animation:none}
 .pfoot .pri:hover:not(:disabled){background:linear-gradient(#fff0c2,#ffd36e)}
-.pfoot .langsw{grid-column:1/5;display:flex;gap:9px;justify-content:center}.pfoot .langsw .lbtn{max-width:260px}#voiceBtn,#miniBtn,#uiBtn{grid-column:span 2}
-.pfoot .lbtn{flex:1;border-radius:4px;background:linear-gradient(#3b2a3e,#2a1b2d);border:2px solid #000;box-shadow:inset 0 2px 0 rgba(255,255,255,.12),3px 3px 0 #000;font-size:13px}
-.pfoot .lbtn.on{border-color:var(--yel);box-shadow:inset 0 0 0 1px var(--yel),3px 3px 0 #000;color:var(--yel)}
+.pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:5px 0 6px}.pgrid.g3{grid-template-columns:repeat(3,1fr)}.pgrid.g4{grid-template-columns:repeat(4,1fr)}.pgrid .btn{min-height:32px}#pause .lbtn{min-height:34px}.psec{border-bottom:1px dashed #5b4560;color:var(--teal);font-weight:bold;margin-top:6px;padding-bottom:1px}#pause .langsw{display:flex;gap:9px;justify-content:center;margin:6px 0 2px}#pause .langsw .lbtn{max-width:260px}
+.pfoot .lbtn,#pause .lbtn{flex:1;border-radius:4px;background:linear-gradient(#3b2a3e,#2a1b2d);border:2px solid #000;box-shadow:inset 0 2px 0 rgba(255,255,255,.12),3px 3px 0 #000;font-size:13px}
+.pfoot .lbtn.on,#pause .lbtn.on{border-color:var(--yel);box-shadow:inset 0 0 0 1px var(--yel),3px 3px 0 #000;color:var(--yel)}
 .pfoot .slim{grid-column:1/5;min-height:30px;font-size:12px!important;background:transparent;color:#ff9aa8;border:2px dashed #b04a63;box-shadow:none}
 .pfoot .slim:hover:not(:disabled){background:#ff86a8;color:#2a1b2d;border-style:solid;transform:none}
 #rivBtn::before{content:"👥"}#fleetBtn::before{content:"🚕"}#voiceBtn::before{content:"🎙"}#miniBtn::before{content:"🗺"}#loadBtn::before{content:"📂"}
@@ -230,9 +230,9 @@ h1,h2,h3,.card h2,#money,.logo2{font-family:var(--disp)!important;font-weight:40
 <div id="rivals" class="modal hidden"><div class="card" style="width:780px;max-width:780px"><h2><button class="btn" id="tabRiv" data-i18n="🚖 Competitors">🚖 Competitors</button> <button class="btn" id="tabFleet" data-i18n="🚕 My fleet">🚕 My fleet</button></h2><div id="rivBody" style="font-size:12px"></div><div class="center" style="margin-top:8px"><button class="btn" id="rivClose" data-i18n="Close (I)">Close (I)</button></div></div></div>
 <div id="pause" class="modal hidden"><div class="card" style="width:680px">
 <h2 data-i18n="⏸ PAUSED">⏸ PAUSED</h2><div id="pName" style="font-size:12px;color:#e9d8b4;margin:-2px 0 4px"></div>
-<div class="center" style="margin:4px 0 6px"><button class="btn ptb" data-t="stats" data-i18n="1 · Stats">1 · Stats</button> <button class="btn ptb" data-t="keys" data-i18n="2 · Controls">2 · Controls</button> <button class="btn ptb" data-t="tips" data-i18n="3 · How to hustle">3 · How to hustle</button></div>
+<div class="center" style="margin:4px 0 6px"><button class="btn ptb" data-t="stats" data-i18n="1 · Stats">1 · Stats</button> <button class="btn ptb" data-t="keys" data-i18n="2 · Controls">2 · Controls</button> <button class="btn ptb" data-t="tips" data-i18n="3 · How to hustle">3 · How to hustle</button> <button class="btn ptb" data-t="set" data-i18n="4 · Settings">4 · Settings</button></div>
 <div class="ptab" id="pt-stats">
-<div id="pStats" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0;text-align:center;font-size:12px"></div>
+<div id="pStats" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 14px;text-align:center;font-size:12px"></div>
 </div>
 <div class="ptab hidden" id="pt-keys">
 <div class="sec" style="border-bottom:1px dashed #5b4560;color:var(--teal);font-weight:bold" data-i18n="Controls">Controls</div>
@@ -269,8 +269,17 @@ h1,h2,h3,.card h2,#money,.logo2{font-family:var(--disp)!important;font-weight:40
 • <b>Romance:</b> mamacitas hang out at the café, beach, club and neighbourhood parties (pink ♥ on the map). Compliment, dance, give gifts and go on dates. Dress well at the boutique (S) and buy a home from the realtor (H).<br>
 • Goal: own <b>5 almendrones</b>. Buy fleet cars at Chicho's garage (yellow marker on the minimap).</div>
 </div>
-<div class="center pfoot"><button class="btn pri" id="resumeBtn" data-i18n="▶ Resume (Esc)">▶ Resume (Esc)</button><button class="btn" id="bloodBtn">🩸 Blood: ON</button><button class="btn" id="saveBtn" data-i18n="💾 Save game">💾 Save game</button><button class="btn" id="loadBtn" data-i18n="Load game">Load game</button><button class="btn" id="rivBtn" data-i18n="Competitors">Competitors</button><button class="btn" id="fleetBtn" data-i18n="My fleet">My fleet</button><button class="btn" id="expBtn" data-i18n="⬇ Export to file">⬇ Export to file</button><button class="btn" id="impBtn" data-i18n="⬆ Import from file">⬆ Import from file</button><button class="btn" id="chEdit" data-i18n="🧑 Character">🧑 Character</button><button class="btn" id="muteP">🔊 Sound: ON</button><button class="btn" id="voiceBtn">News voice</button><button class="btn" id="miniBtn">Minimap</button><button class="btn" id="uiBtn">Text size</button><button class="btn" id="fxBtn">Screen effects</button><button class="btn" id="calmBtn">Reduced flashing</button><div class="langsw"></div><button class="btn pink slim" id="newBtn" data-i18n="Restart game">Restart game</button></div>
-</div></div>
+<div class="ptab hidden" id="pt-set">
+<div class="psec" data-i18n="Sound and content">Sound and content</div>
+<div class="pgrid g3"><button class="btn" id="muteP">🔊 Sound: ON</button><button class="btn" id="voiceBtn">News voice</button><button class="btn" id="bloodBtn">🩸 Blood: ON</button></div>
+<div class="psec" data-i18n="Display">Display</div>
+<div class="pgrid"><button class="btn" id="miniBtn">Minimap</button><button class="btn" id="uiBtn">Text size</button><button class="btn" id="fxBtn">Screen effects</button><button class="btn" id="calmBtn">Reduced flashing</button></div>
+<div class="psec" data-i18n="Game">Game</div>
+<div class="pgrid g4"><button class="btn" id="chEdit" data-i18n="🧑 Character">🧑 Character</button><button class="btn" id="expBtn" data-i18n="⬇ Export to file">⬇ Export to file</button><button class="btn" id="impBtn" data-i18n="⬆ Import from file">⬆ Import from file</button><button class="btn pink" id="newBtn" data-i18n="Restart game">Restart game</button></div>
+<div class="psec" data-i18n="Language">Language</div>
+<div class="langsw"></div>
+</div>
+<div class="center pfoot"><button class="btn pri" id="resumeBtn" data-i18n="▶ Resume (Esc)">▶ Resume (Esc)</button><button class="btn" id="saveBtn" data-i18n="💾 Save game">💾 Save game</button><button class="btn" id="loadBtn" data-i18n="Load game">Load game</button><button class="btn" id="rivBtn" data-i18n="Competitors">Competitors</button><button class="btn" id="fleetBtn" data-i18n="My fleet">My fleet</button></div></div>
   <div id="charc" class="modal hidden"><div class="card" style="width:580px">
     <h2 id="chTitle">CREATE YOUR CHARACTER</h2>
     <div class="chrow"><canvas id="chPrev" width="60" height="70"></canvas>

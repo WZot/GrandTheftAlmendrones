@@ -70,19 +70,21 @@ function pauseStats() {
     ['Earned', '$' + Math.floor(S.earned + S.fleetEarn)],
     ['Missions', Object.keys(S.done).filter(k => k !== 'last').length + '/7'],
     ['Reputation', repTitle()],
-    ['Perks', perkText() || '–'],
     ['Charisma', charisma()],
     ['Clean dates', S.cleanDates + '/10'],
     ['Homes', Object.keys(S.props).length + '/5'],
     ['Arrests', S.jails || 0],
     ['Heat', Math.ceil(S.heat - 1e-6) + '/5'],
     ['Permit', S.permit > 0 ? Math.ceil(S.permit) + 's' : 'NONE'],
-    ['Engine', _t('{0}% health', Math.ceil(100 - me.brk))]
+    ['Engine', _t('{0}% health', Math.ceil(100 - me.brk))],
+    ['Perks', perkText() || '–', 3]
   ];
   $('pStats').innerHTML = st
     .map(
       a =>
-        '<div style="background:#1a0f1c;border:2px solid #000;padding:4px"><div style="color:#bda9c4">' +
+        '<div style="background:#1a0f1c;border:2px solid #000;padding:8px 4px' +
+        (a[2] ? ';grid-column:span ' + a[2] : '') +
+        '"><div style="color:#bda9c4;margin-bottom:2px">' +
         a[0] +
         '</div><b style="font-size:15px;color:var(--yel)">' +
         a[1] +
@@ -182,12 +184,12 @@ addEventListener('keydown', e => {
   if (S.mode === 'paused') {
     if (e.code === 'Escape' || e.code === 'KeyP') pause(false);
     else {
-      const T = ['stats', 'keys', 'tips'];
-      if (/^Digit[1-3]$/.test(e.code)) pTab(T[+e.code.slice(5) - 1]);
+      const T = ['stats', 'keys', 'tips', 'set'];
+      if (/^Digit[1-4]$/.test(e.code)) pTab(T[+e.code.slice(5) - 1]);
       else if (e.code === 'ArrowRight' || e.code === 'ArrowLeft') {
         const i = T.indexOf(S.pTab || 'stats');
-        // +1 steps right; +2 modulo 3 is the same as one step left.
-        pTab(T[(i + (e.code === 'ArrowRight' ? 1 : 2)) % 3]);
+        // +1 steps right; +3 modulo 4 is the same as one step left.
+        pTab(T[(i + (e.code === 'ArrowRight' ? 1 : 3)) % 4]);
       }
     }
     return;

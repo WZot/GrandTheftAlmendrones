@@ -389,5 +389,10 @@ Object.assign(STR_ES,{
  "The elephant takes the peanuts and sneezes on you.":"El elefante agarra el maní y te estornuda encima.",
  "A monkey steals the whole bag. Respect.":"Un mono se roba la bolsa entera. Respeto.",
  "The flamingos ignore you completely.":"Los flamencos te ignoran por completo.",
- "The giraffe bends down and licks your hair. You feel blessed.":"La jirafa se agacha y te lame el pelo. Te sientes bendecido."
+ "The giraffe bends down and licks your hair. You feel blessed.":"La jirafa se agacha y te lame el pelo. Te sientes bendecido.",
+ "4 · Settings":"4 · Ajustes",
+ "Sound and content":"Sonido y contenido",
+ "Display":"Pantalla",
+ "Game":"Juego",
+ "Language":"Idioma"
 });

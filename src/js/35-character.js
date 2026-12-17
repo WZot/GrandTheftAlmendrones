@@ -258,12 +258,14 @@ $('tabRiv').onclick = () => setRivTab('riv');
 $('tabFleet').onclick = () => setRivTab('fleet');
 $('zIn').onclick = () => setZoom(Z - 0.1);
 $('zOut').onclick = () => setZoom(Z + 0.1);
-// Mouse wheel zooms the view during play and on the title screen (wheel down zooms out).
+// Mouse wheel zooms the view during play and on the title screen (wheel down zooms out). In every other mode the wheel
+// must reach the dialogs, so that a long pause menu, shop or help text can be scrolled: only handled events are cancelled.
 $('stage').addEventListener(
   'wheel',
   e => {
+    if (S.mode !== 'play' && S.mode !== 'title') return;
     e.preventDefault();
-    if (S.mode === 'play' || S.mode === 'title') setZoom(Z + (e.deltaY > 0 ? 0.1 : -0.1));
+    setZoom(Z + (e.deltaY > 0 ? 0.1 : -0.1));
   },
   {passive: false}
 );
