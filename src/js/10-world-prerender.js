@@ -910,71 +910,17 @@ function decor(g, R) {
           const cx = ((pen.x0 + pen.x1 + 1) / 2) * TS,
             cy = ((pen.y0 + pen.y1 + 1) / 2) * TS;
           label(NAMEB[pen.animal], cx, (pen.y0 - 0.4) * TS, '#2a1b2d');
-          if (pen.animal === 'elephant') {
-            // body, head, ear, trunk, tusk, legs
-            R(cx - 14, cy - 8, 22, 14, grey);
-            R(cx - 14, cy - 8, 22, 2, '#a5abb2');
-            R(cx + 6, cy - 9, 10, 11, grey);
-            R(cx + 2, cy - 8, 6, 8, '#a5abb2');
-            R(cx + 14, cy + 1, 3, 10, grey);
-            R(cx + 13, cy + 2, 1, 4, '#fff');
-            R(cx + 12, cy - 6, 2, 2, '#111');
-            for (const lx of [-12, -5, 2]) R(cx + lx, cy + 6, 4, 6, '#7d838a');
-            R(cx - 16, cy - 4, 2, 7, grey);
-          } else if (pen.animal === 'giraffe') {
-            R(cx - 10, cy - 2, 16, 7, '#e8b84a');
-            R(cx + 4, cy - 18, 4, 17, '#e8b84a');
-            R(cx + 3, cy - 21, 8, 5, '#e8b84a');
-            R(cx + 9, cy - 19, 2, 2, '#111');
-            R(cx + 4, cy - 23, 1, 3, '#9a5a1a');
-            R(cx + 7, cy - 23, 1, 3, '#9a5a1a');
-            for (const lx of [-9, -5, 1, 4]) R(cx + lx, cy + 5, 2, 9, '#d9a43a');
-            for (const [sx2, sy2] of [
-              [-8, 0],
-              [-3, 1],
-              [2, -1],
-              [5, -8],
-              [5, -13],
-              [-1, 3]
-            ])
-              R(cx + sx2, cy + sy2, 2, 2, '#9a5a1a');
-          } else if (pen.animal === 'flamingo') {
-            // pond and three flamingos
+          // the animals are not painted here: they walk around the pen (see 26a-zoo-animals.js)
+          if (pen.animal === 'flamingo') {
+            // the pond (the flamingos walk about in it)
             circ(cx - 6, cy + 2, 17, '#5fb3c9');
             circ(cx - 6, cy + 2, 13, '#7cd0e0');
-            [
-              [-22, -6],
-              [-10, -8],
-              [4, -2]
-            ].forEach(([dx, dy], k) => {
-              const fx = cx + dx,
-                fy = cy + dy;
-              R(fx, fy, 7, 4, '#ff7aa2');
-              R(fx + 5, fy - 6, 1, 7, '#ff7aa2');
-              R(fx + 5, fy - 7, 3, 2, '#ff7aa2');
-              R(fx + 8, fy - 6, 1, 1, '#222');
-              R(fx + 3, fy + 4, 1, 8 - (k % 2), '#ff9ac0');
-            });
           } else if (pen.animal === 'monkey') {
-            // climbing frame and three monkeys
+            // climbing frame (the monkeys roam round it)
             R(cx - 18, cy - 12, 3, 24, '#6b4a2a');
             R(cx + 15, cy - 12, 3, 24, '#6b4a2a');
             R(cx - 18, cy - 12, 36, 3, '#8a6a42');
             R(cx - 18, cy - 2, 36, 2, '#8a6a42');
-            [
-              [-12, -8],
-              [0, 2],
-              [10, -9]
-            ].forEach(([dx, dy], k) => {
-              const mx = cx + dx,
-                my = cy + dy;
-              R(mx, my, 6, 6, '#7a4a2a');
-              R(mx + 1, my - 4, 5, 4, '#8a5a3a');
-              R(mx + 2, my - 3, 3, 3, '#e0b48c');
-              R(mx + 2, my - 3, 1, 1, '#111');
-              R(mx - 4, my + 1, 4, 1, '#7a4a2a');
-              if (k === 1) R(mx - 4, my + 1, 1, 4, '#7a4a2a');
-            });
           }
         }
         // Gate at the south end of the main path: two posts and a sign.

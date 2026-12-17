@@ -129,6 +129,7 @@ function nearestSide(x, y) {
  * Uses/changes: animals, S.chT, S.pgT, S.dgT; reads S.foot, K, me, cars, S.hail.
  */
 function updateAnimals(dt) {
+  updateZoo(dt);
   S.chT = (S.chT || 0) - dt;
   if (S.chT <= 0) {
     S.chT = rand(5, 10);

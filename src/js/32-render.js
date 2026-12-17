@@ -479,6 +479,7 @@ function render() {
   drawProps();
   drawMamas();
   drawNPCs();
+  drawZoo();
   drawAnimals();
   paradas.forEach(p =>
     p.q.forEach(q => {
