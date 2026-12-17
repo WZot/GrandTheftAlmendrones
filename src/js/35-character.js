@@ -75,7 +75,7 @@ function openChar(mode) {
  * Uses/changes: CH.name, S.mode.
  */
 function chConfirm() {
-  CH.name = $('chName').value.trim().slice(0, 14);
+  CH.name = cleanName($('chName').value);
   try {
     localStorage.setItem('gta_char', JSON.stringify(CH));
   } catch (e) {}

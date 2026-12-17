@@ -65,6 +65,7 @@ Need Node 22 or newer and Chrome (set `CHROME` if it is not in the usual place).
 - `node tools/i18n-check.js`: every English template has Spanish, placeholders and HTML tags match.
 - `node tools/test-save.js`: save round trip and a fuzz run on the loader.
 - `node tools/test-softlock.js`: broke and out of fuel, sinking, arrest and walking into the sea.
+- `node tools/test-xss.js`: puts markup in the character name and in every text field of a loaded save, opens the text screens, and checks that nothing is injected.
 - `node tools/test-monkey.js [seconds] [seed]`: random key presses; reports errors, impossible values and being stuck.
 - `node tools/test-smoke.js`: opens every dialog and mission in English and Spanish, as a man and as a woman, and fails on any script error. Also lists Spanish texts that still look English.
 

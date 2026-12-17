@@ -595,7 +595,7 @@ function saveGame() {
  */
 function applySave(d) {
   if (d.ch) {
-    CH.name = String(d.ch.name || '').slice(0, 14);
+    CH.name = cleanName(d.ch.name);
     CH.g = d.ch.g === 'f' ? 'f' : 'm';
     CH.sk = d.ch.sk | 0;
     CH.hc = d.ch.hc | 0;
