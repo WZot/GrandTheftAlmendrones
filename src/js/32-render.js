@@ -560,8 +560,9 @@ function render() {
     lmg.globalAlpha = clamp(L.n, 0, 1) * 0.9;
     const cone = headCone(),
       cut = c => {
+        // a flying DeLorean floats above the road: its headlights rise with it (same lift as in drawCar0)
         const sx = c.x - CX,
-          sy = c.y - CY;
+          sy = c.y - CY - (c === me && S.fly ? Math.round(9 + Math.sin(S.flyT * 3) * 1.5) : 0);
         if (sx < -130 || sx > VW + 130 || sy < -130 || sy > VH + 130) return;
         lmg.save();
         lmg.translate(Math.round(sx), Math.round(sy));
@@ -602,7 +603,7 @@ function render() {
     ctx.fillStyle = '#fff0a8';
     const hl = c => {
       const sx = c.x - CX,
-        sy = c.y - CY;
+        sy = c.y - CY - (c === me && S.fly ? Math.round(9 + Math.sin(S.flyT * 3) * 1.5) : 0);
       if (sx < -60 || sx > VW + 60 || sy < -60 || sy > VH + 60) return;
       ctx.save();
       ctx.translate(Math.round(sx), Math.round(sy));
