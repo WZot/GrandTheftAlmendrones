@@ -175,7 +175,7 @@ function drawFireTrails() {
       h = Math.round((1 - k) * 4 + fl);
     ctx.globalAlpha = Math.min(1, (1 - k) * 1.6);
     ctx.fillStyle = k < 0.15 ? '#fff6c0' : k < 0.5 ? '#ffb02e' : k < 0.8 ? '#ff5a1a' : '#a02a14';
-    ctx.fillRect(sx - 1, sy - h, 3, h + 1);
+    ctx.fillRect(sx - 3, sy - h, 6, h + 1);
     if (k < 0.5) {
       ctx.fillStyle = '#ffe27a';
       ctx.fillRect(sx, sy - h - fl, 1, 1);
