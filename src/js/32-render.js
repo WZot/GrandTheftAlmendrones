@@ -373,7 +373,7 @@ function render() {
     if (sx < -20 || sx > VW + 20 || sy < -20 || sy > VH + 20) return;
     ctx.fillStyle = '#444';
     ctx.fillRect(sx + 4, sy - 8, 1, 9);
-    ctx.fillStyle = p.q.length ? (p.q.some(q => q.trait === 'free') ? '#ff4fa3' : '#ffd166') : '#cfcfc4';
+    ctx.fillStyle = p.q.length ? (p.q.some(q => q.trait === 'free') ? '#b6ff3d' : '#ffd166') : '#cfcfc4';
     ctx.fillRect(sx + 2, sy - 12, 5, 4);
     ctx.fillStyle = '#2a1b2d';
     ctx.fillRect(sx + 4, sy - 11, 1, 2);
@@ -507,7 +507,7 @@ function render() {
         ctx.fillRect(sx + 3 + Math.round(Math.sin(S.anim * 3 + q.ph)), sy - 8, 2, 4);
       } else if (q.trait === 'free') {
         // bright outfit, long hair (or a cap on a man) and a hand on the hip
-        ctx.fillStyle = '#ff4fa3';
+        ctx.fillStyle = '#b6ff3d';
         ctx.fillRect(sx - 2, sy - 3, 5, 4);
         // the freelancer is of the opposite sex to the player: a woman when the player is a man, a man when the player is a woman
         ctx.fillStyle = FEM() ? '#fff' : '#2a1b2d';
@@ -523,7 +523,7 @@ function render() {
         ctx.fillRect(sx - 1, sy - 5, 3, 1);
       }
       if (q.state === 'wait') {
-        ctx.fillStyle = q.trait === 'free' ? '#ff4fa3' : '#ffd166';
+        ctx.fillStyle = q.trait === 'free' ? '#b6ff3d' : '#ffd166';
         ctx.fillRect(sx, sy - 12 - Math.round(Math.sin(S.anim * 5 + q.ph)), 1, 3);
         ctx.fillRect(sx, sy - 8 - Math.round(Math.sin(S.anim * 5 + q.ph)), 1, 1);
       }
@@ -762,7 +762,22 @@ function render() {
         }
       })
     );
-    if (b) arrows.push([b.x, b.y, b.trait === 'free' ? '#ff4fa3' : '#ffd166']);
+    if (b) arrows.push([b.x, b.y, b.trait === 'free' ? '#b6ff3d' : '#ffd166']);
+  }
+  // An arrow to the nearest waiting freelancer, wherever it is.
+  {
+    let b = null,
+      bd = 1e9;
+    paradas.forEach(p =>
+      p.q.forEach(q => {
+        const d = q.trait === 'free' ? Math.hypot(q.x - me.x, q.y - me.y) : 1e9;
+        if (d < bd) {
+          bd = d;
+          b = q;
+        }
+      })
+    );
+    if (b) arrows.push([b.x, b.y, '#b6ff3d']);
   }
   for (const [x, y, c] of arrows) {
     const sx = x - CX,

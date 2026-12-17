@@ -15,13 +15,15 @@ const SICK_AT = 55;
 // Seconds of offence before an informer reports you.
 const SNITCH_AT = 4;
 /**
- * Picks a trait for a new waiting passenger: about 32 percent get one, none until the player has delivered 3 fares.
+ * Picks a trait for a new waiting passenger: about 48 percent get one: freelancers (16 percent) from the start, the others after 3 delivered fares.
  * @returns {string|undefined} One of TRAITS, or undefined for an ordinary passenger.
  */
 function rollTrait() {
-  if (S.delivered < 3) return undefined;
   const r = Math.random();
-  return r < 0.14 ? 'talker' : r < 0.24 ? 'drunk' : r < 0.32 ? 'informer' : r < 0.4 ? 'free' : undefined;
+  // freelancers (about 16 percent) can be waiting from the start; the other traits come after 3 delivered fares
+  if (r < 0.16) return 'free';
+  if (S.delivered < 3) return undefined;
+  return r < 0.3 ? 'talker' : r < 0.4 ? 'drunk' : r < 0.48 ? 'informer' : undefined;
 }
 /**
  * Adds roughness to every drunk passenger on board after a crash.
@@ -119,9 +121,9 @@ function spawnPax() {
         (8 + dist / 14) * (tour ? 2.2 : 1) * (trait === 'drunk' ? 1.3 : 1) * (trait === 'free' ? 1.6 : 1)
       ),
       est: dist / 85 + 9,
-      pat: rand(32, 46) * (tour ? 0.75 : 1),
+      pat: rand(32, 46) * (tour ? 0.75 : 1) * (trait === 'free' ? 1.5 : 1),
       mx: 0,
-      col: tour ? '#ffd700' : trait === 'free' ? '#ff4fa3' : pick(SHIRTS),
+      col: tour ? '#ffd700' : trait === 'free' ? '#b6ff3d' : pick(SHIRTS),
       tour,
       trait,
       state: 'wait',

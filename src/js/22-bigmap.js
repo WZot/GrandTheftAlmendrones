@@ -229,7 +229,7 @@ function drawMap() {
   paradas.forEach(p => {
     if (p.q.length) {
       const [x, y] = P2(p.x, p.y);
-      g.fillStyle = p.q.some(q => q.trait === 'free') ? '#ff4fa3' : '#ffd166';
+      g.fillStyle = p.q.some(q => q.trait === 'free') ? '#b6ff3d' : '#ffd166';
       g.fillRect(x - 1, y - 1, 3, 3);
     }
   });
