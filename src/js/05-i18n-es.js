@@ -445,5 +445,9 @@ Object.assign(STR_ES,{
  "A cop spotted the rocking car: -${0}. The freelancer jumps out and runs.":"Un policía vio el carro mecerse: -${0}. El jinetero se baja y sale corriendo.",
  "The freelancer straightens up, waves and strolls off with a big smile.":"El jinetero se arregla, saluda y se va tan contento.",
  "88 mph! The tyre tracks catch fire.":"¡88 mph! Las huellas de las llantas arden.",
- "Hold Shift to boost. At 88 mph the tyre tracks catch fire.":"Mantén Shift para acelerar. A 88 mph las huellas de las llantas arden."
+ "Hold Shift to boost. At 88 mph the tyre tracks catch fire.":"Mantén Shift para acelerar. A 88 mph las huellas de las llantas arden.",
+ "[G] Take over this car (throw the driver out)":"[G] Quitarle el carro (sacar al conductor)",
+ "You threw the driver out and took the wheel! Someone saw it all.":"¡Sacaste al conductor y tomaste el volante! Todos lo vieron.",
+ "That car is moving too fast to grab. Wait for it to slow down.":"Ese carro va muy rápido. Espera a que frene.",
+ "You cannot take over that vehicle.":"A ese vehículo no se lo puedes quitar."
 });

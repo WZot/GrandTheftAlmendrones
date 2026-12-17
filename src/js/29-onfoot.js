@@ -46,12 +46,19 @@ function toggleFoot() {
       returnToOwn();
       return;
     }
-    const pc = nearestParked(S.foot, 34);
-    if (pc) {
+    const pc = nearestParked(S.foot, 34),
+      dc = nearestDriven(S.foot, JACK_REACH);
+    if (pc && (!dc || Math.hypot(pc.x - S.foot.x, pc.y - S.foot.y) <= Math.hypot(dc.x - S.foot.x, dc.y - S.foot.y))) {
       stealCar(pc);
       return;
     }
-    toast(_t('Your car is too far. Walk back to it.'), 'warn');
+    if (dc) {
+      carjack(dc);
+      return;
+    }
+    if (fastCarNear(S.foot)) toast(_t('That car is moving too fast to grab. Wait for it to slow down.'), 'warn');
+    else if (protectedCarNear(S.foot)) toast(_t('You cannot take over that vehicle.'), 'warn');
+    else toast(_t('Your car is too far. Walk back to it.'), 'warn');
     return;
   }
   if (Math.hypot(me.vx, me.vy) > 45) {

@@ -67,8 +67,8 @@ function makeParked() {
       continue;
     used.push(p);
     n++;
-    const r = Math.random(),
-      ty = rollModel(),
+    // the first slots are always two motorcycles and a horse cart, so there are some to find; those and one car in six have owners
+    const ty = n === 1 || n === 2 ? 'moto' : n === 3 ? 'cart' : rollModel(),
       seed = ri(1, 9999),
       col = modelColour(ty),
       rust = ri(0, 8);
@@ -80,8 +80,9 @@ function makeParked() {
         rust,
         fuel: ri(8, 70),
         brk: ri(0, 55),
-        locked: Math.random() < 0.3,
-        alarm: Math.random() < 0.2
+        locked: Math.random() < 0.3 && ty !== 'moto' && ty !== 'cart',
+        alarm: Math.random() < 0.2 && ty !== 'moto' && ty !== 'cart',
+        owner: ty === 'moto' || ty === 'cart' || Math.random() < 0.17
       })
     );
   }
@@ -195,7 +196,9 @@ function stealCar(c) {
   sfxBoard();
   if (VCAP[c.t]) toast(_t('Taken: {0} · seats: {1}', modelName(c.t), capacity()), 'good');
   S.hotT = c.mine ? 0 : HOT_MAX;
-  if (c.mine) {
+  if (c.jack) {
+    // the carjack message is shown by carjack()
+  } else if (c.mine) {
     toast(_t('Back behind the wheel of {0}.', modelName(c.t)), 'good');
   } else if (seen) {
     S.heat = Math.max(S.heat, 2);

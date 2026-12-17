@@ -81,6 +81,9 @@ window.__G = {
   WPX,
   HPX,
   X: {
+    carjack,
+    nearestDriven,
+    ownerStep,
     tileAt,
     T,
     CHOP_Z,
