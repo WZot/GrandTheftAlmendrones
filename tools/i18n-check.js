@@ -8,6 +8,9 @@ const src=fs.readFileSync(path.join(__dirname,'..','gta.html'),'utf8');
 const js=src.slice(src.indexOf('<script>')+8,src.lastIndexOf('</script>'));
 const keys=new Set();
 for(const m of js.matchAll(/_t\(\s*("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')/g))keys.add(eval(m[1]));
+/* plural helper: _p(n, 'one template', 'other template', ...) gives two keys */
+const Q=String.raw`("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')`;
+for(const m of js.matchAll(new RegExp(String.raw`_p\(\s*[^,]+?,\s*`+Q+String.raw`\s*,\s*`+Q,'g'))){keys.add(eval(m[1]));keys.add(eval(m[2]))}
 const html=src.slice(0,src.indexOf('<script>')),dec=s=>s.replace(/&quot;/g,'"').replace(/&amp;/g,'&');
 for(const m of html.matchAll(/data-i18n="([^"]*)"/g))keys.add(dec(m[1]));
 const es={};

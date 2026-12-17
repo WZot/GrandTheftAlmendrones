@@ -149,7 +149,15 @@ function jailEnd() {
   S.cam.x = me.x;
   S.cam.y = me.y;
   S.mode = 'play';
-  toast(_t('Released after {0} days. Chicho kept your car safe. (-${1})', S.jail.days, S.jail.fine), 'warn');
+  toast(
+    _p(
+      S.jail.days,
+      'Released after {0} day. Chicho kept your car safe. (-${1})',
+      'Released after {0} days. Chicho kept your car safe. (-${1})',
+      S.jail.fine
+    ),
+    'warn'
+  );
 }
 /**
  * Draws the three-part arrest cutscene to the #jcv canvas (320x180) from S.jail.t: patrol car and ¡ARRESTADO! (0 to 1.8 s), the cell with a day counter (to 5.6 s), then release. 36-main.js calls jailEnd after 6.8 s.

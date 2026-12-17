@@ -16,3 +16,8 @@ Additional term under section 7(b) of the GNU General Public License version 3:
   and the credit line "Created by Espen Sae-Tang Ottersen" in the source and
   on the title screen. Modified versions may add their own credit line next
   to it, but must be marked as modified.
+
+Third-party fonts:
+
+  Lobster and Quicksand are embedded in the built game under the SIL Open Font
+  License 1.1 (https://openfontlicense.org). See src/fonts/README.md.

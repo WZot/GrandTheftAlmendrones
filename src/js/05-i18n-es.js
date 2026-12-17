@@ -327,4 +327,11 @@ Object.assign(STR_ES,{
  "</table><div style=\"margin-top:8px;line-height:1.5\">Rivals grabbed <b>{0}</b> fares in total, <b style=\"color:#ff7a7a\">{1}</b> of them were already walking to <i>your</i> car.<br>Rivals take fares within ~300 px; if you are clearly closer to a waiting passenger they leave them to you. Honk (H) early!</div>":"</table><div style=\"margin-top:8px;line-height:1.5\">Los rivales se llevaron <b>{0}</b> pasajeros en total, <b style=\"color:#ff7a7a\">{1}</b> de ellos ya venían caminando hacia <i>tu</i> carro.<br>Los rivales cogen pasajeros a ~300 px; si estás claramente más cerca de uno que espera, te lo dejan. ¡Toca el claxon (H) temprano!</div>",
  "Carrying {0} pax":"Llevando {0} pax",
  " · invested ${0} · payback <b>{1}%</b>":" · invertido ${0} · recuperado <b>{1}%</b>",
+ "Overloaded: {0} passenger":"Sobrecargado: {0} pasajero",
+ "Released after {0} day. Chicho kept your car safe. (-${1})":"Liberado tras {0} día. Chicho te cuidó el carro. (-${1})",
+ "🔠 Text size: {0}%":"🔠 Tamaño del texto: {0}%",
+ "✨ Screen effects: ON":"✨ Efectos de pantalla: SÍ",
+ "✨ Screen effects: OFF":"✨ Efectos de pantalla: NO",
+ "⚡ Reduced flashing: ON":"⚡ Menos destellos: SÍ",
+ "⚡ Reduced flashing: OFF":"⚡ Menos destellos: NO"
 });

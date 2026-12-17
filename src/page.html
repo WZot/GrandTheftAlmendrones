@@ -13,8 +13,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Grand Theft Almendrones</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Quicksand:wght@400;500;700&display=swap" rel="stylesheet">
+<style>/*__FONTS__*/</style>
 <style>
 :root{--disp:"Lobster","Brush Script MT",cursive;--teal:#2ec4b6;--pink:#ff7aa2;--yel:#ffd166;--cream:#fff1d0;--ink:#2a1b2d;--rust:#d1643a;--mint:#9be3c4}
 *{box-sizing:border-box}
@@ -41,6 +40,8 @@ html,body{margin:0;height:100%;background:#120c14;overflow:hidden;font-family:"Q
 #heat b{font-weight:normal}
 #heat b.on{color:#ff4d6d;text-shadow:0 0 6px #ff4d6d}
 #heat.chase{animation:blink .5s steps(2) infinite}
+body.calm #heat.chase{animation:none;outline:2px solid #ff4d6d;outline-offset:1px}
+body.nofx #scan,body.nofx #vig{display:none}
 @keyframes blink{50%{opacity:.35}}
 #permit{font-size:12px}
 #permit.bad{color:#ff7a7a}
@@ -142,7 +143,7 @@ h1,h2,h3,.card h2,#money,.logo2{font-family:var(--disp)!important;font-weight:40
 .pfoot .btn,.pfoot .lbtn{margin:0!important;width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;white-space:nowrap}
 .pfoot .pri{grid-column:1/5;min-height:46px;font-size:17px!important;letter-spacing:1px;background:linear-gradient(#ffe39a,#ffc24d);animation:none}
 .pfoot .pri:hover:not(:disabled){background:linear-gradient(#fff0c2,#ffd36e)}
-.pfoot .langsw{grid-column:1/5;display:flex;gap:9px;justify-content:center}.pfoot .langsw .lbtn{max-width:260px}#voiceBtn,#miniBtn{grid-column:span 2}
+.pfoot .langsw{grid-column:1/5;display:flex;gap:9px;justify-content:center}.pfoot .langsw .lbtn{max-width:260px}#voiceBtn,#miniBtn,#uiBtn{grid-column:span 2}
 .pfoot .lbtn{flex:1;border-radius:4px;background:linear-gradient(#3b2a3e,#2a1b2d);border:2px solid #000;box-shadow:inset 0 2px 0 rgba(255,255,255,.12),3px 3px 0 #000;font-size:13px}
 .pfoot .lbtn.on{border-color:var(--yel);box-shadow:inset 0 0 0 1px var(--yel),3px 3px 0 #000;color:var(--yel)}
 .pfoot .slim{grid-column:1/5;min-height:30px;font-size:12px!important;background:transparent;color:#ff9aa8;border:2px dashed #b04a63;box-shadow:none}
@@ -268,7 +269,7 @@ h1,h2,h3,.card h2,#money,.logo2{font-family:var(--disp)!important;font-weight:40
 • <b>Romance:</b> mamacitas hang out at the café, beach, club and neighbourhood parties (pink ♥ on the map). Compliment, dance, give gifts and go on dates. Dress well at the boutique (S) and buy a home from the realtor (H).<br>
 • Goal: own <b>5 almendrones</b>. Buy fleet cars at Chicho's garage (yellow marker on the minimap).</div>
 </div>
-<div class="center pfoot"><button class="btn pri" id="resumeBtn" data-i18n="▶ Resume (Esc)">▶ Resume (Esc)</button><button class="btn" id="bloodBtn">🩸 Blood: ON</button><button class="btn" id="saveBtn" data-i18n="💾 Save game">💾 Save game</button><button class="btn" id="loadBtn" data-i18n="Load game">Load game</button><button class="btn" id="rivBtn" data-i18n="Competitors">Competitors</button><button class="btn" id="fleetBtn" data-i18n="My fleet">My fleet</button><button class="btn" id="expBtn" data-i18n="⬇ Export to file">⬇ Export to file</button><button class="btn" id="impBtn" data-i18n="⬆ Import from file">⬆ Import from file</button><button class="btn" id="chEdit" data-i18n="🧑 Character">🧑 Character</button><button class="btn" id="muteP">🔊 Sound: ON</button><button class="btn" id="voiceBtn">News voice</button><button class="btn" id="miniBtn">Minimap</button><div class="langsw"></div><button class="btn pink slim" id="newBtn" data-i18n="Restart game">Restart game</button></div>
+<div class="center pfoot"><button class="btn pri" id="resumeBtn" data-i18n="▶ Resume (Esc)">▶ Resume (Esc)</button><button class="btn" id="bloodBtn">🩸 Blood: ON</button><button class="btn" id="saveBtn" data-i18n="💾 Save game">💾 Save game</button><button class="btn" id="loadBtn" data-i18n="Load game">Load game</button><button class="btn" id="rivBtn" data-i18n="Competitors">Competitors</button><button class="btn" id="fleetBtn" data-i18n="My fleet">My fleet</button><button class="btn" id="expBtn" data-i18n="⬇ Export to file">⬇ Export to file</button><button class="btn" id="impBtn" data-i18n="⬆ Import from file">⬆ Import from file</button><button class="btn" id="chEdit" data-i18n="🧑 Character">🧑 Character</button><button class="btn" id="muteP">🔊 Sound: ON</button><button class="btn" id="voiceBtn">News voice</button><button class="btn" id="miniBtn">Minimap</button><button class="btn" id="uiBtn">Text size</button><button class="btn" id="fxBtn">Screen effects</button><button class="btn" id="calmBtn">Reduced flashing</button><div class="langsw"></div><button class="btn pink slim" id="newBtn" data-i18n="Restart game">Restart game</button></div>
 </div></div>
   <div id="charc" class="modal hidden"><div class="card" style="width:580px">
     <h2 id="chTitle">CREATE YOUR CHARACTER</h2>

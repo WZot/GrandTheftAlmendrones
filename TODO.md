@@ -34,7 +34,7 @@ The result is slow (every DOM change runs a big alternation regex), fragile (a c
 ### Target design
 - [ ] **One string table with keys.** `STR.en` and `STR.es`, e.g. `'garage.title'`, `'toast.saved'`. A single `t(key, params)` function. No runtime text rewriting, no `MutationObserver`, no patched canvas methods.
 - [ ] **Parameters, not concatenation.** Use `t('mission.reward', {amount: 120})`, not `'You earn $'+n`. Spanish word order differs, so strings must be whole sentences.
-- [ ] **Plurals.** A small helper for one/other (`1 passenger`, `3 passengers`; `1 pasajero`, `3 pasajeros`).
+- [x] **Plurals.** A small helper for one/other (`1 passenger`, `3 passengers`; `1 pasajero`, `3 pasajeros`). **Done:** `_p(n, one, other, ...)` in `04-i18n-core.js`, checked by `tools/i18n-check.js`; used for the overloaded and jail texts. No other current text needs it.
 - [ ] **Gender as data.** Give each string optional variants (`key.m`, `key.f`) or pass `{g:'f'}`. Replace the `GSW` regex list. Cover the player's gender and the love interest's gender separately, because the current code ties them together.
 - [ ] **Static HTML.** Mark static text with `data-i18n="key"` and fill it in once at startup and on language change.
 - [ ] **Canvas text.** Call `t()` where the text is drawn. Remove the `fillText` patch.
@@ -224,11 +224,11 @@ What the code does today, so the work below starts from the right place:
 
 ## 5. Assets, accessibility and platforms (P1/P2)
 
-- [ ] **Fonts offline (P1, S).** Embed a subset of Lobster and Quicksand as base64, or accept the fallback and test how it looks. Confirm the layout still fits with the fallback fonts.
+- [x] **Fonts offline (P1, S).** Embed a subset of Lobster and Quicksand as base64, or accept the fallback and test how it looks. Confirm the layout still fits with the fallback fonts. **Done:** Lobster and Quicksand (latin subset, 45 KB) are embedded as base64 by the build; checked offline in headless Chrome.
 - [ ] **Never seen fonts render (P1, S).** Open it in a browser and check headings and HUD.
 - [ ] **Touch and mobile controls (P2, L).** A virtual stick and buttons for honk, handbrake, enter/exit car, and menu. Scale the 960×600 stage properly on small screens and rotate-lock to landscape.
-- [ ] **Readability (P1, S).** HUD text is 11–12 px. Offer a larger UI scale (a `--ui` variable already exists, so wire it to a setting).
-- [ ] **Effects toggle (P2, S).** Option to turn off the scanlines and vignette overlay, and a reduced-flash option for the blinking heat stars.
+- [x] **Readability (P1, S).** HUD text is 11–12 px. Offer a larger UI scale (a `--ui` variable already exists, so wire it to a setting). **Done:** a text size setting in the pause menu (100, 120, 140 percent, saved). Tested that the HUD stays inside the stage; not yet checked by eye.
+- [x] **Effects toggle (P2, S).** Option to turn off the scanlines and vignette overlay, and a reduced-flash option for the blinking heat stars. **Done:** screen effects and reduced flashing settings (reduced flashing also starts on for `prefers-reduced-motion`).
 - [ ] **Remappable keys (P2, M)**, and gamepad support (P2, M).
 - [ ] **Audio (P2, S).** Separate volume sliders for music, effects and voice. Check that audio starts only after the first user gesture on all browsers.
 - [ ] **Speech voices (P2, S).** `speechSynthesis` voices differ a lot between browsers. Have a quiet fallback if no Spanish voice exists.

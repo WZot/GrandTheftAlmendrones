@@ -814,7 +814,7 @@ function copAI(c, dt) {
         NOPERM()
           ? 'No taxi permit'
           : me.pax.length > 6
-            ? _t('Overloaded: {0} passengers', me.pax.length)
+            ? _p(me.pax.length, 'Overloaded: {0} passenger', 'Overloaded: {0} passengers')
             : 'Wanted vehicle (you were seen with heat on, lay low or repaint)',
         'cop'
       );

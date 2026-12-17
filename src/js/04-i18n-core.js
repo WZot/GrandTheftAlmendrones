@@ -28,3 +28,14 @@ function _t(k, ...a) {
   }
   return a.length ? s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? a[+i] : m)) : s;
 }
+/**
+ * Plural helper: picks the singular or plural English template by the count n, then fills it in with _t(). The count
+ * is always {0} in the template; extra arguments follow as {1}, {2}... Both templates need a Spanish entry in STR_ES.
+ * English and Spanish both use the singular only for exactly 1 (0 and 2 or more take the plural).
+ * @param {number} n The count. @param {string} one Template for n = 1, e.g. '{0} passenger'.
+ * @param {string} other Template for any other n, e.g. '{0} passengers'. @param {...*} a Further values for {1}, {2}...
+ * @returns {string} for example the templates '{0} day' and '{0} days' give '1 day' for 1 and '3 days' for 3.
+ */
+function _p(n, one, other, ...a) {
+  return _t(n === 1 ? one : other, n, ...a);
+}

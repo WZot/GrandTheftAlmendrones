@@ -8,7 +8,12 @@ const root=path.join(__dirname,'..'),src=path.join(root,'src');
 const page=fs.readFileSync(path.join(src,'page.html'),'utf8');
 const files=fs.readdirSync(path.join(src,'js')).filter(f=>f.endsWith('.js')).sort();
 const code=files.map(f=>fs.readFileSync(path.join(src,'js',f),'utf8')).join('');
-const out=page.replace('/*__SCRIPT__*/\n',()=>"(()=>{\n'use strict';\n"+code+'})();\n');
+/* Fonts are embedded (base64 woff2, latin subset) so the game looks the same offline. Lobster is 400; Quicksand is one
+   variable font file that covers weights 400 to 700. Both are under the SIL Open Font License 1.1 (see NOTICE). */
+const b64=f=>fs.readFileSync(path.join(src,'fonts',f)).toString('base64');
+const fontCss=[['Lobster','lobster-latin.woff2','400'],['Quicksand','quicksand-latin.woff2','400 700']]
+  .map(([n,f,w])=>"@font-face{font-family:'"+n+"';font-style:normal;font-weight:"+w+";font-display:swap;src:url(data:font/woff2;base64,"+b64(f)+") format('woff2')}").join('\n');
+const out=page.replace('/*__FONTS__*/',()=>fontCss).replace('/*__SCRIPT__*/\n',()=>"(()=>{\n'use strict';\n"+code+'})();\n');
 if(process.argv.includes('--check')){
   const cur=fs.readFileSync(path.join(root,'gta.html'),'utf8');
   if(cur!==out){console.error('gta.html is out of date. Edit the files in src/ and run: node tools/build.js');process.exit(1)}

@@ -599,7 +599,7 @@ function render() {
         sy = c.y - CY;
       if (sx < -70 || sx > VW + 70 || sy < -70 || sy > VH + 70) continue;
       const bm = beamSprites(),
-        ang = S.anim * 9 + c.seed,
+        ang = S.anim * (CALM ? 3 : 9) + c.seed,
         amb = c.kind === 'amb';
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
@@ -611,7 +611,7 @@ function render() {
       ctx.drawImage(amb ? bm.white : bm.blue, -bm.r, -bm.r);
       ctx.rotate(-ang - Math.PI);
       const ph = Math.sin(ang);
-      ctx.globalAlpha = 0.55 + 0.25 * Math.abs(ph);
+      ctx.globalAlpha = CALM ? 0.6 : 0.55 + 0.25 * Math.abs(ph);
       ctx.drawImage(ph > 0 ? bm.cRed : amb ? bm.cWhite : bm.cBlue, -bm.cr, -bm.cr); /* soft core glow */
       ctx.restore();
     }

@@ -8,7 +8,8 @@ The whole game is one HTML file with no dependencies and no build step.
 
 Open `gta.html` in a modern desktop browser. That is all.
 
-- Headings and text use Lobster and Quicksand from Google Fonts. Offline, the game falls back to system fonts.
+- Headings and text use Lobster and Quicksand, embedded in the file (see `src/fonts/README.md`), so it looks the same offline.
+- The pause menu has display settings: text size (100, 120, 140 percent), screen effects (scanlines and vignette) and reduced flashing (steady heat stars, slower siren lights; starts on if your system asks for reduced motion).
 - Sound uses the Web Audio API and the browser's speech synthesis (for the news voice). Browsers only start audio after your first click or key press.
 - Keyboard only. There are no touch controls yet.
 
@@ -65,6 +66,7 @@ Need Node 22 or newer and Chrome (set `CHROME` if it is not in the usual place).
 - `node tools/i18n-check.js`: every English template has Spanish, placeholders and HTML tags match.
 - `node tools/test-save.js`: save round trip and a fuzz run on the loader.
 - `node tools/test-softlock.js`: broke and out of fuel, sinking, arrest and walking into the sea.
+- `node tools/test-settings.js`: the display settings, that they persist, that the HUD fits at every text size, and the plural helper.
 - `node tools/test-xss.js`: puts markup in the character name and in every text field of a loaded save, opens the text screens, and checks that nothing is injected.
 - `node tools/test-monkey.js [seconds] [seed]`: random key presses; reports errors, impossible values and being stuck.
 - `node tools/test-smoke.js`: opens every dialog and mission in English and Spanish, as a man and as a woman, and fails on any script error. Also lists Spanish texts that still look English.

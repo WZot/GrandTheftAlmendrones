@@ -191,6 +191,7 @@ $('muteP').onclick = () => setMute(!MUTE);
 $('bloodBtn').onclick = () => setBlood(!BLOOD);
 setBlood(BLOOD);
 setMute(MUTE);
+applyDisplay();
 $('startBtn').onclick = startGame;
 $('saveBtn').onclick = saveGame;
 $('loadBtn').onclick = () => {
@@ -292,7 +293,7 @@ $('restartBtn').onclick = () => {
  */
 function fit() {
   const s = Math.min(innerWidth / 960, innerHeight / 600);
-  document.documentElement.style.setProperty('--ui', Math.min(1, Math.max(0.75, 1.35 / s)).toFixed(3));
+  document.documentElement.style.setProperty('--ui', (Math.min(1, Math.max(0.75, 1.35 / s)) * UIS).toFixed(3));
   $('stage').style.transform = 'translate(' + -480 * s + 'px,' + -300 * s + 'px) scale(' + s + ')';
 }
 addEventListener('resize', fit);
