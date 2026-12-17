@@ -913,8 +913,20 @@ function decor(g, R) {
           // the animals are not painted here: they walk around the pen (see 26a-zoo-animals.js)
           if (pen.animal === 'flamingo') {
             // the pond (the flamingos walk about in it)
-            circ(cx - 6, cy + 2, 17, '#5fb3c9');
-            circ(cx - 6, cy + 2, 13, '#7cd0e0');
+            const pd = zooPond(pen);
+            circ(pd.x, pd.y, pd.r, '#5fb3c9');
+            circ(pd.x, pd.y, pd.r - 4, '#7cd0e0');
+            // the fence is painted again over the pond, so the pond lies behind the posts
+            for (let y = pen.y0; y <= pen.y1; y++)
+              for (let x = pen.x0; x <= pen.x1; x++)
+                if (x === pen.x0 || x === pen.x1 || y === pen.y0 || y === pen.y1) {
+                  const X = x * TS,
+                    Y = y * TS;
+                  R(X, Y, 16, 16, '#6fae5f');
+                  R(X, Y + 3, 16, 1, '#8b9097');
+                  R(X, Y + 12, 16, 1, '#6b7078');
+                  for (let k = 0; k < 4; k++) R(X + 1 + k * 4, Y + 1, 1, 14, '#4a4f55');
+                }
           } else if (pen.animal === 'monkey') {
             // climbing frame (the monkeys roam round it)
             R(cx - 18, cy - 12, 3, 24, '#6b4a2a');

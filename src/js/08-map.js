@@ -451,10 +451,10 @@ function genMap() {
             set(xm + dx, y0 + dy, T.PLAZA);
           }
         const quad = [
-          [x0 + 2, y0 + 2, xm - 3, ym - 3, 'elephant'],
-          [xm + 5, y0 + 2, x1 - 2, ym - 3, 'giraffe'],
-          [x0 + 2, ym + 4, xm - 3, y1 - 4, 'flamingo'],
-          [xm + 5, ym + 4, x1 - 2, y1 - 4, 'monkey']
+          [x0 + 1, y0 + 2, xm - 3, ym - 2, 'elephant'],
+          [xm + 5, y0 + 2, x1 - 1, ym - 2, 'giraffe'],
+          [x0 + 1, ym + 3, xm - 3, y1 - 4, 'flamingo'],
+          [xm + 5, ym + 3, x1 - 1, y1 - 4, 'monkey']
         ];
         G.pens = [];
         for (const [ax, ay, bx, by, animal] of quad) {

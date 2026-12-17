@@ -12,6 +12,7 @@ const ZOO_KINDS = {
 };
 // The animals of the current zoo: [{k, pen, x, y, tx, ty, wait, face, ph}], rebuilt when the map changes.
 let zooAn = [],
+  zooSplash = [],
   zooSrc = null;
 /**
  * Creates the animals of a pen at random spots inside it. @param {Object} pen Pen {x0, y0, x1, y1, animal} in tiles.
@@ -35,10 +36,28 @@ function zooSpawn(pen) {
   }
 }
 /**
+ * The flamingo pond of a pen: centre and radius in world pixels, kept inside the fence. @param {Object} pen Pen in tiles.
+ * @returns {{x:number,y:number,r:number}}
+ */
+function zooPond(pen) {
+  const h = ((pen.y1 - pen.y0 - 1) * TS) / 2;
+  return {
+    x: ((pen.x0 + pen.x1 + 1) / 2) * TS - 6,
+    y: ((pen.y0 + pen.y1 + 1) / 2) * TS + 1,
+    r: Math.max(8, Math.min(17, h - 5))
+  };
+}
+/**
  * A random spot inside a pen, far enough from the fence for the animal to fit. @param {Object} pen @param {Object} K Entry of ZOO_KINDS.
  * @returns {{x:number,y:number}} World position of the animal's anchor point.
  */
 function zooSpot(pen, K) {
+  if (pen.animal === 'flamingo' && Math.random() < 0.6) {
+    const pd = zooPond(pen),
+      an = rand(0, 6.28),
+      rr = rand(0, pd.r - 5);
+    return {x: pd.x + Math.cos(an) * rr - 3, y: pd.y + Math.sin(an) * rr * 0.8 + 6};
+  }
   const x0 = (pen.x0 + 1) * TS + K.hw,
     x1 = (pen.x1 + 0) * TS - K.hw,
     y0 = (pen.y0 + 1) * TS + K.ht,
@@ -55,10 +74,24 @@ function updateZoo(dt) {
   if (zooSrc !== pk) {
     zooSrc = pk;
     zooAn = [];
+    zooSplash = [];
     for (const pen of pk.pens || []) zooSpawn(pen);
+  }
+  for (let i = zooSplash.length - 1; i >= 0; i--) {
+    zooSplash[i].t += dt;
+    if (zooSplash[i].t > 0.9) zooSplash.splice(i, 1);
   }
   for (const a of zooAn) {
     const K = ZOO_KINDS[a.k];
+    if (a.k === 'flamingo') {
+      // a resting flamingo dips its head now and then; in the pond that makes a splash
+      const dip = !a.moving && Math.sin(S.anim * 0.9 + a.ph * 3) > 0.55;
+      if (dip && !a.dipped) {
+        const pd = zooPond(a.pen);
+        if (Math.hypot(a.x - pd.x, a.y - pd.y) < pd.r - 1) zooSplash.push({x: a.x + 8 * a.face, y: a.y + 4, t: 0});
+      }
+      a.dipped = dip;
+    }
     if (a.wait > 0) {
       a.wait -= dt;
       a.moving = false;
@@ -169,4 +202,25 @@ function drawZoo() {
   const list = zooAn.filter(a => a.x - CX > -40 && a.x - CX < VW + 40 && a.y - CY > -40 && a.y - CY < VH + 40);
   list.sort((p, q) => p.y - q.y);
   for (const a of list) drawZooAnimal(a, Math.round(a.x - CX), Math.round(a.y - CY));
+  // splashes: two ripples spreading over the water and a few droplets that jump up and fall back
+  for (const sp of zooSplash) {
+    const x = Math.round(sp.x - CX),
+      y = Math.round(sp.y - CY),
+      k = sp.t / 0.9;
+    ctx.strokeStyle = 'rgba(255,255,255,' + (0.8 * (1 - k)).toFixed(2) + ')';
+    ctx.lineWidth = 1;
+    for (const o of [0, 0.3]) {
+      const r = Math.max(0, k - o) * 11;
+      if (r > 0.5) {
+        ctx.beginPath();
+        ctx.ellipse(x, y, r, r * 0.5, 0, 0, 7);
+        ctx.stroke();
+      }
+    }
+    ctx.fillStyle = 'rgba(235,250,255,' + (1 - k).toFixed(2) + ')';
+    [-4, -1, 2, 4].forEach((dx, i) => {
+      const h = Math.sin(Math.min(1, sp.t / 0.5) * Math.PI) * (5 + i);
+      if (sp.t < 0.5) ctx.fillRect(x + dx + Math.round(dx * k * 2), y - Math.round(h), 1, 1 + (i % 2));
+    });
+  }
 }
