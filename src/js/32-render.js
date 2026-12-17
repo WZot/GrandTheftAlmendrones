@@ -621,7 +621,10 @@ function render() {
         lmg.save();
         lmg.translate(Math.round(sx), Math.round(sy));
         lmg.rotate(c.a + ro.a);
-        lmg.drawImage(cone, c.L / 2 - 6, -35);
+        // a horse carriage has one small lantern, not two headlights: a narrower, dimmer cone
+        const cart = (c === me ? me.stolen && me.stolen.t : c.t) === 'cart';
+        if (cart) lmg.globalAlpha *= 0.55;
+        lmg.drawImage(cone, c.L / 2 - 6, cart ? -26 : -35, 124, cart ? 52 : 70);
         lmg.restore();
       };
     cars.forEach(c => {
@@ -666,13 +669,20 @@ function render() {
       const lx = c.L / 2 - 1,
         ly = c.W / 2 - 2.5;
       ctx.globalAlpha = a * 0.3;
+      const cart = (c === me ? me.stolen && me.stolen.t : c.t) === 'cart';
       ctx.beginPath();
-      ctx.arc(lx + 1, -ly, 4, 0, 7);
-      ctx.arc(lx + 1, ly, 4, 0, 7);
+      if (cart) ctx.arc(lx + 1, 0, 4, 0, 7); /* one lantern in the middle */
+      else {
+        ctx.arc(lx + 1, -ly, 4, 0, 7);
+        ctx.arc(lx + 1, ly, 4, 0, 7);
+      }
       ctx.fill(); /* soft glow round each lamp */
       ctx.globalAlpha = a * 0.95;
-      ctx.fillRect(lx, -ly - 1, 2, 2);
-      ctx.fillRect(lx, ly - 1, 2, 2);
+      if (cart) ctx.fillRect(lx, -1, 2, 2);
+      else {
+        ctx.fillRect(lx, -ly - 1, 2, 2);
+        ctx.fillRect(lx, ly - 1, 2, 2);
+      }
       ctx.restore();
     };
     cars.forEach(c => {
