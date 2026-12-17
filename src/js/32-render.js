@@ -307,6 +307,7 @@ function render() {
       }
     }
   }
+  drawWater(T0);
   // ground markers
   paradas.forEach(p => {
     const sx = Math.round(p.x - CX),

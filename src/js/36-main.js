@@ -16,6 +16,7 @@ function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   S.anim += dt;
+  updateWater(dt);
   if (S.mode === 'play') {
     // Fixed 1/60 s steps; at most 4 per frame, and if the cap is hit the backlog is dropped instead of catching up.
     acc += dt;
@@ -80,6 +81,11 @@ window.__G = {
   WPX,
   HPX,
   X: {
+    wlife,
+    startFish,
+    startShark,
+    startDolphins,
+    updateWater,
     konami,
     toggleFly,
     flyEnd,
