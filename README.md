@@ -55,6 +55,8 @@ Need Node 22 or newer and Chrome (set `CHROME` if it is not in the usual place).
 
 - `node tools/i18n-check.js`: every English template has Spanish, placeholders and HTML tags match.
 - `node tools/test-save.js`: save round trip and a fuzz run on the loader.
+- `node tools/test-softlock.js`: broke and out of fuel, sinking, arrest and walking into the sea.
+- `node tools/test-monkey.js [seconds] [seed]`: random key presses; reports errors, impossible values and being stuck.
 - `node tools/test-smoke.js`: opens every dialog and mission in English and Spanish, as a man and as a woman, and fails on any script error. Also lists Spanish texts that still look English.
 
 New player-facing text goes through `_t('English template {0}', value)` with the Spanish added to `STR_ES`. Text that changes with the player's gender needs both versions in `GV`. See `docs/i18n-plan.md`.

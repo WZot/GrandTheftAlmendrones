@@ -75,7 +75,7 @@ The result is slow (every DOM change runs a big alternation regex), fragile (a c
 - [ ] Check the goal ("own 5 almendrones") against how long the average run takes.
 - [ ] Check that there is no loop that yields money with no risk (for example parking with passengers away from cops, or mission rewards that can be repeated).
 - [ ] Check the heat system: cooling rate, lay-low, repaint to shake heat, bribe vs. flee odds. Make sure arrest and sinking never lose too much progress.
-- [ ] Look for soft-locks: stuck in a building, out of fuel with no money, car sunk with no money for the fee, character walking into water, waypoint on an unreachable tile.
+- [x] Soft-lock scenarios, automated: `node tools/test-softlock.js` (broke and out of fuel, sinking and arrest with and without a stolen car, walking into the sea). `node tools/test-monkey.js [seconds] [seed]` presses random keys and reports script errors, impossible values, leaving the world and 20 s stuck spells; three seeds (90 s, 150 s, 150 s) were clean. Still by hand: stuck in a building, waypoint on an unreachable tile (the map refuses sea clicks).
 - [ ] Record bugs in a list in this file or in issues.
 
 ---
