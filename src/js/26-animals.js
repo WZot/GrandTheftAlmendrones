@@ -370,6 +370,7 @@ function resetWorldLife() {
   S.done = {};
   S.blackout = false;
   S.buff = 0;
+  S.treat = 0;
   S.missionPay = 0;
   animals.length = 0;
   makeWrecks();
@@ -467,6 +468,32 @@ function drawNPCs() {
       R(4, 3, 2, 2, '#f4f0e0');
       drawPerson(sx - 14, sy + 2, '#9bc4d8', '#bbb');
       drawPerson(sx + 14, sy + 2, '#e0a060', '#eee', true);
+    } else if (n.type === 'icecream') {
+      // a cart under a striped umbrella, with a cone on the counter
+      R(-8, 0, 16, 6, '#f4f0e0');
+      R(-8, 0, 16, 1, '#fff');
+      R(-8, 4, 16, 2, '#ff9ac0');
+      R(-6, 1, 3, 2, '#9be3c4');
+      R(-1, 1, 3, 2, '#ff9ac0');
+      R(-1, -5, 2, 5, '#6b4a2a');
+      for (let k = 0; k < 6; k++) R(-9 + k * 3, -12, 3, 4, k % 2 ? '#fff' : '#ff7aa2');
+      R(-9, -9, 18, 1, '#c8223a');
+      R(3, -3, 3, 3, '#ff9ac0');
+      R(4, -1, 1, 2, '#d9a066');
+      drawPerson(sx + 13, sy, n.col, '#2a1b2d');
+    } else if (n.type === 'food') {
+      // a griddle with an awning, steaming
+      R(-8, 0, 16, 6, '#7a3f2a');
+      R(-8, 0, 16, 1, '#b86a4a');
+      R(-6, -2, 5, 2, '#d9a066');
+      R(0, -2, 5, 2, '#8a5a3a');
+      R(-9, -11, 2, 11, '#6b5a42');
+      R(7, -11, 2, 11, '#6b5a42');
+      R(-10, -12, 20, 3, '#e8453c');
+      R(-10, -9, 20, 1, '#a82a22');
+      R(-3, -6 - Math.round(Math.abs(Math.sin(S.anim * 2))), 1, 3, 'rgba(255,255,255,.55)');
+      R(2, -7 - Math.round(Math.abs(Math.sin(S.anim * 2 + 1))), 1, 3, 'rgba(255,255,255,.45)');
+      drawPerson(sx + 13, sy, n.col, '#caa');
     } else if (n.type === 'coffee') {
       R(-7, 0, 14, 4, '#7a3f2a');
       R(-7, 0, 14, 1, '#b86a4a');

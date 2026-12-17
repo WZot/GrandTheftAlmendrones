@@ -81,7 +81,47 @@ function npcTalk(n) {
         {label: 'Not now', pink: 1}
       ]
     );
-  } else if (n.type === 'coffee')
+  } else if (n.type === 'icecream')
+    showTalk(
+      'El heladero',
+      _t(
+        '"¡Helado de mamey, de coco, de guayaba! Dos pesos y se acaba el calor, mi hermano."<br><i>(Ice cream: passengers tip 10% more for 90 s.)</i>'
+      ),
+      [
+        {
+          label: 'Buy helado $2',
+          dis: S.money < 2,
+          fn: () => {
+            S.money -= 2;
+            S.treat = 90;
+            sfxCash();
+            toast(_t('🍦 ¡Helado! Happy passengers tip 10% more for 90 s'), 'good');
+          }
+        },
+        {label: 'No, gracias', pink: 1}
+      ]
+    );
+  else if (n.type === 'food')
+    showTalk(
+      'Doña Tomasa',
+      _t(
+        '"¡Croquetas, pan con lechón y frituras! Cuatro pesos y sales como nuevo."<br><i>(Snack: removes 12% wear from the engine, or rests a tired horse.)</i>'
+      ),
+      [
+        {
+          label: 'Buy a snack $4',
+          dis: S.money < 4,
+          fn: () => {
+            S.money -= 4;
+            me.brk = Math.max(0, me.brk - 12);
+            sfxCash();
+            toast(_t('🥪 ¡Qué rico! The engine feels better'), 'good');
+          }
+        },
+        {label: 'No, gracias', pink: 1}
+      ]
+    );
+  else if (n.type === 'coffee')
     showTalk(
       _t('Doña Lourdes'),
       _t(

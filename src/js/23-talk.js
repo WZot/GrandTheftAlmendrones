@@ -5,6 +5,7 @@
 S.mpts = [];
 S.done = {};
 S.buff = 0;
+S.treat = 0;
 S.missionPay = 0;
 S.mission = null;
 S.blackout = false;

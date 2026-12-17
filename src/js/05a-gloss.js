@@ -32,6 +32,10 @@ const GLOSS = {
   '¡Gracias otra vez, compadre! Siempre te debo una.': 'Thanks again, friend! I always owe you one.',
   'Ya tienes una misión en curso: <b>{0}</b>. Termínala primero.':
     'You already have a mission under way: <b>{0}</b>. Finish it first.',
+  '¡Helado de mamey, de coco, de guayaba! Dos pesos y se acaba el calor, mi hermano.':
+    "Ice cream of mamey, coconut, guava! Two pesos and the heat is over, my brother.",
+  '¡Croquetas, pan con lechón y frituras! Cuatro pesos y sales como nuevo.':
+    "Croquettes, pork sandwiches and fritters! Four pesos and you leave like new.",
   '¡Cafecito calentico, mi vida! Tres pesos y te quito el sueño.':
     "Nice hot coffee, my dear! Three pesos and I'll chase your sleep away.",
   '¡Tranca! Siéntate, muchacho, que te enseñamos cómo se juega.':

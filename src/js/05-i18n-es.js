@@ -457,5 +457,10 @@ Object.assign(STR_ES,{
  "The horse is exhausted! Let it rest a moment.":"¡El caballo está agotado! Déjalo descansar un momento.",
  "The horse is getting hungry. Find some grass!":"El caballo tiene hambre. ¡Busca un poco de hierba!",
  "The horse is starving and slows to a walk.":"El caballo se muere de hambre y va al paso.",
- "A horse does not drink petrol. Find some grass!":"Un caballo no bebe gasolina. ¡Busca hierba!"
+ "A horse does not drink petrol. Find some grass!":"Un caballo no bebe gasolina. ¡Busca hierba!",
+ "\"¡Helado de mamey, de coco, de guayaba! Dos pesos y se acaba el calor, mi hermano.\"<br><i>(Ice cream: passengers tip 10% more for 90 s.)</i>":"\"¡Helado de mamey, de coco, de guayaba! Dos pesos y se acaba el calor, mi hermano.\"<br><i>(Helado: los pasajeros dan 10% más de propina por 90 s.)</i>",
+ "\"¡Croquetas, pan con lechón y frituras! Cuatro pesos y sales como nuevo.\"<br><i>(Snack: removes 12% wear from the engine, or rests a tired horse.)</i>":"\"¡Croquetas, pan con lechón y frituras! Cuatro pesos y sales como nuevo.\"<br><i>(Merienda: quita 12% de desgaste al motor, o descansa a un caballo cansado.)</i>",
+ "🍦 ¡Helado! Happy passengers tip 10% more for 90 s":"🍦 ¡Helado! Pasajeros contentos dan 10% más de propina por 90 s",
+ "🥪 ¡Qué rico! The engine feels better":"🥪 ¡Qué rico! El motor se siente mejor",
+ "The ice cream effect wore off.":"Se acabó el efecto del helado."
 });

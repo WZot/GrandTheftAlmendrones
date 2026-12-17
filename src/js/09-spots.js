@@ -87,6 +87,35 @@ GIVERS.forEach(([mid, name]) => {
       col: '#3f8f4a'
     });
 }
+// Ice cream and food vendors in the parks: each park gets one stall on a paved path tile with open ground around it, the lakes
+// and the zoo get both. Their positions come from the seeded generator, so they are the same in every run.
+PARKS.forEach((pk, pi) => {
+  const kinds = pk.kind === 'zoo' || pk.kind === 'lake' ? ['icecream', 'food'] : [pi % 2 ? 'food' : 'icecream'];
+  for (const type of kinds) {
+    const cand = [];
+    for (let ty = pk.y0 + 2; ty <= pk.y1 - 2; ty++)
+      for (let tx = pk.x0 + 2; tx <= pk.x1 - 2; tx++) {
+        if (tiles[idx(tx, ty)] !== T.PLAZA) continue;
+        let open = 0;
+        for (let dy = -1; dy <= 1; dy++)
+          for (let dx = -1; dx <= 1; dx++) {
+            const t = tiles[idx(tx + dx, ty + dy)];
+            if (t === T.PLAZA || t === T.GRASS) open++;
+          }
+        if (open >= 9) cand.push({x: (tx + 0.5) * TS, y: (ty + 0.5) * TS});
+      }
+    for (let t = 0; t < 200 && cand.length; t++) {
+      const c = cand[Math.floor(spr0() * cand.length)];
+      if (NPCS.some(n => Math.hypot(n.x - c.x, n.y - c.y) < 70)) continue;
+      NPCS.push(
+        type === 'icecream'
+          ? {type, name: 'El heladero (helados)', x: c.x, y: c.y, col: '#ff9ac0'}
+          : {type, name: 'Doña Tomasa (frituras)', x: c.x, y: c.y, col: '#e8a05a'}
+      );
+      break;
+    }
+  }
+});
 for (let i = 0; i < 5; i++) {
   const p = takeSpot(170);
   NPCS.push({

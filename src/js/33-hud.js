@@ -176,7 +176,7 @@ function hud() {
     'Duct tape ×{0} [T]{1}{2}',
     me.tape,
     me.pax.length ? _t(' · next: {0}', me.pax[0].dest.name) : '',
-    S.buff > 0 ? ' · ☕ ' + Math.ceil(S.buff) + 's' : ''
+    (S.buff > 0 ? ' · ☕ ' + Math.ceil(S.buff) + 's' : '') + (S.treat > 0 ? ' · 🍦 ' + Math.ceil(S.treat) + 's' : '')
   );
   const st = STATIONS[S.station];
   let r = '📻 <b>' + st.name + '</b> [R]';

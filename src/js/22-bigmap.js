@@ -69,13 +69,17 @@ function mapPOIs() {
         y: n.y,
         n: n.name,
         c:
-          n.type === 'coffee'
-            ? '#c9926b'
-            : n.type === 'domino'
-              ? '#cfcfcf'
-              : n.type === 'fixer'
-                ? '#ff9f1c'
-                : '#9be3c4',
+          n.type === 'icecream'
+            ? '#ffb3d9'
+            : n.type === 'food'
+              ? '#e8a05a'
+              : n.type === 'coffee'
+                ? '#c9926b'
+                : n.type === 'domino'
+                  ? '#cfcfcf'
+                  : n.type === 'fixer'
+                    ? '#ff9f1c'
+                    : '#9be3c4',
         k: 'n',
         t: n.type
       });
@@ -188,6 +192,8 @@ $('wpClear').onclick = () => {
 $('mapClose').onclick = closeMap;
 // MAPC: map marker colour by NPC type
 const MAPC = {
+  icecream: '#ffb3d9',
+  food: '#e8a05a',
   coffee: '#d9a066',
   domino: '#f1f1f1',
   fixer: '#ff9f1c',
@@ -298,6 +304,8 @@ function drawMap() {
       g.textBaseline = 'middle';
       g.fillText(
         {
+          icecream: 'I',
+          food: 'P',
           coffee: 'C',
           domino: 'D',
           fixer: 'F',

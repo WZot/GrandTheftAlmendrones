@@ -543,6 +543,10 @@ function updateMissions(dt) {
     S.buff -= dt;
     if (S.buff <= 0) toast(_t('The cafecito wore off.'));
   }
+  if (S.treat > 0) {
+    S.treat -= dt;
+    if (S.treat <= 0) toast(_t('The ice cream effect wore off.'));
+  }
   const M = S.mission;
   if (!M) return;
   const d = M.d;

@@ -5,10 +5,10 @@
 /* ==================== zoo animals ==================== */
 // Per kind: how many live in the pen, walking speed in px/s and the half-size (px) kept clear of the fence.
 const ZOO_KINDS = {
-  elephant: {n: 1, sp: 9, hw: 19, ht: 12, hb: 14, rest: [2, 6]},
-  giraffe: {n: 1, sp: 13, hw: 12, ht: 22, hb: 15, rest: [2, 5]},
-  flamingo: {n: 3, sp: 12, hw: 8, ht: 8, hb: 12, rest: [1, 4]},
-  monkey: {n: 3, sp: 34, hw: 8, ht: 6, hb: 8, rest: [0.5, 2]}
+  elephant: {n: 1, sp: 9, hw: 19, ht: 12, hb: 14, rest: [3, 9]},
+  giraffe: {n: 1, sp: 13, hw: 12, ht: 22, hb: 15, rest: [3, 8]},
+  flamingo: {n: 3, sp: 12, hw: 8, ht: 8, hb: 12, rest: [2, 7]},
+  monkey: {n: 3, sp: 34, hw: 8, ht: 6, hb: 8, rest: [1, 4]}
 };
 // The animals of the current zoo: [{k, pen, x, y, tx, ty, wait, face, ph}], rebuilt when the map changes.
 let zooAn = [],
@@ -53,8 +53,29 @@ function zooPond(pen) {
           : pen.animal === 'monkey'
             ? -w * 0.3
             : -6,
-    mx = pen.animal === 'flamingo' ? 17 : pen.animal === 'giraffe' ? 10 : 14;
-  return {x: cx + off, y: ((pen.y0 + pen.y1 + 1) / 2) * TS + 1, r: Math.max(7, Math.min(mx, h - 5))};
+    mx = pen.animal === 'flamingo' ? 17 : pen.animal === 'giraffe' ? 16 : 14;
+  return {x: cx + off, y: ((pen.y0 + pen.y1 + 1) / 2) * TS + 1, r: Math.max(8, Math.min(mx, h - 4))};
+}
+/**
+ * The feeding station of a pen: position (world pixels) and the side (+1 right, -1 left) the animal stands on to reach it.
+ * It lies on the opposite side of the pen from the pond. @param {Object} pen Pen in tiles. @returns {{x:number,y:number,dir:number}}
+ */
+function zooFeeder(pen) {
+  const w = (pen.x1 - pen.x0 - 1) * TS,
+    dir = pen.animal === 'giraffe' ? -1 : 1;
+  return {x: ((pen.x0 + pen.x1 + 1) / 2) * TS + dir * w * 0.3, y: ((pen.y0 + pen.y1 + 1) / 2) * TS + 1, dir};
+}
+/**
+ * The two tall trees in the giraffe pen, where it browses the leaves. @param {Object} pen Pen in tiles.
+ * @returns {{x:number,y:number}[]} Positions of the trunk bases in world pixels.
+ */
+function zooTrees(pen) {
+  const cx = ((pen.x0 + pen.x1 + 1) / 2) * TS,
+    cy = ((pen.y0 + pen.y1 + 1) / 2) * TS + 1;
+  return [
+    {x: cx - 10, y: cy + 10},
+    {x: cx + 8, y: cy - 4}
+  ];
 }
 /**
  * The monkeys' tyre swing, hanging in the middle of the climbing frame. @param {Object} pen Pen in tiles.
@@ -69,28 +90,45 @@ function zooSwing(pen) {
  */
 function zooSpot(pen, K) {
   const pd = zooPond(pen);
-  if (pen.animal === 'flamingo' && Math.random() < 0.6) {
-    const an = rand(0, 6.28),
-      rr = rand(0, pd.r - 5);
-    return {x: pd.x + Math.cos(an) * rr - 3, y: pd.y + Math.sin(an) * rr * 0.8 + 6, pond: true};
-  }
-  // the elephant and the giraffe stand by their pond and drink; a monkey jumps in the water or rides the tyre swing
-  const side = pd.x < ((pen.x0 + pen.x1 + 1) / 2) * TS ? 1 : -1; // the animal stands on this side of the pond and faces it
-  if (pen.animal === 'elephant' && Math.random() < 0.55)
-    return {x: pd.x + side * (pd.r + 16), y: pd.y - 4, pond: true, face: -side};
-  if (pen.animal === 'giraffe' && Math.random() < 0.5)
-    return {x: pd.x + side * (pd.r + 14), y: pd.y - 5, pond: true, face: -side};
-  if (pen.animal === 'monkey') {
-    const q = Math.random();
-    if (q < 0.4) {
+  // Each special action gets roughly 10 to 15 percent of an animal's time; the rest is walking about and hanging around.
+  const q = Math.random(),
+    side = pd.x < ((pen.x0 + pen.x1 + 1) / 2) * TS ? 1 : -1, // the animal stands on this side of the pond and faces it
+    fd = zooFeeder(pen),
+    P = {elephant: [0.3, 0.3], giraffe: [0.28, 0.28], flamingo: [0.25, 0.25], monkey: [0.14, 0.14]}[pen.animal],
+    sw = zooSwing(pen);
+  // the feeding station: stand beside it facing it
+  const feed = () => ({
+    x: fd.x - fd.dir * (pen.animal === 'flamingo' ? 8 : pen.animal === 'monkey' ? -2 : 20),
+    y: fd.y + (pen.animal === 'giraffe' ? 4 : pen.animal === 'elephant' ? -3 : pen.animal === 'monkey' ? 7 : -2),
+    feed: true,
+    face: fd.dir
+  });
+  if (pen.animal === 'flamingo') {
+    if (q < P[0]) {
+      const an = rand(0, 6.28),
+        rr = rand(0, pd.r - 5);
+      return {x: pd.x + Math.cos(an) * rr - 3, y: pd.y + Math.sin(an) * rr * 0.8 + 6, pond: true};
+    }
+    if (q < P[0] + P[1]) return feed();
+  } else if (pen.animal === 'monkey') {
+    if (q < P[0]) {
       const an = rand(0, 6.28),
         rr = rand(0, pd.r - 6);
       return {x: pd.x + Math.cos(an) * rr, y: pd.y + Math.sin(an) * rr * 0.7 + 2, pond: true};
     }
-    if (q < 0.7) {
-      const sw = zooSwing(pen);
-      return {x: sw.x - 3, y: sw.y + 7, swing: true};
+    if (q < P[0] + 0.14) return {x: sw.x - 3, y: sw.y + 7, swing: true};
+    if (q < P[0] + 0.28) return feed();
+  } else if (pen.animal === 'giraffe') {
+    if (q < 0.22) return {x: pd.x + side * (pd.r + 14), y: pd.y - 5, pond: true, face: -side};
+    if (q < 0.42) return feed();
+    if (q < 0.64) {
+      // browsing the leaves of the first tall tree
+      const tr = zooTrees(pen)[0];
+      return {x: tr.x - 14, y: tr.y - 2, feed: true, face: 1};
     }
+  } else {
+    if (q < P[0]) return {x: pd.x + side * (pd.r + 16), y: pd.y - 4, pond: true, face: -side};
+    if (q < P[0] + P[1]) return feed();
   }
   const x0 = (pen.x0 + 1) * TS + K.hw,
     x1 = (pen.x1 + 0) * TS - K.hw,
@@ -114,9 +152,12 @@ function zooAct(a, dt) {
     a.ty = p.y;
     a.pondTo = !!p.pond;
     a.swingTo = !!p.swing;
+    a.feedTo = !!p.feed;
     a.tface = p.face || 0;
   };
-  if (a.k === 'elephant') {
+  if (a.act === 'eat') {
+    if (a.at > 3.2) next();
+  } else if (a.k === 'elephant') {
     if (a.act === 'drink') {
       if (a.splT <= 0) {
         zooSplash.push({x: a.x + a.face * 20, y: a.y + 10, t: 0, s: 0.6});
@@ -173,8 +214,24 @@ function updateZoo(dt) {
     zooSplash[i].t += dt;
     if (zooSplash[i].t > 0.9) zooSplash.splice(i, 1);
   }
+  // at night the animals lie down and sleep where they are, and wake with the morning light
+  const night = lightAt(hourNow()).n > 0.7;
   for (const a of zooAn) {
     const K = ZOO_KINDS[a.k];
+    if (night && a.act !== 'sleep' && !(a.act && a.at < 6)) {
+      a.act = 'sleep';
+      a.at = 0;
+      a.moving = false;
+    }
+    if (a.act === 'sleep') {
+      a.at += dt;
+      if (!night) {
+        a.act = null;
+        a.wait = rand(0, 4);
+        a.moving = false;
+      }
+      continue;
+    }
     if (a.k === 'flamingo') {
       // a resting flamingo dips its head now and then; in the pond that makes a splash
       const dip = !a.moving && Math.sin(S.anim * 0.9 + a.ph * 3) > 0.55;
@@ -198,12 +255,12 @@ function updateZoo(dt) {
       d = Math.hypot(dx, dy);
     if (d < 2) {
       a.moving = false;
-      if ((a.pondTo && a.k !== 'flamingo') || a.swingTo) {
+      if ((a.pondTo && a.k !== 'flamingo') || a.swingTo || a.feedTo) {
         // arrived at the pond or the swing: the elephant drinks and then sprays, the giraffe drinks, the monkey splashes or swings
-        a.act = a.swingTo ? 'swing' : a.k === 'monkey' ? 'splash' : 'drink';
+        a.act = a.swingTo ? 'swing' : a.feedTo ? 'eat' : a.k === 'monkey' ? 'splash' : 'drink';
         a.at = 0;
         a.splT = 0;
-        a.pondTo = a.swingTo = false;
+        a.pondTo = a.swingTo = a.feedTo = false;
         if (a.tface) a.face = a.tface;
         continue;
       }
@@ -213,6 +270,7 @@ function updateZoo(dt) {
       a.ty = p.y;
       a.pondTo = !!p.pond;
       a.swingTo = !!p.swing;
+      a.feedTo = !!p.feed;
       a.tface = p.face || 0;
       continue;
     }
@@ -223,6 +281,59 @@ function updateZoo(dt) {
     a.moving = true;
     a.ph += dt * (a.k === 'monkey' ? 9 : a.k === 'flamingo' ? 5 : 3.2);
   }
+}
+/**
+ * Draws a sleeping animal lying down (elephant, giraffe and monkey) or standing on one leg with its head tucked (flamingo),
+ * with drifting Zs. @param {Object} a Animal. @param {Function} R Flipping rectangle helper of drawZooAnimal.
+ * @param {number} sx Screen x. @param {number} sy Screen y.
+ */
+function zooSleepPose(a, R, sx, sy) {
+  const br = Math.round(Math.sin(S.anim * 1.5 + a.ph)); // slow breathing
+  if (a.k === 'elephant') {
+    const grey = '#8d939a';
+    R(-16, 14, 34, 2, 'rgba(20,10,30,.25)');
+    R(-15, -2 + br, 24, 14, grey);
+    R(-15, -2 + br, 24, 2, '#a5abb2');
+    R(7, 3, 10, 9, grey);
+    R(3, 4, 6, 6, '#a5abb2');
+    R(15, 9, 7, 3, grey);
+    R(12, 6, 3, 1, '#111');
+    R(-12, 10, 7, 3, '#7d838a');
+  } else if (a.k === 'giraffe') {
+    R(-12, 14, 28, 2, 'rgba(20,10,30,.25)');
+    R(-11, 4 + br, 17, 8, '#e8b84a');
+    [
+      [-8, 6],
+      [-2, 8],
+      [3, 6]
+    ].forEach(([x, y]) => R(x, y + br, 2, 2, '#9a5a1a'));
+    R(5, 6, 4, 4, '#e8b84a');
+    R(8, 8, 8, 4, '#e8b84a');
+    R(13, 9, 1, 1, '#111');
+    R(-9, 11, 14, 3, '#d9a43a');
+  } else if (a.k === 'flamingo') {
+    R(0, 12, 9, 2, 'rgba(20,10,30,.2)');
+    R(0, 0, 7, 4, '#ff7aa2');
+    R(5, 0, 3, 3, '#ff7aa2');
+    R(7, 1, 1, 1, '#c0305a');
+    R(3, 4, 1, 8, '#ff9ac0');
+  } else {
+    R(0, 7, 8, 2, 'rgba(20,10,30,.2)');
+    R(-1, 2 + br, 8, 5, '#7a4a2a');
+    R(3, 0, 4, 4, '#8a5a3a');
+    R(4, 1, 2, 2, '#e0b48c');
+    R(-3, 5, 3, 1, '#7a4a2a');
+  }
+  // drifting Zs
+  ctx.fillStyle = 'rgba(255,255,255,.85)';
+  ctx.font = 'bold 7px monospace';
+  ctx.textAlign = 'center';
+  for (let k = 0; k < 2; k++) {
+    const u = (S.anim * 0.45 + k * 0.5 + a.ph * 0.1) % 1;
+    ctx.globalAlpha = 1 - u;
+    ctx.fillText('z', sx + 6 * a.face + Math.round(u * 6), sy - 6 - Math.round(u * 14));
+  }
+  ctx.globalAlpha = 1;
 }
 /**
  * Draws one zoo animal at screen position (sx, sy), facing left or right. Walking moves the legs, the elephant's trunk and the
@@ -237,6 +348,10 @@ function drawZooAnimal(a, sx, sy) {
       ctx.fillStyle = c;
       ctx.fillRect(sx + (f > 0 ? x : -x - w), sy + y, w, h);
     };
+  if (a.act === 'sleep') {
+    zooSleepPose(a, R, sx, sy);
+    return;
+  }
   if (a.k === 'elephant') {
     const grey = '#8d939a',
       sw = mv ? Math.round(Math.sin(a.ph * 1.5)) : Math.round(Math.sin(S.anim * 1.2 + a.ph)),
@@ -246,8 +361,8 @@ function drawZooAnimal(a, sx, sy) {
     R(-14, -8 + bob, 22, 2, '#a5abb2');
     R(6, -9 + bob, 10, 11, grey);
     R(2, -8 + bob, 6, 8, '#a5abb2');
-    if (a.act === 'drink') {
-      // trunk down and forward into the pond, sucking up water
+    if (a.act === 'drink' || a.act === 'eat') {
+      // trunk down and forward into the pond (or the feeder), sucking up water
       R(14, 1, 3, 9, grey);
       R(16, 9, 5, 3, grey);
       R(20, 10, 2, 2, '#8a8f96');
@@ -269,7 +384,7 @@ function drawZooAnimal(a, sx, sy) {
     );
     R(-16, -4 + bob, 2, 7, grey);
   } else if (a.k === 'giraffe') {
-    const nk = mv ? Math.round(Math.sin(a.ph * 1.5)) : 0,
+    const nk = mv ? Math.round(Math.sin(a.ph * 1.5)) : a.act === 'eat' ? Math.round(Math.sin(S.anim * 6)) : 0,
       bob = mv && st ? 1 : 0;
     R(-10, 14, 24, 2, 'rgba(20,10,30,.25)');
     R(-10, -2 + bob, 16, 7, '#e8b84a');
@@ -298,7 +413,7 @@ function drawZooAnimal(a, sx, sy) {
     ].forEach(([x, y]) => R(x, y + bob, 2, 2, '#9a5a1a'));
   } else if (a.k === 'flamingo') {
     const rest = !mv,
-      dip = rest && Math.sin(S.anim * 0.9 + a.ph * 3) > 0.55,
+      dip = a.act === 'eat' ? Math.sin(S.anim * 5) > -0.2 : rest && Math.sin(S.anim * 0.9 + a.ph * 3) > 0.55,
       one = rest && Math.sin(S.anim * 0.4 + a.ph) > 0;
     R(0, 12, 9, 2, 'rgba(20,10,30,.2)');
     R(0, 0, 7, 4, '#ff7aa2');
@@ -339,6 +454,7 @@ function drawZooAnimal(a, sx, sy) {
       return;
     }
     R(0, hop, 6, 6, '#7a4a2a');
+    if (a.act === 'eat') R(5, hop - 3 + (Math.sin(S.anim * 7) > 0 ? 0 : 2), 1, 3, '#7a4a2a');
     R(1, hop - 4, 5, 4, '#8a5a3a');
     R(2, hop - 3, 3, 3, '#e0b48c');
     R(2, hop - 3, 1, 1, '#111');

@@ -179,6 +179,8 @@ const I18N_PAIRS=[
   ["Not now", "Ahora no"],
   ["(Coffee: +25% engine power for 45 s.)", "(Café: +25% de potencia del motor por 45 s.)"],
   ["Buy cafecito $3", "Comprar cafecito $3"],
+  ["Buy helado $2", "Comprar helado $2"],
+  ["Buy a snack $4", "Comprar una merienda $4"],
   ["☕ ¡Cafecito! +25% power for 45 s", "☕ ¡Cafecito! +25% de potencia por 45 s"],
   ["\"¡Tranca! Siéntate, muchacho, que te enseñamos cómo se juega.\" (They never stop playing.)", "\"¡Tranca! Siéntate, muchacho, que te enseñamos cómo se juega.\" (Nunca dejan de jugar.)"],
   ["Bet $", "Apostar $"],

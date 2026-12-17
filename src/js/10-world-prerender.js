@@ -928,6 +928,46 @@ function decor(g, R) {
                   for (let k = 0; k < 4; k++) R(X + 1 + k * 4, Y + 1, 1, 14, '#4a4f55');
                 }
           }
+          if (pen.animal === 'giraffe') {
+            // two tall trees whose leaves the giraffe can reach
+            for (const tr of zooTrees(pen)) {
+              R(tr.x - 2, tr.y - 22, 4, 24, '#6b4a2a');
+              R(tr.x - 2, tr.y - 22, 1, 24, '#8a6a42');
+              circ(tr.x, tr.y - 29, 11, '#2a6b45');
+              circ(tr.x - 6, tr.y - 24, 8, '#2f7d4f');
+              circ(tr.x + 6, tr.y - 25, 8, '#3f9a5f');
+              R(tr.x - 3, tr.y - 33, 4, 2, '#5fb675');
+            }
+          }
+          {
+            // the feeding station, on the side away from the pond
+            const fd = zooFeeder(pen),
+              fx = fd.x,
+              fy = fd.y;
+            if (pen.animal === 'elephant') {
+              R(fx - 9, fy - 1, 18, 8, '#6b4a2a');
+              R(fx - 9, fy - 1, 18, 1, '#8a6a42');
+              R(fx - 8, fy - 4, 16, 4, '#d9c05a');
+              R(fx - 5, fy - 5, 3, 1, '#e8d878');
+            } else if (pen.animal === 'giraffe') {
+              R(fx - 7, fy - 22, 2, 24, '#6b4a2a');
+              R(fx + 5, fy - 22, 2, 24, '#6b4a2a');
+              R(fx - 7, fy - 24, 14, 6, '#d9c05a');
+              R(fx - 7, fy - 19, 14, 1, '#6b4a2a');
+              R(fx - 5, fy - 25, 3, 1, '#e8d878');
+            } else if (pen.animal === 'flamingo') {
+              R(fx - 7, fy, 14, 5, '#d98a5a');
+              R(fx - 6, fy, 12, 1, '#f0b88a');
+              R(fx - 5, fy + 1, 10, 2, '#ff9a8a');
+            } else {
+              R(fx - 8, fy - 2, 16, 2, '#8a5a3a');
+              R(fx - 7, fy, 2, 6, '#6b4a2a');
+              R(fx + 5, fy, 2, 6, '#6b4a2a');
+              R(fx - 6, fy - 4, 4, 2, '#ffd23f');
+              R(fx - 1, fy - 5, 3, 3, '#e8453c');
+              R(fx + 3, fy - 5, 3, 3, '#ff9f1c');
+            }
+          }
           if (pen.animal === 'monkey') {
             // climbing frame (the monkeys roam round it)
             R(cx - 18, cy - 12, 3, 24, '#6b4a2a');
@@ -1022,6 +1062,26 @@ function decor(g, R) {
         KD === 'sports' ? '#fff' : '#2f5a3a'
       );
   });
+  // Litter bins in the parks: on the grass beside the paved paths (every so often) and next to each vendor.
+  {
+    const bin = (bx, by) => {
+      R(bx + 1, by + 12, 8, 2, 'rgba(20,10,30,.3)');
+      R(bx + 2, by + 4, 6, 8, '#3f7a52');
+      R(bx + 2, by + 4, 1, 8, '#5fa876');
+      R(bx + 1, by + 3, 8, 2, '#2f5a3a');
+      R(bx + 3, by + 6, 4, 1, '#2a4a34');
+      R(bx + 3, by + 9, 4, 1, '#2a4a34');
+    };
+    PARKS.forEach(pk => {
+      for (let ty = pk.y0 + 1; ty < pk.y1; ty++)
+        for (let tx = pk.x0 + 1; tx < pk.x1; tx++) {
+          if (tiles[idx(tx, ty)] !== T.GRASS || (tx * 7 + ty * 13) % 11 !== 0) continue;
+          const nb = [tiles[idx(tx + 1, ty)], tiles[idx(tx - 1, ty)]];
+          if (nb.includes(T.PLAZA) && !nb.includes(T.WALL)) bin(tx * TS + 3, ty * TS + 1);
+        }
+    });
+    for (const n of NPCS) if (n.type === 'icecream' || n.type === 'food') bin(n.x - 24, n.y - 8);
+  }
   // Superblock roofs by kind: 0 = a roof garden with a fountain, 1 = vertical roof lines and blue panels, 2 = a blue pool-like rectangle. Then rooftop boxes and the name.
   megas.forEach(m => {
     const X = m.x0 * TS,
