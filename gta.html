@@ -1699,7 +1699,7 @@ function ambAI(c,dt){
   if(Math.hypot(c.x-me.x,c.y-me.y)>900)c.dead=1}
 
 /* ==================== stealing cars, the chop shop ==================== */
-const VK={alm:1,mosk:.9,lada:.92},HOT_MAX=150;      /* speed factor of each model; seconds a stolen car stays "hot" */
+const VK={alm:1,mosk:.9,lada:.92},HOT_MAX=45;      /* speed factor of each model; seconds a stolen car stays "hot" */
 function parkedEntry(x,y,a,spr,extra){return Object.assign({kind:'parked',static:true,x,y,a,vx:0,vy:0,L:spr.L,W:spr.W,mass:40,spr,ctrl:{thr:0,str:0,hand:false},spec:SPEC.civ,pax:null,stuck:0},extra)}
 function makeParked(){
   const used=cars.filter(c=>c.static).map(c=>({x:c.x,y:c.y}));let n=0;

@@ -105,7 +105,7 @@ The result is slow (every DOM change runs a big alternation regex), fragile (a c
 
 **Stealing cars**
 - [x] 14 parked cars around the city (30% locked, some with alarms). On foot, press **G** next to one to take it (a locked car needs G twice). Your own almendrón stays where it was and is marked on the map. Go back to it on foot with **G**.
-- [x] A stolen car has a hot mark. While it is hot, a cop who sees the car chases you at 2 stars. The mark fades over 150 s while no cop sees you, and resets to full whenever one does. A cop who sees you take it gives 2 stars at once; an alarm or a crowd gives half a star.
+- [x] A stolen car has a hot mark. While it is hot, a cop who sees the car chases you at 2 stars. The mark fades over 45 s while no cop sees you, and resets to full whenever one does. A cop who sees you take it gives 2 stars at once; an alarm or a crowd gives half a star.
 - [x] A **desguace (chop shop)** appears on the map after your first theft. Drive in and press **E**: sell the car (price depends on model and wear, 30% less while hot), strip it for parts (60% of the price plus 2 duct tape), or re-plate and repaint it for $60 to clear the mark and keep it. After a sale you walk back to your own car.
 - [x] Stolen cars drive a little slower than your tuned almendrón (Lada 0.92, Moskvitch 0.9). Chicho's garage refuses them. Arrest or sinking takes the stolen car away and sends you to the garage as before. Saved games remember the stolen car, your parked car and the hot timer.
 - [ ] Not done: adding a stolen car to your fleet, the owner running after you, taxi and cop cars, a daily cap on the chop shop, switching cars with passengers aboard (it is blocked for now), the stolen car's own upgrades.
