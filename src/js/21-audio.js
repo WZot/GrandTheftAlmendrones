@@ -246,7 +246,21 @@ function auInit() {
     sl.connect(AU.siren);
     AU.siren.connect(AU.master);
     so.start();
-    AU.so = so;
+    AU.so = so; // the ambulance siren: a two-tone "nee-naw" (see engAudio)
+    // The police siren: a sawtooth "yelp" whose pitch sweeps up and down continuously, so it sounds nothing like the ambulance.
+    const po = c.createOscillator();
+    po.type = 'sawtooth';
+    po.frequency.value = 800;
+    AU.sirenP = c.createGain();
+    AU.sirenP.gain.value = 0;
+    const pl = c.createBiquadFilter();
+    pl.type = 'lowpass';
+    pl.frequency.value = 2600;
+    po.connect(pl);
+    pl.connect(AU.sirenP);
+    AU.sirenP.connect(AU.master);
+    po.start();
+    AU.soP = po;
     // radio chain: high-pass, tanh waveshaper (distortion) and low-pass, with a noise loop for static
     // radio chain
     AU.rin = c.createGain();
@@ -453,7 +467,7 @@ function sfxStatic(d) {
   AU.st.gain.setValueAtTime(0.5, t);
   AU.st.gain.linearRampToValueAtTime(STATIONS[S.station].kind === 'news' ? 0.14 : 0.0, t + d);
 }
-// siren state: sirT = time of next pitch flip, sirF = current pitch (0 or 1)
+// ambulance siren state: sirT = time of next pitch flip, sirF = current note (0 or 1)
 let sirT = 0,
   sirF = 0;
 /**
@@ -636,17 +650,29 @@ function engAudio() {
   const slip = Math.abs(-me.vx * Math.sin(me.a) + me.vy * Math.cos(me.a));
   AU.skid.gain.setTargetAtTime(S.mode === 'play' ? clamp((slip - 65) / 120, 0, 1) * 0.07 : 0, t, 0.05);
   // siren
-  let md = 1e9;
+  // Two different sirens, each as loud as the nearest car of its kind within 600 px: police in a chase (a rising and falling
+  // yelp) and ambulances on a call (a slower two-tone nee-naw).
+  let mdP = 1e9,
+    mdA = 1e9;
   cars.forEach(c => {
-    if ((c.kind === 'cop' && c.state === 'chase') || (c.kind === 'amb' && c.state === 'go'))
-      md = Math.min(md, Math.hypot(c.x - me.x, c.y - me.y));
+    const d = Math.hypot(c.x - me.x, c.y - me.y);
+    if (c.kind === 'cop' && c.state === 'chase') mdP = Math.min(mdP, d);
+    else if (c.kind === 'amb' && c.state === 'go') mdA = Math.min(mdA, d);
   });
-  AU.siren.gain.setTargetAtTime(md < 600 && S.mode !== 'title' ? clamp(1 - md / 600, 0, 1) * 0.045 : 0, t, 0.1);
-  // alternate siren pitch between 900 and 660 Hz every 0.38 s
+  const on = S.mode !== 'title';
+  AU.sirenP.gain.setTargetAtTime(on && mdP < 600 ? clamp(1 - mdP / 600, 0, 1) * 0.04 : 0, t, 0.1);
+  AU.siren.gain.setTargetAtTime(on && mdA < 600 ? clamp(1 - mdA / 600, 0, 1) * 0.05 : 0, t, 0.1);
+  // police yelp: the pitch glides between 650 and 1500 Hz about 2.2 times a second (triangle sweep, exponential in pitch)
+  {
+    const ph = (t * 2.2) % 1,
+      tri = ph < 0.5 ? ph * 2 : 2 - ph * 2;
+    AU.soP.frequency.setTargetAtTime(650 * Math.pow(1500 / 650, tri), t, 0.012);
+  }
+  // ambulance: two clear notes, 520 and 690 Hz, 0.65 s each
   if (t > sirT) {
-    sirT = t + 0.38;
+    sirT = t + 0.65;
     sirF ^= 1;
-    AU.so.frequency.setValueAtTime(sirF ? 900 : 660, t);
+    AU.so.frequency.setValueAtTime(sirF ? 690 : 520, t);
   }
   // radio level
   const st = STATIONS[S.station];

@@ -81,6 +81,8 @@ window.__G = {
   WPX,
   HPX,
   X: {
+    newCar,
+    AU,
     GAS_Z,
     nextClue,
     rsp,
