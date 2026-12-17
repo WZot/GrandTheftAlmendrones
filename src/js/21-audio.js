@@ -230,8 +230,12 @@ function auInit() {
     ff.Q.value = 0.5;
     const fg = c.createGain();
     fg.gain.value = 0;
+    // the flutter sits in series (a gain stage of 0.85 +- 0.15 before the level gain), so a level of 0 means silence
+    const fw = c.createGain();
+    fw.gain.value = 0.85;
     fn.connect(ff);
-    ff.connect(fg);
+    ff.connect(fw);
+    fw.connect(fg);
     fg.connect(AU.master);
     const h1 = c.createOscillator(),
       h2 = c.createOscillator(),
@@ -245,9 +249,9 @@ function auInit() {
     const fl = c.createOscillator(),
       flg = c.createGain();
     fl.frequency.value = 5;
-    flg.gain.value = 0.12;
+    flg.gain.value = 0.15;
     fl.connect(flg);
-    flg.connect(fg.gain);
+    flg.connect(fw.gain);
     fn.start();
     h1.start();
     h2.start();
