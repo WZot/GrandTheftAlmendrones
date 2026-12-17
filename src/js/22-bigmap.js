@@ -81,7 +81,7 @@ function mapPOIs() {
       });
   });
   S.mpts.forEach(p => {
-    if (!p.hidden) a.push({x: p.x, y: p.y, n: p.label, c: '#ff9f1c', k: 'm'});
+    if (!p.hidden) a.push({x: p.x, y: p.y, n: p.label, c: '#b388ff', k: 'm'});
   });
   [
     ['cafe', 'Café (romance)'],

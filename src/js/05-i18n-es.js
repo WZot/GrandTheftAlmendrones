@@ -450,5 +450,6 @@ Object.assign(STR_ES,{
  "You threw the driver out and took the wheel! Someone saw it all.":"¡Sacaste al conductor y tomaste el volante! Todos lo vieron.",
  "That car is moving too fast to grab. Wait for it to slow down.":"Ese carro va muy rápido. Espera a que frene.",
  "You cannot take over that vehicle.":"A ese vehículo no se lo puedes quitar.",
- "honk (whistle on foot) / hail passengers":"claxon (silbido a pie) / llamar pasajeros"
+ "honk (whistle on foot) / hail passengers":"claxon (silbido a pie) / llamar pasajeros",
+ "Follow the green arrow; more bars means closer.":"Sigue la flecha verde; más barras, más cerca."
 });

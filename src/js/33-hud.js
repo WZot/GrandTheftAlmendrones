@@ -216,9 +216,14 @@ function hud() {
       mg.fillRect(Math.floor(mx(c.x)), Math.floor(my(c.y)), 2, 2);
     }
   });
+  if (S.mission && S.mission.id === 'wifi' && S.mission.d.spots) {
+    const w = S.mission.d.spots[S.mission.d.live];
+    mg.fillStyle = '#33ffb0';
+    mg.fillRect(Math.floor(mx(w.x)) - 2, Math.floor(my(w.y)) - 2, 5, 5);
+  }
   S.mpts.forEach(p => {
     if (p.hidden) return;
-    mg.fillStyle = '#ff9f1c';
+    mg.fillStyle = '#b388ff';
     mg.fillRect(Math.floor(mx(p.x)) - 2, Math.floor(my(p.y)) - 2, 5, 5);
   });
   NPCS.forEach(n => {

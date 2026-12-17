@@ -223,7 +223,7 @@ h1,h2,h3,.card h2,#money,.logo2{font-family:var(--disp)!important;font-weight:40
 <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:18px" data-i18n="🗺 MAPA DE LA HABANA">🗺 MAPA DE LA HABANA</h2><span style="font-size:11px;color:#bda9c4" data-i18n="click = waypoint · click pin = remove · <kbd>C</kbd> clear · <kbd>M</kbd>/<kbd>Esc</kbd> close">click = waypoint · click pin = remove · <kbd>C</kbd> clear · <kbd>M</kbd>/<kbd>Esc</kbd> close</span></div>
 <canvas id="mapcv" width="602" height="438" style="display:block;margin:6px 0;border:2px solid #000;cursor:crosshair;image-rendering:pixelated"></canvas>
 <div id="mapTip" style="font-size:12px;min-height:16px;color:#bfe9e2"></div>
-<div style="font-size:10px;line-height:1.6;margin:2px 0 4px;color:#e9d8b4"><span style="color:#ffd166">■</span> Garage &nbsp;<span style="color:#ff7aa2">■</span> Gas &nbsp;<span style="color:#fff">●</span> Landmark &nbsp;<span style="color:#ffd166">·</span> Waiting fare &nbsp;<span style="color:#33e0ff">◎</span> Drop-off &nbsp;<span style="color:#ff4d4d">■</span> Checkpoint &nbsp;<span style="color:#ff4fd8">📍</span> Waypoint &nbsp;<span style="color:#ffd166">?</span> Mission &nbsp;<span style="color:#ff9f1c">●</span> Objective &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#d9a066;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">C</span> Coffee &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#f1f1f1;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">D</span> Dominoes &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#ff9f1c;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">F</span> Fixer &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#7bd88f;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">G</span> Gossip &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#ff8fb8;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">R</span> Florist &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#8ab4ff;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">H</span> Realtor &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#c59bff;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">S</span> Tailor &nbsp;<span style="color:#2ec4b6">■</span> Fleet</div>
+<div style="font-size:10px;line-height:1.6;margin:2px 0 4px;color:#e9d8b4"><span style="color:#ffd166">■</span> Garage &nbsp;<span style="color:#ff7aa2">■</span> Gas &nbsp;<span style="color:#fff">●</span> Landmark &nbsp;<span style="color:#ffd166">·</span> Waiting fare &nbsp;<span style="color:#33e0ff">◎</span> Drop-off &nbsp;<span style="color:#ff4d4d">■</span> Checkpoint &nbsp;<span style="color:#ff4fd8">📍</span> Waypoint &nbsp;<span style="color:#ffd166">?</span> Mission &nbsp;<span style="color:#b388ff">●</span> Objective &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#d9a066;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">C</span> Coffee &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#f1f1f1;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">D</span> Dominoes &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#ff9f1c;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">F</span> Fixer &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#7bd88f;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">G</span> Gossip &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#ff8fb8;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">R</span> Florist &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#8ab4ff;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">H</span> Realtor &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#c59bff;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">S</span> Tailor &nbsp;<span style="color:#2ec4b6">■</span> Fleet</div>
 <div class="center" style="margin-top:2px"><button class="btn" id="wpGarage" data-i18n="📍 Garage">📍 Garage</button> <button class="btn" id="wpGas" data-i18n="📍 Nearest gas">📍 Nearest gas</button> <button class="btn" id="wpClear" data-i18n="Clear">Clear</button> <button class="btn pink" id="mapClose" data-i18n="Close (M)">Close (M)</button></div>
 </div></div>
 <div id="dance" class="modal hidden"><canvas id="dcv" width="480" height="270" style="width:864px;max-width:96vw;image-rendering:pixelated;border:3px solid var(--yel);background:#120818"></canvas></div>
@@ -1636,7 +1636,8 @@ Object.assign(STR_ES,{
  "You threw the driver out and took the wheel! Someone saw it all.":"¡Sacaste al conductor y tomaste el volante! Todos lo vieron.",
  "That car is moving too fast to grab. Wait for it to slow down.":"Ese carro va muy rápido. Espera a que frene.",
  "You cannot take over that vehicle.":"A ese vehículo no se lo puedes quitar.",
- "honk (whistle on foot) / hail passengers":"claxon (silbido a pie) / llamar pasajeros"
+ "honk (whistle on foot) / hail passengers":"claxon (silbido a pie) / llamar pasajeros",
+ "Follow the green arrow; more bars means closer.":"Sigue la flecha verde; más barras, más cerca."
 });
 /* ==================== English glosses for Spanish speech ==================== */
 // In English mode, lines that characters say in Spanish get an English translation next to them, so the dates and talks
@@ -9335,7 +9336,7 @@ function mapPOIs() {
       });
   });
   S.mpts.forEach(p => {
-    if (!p.hidden) a.push({x: p.x, y: p.y, n: p.label, c: '#ff9f1c', k: 'm'});
+    if (!p.hidden) a.push({x: p.x, y: p.y, n: p.label, c: '#b388ff', k: 'm'});
   });
   [
     ['cafe', 'Café (romance)'],
@@ -10384,6 +10385,7 @@ function missionLines() {
       l.push(_t('Signal: {0}', '▮'.repeat(d.bars || 0) + '▯'.repeat(5 - (d.bars || 0))));
       l.push(_t('Download: <b>{0} / 2000 MB</b> {1}', Math.floor(d.dl), bar(d.dl / 20, '#33e0ff')));
       l.push(_t('Park inside the hotspot ring · time {0}s', Math.ceil(d.tl)));
+      l.push(_t('Follow the green arrow; more bars means closer.'));
       break;
     case 'party':
       ['rum', 'ice', 'music', 'food'].forEach(k =>
@@ -11465,13 +11467,13 @@ function drawMpts() {
       sy = Math.round(p.y - CY);
     if (sx < -20 || sx > VW + 20 || sy < -50 || sy > VH + 20) continue;
     ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = 'rgba(255,159,28,.4)';
+    ctx.fillStyle = 'rgba(179,136,255,.45)';
     ctx.fillRect(sx - 1, sy - 38, 3, 38);
     ctx.globalCompositeOperation = 'source-over';
     const b = Math.round(Math.sin(S.anim * 5));
     ctx.fillStyle = '#000';
     ctx.fillRect(sx - 4, sy - 46 + b, 9, 9);
-    ctx.fillStyle = '#ff9f1c';
+    ctx.fillStyle = '#b388ff';
     ctx.fillRect(sx - 3, sy - 45 + b, 7, 7);
     ctx.fillStyle = '#fff';
     ctx.fillRect(sx - 1, sy - 43 + b, 3, 3);
@@ -11480,7 +11482,7 @@ function drawMpts() {
       ctx.textAlign = 'center';
       ctx.fillStyle = '#000';
       ctx.fillText(p.label.slice(0, 34), sx + 1, sy - 50);
-      ctx.fillStyle = '#ffd9a0';
+      ctx.fillStyle = '#e6d8ff';
       ctx.fillText(p.label.slice(0, 34), sx, sy - 51);
     }
   }
@@ -11488,6 +11490,45 @@ function drawMpts() {
   if (M && M.id === 'wifi') {
     const w = M.d.spots[M.d.live],
       dm = Math.hypot(w.x - me.x, w.y - me.y);
+    // The three dead hotspots show as dim grey routers from afar, so the player can see where the signal may hop to.
+    M.d.spots.forEach((q, i) => {
+      if (i === M.d.live || Math.hypot(q.x - me.x, q.y - me.y) > 420) return;
+      const qx = Math.round(q.x - CX),
+        qy = Math.round(q.y - CY);
+      ctx.fillStyle = 'rgba(150,170,180,.55)';
+      ctx.fillRect(qx - 4, qy - 3, 9, 5);
+      ctx.fillRect(qx, qy - 9, 1, 6);
+      ctx.fillStyle = 'rgba(255,90,90,.9)';
+      ctx.fillRect(qx + 2, qy - 2, 1, 1);
+    });
+    // The live hotspot: a tall cyan beam and a pulsing signal icon that can be seen from far away.
+    {
+      const lx = Math.round(w.x - CX),
+        ly = Math.round(w.y - CY);
+      if (lx > -60 && lx < VW + 60 && ly > -70 && ly < VH + 60) {
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = 'rgba(51,224,255,' + (0.3 + 0.12 * Math.sin(S.anim * 6)) + ')';
+        ctx.fillRect(lx - 2, ly - 60, 5, 60);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = '#33e0ff';
+        ctx.lineWidth = 2;
+        for (let k = 1; k <= 3; k++) {
+          ctx.globalAlpha = k === 1 + (Math.floor(S.anim * 3) % 3) ? 1 : 0.35;
+          ctx.beginPath();
+          ctx.arc(lx, ly - 40, k * 4, Math.PI * 1.25, Math.PI * 1.75);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#33e0ff';
+        ctx.fillRect(lx - 1, ly - 38, 3, 3);
+        ctx.font = 'bold 7px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#000';
+        ctx.fillText('WiFi', lx + 1, ly - 55);
+        ctx.fillStyle = '#9ff1ff';
+        ctx.fillText('WiFi', lx, ly - 56);
+      }
+    }
     if (dm < 300) {
       const sx = w.x - CX,
         sy = w.y - CY;
@@ -16522,8 +16563,13 @@ function render() {
   S.wps.forEach(w => arrows.push([w.x, w.y, '#ff4fd8']));
   if (S.foot) arrows.push([me.x, me.y, '#7bd88f']);
   S.mpts.forEach(p => {
-    if (!p.hidden) arrows.push([p.x, p.y, '#ff9f1c']);
+    if (!p.hidden) arrows.push([p.x, p.y, '#b388ff']);
   });
+  // El Robo del Wi-Fi: an arrow to the hotspot that is working right now.
+  if (S.mission && S.mission.id === 'wifi' && S.mission.d.spots) {
+    const w = S.mission.d.spots[S.mission.d.live];
+    arrows.push([w.x, w.y, '#33ffb0']);
+  }
   // The lost chicken: a pulsing search ring around the area she is in, and an arrow to it from afar.
   if (S.mission && S.mission.id === 'chicken' && S.mission.d.chicken && !S.mission.d.caught) {
     const c = S.mission.d.chicken,
@@ -16811,9 +16857,14 @@ function hud() {
       mg.fillRect(Math.floor(mx(c.x)), Math.floor(my(c.y)), 2, 2);
     }
   });
+  if (S.mission && S.mission.id === 'wifi' && S.mission.d.spots) {
+    const w = S.mission.d.spots[S.mission.d.live];
+    mg.fillStyle = '#33ffb0';
+    mg.fillRect(Math.floor(mx(w.x)) - 2, Math.floor(my(w.y)) - 2, 5, 5);
+  }
   S.mpts.forEach(p => {
     if (p.hidden) return;
-    mg.fillStyle = '#ff9f1c';
+    mg.fillStyle = '#b388ff';
     mg.fillRect(Math.floor(mx(p.x)) - 2, Math.floor(my(p.y)) - 2, 5, 5);
   });
   NPCS.forEach(n => {

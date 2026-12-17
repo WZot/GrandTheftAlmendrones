@@ -726,8 +726,13 @@ function render() {
   S.wps.forEach(w => arrows.push([w.x, w.y, '#ff4fd8']));
   if (S.foot) arrows.push([me.x, me.y, '#7bd88f']);
   S.mpts.forEach(p => {
-    if (!p.hidden) arrows.push([p.x, p.y, '#ff9f1c']);
+    if (!p.hidden) arrows.push([p.x, p.y, '#b388ff']);
   });
+  // El Robo del Wi-Fi: an arrow to the hotspot that is working right now.
+  if (S.mission && S.mission.id === 'wifi' && S.mission.d.spots) {
+    const w = S.mission.d.spots[S.mission.d.live];
+    arrows.push([w.x, w.y, '#33ffb0']);
+  }
   // The lost chicken: a pulsing search ring around the area she is in, and an arrow to it from afar.
   if (S.mission && S.mission.id === 'chicken' && S.mission.d.chicken && !S.mission.d.caught) {
     const c = S.mission.d.chicken,

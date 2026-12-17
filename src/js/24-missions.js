@@ -669,6 +669,7 @@ function missionLines() {
       l.push(_t('Signal: {0}', '▮'.repeat(d.bars || 0) + '▯'.repeat(5 - (d.bars || 0))));
       l.push(_t('Download: <b>{0} / 2000 MB</b> {1}', Math.floor(d.dl), bar(d.dl / 20, '#33e0ff')));
       l.push(_t('Park inside the hotspot ring · time {0}s', Math.ceil(d.tl)));
+      l.push(_t('Follow the green arrow; more bars means closer.'));
       break;
     case 'party':
       ['rum', 'ice', 'music', 'food'].forEach(k =>

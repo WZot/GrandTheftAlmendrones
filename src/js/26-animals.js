@@ -599,13 +599,13 @@ function drawMpts() {
       sy = Math.round(p.y - CY);
     if (sx < -20 || sx > VW + 20 || sy < -50 || sy > VH + 20) continue;
     ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = 'rgba(255,159,28,.4)';
+    ctx.fillStyle = 'rgba(179,136,255,.45)';
     ctx.fillRect(sx - 1, sy - 38, 3, 38);
     ctx.globalCompositeOperation = 'source-over';
     const b = Math.round(Math.sin(S.anim * 5));
     ctx.fillStyle = '#000';
     ctx.fillRect(sx - 4, sy - 46 + b, 9, 9);
-    ctx.fillStyle = '#ff9f1c';
+    ctx.fillStyle = '#b388ff';
     ctx.fillRect(sx - 3, sy - 45 + b, 7, 7);
     ctx.fillStyle = '#fff';
     ctx.fillRect(sx - 1, sy - 43 + b, 3, 3);
@@ -614,7 +614,7 @@ function drawMpts() {
       ctx.textAlign = 'center';
       ctx.fillStyle = '#000';
       ctx.fillText(p.label.slice(0, 34), sx + 1, sy - 50);
-      ctx.fillStyle = '#ffd9a0';
+      ctx.fillStyle = '#e6d8ff';
       ctx.fillText(p.label.slice(0, 34), sx, sy - 51);
     }
   }
@@ -622,6 +622,45 @@ function drawMpts() {
   if (M && M.id === 'wifi') {
     const w = M.d.spots[M.d.live],
       dm = Math.hypot(w.x - me.x, w.y - me.y);
+    // The three dead hotspots show as dim grey routers from afar, so the player can see where the signal may hop to.
+    M.d.spots.forEach((q, i) => {
+      if (i === M.d.live || Math.hypot(q.x - me.x, q.y - me.y) > 420) return;
+      const qx = Math.round(q.x - CX),
+        qy = Math.round(q.y - CY);
+      ctx.fillStyle = 'rgba(150,170,180,.55)';
+      ctx.fillRect(qx - 4, qy - 3, 9, 5);
+      ctx.fillRect(qx, qy - 9, 1, 6);
+      ctx.fillStyle = 'rgba(255,90,90,.9)';
+      ctx.fillRect(qx + 2, qy - 2, 1, 1);
+    });
+    // The live hotspot: a tall cyan beam and a pulsing signal icon that can be seen from far away.
+    {
+      const lx = Math.round(w.x - CX),
+        ly = Math.round(w.y - CY);
+      if (lx > -60 && lx < VW + 60 && ly > -70 && ly < VH + 60) {
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = 'rgba(51,224,255,' + (0.3 + 0.12 * Math.sin(S.anim * 6)) + ')';
+        ctx.fillRect(lx - 2, ly - 60, 5, 60);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = '#33e0ff';
+        ctx.lineWidth = 2;
+        for (let k = 1; k <= 3; k++) {
+          ctx.globalAlpha = k === 1 + (Math.floor(S.anim * 3) % 3) ? 1 : 0.35;
+          ctx.beginPath();
+          ctx.arc(lx, ly - 40, k * 4, Math.PI * 1.25, Math.PI * 1.75);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#33e0ff';
+        ctx.fillRect(lx - 1, ly - 38, 3, 3);
+        ctx.font = 'bold 7px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#000';
+        ctx.fillText('WiFi', lx + 1, ly - 55);
+        ctx.fillStyle = '#9ff1ff';
+        ctx.fillText('WiFi', lx, ly - 56);
+      }
+    }
     if (dm < 300) {
       const sx = w.x - CX,
         sy = w.y - CY;
