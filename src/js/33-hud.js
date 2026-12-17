@@ -1,0 +1,44 @@
+/* ==================== HUD ==================== */
+const el={money:$('money'),sub:$('sub'),heat:$('heat'),permit:$('permit'),fleet:$('fleet'),brk:$('brkBar'),brkT:$('brkTxt'),fuel:$('fuelBar'),fuelT:$('fuelTxt'),seats:$('seats'),tape:$('tape'),radio:$('radio'),spd:$('spd'),eng:$('engname'),prompt:$('prompt'),jbar:$('jbar').firstElementChild};
+const heatEls=[...el.heat.children];
+function toast(m,k){const d=document.createElement('div');d.className='toast '+(k||'');d.textContent=m;const t=$('toasts');t.appendChild(d);while(t.children.length>4)t.removeChild(t.firstChild);setTimeout(()=>d.remove(),3800)}
+function hud(){
+  if(S.mode==='title')return;
+  const h=hourNow(),hh=Math.floor(h),mm=Math.floor((h-hh)*60),day=1+Math.floor((S.startHour+S.clock/15)/24);
+  el.money.textContent='$ '+Math.floor(S.money);
+  const dist=me.x<(6*P+4)*TS?'Habana Vieja':me.x<(9*P+4)*TS?'Centro Habana':'Vedado';
+  el.sub.textContent='Día '+day+' · '+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')+' · '+(me.y>MCH*TS-80?'Malecón':dist);
+  const hl=Math.ceil(S.heat-1e-6);heatEls.forEach((b,i)=>b.className=i<hl?'on':'');el.heat.className=S.chasing?'chase':'';
+  if(S.permit>0){el.permit.className='';el.permit.textContent=_t("Permit: {0}:{1}",Math.floor(S.permit/60),String(Math.floor(S.permit%60)).padStart(2,'0'))}else{el.permit.className=me.pax.length?'bad':'';el.permit.textContent=me.pax.length?'NO TAXI PERMIT!':'No permit (OK while empty)'}
+  if(S.copWatch){el.permit.className='bad';el.permit.textContent+=_t(" · 👮 watching: {0}",S.copWatch)}
+  if(me.stolen){el.permit.className=S.hotT>0?'bad':'';el.permit.textContent+=S.hotT>0?_t(" · 🚨 stolen car, cools in {0}s",Math.ceil(S.hotT)):' · stolen car (cold)'}
+  $('wpinfo').textContent=S.wps[0]?'📍 '+S.wps[0].label+' · '+Math.round(Math.hypot(S.wps[0].x-me.x,S.wps[0].y-me.y)/6)+' m':'';
+  {const e=$('romline'),t=_t('♥ {0} · Charisma {1} · Clean dates {2}/10{3}',repTitle(),charisma(),S.cleanDates,Object.keys(S.props).length?_t(' · Homes {0}',Object.keys(S.props).length):'');if(S.romh!==t){e.textContent=t;S.romh=t}}
+  {const ml=missionLines(),mp=$('mpanel');if(ml){const h='<b style="color:#ff9f1c">MISSION</b> '+ml.title+'<br>'+ml.lines.join('<br>');if(S.mph!==h){mp.innerHTML=h;S.mph=h}mp.classList.remove('hidden')}else{mp.classList.add('hidden');S.mph=''}}
+  const fn=S.fleetN();el.fleet.textContent=_t("Fleet: {0}/5 · +${1} earned",(fn+1),Math.floor(S.fleetEarn));
+  {const hp=clamp(100-me.brk,0,100);el.brk.style.width=hp+'%';el.brk.style.background='hsl('+Math.round(hp*1.2)+',72%,52%)';el.brkT.textContent=Math.ceil(hp)+'%'}el.fuel.style.width=me.fuel+'%';el.fuelT.textContent=Math.floor(me.fuel)+'%';
+  let sh='';const cap=capacity();for(let i=0;i<8;i++){const p=me.pax[i];if(p)sh+='<div class="seat" style="background:'+p.col+'" title="'+p.dest.name+'">$'+p.fare+'</div>';else if(i<cap)sh+='<div class="seat free"></div>';else sh+='<div class="seat lock"></div>'}
+  if(S.hudSeats!==sh){el.seats.innerHTML=sh;S.hudSeats=sh}
+  el.tape.textContent=_t('Duct tape ×{0} [T]{1}{2}',me.tape,me.pax.length?_t(" · next: {0}",me.pax[0].dest.name):'',S.buff>0?' · ☕ '+Math.ceil(S.buff)+'s':'');
+  const st=STATIONS[S.station];let r='📻 <b>'+st.name+'</b> [R]';if(S.ticker)r+='<br>'+S.ticker.es+(LANG==='es'?'':' <span style="color:#8fb">('+S.ticker.en+')</span>');el.radio.innerHTML=r;
+  el.spd.innerHTML=Math.round(Math.hypot(me.vx,me.vy)*.32)+'<small> km/h</small>';el.eng.textContent=ENG[me.engine].n+(me.up.bench?' · 8 seats':'');
+  let pr=S.zone&&S.mode==='play'?S.zone.t:'';if(!pr&&S.mode==='play'&&me.pax.some(p=>Math.hypot(me.x-p.dest.x,me.y-p.dest.y)<100&&Math.hypot(me.vx,me.vy)>150))pr='Slow down to drop off!';
+  if(S.hudPrompt!==pr){S.hudPrompt=pr;el.prompt.textContent=pr;el.prompt.classList.toggle('hidden',!pr)}
+  const stalled=!!me.stall&&S.mode==='play';$('jump').classList.toggle('hidden',!stalled);if(stalled)el.jbar.style.width=Math.round(me.stall.prog*100)+'%';
+  // minimap
+  if(S.mode==='map')drawMap();
+  mg.drawImage(miniBase,0,0);
+  const mx=x=>x/TS,my=y=>y/TS;
+  paradas.forEach(p=>{if(p.q.length){mg.fillStyle='#ffd166';mg.fillRect(Math.floor(mx(p.x))-1,Math.floor(my(p.y))-1,3,3)}});
+  new Set(me.pax.map(p=>p.dest)).forEach(d=>{mg.fillStyle='#33e0ff';mg.fillRect(Math.floor(mx(d.x))-2,Math.floor(my(d.y))-2,4,4)});
+  cps.forEach(c=>{mg.fillStyle='#ff4d4d';mg.fillRect(Math.floor(mx(c.x))-2,Math.floor(my(c.y))-2,4,4)});
+  cars.forEach(c=>{if(c.kind==='cop'&&c.state==='chase'){mg.fillStyle=Math.floor(S.anim*6)%2?'#ff3030':'#3070ff';mg.fillRect(Math.floor(mx(c.x))-1,Math.floor(my(c.y))-1,3,3)}else if(c.kind==='fleet'){mg.fillStyle='#2ec4b6';mg.fillRect(Math.floor(mx(c.x)),Math.floor(my(c.y)),2,2)}});
+  S.mpts.forEach(p=>{if(p.hidden)return;mg.fillStyle='#ff9f1c';mg.fillRect(Math.floor(mx(p.x))-2,Math.floor(my(p.y))-2,5,5)});
+  NPCS.forEach(n=>{if(n.type==='giver'&&!S.done[n.mid]&&!S.mission){mg.fillStyle='#ffd166';mg.fillRect(Math.floor(mx(n.x))-1,Math.floor(my(n.y))-2,3,5)}});
+  mamaList().forEach(m=>{mg.fillStyle='#ff4fd8';mg.fillRect(Math.floor(mx(m.x))-1,Math.floor(my(m.y))-1,3,3)});PROPS.forEach(p=>{mg.fillStyle=S.props[p.id]?'#7bd88f':'#ff7a7a';mg.fillRect(Math.floor(mx(p.x))-1,Math.floor(my(p.y))-1,3,3)});
+  S.wps.forEach(w=>{mg.fillStyle='#ff4fd8';mg.fillRect(Math.floor(mx(w.x))-2,Math.floor(my(w.y))-2,5,5)});
+  GAS_Z.forEach(z=>{mg.fillStyle=S.shortage>0?'#ff4d6d':'#ff7aa2';mg.fillRect(Math.floor(mx(z.x))-1,Math.floor(my(z.y))-1,3,3)});
+  mg.fillStyle='#fff';mg.fillRect(Math.floor(mx(me.x))-1,Math.floor(my(me.y))-1,3,3);mg.fillStyle='#ff7aa2';mg.fillRect(Math.floor(mx(me.x)),Math.floor(my(me.y)),1,1);
+  mg.fillStyle='#ffd166';mg.fillRect(Math.floor(mx(GARAGE_Z.x))-1,Math.floor(my(GARAGE_Z.y))-1,3,3);
+}
+

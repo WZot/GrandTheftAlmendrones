@@ -1,0 +1,42 @@
+/* ==================== character creator ==================== */
+let CHM='new',CHBAK=null;
+function chPaint(){document.querySelectorAll('#charc .chseg .btn').forEach(b=>b.classList.toggle('on',b.dataset.g===CH.g));
+  [['chSkin',SKINS,'sk'],['chHair',HAIRS,'hc']].forEach(([id,arr,k])=>{const e=$(id);e.innerHTML='';arr.forEach((c,i)=>{const d=document.createElement('i');d.style.background=c;if(CH[k]===i)d.className='on';d.onclick=()=>{CH[k]=i;chPaint()};e.appendChild(d)})});
+  drawAvatar($('chPrev'));
+  $('chName').placeholder=FEM()?'La Mecánica':'El Mecánico';
+  $('chNote').textContent=FEM()?_t('Romance: papacitos hang out at the café, beach and club ♥'):_t('Romance: mamacitas hang out at the café, beach and club ♥')}
+function chGender(g){if(CH.g===g)return;CH.g=g;applyGender();retranslate();chPaint()}
+function openChar(mode){CHM=mode;CHBAK=Object.assign({},CH);S.chPrev=S.mode;
+  $('pause').classList.add('hidden');$('title').classList.add('hidden');
+  $('chTitle').textContent=mode==='new'?'CREATE YOUR CHARACTER':'EDIT CHARACTER';
+  $('chOk').textContent=mode==='new'?'▶ Start hustling':'Save changes';$('chCancel').classList.toggle('hidden',mode==='new');
+  $('chName').value=CH.name;S.mode='char';$('charc').classList.remove('hidden');chPaint();setTimeout(()=>{try{$('chName').focus()}catch(e){}},50)}
+function chConfirm(){CH.name=$('chName').value.trim().slice(0,14);try{localStorage.setItem('gta_char',JSON.stringify(CH))}catch(e){}
+  $('charc').classList.add('hidden');
+  if(CHM==='new'){beginGame()}else{applyGender();retranslate();S.mode='paused';$('pause').classList.remove('hidden');try{pauseStats()}catch(e){}toast(_t("Character updated."),'good')}}
+function chCancel(){if(CHM==='new')return;Object.assign(CH,CHBAK);applyGender();retranslate();$('charc').classList.add('hidden');S.mode='paused';$('pause').classList.remove('hidden')}
+document.querySelectorAll('#charc .chseg .btn').forEach(b=>b.onclick=()=>chGender(b.dataset.g));
+$('chOk').onclick=chConfirm;$('chCancel').onclick=chCancel;
+$('chName').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')chConfirm();if(e.key==='Escape')chCancel()});
+
+function exportFile(){if(S.mode!=='play'&&S.mode!=='paused')return;try{const d=snapshot();d.game='almendrones';const blob=new Blob([JSON.stringify(d)],{type:'application/json'}),a=document.createElement('a'),n=(CH.name||'almendron').replace(/[^A-Za-z0-9_-]+/g,'_');
+  a.href=URL.createObjectURL(blob);a.download='almendrones-'+n+'-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast(_t("Save exported to a file."),'good')}catch(e){toast(_t("Could not export the save."),'warn')}}
+function importFile(f){if(!f)return;const r=new FileReader();r.onerror=()=>toast(_t("Could not read that file."),'warn');
+  r.onload=()=>{let d=null;if(r.result.length>2e6){toast(_t("That file is too large to be a save."),'warn');return}try{d=JSON.parse(r.result)}catch(e){}
+    d=prepareSave(d);if(!d||typeof d.S.money!=='number'){toast(_t("That file is not a valid Almendrones save (or it is from a newer version)."),'warn');return}
+    auInit();loadGame(d);writeSave(SAVEK);refreshSaveUI();window.focus();toast(_t("Save loaded from file."),'good')};r.readAsText(f)}
+$('expBtn').onclick=exportFile;$('impBtn').onclick=()=>{$('fileIn').value='';$('fileIn').click()};$('impTitle').onclick=()=>{$('fileIn').value='';$('fileIn').click()};
+$('fileIn').onchange=e=>importFile(e.target.files&&e.target.files[0]);
+$('chEdit').onclick=()=>openChar('edit');$('muteBtn').onclick=()=>{setMute(!MUTE);window.focus()};$('muteP').onclick=()=>setMute(!MUTE);$('bloodBtn').onclick=()=>setBlood(!BLOOD);setBlood(BLOOD);setMute(MUTE);$('startBtn').onclick=startGame;$('saveBtn').onclick=saveGame;$('loadBtn').onclick=()=>{const d=readSave(SAVEK);if(!d){toast(_t("No saved game yet."),'warn');return}loadGame(d)};$('loadSaveBtn').onclick=()=>{auInit();loadGame(newestSave());window.focus()};refreshSaveUI();$('resumeBtn').onclick=()=>pause(false);$('voiceBtn').onclick=()=>{S.voice=!S.voice;if(!S.voice){try{speechSynthesis.cancel()}catch(e){}}pauseStats()};$('newBtn').onclick=()=>{const b=$('newBtn');if(!S.rsArm){S.rsArm=1;b.textContent='Click again to confirm restart';clearTimeout(S.rsT);S.rsT=setTimeout(()=>{S.rsArm=0;b.textContent='Restart game'},3000);return}
+  S.rsArm=0;b.textContent='Restart game';['pause','pull','talk','jump','jail','dance','rivals','garage','bigmap','win'].forEach(id=>{const e=$(id);e&&e.classList.add('hidden')});setup();S.mode='play';S.permitWas=S.permit};
+$('miniBtn').onclick=()=>{S.miniMode=((S.miniMode||0)+1)%3;setMini()};$('rivBtn').onclick=()=>{S.rivTab='riv';openRivals()};$('fleetBtn').onclick=()=>{S.rivTab='fleet';openRivals()};$('rivClose').onclick=closeRivals;$('tabRiv').onclick=()=>setRivTab('riv');$('tabFleet').onclick=()=>setRivTab('fleet');
+$('zIn').onclick=()=>setZoom(Z-.1);$('zOut').onclick=()=>setZoom(Z+.1);
+$('stage').addEventListener('wheel',e=>{e.preventDefault();if(S.mode==='play'||S.mode==='title')setZoom(Z+(e.deltaY>0?.1:-.1))},{passive:false});
+S.miniMode=0;setZoom(1.3);setMini();
+$('bribeBtn').onclick=bribe;$('floorBtn').onclick=floorIt;$('leaveBtn').onclick=closeGarage;
+$('shop').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)buy(b.dataset.id)});
+$('contBtn').onclick=()=>{$('win').classList.add('hidden');S.mode='play'};
+$('restartBtn').onclick=()=>{$('win').classList.add('hidden');setup();S.mode='play';S.permitWas=S.permit};
+function fit(){const s=Math.min(innerWidth/960,innerHeight/600);document.documentElement.style.setProperty('--ui',Math.min(1,Math.max(.75,1.35/s)).toFixed(3));$('stage').style.transform='translate('+(-480*s)+'px,'+(-300*s)+'px) scale('+s+')'}
+addEventListener('resize',fit);fit();
+

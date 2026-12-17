@@ -41,13 +41,18 @@ English and Spanish, switchable at any time from the title or pause menu.
 
 | File | What it is |
 | --- | --- |
-| `gta.html` | The game |
+| `gta.html` | The game, one self-contained file (generated, opens by double-click) |
+| `src/page.html`, `src/js/*.js` | The sources: markup and CSS, and the game code in 36 files named after the sections (i18n, map, physics, ai-cars, missions, save, ...) |
 | `game_concept.md` | Design notes: pitch, mechanics, world, and what is unverified |
 | `TODO.md` | Planned work, with the i18n rewrite as a top priority |
 | `LICENSE` | GPL-3.0 text |
 | `NOTICE` | Copyright notice and attribution term |
 | `tools/` | Checks and tests (below) |
 | `docs/` | i18n report and plan |
+
+## Building
+
+`gta.html` is built from `src/`. Edit `src/page.html` or a file in `src/js/`, then run `node tools/build.js`. The files are joined in name order into one script (no module loader, so the game still works from a double-click and file URLs). `node tools/build.js --check` fails if `gta.html` is out of date; run it before committing.
 
 ## Tests
 
