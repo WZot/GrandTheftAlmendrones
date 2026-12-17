@@ -191,55 +191,66 @@ h1,h2,h3,.card h2,#money,.logo2{font-family:var(--disp)!important;font-weight:40
       <div class="langsw" style="position:absolute;top:10px;right:12px"></div>
       <div class="logo">GRAND THEFT</div>
       <div class="logo2">ALMENDRONES</div>
-      <div class="tag">La Habana · 1994 · duct tape, diesel and destiny</div>
+      <div class="tag" data-i18n="La Habana · 1994 · duct tape, diesel and destiny">La Habana · 1994 · duct tape, diesel and destiny</div>
       <div style="font-size:11px;color:#bda9c4;margin:-4px 0 6px">Created by Espen Sae-Tang Ottersen · GPL-3.0</div>
-      <div style="font-size:13px;line-height:1.4">You're a broke mechanic with one rusting 1955 almendrón. Honk for passengers, cram them in, dodge the inspectors, keep the engine alive, and build a fleet of <b style="color:var(--yel)">5 cars</b>.</div>
+      <div style="font-size:13px;line-height:1.4" data-i18n="You're a broke mechanic with one rusting 1955 almendrón. Honk for passengers, cram them in, dodge the inspectors, keep the engine alive, and build a fleet of <b style=&quot;color:var(--yel)&quot;>5 cars</b>.">You're a broke mechanic with one rusting 1955 almendrón. Honk for passengers, cram them in, dodge the inspectors, keep the engine alive, and build a fleet of <b style="color:var(--yel)">5 cars</b>.</div>
       <div class="keys">
-        <div><kbd>W A S D</kbd> / <kbd>←↑↓→</kbd></div><div>drive</div>
-        <div><kbd>SPACE</kbd></div><div>handbrake (drift)</div>
-        <div><kbd>H</kbd></div><div>honk · hails passengers</div>
-        <div><kbd>E</kbd></div><div>garage / gas pump</div>
-        <div><kbd>T</kbd></div><div>duct-tape the engine</div>
-        <div><kbd>R</kbd></div><div>radio station</div>
-        <div><kbd>X</kbd></div><div>mute / unmute all sound</div><div><kbd>V</kbd></div><div>news voice on/off</div>
-        <div><kbd>M</kbd></div><div>map &amp; waypoints</div>
-        <div><kbd>⇧R</kbd></div><div>previous station</div>
-        <div><kbd>ESC</kbd></div><div>pause menu</div>
+        <div><kbd>W A S D</kbd> / <kbd>←↑↓→</kbd></div><div data-i18n="drive">drive</div>
+        <div data-i18n="<kbd>SPACE</kbd>"><kbd>SPACE</kbd></div><div data-i18n="handbrake (drift)">handbrake (drift)</div>
+        <div><kbd>H</kbd></div><div data-i18n="honk · hails passengers">honk · hails passengers</div>
+        <div><kbd>E</kbd></div><div data-i18n="garage / gas pump">garage / gas pump</div>
+        <div><kbd>T</kbd></div><div data-i18n="duct-tape the engine">duct-tape the engine</div>
+        <div><kbd>R</kbd></div><div data-i18n="radio station">radio station</div>
+        <div><kbd>X</kbd></div><div data-i18n="mute / unmute all sound">mute / unmute all sound</div><div><kbd>V</kbd></div><div data-i18n="news voice on/off">news voice on/off</div>
+        <div><kbd>M</kbd></div><div data-i18n="map &amp;amp; waypoints">map &amp; waypoints</div>
+        <div><kbd>⇧R</kbd></div><div data-i18n="previous station">previous station</div>
+        <div data-i18n="<kbd>ESC</kbd>"><kbd>ESC</kbd></div><div data-i18n="pause menu">pause menu</div>
       </div>
-      <div style="font-size:12px;color:#bda9c4">Stalled? Mash <kbd>SPACE</kbd> to jump-start. Pulled over? <kbd>B</kbd> bribe or <kbd>F</kbd> floor it. Drive into the garage on the Malecón to buy a permit, parts and more cars.</div>
-      <div class="center"><button class="btn" id="startBtn">▶ START (Enter)</button> <button class="btn hidden" id="loadSaveBtn">⏩ CONTINUE</button></div>
-      <div class="center" style="margin-top:6px"><button class="btn" id="impTitle" style="font-size:12px;padding:4px 10px">📁 Load save from file</button></div><input type="file" id="fileIn" accept=".json,application/json" style="display:none">
+      <div style="font-size:12px;color:#bda9c4" data-i18n="Stalled? Mash <kbd>SPACE</kbd> to jump-start. Pulled over? <kbd>B</kbd> bribe or <kbd>F</kbd> floor it. Drive into the garage on the Malecón to buy a permit, parts and more cars.">Stalled? Mash <kbd>SPACE</kbd> to jump-start. Pulled over? <kbd>B</kbd> bribe or <kbd>F</kbd> floor it. Drive into the garage on the Malecón to buy a permit, parts and more cars.</div>
+      <div class="center"><button class="btn" id="startBtn" data-i18n="▶ START (Enter)">▶ START (Enter)</button> <button class="btn hidden" id="loadSaveBtn" data-i18n="⏩ CONTINUE">⏩ CONTINUE</button></div>
+      <div class="center" style="margin-top:6px"><button class="btn" id="impTitle" style="font-size:12px;padding:4px 10px" data-i18n="📁 Load save from file">📁 Load save from file</button></div><input type="file" id="fileIn" accept=".json,application/json" style="display:none">
     </div>
   </div>
   <div id="bigmap" class="modal hidden"><div class="card" style="width:640px;padding:8px 12px">
-<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:18px">🗺 MAPA DE LA HABANA</h2><span style="font-size:11px;color:#bda9c4">click = waypoint · click pin = remove · <kbd>C</kbd> clear · <kbd>M</kbd>/<kbd>Esc</kbd> close</span></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:18px" data-i18n="🗺 MAPA DE LA HABANA">🗺 MAPA DE LA HABANA</h2><span style="font-size:11px;color:#bda9c4" data-i18n="click = waypoint · click pin = remove · <kbd>C</kbd> clear · <kbd>M</kbd>/<kbd>Esc</kbd> close">click = waypoint · click pin = remove · <kbd>C</kbd> clear · <kbd>M</kbd>/<kbd>Esc</kbd> close</span></div>
 <canvas id="mapcv" width="602" height="438" style="display:block;margin:6px 0;border:2px solid #000;cursor:crosshair;image-rendering:pixelated"></canvas>
 <div id="mapTip" style="font-size:12px;min-height:16px;color:#bfe9e2"></div>
 <div style="font-size:10px;line-height:1.6;margin:2px 0 4px;color:#e9d8b4"><span style="color:#ffd166">■</span> Garage &nbsp;<span style="color:#ff7aa2">■</span> Gas &nbsp;<span style="color:#fff">●</span> Landmark &nbsp;<span style="color:#ffd166">·</span> Waiting fare &nbsp;<span style="color:#33e0ff">◎</span> Drop-off &nbsp;<span style="color:#ff4d4d">■</span> Checkpoint &nbsp;<span style="color:#ff4fd8">📍</span> Waypoint &nbsp;<span style="color:#ffd166">?</span> Mission &nbsp;<span style="color:#ff9f1c">●</span> Objective &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#d9a066;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">C</span> Coffee &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#f1f1f1;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">D</span> Dominoes &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#ff9f1c;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">F</span> Fixer &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#7bd88f;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">G</span> Gossip &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#ff8fb8;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">R</span> Florist &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#8ab4ff;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">H</span> Realtor &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#c59bff;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">S</span> Tailor &nbsp;<span style="color:#2ec4b6">■</span> Fleet</div>
-<div class="center" style="margin-top:2px"><button class="btn" id="wpGarage">📍 Garage</button> <button class="btn" id="wpGas">📍 Nearest gas</button> <button class="btn" id="wpClear">Clear</button> <button class="btn pink" id="mapClose">Close (M)</button></div>
+<div class="center" style="margin-top:2px"><button class="btn" id="wpGarage" data-i18n="📍 Garage">📍 Garage</button> <button class="btn" id="wpGas" data-i18n="📍 Nearest gas">📍 Nearest gas</button> <button class="btn" id="wpClear" data-i18n="Clear">Clear</button> <button class="btn pink" id="mapClose" data-i18n="Close (M)">Close (M)</button></div>
 </div></div>
 <div id="dance" class="modal hidden"><canvas id="dcv" width="480" height="270" style="width:864px;max-width:96vw;image-rendering:pixelated;border:3px solid var(--yel);background:#120818"></canvas></div>
 <div id="talk" class="modal hidden"><div class="card" style="width:580px"><h2 id="tkName"></h2><div id="tkText" style="font-size:14px;line-height:1.5;margin:6px 0 12px"></div><div class="center" id="tkBtns" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center"></div></div></div>
 <div id="jail" class="modal hidden" style="background:#000"><canvas id="jcv" width="320" height="180" style="width:864px;max-width:96vw;image-rendering:pixelated;border:3px solid var(--yel)"></canvas></div>
-<div id="rivals" class="modal hidden"><div class="card" style="width:780px;max-width:780px"><h2><button class="btn" id="tabRiv">🚖 Competitors</button> <button class="btn" id="tabFleet">🚕 My fleet</button></h2><div id="rivBody" style="font-size:12px"></div><div class="center" style="margin-top:8px"><button class="btn" id="rivClose">Close (I)</button></div></div></div>
+<div id="rivals" class="modal hidden"><div class="card" style="width:780px;max-width:780px"><h2><button class="btn" id="tabRiv" data-i18n="🚖 Competitors">🚖 Competitors</button> <button class="btn" id="tabFleet" data-i18n="🚕 My fleet">🚕 My fleet</button></h2><div id="rivBody" style="font-size:12px"></div><div class="center" style="margin-top:8px"><button class="btn" id="rivClose" data-i18n="Close (I)">Close (I)</button></div></div></div>
 <div id="pause" class="modal hidden"><div class="card" style="width:680px">
-<h2>⏸ PAUSED</h2><div id="pName" style="font-size:12px;color:#e9d8b4;margin:-2px 0 4px"></div>
-<div class="center" style="margin:4px 0 6px"><button class="btn ptb" data-t="stats">1 · Stats</button> <button class="btn ptb" data-t="keys">2 · Controls</button> <button class="btn ptb" data-t="tips">3 · How to hustle</button></div>
+<h2 data-i18n="⏸ PAUSED">⏸ PAUSED</h2><div id="pName" style="font-size:12px;color:#e9d8b4;margin:-2px 0 4px"></div>
+<div class="center" style="margin:4px 0 6px"><button class="btn ptb" data-t="stats" data-i18n="1 · Stats">1 · Stats</button> <button class="btn ptb" data-t="keys" data-i18n="2 · Controls">2 · Controls</button> <button class="btn ptb" data-t="tips" data-i18n="3 · How to hustle">3 · How to hustle</button></div>
 <div class="ptab" id="pt-stats">
 <div id="pStats" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0;text-align:center;font-size:12px"></div>
 </div>
 <div class="ptab hidden" id="pt-keys">
-<div class="sec" style="border-bottom:1px dashed #5b4560;color:var(--teal);font-weight:bold">Controls</div>
+<div class="sec" style="border-bottom:1px dashed #5b4560;color:var(--teal);font-weight:bold" data-i18n="Controls">Controls</div>
 <div class="keys">
-<div><kbd>W A S D</kbd> / <kbd>←↑↓→</kbd></div><div>drive</div><div><kbd>SPACE</kbd></div><div>handbrake · mash when stalled</div>
-<div><kbd>H</kbd></div><div>honk / hail passengers</div><div><kbd>E</kbd></div><div>garage / gas pump</div>
-<div><kbd>T</kbd></div><div>duct tape (+24% engine)</div><div><kbd>R</kbd></div><div>radio station</div>
-<div><kbd>X</kbd></div><div>mute / unmute all sound</div><div><kbd>V</kbd></div><div>news voice on/off</div><div><kbd>B</kbd> / <kbd>F</kbd></div><div>bribe / floor it (pulled over)</div><div><kbd>G</kbd></div><div>get out of / into the car (walk, talk, shop)</div><div><kbd>⇧</kbd></div><div>run (on foot)</div><div><kbd>N</kbd></div><div>minimap: large / small / hidden</div><div><kbd>I</kbd> / <kbd>O</kbd></div><div>competitors / my fleet stats</div><div><kbd>+</kbd> / <kbd>−</kbd></div><div>zoom (or mouse wheel)</div><div><kbd>M</kbd></div><div>map: set waypoints, find gas &amp; garage</div><div><kbd>⇧R</kbd></div><div>previous radio station</div>
+<div><kbd>W A S D</kbd> / <kbd>←↑↓→</kbd></div><div data-i18n="drive">drive</div><div data-i18n="<kbd>SPACE</kbd>"><kbd>SPACE</kbd></div><div data-i18n="handbrake · mash when stalled">handbrake · mash when stalled</div>
+<div><kbd>H</kbd></div><div data-i18n="honk / hail passengers">honk / hail passengers</div><div><kbd>E</kbd></div><div data-i18n="garage / gas pump">garage / gas pump</div>
+<div><kbd>T</kbd></div><div data-i18n="duct tape (+24% engine)">duct tape (+24% engine)</div><div><kbd>R</kbd></div><div data-i18n="radio station">radio station</div>
+<div><kbd>X</kbd></div><div data-i18n="mute / unmute all sound">mute / unmute all sound</div><div><kbd>V</kbd></div><div data-i18n="news voice on/off">news voice on/off</div><div><kbd>B</kbd> / <kbd>F</kbd></div><div data-i18n="bribe / floor it (pulled over)">bribe / floor it (pulled over)</div><div><kbd>G</kbd></div><div data-i18n="get out of / into the car (walk, talk, shop)">get out of / into the car (walk, talk, shop)</div><div><kbd>⇧</kbd></div><div data-i18n="run (on foot)">run (on foot)</div><div><kbd>N</kbd></div><div data-i18n="minimap: large / small / hidden">minimap: large / small / hidden</div><div><kbd>I</kbd> / <kbd>O</kbd></div><div data-i18n="competitors / my fleet stats">competitors / my fleet stats</div><div><kbd>+</kbd> / <kbd>−</kbd></div><div data-i18n="zoom (or mouse wheel)">zoom (or mouse wheel)</div><div><kbd>M</kbd></div><div data-i18n="map: set waypoints, find gas &amp;amp; garage">map: set waypoints, find gas &amp; garage</div><div><kbd>⇧R</kbd></div><div data-i18n="previous radio station">previous radio station</div>
 </div>
 </div>
 <div class="ptab hidden" id="pt-tips">
-<div class="sec" style="border-bottom:1px dashed #5b4560;color:var(--teal);font-weight:bold">How to hustle</div>
-<div style="font-size:12px;line-height:1.5;margin:4px 0 8px">
+<div class="sec" style="border-bottom:1px dashed #5b4560;color:var(--teal);font-weight:bold" data-i18n="How to hustle">How to hustle</div>
+<div style="font-size:12px;line-height:1.5;margin:4px 0 8px" data-i18n="
+• Yellow &quot;!&quot; = waiting passenger. Get close, slow down, honk <b>H</b>. Cyan ring = drop-off; slow down inside it to get paid. Quick trips tip up to +50%.<br>
+• More passengers = more money but heavier handling. Over 6 attracts cops and inspectors.<br>
+• <b>No permit</b> = the police only care while you carry passengers (empty cars are left alone). First a warning, then a small fine, then a chase. Buy one at the garage ($120, 4 min). Paint your car to shake the heat.<br>
+• Engine at 0% = stall; passengers bail. Tape (T) or repair at the garage. Keep an eye on fuel.<br>
+• <b>Missions:</b> NPCs with a yellow <b>?</b> give jobs (see the map). Neighbours sell gossip, the coffee lady sells a boost, domino veterans take bets.<br>
+• <b>Saving:</b> use <b>Save game</b> in this menu. It keeps your money, car, upgrades, fleet, romance and property progress in this browser. The game also autosaves every minute, and <b>Continue</b> on the title screen loads the newest save. Passengers and active missions aren't saved.<br>
+• <b>On foot:</b> park, press <b>G</b> to get out. Walk (Shift to run) to talk to people, catch chickens, visit homes and the boutique. Watch out for traffic. Press G next to the car to get back in.<br>
+• <b>Lie low:</b> park with no passengers away from cops for a few seconds and the heat cools down fast.<br>
+• <b>Busted?</b> If a cop corners you and you can't pay or flee, it's prison, then back to the garage.<br>
+• <b>Romance:</b> mamacitas hang out at the café, beach, club and neighbourhood parties (pink ♥ on the map). Compliment, dance, give gifts and go on dates. Dress well at the boutique (S) and buy a home from the realtor (H).<br>
+• Goal: own <b>5 almendrones</b>. Buy fleet cars at Chicho's garage (yellow marker on the minimap).">
 • Yellow "!" = waiting passenger. Get close, slow down, honk <b>H</b>. Cyan ring = drop-off; slow down inside it to get paid. Quick trips tip up to +50%.<br>
 • More passengers = more money but heavier handling. Over 6 attracts cops and inspectors.<br>
 • <b>No permit</b> = the police only care while you carry passengers (empty cars are left alone). First a warning, then a small fine, then a chase. Buy one at the garage ($120, 4 min). Paint your car to shake the heat.<br>
@@ -252,24 +263,24 @@ h1,h2,h3,.card h2,#money,.logo2{font-family:var(--disp)!important;font-weight:40
 • <b>Romance:</b> mamacitas hang out at the café, beach, club and neighbourhood parties (pink ♥ on the map). Compliment, dance, give gifts and go on dates. Dress well at the boutique (S) and buy a home from the realtor (H).<br>
 • Goal: own <b>5 almendrones</b>. Buy fleet cars at Chicho's garage (yellow marker on the minimap).</div>
 </div>
-<div class="center pfoot"><button class="btn pri" id="resumeBtn">▶ Resume (Esc)</button><button class="btn" id="bloodBtn">🩸 Blood: ON</button><button class="btn" id="saveBtn">💾 Save game</button><button class="btn" id="loadBtn">Load game</button><button class="btn" id="rivBtn">Competitors</button><button class="btn" id="fleetBtn">My fleet</button><button class="btn" id="expBtn">⬇ Export to file</button><button class="btn" id="impBtn">⬆ Import from file</button><button class="btn" id="chEdit">🧑 Character</button><button class="btn" id="muteP">🔊 Sound: ON</button><button class="btn" id="voiceBtn">News voice</button><button class="btn" id="miniBtn">Minimap</button><div class="langsw"></div><button class="btn pink slim" id="newBtn">Restart game</button></div>
+<div class="center pfoot"><button class="btn pri" id="resumeBtn" data-i18n="▶ Resume (Esc)">▶ Resume (Esc)</button><button class="btn" id="bloodBtn">🩸 Blood: ON</button><button class="btn" id="saveBtn" data-i18n="💾 Save game">💾 Save game</button><button class="btn" id="loadBtn" data-i18n="Load game">Load game</button><button class="btn" id="rivBtn" data-i18n="Competitors">Competitors</button><button class="btn" id="fleetBtn" data-i18n="My fleet">My fleet</button><button class="btn" id="expBtn" data-i18n="⬇ Export to file">⬇ Export to file</button><button class="btn" id="impBtn" data-i18n="⬆ Import from file">⬆ Import from file</button><button class="btn" id="chEdit" data-i18n="🧑 Character">🧑 Character</button><button class="btn" id="muteP">🔊 Sound: ON</button><button class="btn" id="voiceBtn">News voice</button><button class="btn" id="miniBtn">Minimap</button><div class="langsw"></div><button class="btn pink slim" id="newBtn" data-i18n="Restart game">Restart game</button></div>
 </div></div>
   <div id="charc" class="modal hidden"><div class="card" style="width:580px">
     <h2 id="chTitle">CREATE YOUR CHARACTER</h2>
     <div class="chrow"><canvas id="chPrev" width="60" height="70"></canvas>
       <div class="chform">
-        <div class="chl">Your name</div><input id="chName" maxlength="14" autocomplete="off" spellcheck="false">
-        <div class="chl">I am a</div><div class="chseg"><button class="btn" data-g="m">♂ Man</button><button class="btn" data-g="f">♀ Woman</button></div>
-        <div class="chl">Skin tone</div><div id="chSkin" class="chsw"></div>
-        <div class="chl">Hair colour</div><div id="chHair" class="chsw"></div>
+        <div class="chl" data-i18n="Your name">Your name</div><input id="chName" maxlength="14" autocomplete="off" spellcheck="false">
+        <div class="chl">I am a</div><div class="chseg"><button class="btn" data-g="m" data-i18n="♂ Man">♂ Man</button><button class="btn" data-g="f" data-i18n="♀ Woman">♀ Woman</button></div>
+        <div class="chl" data-i18n="Skin tone">Skin tone</div><div id="chSkin" class="chsw"></div>
+        <div class="chl" data-i18n="Hair colour">Hair colour</div><div id="chHair" class="chsw"></div>
       </div></div>
     <div class="chnote" id="chNote"></div>
-    <div class="center"><button class="btn pri" id="chOk">▶ Start hustling</button> <button class="btn pink hidden" id="chCancel">Cancel</button></div>
+    <div class="center"><button class="btn pri" id="chOk">▶ Start hustling</button> <button class="btn pink hidden" id="chCancel" data-i18n="Cancel">Cancel</button></div>
   </div></div>
-  <div id="jump" class="modal hidden" style="background:rgba(40,0,10,.35);align-items:flex-start;padding-top:120px"><div class="card"><h2 style="color:#ff4d6d">¡SE APAGÓ EL MOTOR!</h2><div>Engine stalled. Passengers are bailing out!</div><div id="jbar"><i></i></div><div class="big">MASH <kbd>SPACE</kbd></div></div></div>
-  <div id="pull" class="modal hidden"><div class="card" style="width:520px"><h2>🚨 ¡ALTO, COMPAÑERO!</h2><div class="pullreason" id="pullWhy"></div><div id="pullTxt" style="font-size:13px"></div><div class="center"><button class="btn" id="bribeBtn">[B] Bribe</button> <button class="btn pink" id="floorBtn">[F] Floor it!</button></div></div></div>
-  <div id="garage" class="modal hidden"><div class="card" style="width:640px"><h2>🔧 TALLER DE CHICHO</h2><div id="chicho" style="font-size:12px;color:#bda9c4;margin-bottom:6px"></div><div class="shop" id="shop"></div><div class="center"><button class="btn pink" id="leaveBtn">Leave garage (Esc)</button></div></div></div>
-  <div id="win" class="modal hidden"><div class="card center" style="width:520px"><h2>¡VIVA EL ALMENDRÓN!</h2><div id="winTxt"></div><div class="center"><button class="btn" id="contBtn">Keep hustling</button> <button class="btn pink" id="restartBtn">New game</button></div></div></div>
+  <div id="jump" class="modal hidden" style="background:rgba(40,0,10,.35);align-items:flex-start;padding-top:120px"><div class="card"><h2 style="color:#ff4d6d">¡SE APAGÓ EL MOTOR!</h2><div data-i18n="Engine stalled. Passengers are bailing out!">Engine stalled. Passengers are bailing out!</div><div id="jbar"><i></i></div><div class="big" data-i18n="MASH <kbd>SPACE</kbd>">MASH <kbd>SPACE</kbd></div></div></div>
+  <div id="pull" class="modal hidden"><div class="card" style="width:520px"><h2>🚨 ¡ALTO, COMPAÑERO!</h2><div class="pullreason" id="pullWhy"></div><div id="pullTxt" style="font-size:13px"></div><div class="center"><button class="btn" id="bribeBtn" data-i18n="[B] Bribe">[B] Bribe</button> <button class="btn pink" id="floorBtn" data-i18n="[F] Floor it!">[F] Floor it!</button></div></div></div>
+  <div id="garage" class="modal hidden"><div class="card" style="width:640px"><h2 data-i18n="🔧 TALLER DE CHICHO">🔧 TALLER DE CHICHO</h2><div id="chicho" style="font-size:12px;color:#bda9c4;margin-bottom:6px"></div><div class="shop" id="shop"></div><div class="center"><button class="btn pink" id="leaveBtn" data-i18n="Leave garage (Esc)">Leave garage (Esc)</button></div></div></div>
+  <div id="win" class="modal hidden"><div class="card center" style="width:520px"><h2>¡VIVA EL ALMENDRÓN!</h2><div id="winTxt"></div><div class="center"><button class="btn" id="contBtn" data-i18n="Keep hustling">Keep hustling</button> <button class="btn pink" id="restartBtn" data-i18n="New game">New game</button></div></div></div>
 </div>
 
 <script>
@@ -320,6 +331,73 @@ let LANG='en';try{LANG=localStorage.getItem('gta_lang')==='es'?'es':'en'}catch(e
    (missing entries fall back to the English template, which the old layer below still translates by pieces). */
 const STR_ES={};
 function _t(k,...a){const s=(LANG==='es'&&STR_ES[k])||k;return a.length?s.replace(/\{(\d+)\}/g,(m,i)=>+i<a.length?a[+i]:m):s}
+Object.assign(STR_ES,{
+ "La Habana · 1994 · duct tape, diesel and destiny":"La Habana · 1994 · cinta, diésel y destino",
+ "You're a broke mechanic with one rusting 1955 almendrón. Honk for passengers, cram them in, dodge the inspectors, keep the engine alive, and build a fleet of <b style=\"color:var(--yel)\">5 cars</b>.":"Eres un mecánico sin un peso con un almendrón oxidado de 1955. Toca el claxon para atraer pasajeros, mételos adentro, esquiva a los inspectores, mantén vivo el motor y arma una flota de <b style=\"color:var(--yel)\">5 carros</b>.",
+ "drive":"conducir",
+ "handbrake (drift)":"freno de mano (derrape)",
+ "honk · hails passengers":"claxon · llama pasajeros",
+ "garage / gas pump":"taller / bomba de gasolina",
+ "duct-tape the engine":"cinta al motor",
+ "radio station":"emisora de radio",
+ "mute / unmute all sound":"silenciar / activar todo el sonido",
+ "news voice on/off":"voz de noticias sí/no",
+ "map &amp; waypoints":"mapa &amp; puntos de ruta",
+ "previous station":"emisora anterior",
+ "pause menu":"menú de pausa",
+ "Stalled? Mash <kbd>SPACE</kbd> to jump-start. Pulled over? <kbd>B</kbd> bribe or <kbd>F</kbd> floor it. Drive into the garage on the Malecón to buy a permit, parts and more cars.":"¿Apagado? Machaca <kbd>SPACE</kbd> para arrancar. ¿Te pararon? <kbd>B</kbd> arreglar o <kbd>F</kbd> huir. Entra al taller del Malecón para comprar licencia, piezas y más carros.",
+ "▶ START (Enter)":"▶ EMPEZAR (Enter)",
+ "⏩ CONTINUE":"⏩ CONTINUAR",
+ "📁 Load save from file":"📁 Cargar partida de archivo",
+ "click = waypoint · click pin = remove · <kbd>C</kbd> clear · <kbd>M</kbd>/<kbd>Esc</kbd> close":"clic = punto de ruta · clic en el pin = quitar · <kbd>C</kbd> borrar · <kbd>M</kbd>/<kbd>Esc</kbd> cerrar",
+ "📍 Garage":"📍 Taller",
+ "📍 Nearest gas":"📍 Gasolinera cercana",
+ "Clear":"Borrar",
+ "Close (M)":"Cerrar (M)",
+ "🚖 Competitors":"🚖 Competidores",
+ "🚕 My fleet":"🚕 Mi flota",
+ "Close (I)":"Cerrar (I)",
+ "⏸ PAUSED":"⏸ EN PAUSA",
+ "1 · Stats":"1 · Estadísticas",
+ "2 · Controls":"2 · Controles",
+ "3 · How to hustle":"3 · Cómo bandearse",
+ "Controls":"Controles",
+ "handbrake · mash when stalled":"freno de mano · machacar al apagarse",
+ "honk / hail passengers":"claxon / llamar pasajeros",
+ "duct tape (+24% engine)":"cinta (+24% motor)",
+ "bribe / floor it (pulled over)":"arreglar / huir (si te paran)",
+ "get out of / into the car (walk, talk, shop)":"bajar / subir al carro (caminar, hablar, comprar)",
+ "run (on foot)":"correr (a pie)",
+ "minimap: large / small / hidden":"minimapa: grande / pequeño / oculto",
+ "competitors / my fleet stats":"competidores / mi flota",
+ "zoom (or mouse wheel)":"zoom (o rueda del ratón)",
+ "map: set waypoints, find gas &amp; garage":"mapa: poner puntos de ruta, buscar gasolinera &amp; taller",
+ "previous radio station":"emisora anterior",
+ "How to hustle":"Cómo bandearse",
+ "\n• Yellow \"!\" = waiting passenger. Get close, slow down, honk <b>H</b>. Cyan ring = drop-off; slow down inside it to get paid. Quick trips tip up to +50%.<br>\n• More passengers = more money but heavier handling. Over 6 attracts cops and inspectors.<br>\n• <b>No permit</b> = the police only care while you carry passengers (empty cars are left alone). First a warning, then a small fine, then a chase. Buy one at the garage ($120, 4 min). Paint your car to shake the heat.<br>\n• Engine at 0% = stall; passengers bail. Tape (T) or repair at the garage. Keep an eye on fuel.<br>\n• <b>Missions:</b> NPCs with a yellow <b>?</b> give jobs (see the map). Neighbours sell gossip, the coffee lady sells a boost, domino veterans take bets.<br>\n• <b>Saving:</b> use <b>Save game</b> in this menu. It keeps your money, car, upgrades, fleet, romance and property progress in this browser. The game also autosaves every minute, and <b>Continue</b> on the title screen loads the newest save. Passengers and active missions aren't saved.<br>\n• <b>On foot:</b> park, press <b>G</b> to get out. Walk (Shift to run) to talk to people, catch chickens, visit homes and the boutique. Watch out for traffic. Press G next to the car to get back in.<br>\n• <b>Lie low:</b> park with no passengers away from cops for a few seconds and the heat cools down fast.<br>\n• <b>Busted?</b> If a cop corners you and you can't pay or flee, it's prison, then back to the garage.<br>\n• <b>Romance:</b> mamacitas hang out at the café, beach, club and neighbourhood parties (pink ♥ on the map). Compliment, dance, give gifts and go on dates. Dress well at the boutique (S) and buy a home from the realtor (H).<br>\n• Goal: own <b>5 almendrones</b>. Buy fleet cars at Chicho's garage (yellow marker on the minimap).":"\n• \"!\" amarillo = pasajero esperando. Acércate, baja la velocidad y toca el claxon <b>H</b>. Círculo cian = destino; frena dentro para cobrar. Los viajes rápidos dan hasta +50% de propina.<br>\n• Más pasajeros = más dinero, pero peor manejo. Más de 6 atrae policías e inspectores.<br>\n• <b>Sin licencia</b> = la policía solo se fija si llevas pasajeros (los carros vacíos se dejan en paz). Primero una advertencia, luego una multa chica y después una persecución. Compra una en el taller ($120, 4 min). Repinta tu carro para despistar.<br>\n• Motor al 0% = se apaga y los pasajeros se bajan. Cinta (T) o repara en el taller. Vigila la gasolina.<br>\n• <b>Misiones:</b> Los personajes con un <b>?</b> amarillo dan trabajos (mira el mapa). Los vecinos venden chismes, la del café vende energía y los veteranos del dominó aceptan apuestas.<br>\n• <b>Guardar:</b> use <b>Guardar partida</b> en este menú. Guarda tu dinero, carro, mejoras, flota, romances y propiedades en este navegador. El juego también guarda solo cada minuto, y <b>Continuar</b> en la pantalla de inicio carga la partida más reciente. Los pasajeros y las misiones activas no se guardan.<br>\n• <b>A pie:</b> estaciona y pulsa <b>G</b> para bajarte. Camina (Shift para correr) para hablar con la gente, atrapar gallinas y visitar casas y la boutique. Cuidado con el tráfico. Pulsa G junto al carro para subir.<br>\n• <b>Escóndete:</b> estaciona sin pasajeros lejos de la policía unos segundos y la presión baja rápido.<br>\n• <b>¿Te cazaron?</b> Si un policía te acorrala y no puedes pagar ni huir, vas preso y luego vuelves al taller.<br>\n• <b>Romance:</b> las mamacitas andan por el café, la playa, la discoteca y las fiestas del barrio (♥ rosa en el mapa). Piropea, baila, da regalos y sal en citas. Vístete bien en la boutique (S) y compra una casa con la inmobiliaria (H).<br>\n• Meta: tener <b>5 almendrones</b>. Compra carros para la flota en el taller de Chicho (marcador amarillo en el minimapa).",
+ "▶ Resume (Esc)":"▶ Continuar (Esc)",
+ "💾 Save game":"💾 Guardar partida",
+ "Load game":"Cargar partida",
+ "Competitors":"Competidores",
+ "My fleet":"Mi flota",
+ "⬇ Export to file":"⬇ Exportar a archivo",
+ "⬆ Import from file":"⬆ Importar de archivo",
+ "🧑 Character":"🧑 Personaje",
+ "Restart game":"Reiniciar partida",
+ "Your name":"Tu nombre",
+ "♂ Man":"♂ Hombre",
+ "♀ Woman":"♀ Mujer",
+ "Skin tone":"Tono de piel",
+ "Hair colour":"Color de pelo",
+ "Cancel":"Cancelar",
+ "Engine stalled. Passengers are bailing out!":"El motor se apagó. ¡Los pasajeros se están bajando!",
+ "MASH <kbd>SPACE</kbd>":"MACHACA <kbd>SPACE</kbd>",
+ "[B] Bribe":"[B] Arreglar",
+ "[F] Floor it!":"[F] ¡Huir!",
+ "Leave garage (Esc)":"Salir del taller (Esc)",
+ "Keep hustling":"Seguir bandeándote",
+ "New game":"Partida nueva",
+});
 Object.assign(STR_ES,{
  "</table><div style=\"margin-top:8px;line-height:1.6\">Fleet cars: <b>{0}/4</b> · earned <b style=\"color:var(--yel)\">${1}</b> in total{2}<br>Fleet income is <b>{3}%</b> of everything you earned. Your drivers earn about $16–34 every 10–16 s while on the road; traffic jams and being far away don't hurt them.</div>":"</table><div style=\"margin-top:8px;line-height:1.6\">Carros de la flota: <b>{0}/4</b> · ganado <b style=\"color:var(--yel)\">${1}</b> en total{2}<br>La flota aporta el <b>{3}%</b> de todo lo que ganaste. Tus choferes sacan unos $16–34 cada 10–16 s en la calle; los embotellamientos y la distancia no les afectan.</div>",
  "Sleeping with the fishes…":"Durmiendo con los peces…",
@@ -530,10 +608,11 @@ const i18nObs=new MutationObserver(recs=>{if(LANG!=='es'&&!FEM())return;for(cons
 const FLAG_EN='<svg viewBox="0 0 60 30" width="24" height="12"><rect width="60" height="30" fill="#012169"/><path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30M60,0 0,30" stroke="#C8102E" stroke-width="2"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg>';
 const FLAG_CU='<svg viewBox="0 0 30 18" width="24" height="14.4"><rect width="30" height="18" fill="#fff"/><g fill="#002a8f"><rect y="0" width="30" height="3.6"/><rect y="7.2" width="30" height="3.6"/><rect y="14.4" width="30" height="3.6"/></g><path d="M0,0 15.6,9 0,18Z" fill="#cf142b"/><path d="M7.20,4.80 L8.14,7.71 L11.19,7.70 L8.72,9.49 L9.67,12.40 L7.20,10.60 L4.73,12.40 L5.68,9.49 L3.21,7.70 L6.26,7.71Z" fill="#fff"/></svg>';
 function buildLang(){document.querySelectorAll('.langsw').forEach(el=>{el.innerHTML=_t("<button class=\"lbtn{0}\" data-l=\"en\" title=\"English\">{1}<span>English</span></button><button class=\"lbtn{2}\" data-l=\"es\" title=\"Español (Cuba)\">{3}<span>Español</span></button>",(LANG==='en'?' on':''),FLAG_EN,(LANG==='es'?' on':''),FLAG_CU);el.querySelectorAll('button').forEach(b=>{b.onclick=()=>{setLang(b.dataset.l);b.blur()}})})}
+function i18nStatic(){document.querySelectorAll('[data-i18n]').forEach(e=>{const k=e.getAttribute('data-i18n'),v=_t(k);if(e.innerHTML!==v)e.innerHTML=v})}   /* static HTML: data-i18n holds the English template */
 function setLang(l){if(l===LANG)return;LANG=l;try{localStorage.setItem('gta_lang',l)}catch(e){}trMemo.clear();document.documentElement.lang=l;
-  retranslate();
+  i18nStatic();retranslate();
   buildLang();try{if(S.mode==='paused')pauseStats();if(S.mode==='rivals')renderRivals()}catch(e){}}
-function i18nInit(){document.documentElement.lang=LANG;buildLang();if(LANG==='es'||FEM())i18nWalk(document.body);i18nObs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['title']})}
+function i18nInit(){document.documentElement.lang=LANG;i18nStatic();buildLang();if(LANG==='es'||FEM())i18nWalk(document.body);i18nObs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['title']})}
 
 /* ==================== constants & helpers ==================== */
 const TS=16,P=14,BX=12,BY=8,MW=BX*P+4,MCH=BY*P+4,MH=MCH+16,WPX=MW*TS,HPX=MH*TS;

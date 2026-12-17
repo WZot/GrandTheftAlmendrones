@@ -8,9 +8,12 @@ const src=fs.readFileSync(path.join(__dirname,'..','gta.html'),'utf8');
 const js=src.slice(src.indexOf('<script>')+8,src.lastIndexOf('</script>'));
 const keys=new Set();
 for(const m of js.matchAll(/_t\(\s*("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')/g))keys.add(eval(m[1]));
+const html=src.slice(0,src.indexOf('<script>')),dec=s=>s.replace(/&quot;/g,'"').replace(/&amp;/g,'&');
+for(const m of html.matchAll(/data-i18n="([^"]*)"/g))keys.add(dec(m[1]));
 const es={};
 for(const m of js.matchAll(/Object\.assign\(STR_ES,(\{[\s\S]*?\n\})\);/g))Object.assign(es,eval('('+m[1]+')'));
-const spanishAlready=s=>/[¡¿áéíóúñÁÉÍÓÚÑ]/.test(s)||/^(Desguace|Doña|Floristería|zoom|Gracias,|Multa:|El que |El vecino|Yunior|FIESTA|"Una turista)/.test(s);
+const noWords=s=>!/[a-záéíóúñ]{2,}/.test(s.replace(/<[^>]*>/g,''));   /* only capitals, keys and symbols */
+const spanishAlready=s=>noWords(s)||/[¡¿áéíóúñÁÉÍÓÚÑ]/.test(s)||/^(Desguace|Doña|Floristería|zoom|Gracias,|Multa:|El que |El vecino|Yunior|FIESTA|"Una turista)/.test(s);
 const ph=s=>(s.match(/\{\d+\}/g)||[]).sort().join(),tags=s=>(s.match(/<[^>]*>/g)||[]).join('|');
 let bad=0;const say=(k,msg)=>{bad++;console.log(msg+': '+JSON.stringify(k).slice(0,150))};
 for(const k of keys){
