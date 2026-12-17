@@ -169,47 +169,53 @@ h1,h2,h3,.card h2,#money,.logo2{font-family:var(--disp)!important;font-weight:40
 #sinkMsg.on{opacity:1}
 #sinkMsg small{display:block;font-family:"Quicksand",sans-serif;font-size:16px;color:#bfe9ff;text-shadow:1px 1px 0 #000;margin-top:6px}
 
-/* ---- one dashboard along the bottom: cash display and status chips on the left, three round gauges in the middle, seats and radio on the right ---- */
-#dash{left:10px;right:10px;bottom:8px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;padding:7px 12px 6px;gap:0 10px}
+/* ---- one car dashboard along the bottom: padded vinyl panel with a curved top edge and stitching, chrome-ringed gauges with needles in a hooded binnacle (fuel, speedometer, engine), warning lamps and a car radio ---- */
+#dash{left:6px;right:6px;bottom:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;padding:12px 18px 8px;gap:0 12px;border-radius:46px 46px 0 0/26px 26px 0 0;border:0;
+ background:linear-gradient(180deg,rgba(255,255,255,.1),transparent 12px),repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 4px),linear-gradient(180deg,#352536,#1c1220 70%,#120a16);
+ box-shadow:inset 0 3px 0 #8a7a90,inset 0 5px 0 #0c0610,0 -3px 12px rgba(0,0,0,.55),0 0 0 2px #000}
+#dash::before{content:"";position:absolute;left:26px;right:26px;top:9px;bottom:4px;border-radius:38px 38px 0 0/20px 20px 0 0;border:1px dashed rgba(244,234,208,.28);pointer-events:none;left:26px;transform:none;width:auto;height:auto;background:none}
+#dash::after{display:none}
 #dash #tl,#dash #bl,#dash #mid{position:static;min-width:0;width:auto}
-#dash #tl{padding-right:4px}
 #dash .top{display:flex;align-items:center;gap:12px}
-#lcd{background:linear-gradient(#0b0510,#1b0d1f);border:2px solid #000;border-radius:4px;padding:1px 9px 0;box-shadow:inset 0 2px 4px rgba(0,0,0,.8),0 0 0 1px rgba(94,196,182,.55);position:relative;overflow:hidden}
+#lcd{background:linear-gradient(#0b0510,#1b0d1f);border:2px solid #000;border-radius:4px;padding:1px 9px 0;box-shadow:inset 0 2px 4px rgba(0,0,0,.8),0 0 0 2px #6d5f73;position:relative;overflow:hidden}
 #lcd::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 1px,transparent 1px 3px)}
 #dash #money{font-size:21px!important;line-height:1.15;color:#ffb347;text-shadow:0 0 8px rgba(255,160,40,.7)}
-#dash #heat{margin:0;font-size:16px;letter-spacing:1px;white-space:nowrap}
+#dash #heat{margin:0;font-size:15px;letter-spacing:1px;white-space:nowrap}
 #dash #sub{font-size:11px;margin-top:3px}
-#chips{display:flex;flex-wrap:wrap;gap:3px 4px;margin-top:4px}
-#chips>span{font-size:10px;line-height:1;padding:3px 6px;border-radius:9px;background:rgba(0,0,0,.35);border:1px solid rgba(255,209,102,.35);color:#e9d8b4;white-space:nowrap}
+/* warning lamps: each chip has a small light that shows its mood */
+#chips{display:flex;flex-wrap:wrap;gap:3px 5px;margin-top:4px}
+#chips>span{font-size:10px;line-height:1;padding:3px 7px 3px 5px;border-radius:3px;background:#0c0610;border:1px solid #000;box-shadow:0 0 0 1px #5a4a60;color:#e9d8b4;white-space:nowrap}
+#chips>span::before{content:"";display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:#5ec4b6;box-shadow:0 0 5px #5ec4b6;vertical-align:1px}
 #chips>span:empty,#chips>span.hidden{display:none}
-#chips #permit.bad{color:#ff7a7a;border-color:#ff7a7a}
-#chips #hotline{margin:0;font-size:10px}#chips #hotline #hotBar{width:44px;display:inline-block;vertical-align:middle;margin:0 0 0 4px}
+#chips #permit.bad{color:#ff7a7a}#chips #permit.bad::before{background:#ff4d6d;box-shadow:0 0 6px #ff4d6d}
+#chips #hotline.hot::before{background:#ff4d6d;box-shadow:0 0 6px #ff4d6d}
+#chips #wpinfo::before{background:#ff9ae8;box-shadow:0 0 5px #ff9ae8}#chips #romline::before{background:#ff9ae8;box-shadow:0 0 5px #ff9ae8}
+#chips #hotline{margin:0;font-size:10px}#chips #hotline #hotBar{width:40px;display:inline-block;vertical-align:middle;margin:0 0 0 4px}
 #chips #wpinfo,#chips #romline{font-size:10px!important}
-#dash #mid{display:flex;align-items:flex-end;gap:6px;margin-top:-30px}
+/* the binnacle: a dark hood with a chrome rim holding the three gauges */
+#dash #mid{display:flex;align-items:flex-end;gap:2px;margin-top:-34px;padding:4px 12px 5px;border-radius:70px 70px 14px 14px/62px 62px 14px 14px;background:linear-gradient(#0a0510,#1a0e20);box-shadow:inset 0 3px 8px #000,0 0 0 2px #000,0 0 0 4px #6d5f73,0 0 0 5px #000,0 4px 0 5px #000}
 #dash .dial,#dash #br{position:relative;border-radius:50%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
- filter:drop-shadow(2px 2px 0 #000)}
-#dash .dial{width:58px;height:58px;margin-bottom:2px;background:conic-gradient(from -135deg,var(--c,#7bd88f) calc(var(--p,0)*270deg),#3a2440 calc(var(--p,0)*270deg) 270deg,transparent 0)}
-#dash #gFuel{--c:var(--yel)}
-#dash .dial::before,#dash #br::after{content:"";position:absolute;border-radius:50%;background:radial-gradient(circle at 50% 30%,#4a2a50,#1a0e20);box-shadow:inset 0 0 0 2px #000,inset 0 0 0 3px rgba(94,196,182,.6)}
-#dash .dial::before{inset:6px}
-#dash .dial>*{position:relative;line-height:1}
-#dash .dial b{font-size:8px;letter-spacing:1px;color:var(--yel)}
-#dash .dial span{font-size:13px;font-weight:700;margin-top:3px;color:var(--cream)}
-#dash #br{width:98px;height:98px;margin:0;background:conic-gradient(from -135deg,var(--yel) calc(var(--p,0)*270deg),#3a2440 calc(var(--p,0)*270deg) 270deg,transparent 0);filter:drop-shadow(3px 3px 0 #000) drop-shadow(0 0 8px rgba(255,209,102,.3))}
-#dash #br::after{inset:8px}
-#dash #br::before{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:1;opacity:.8;
- background:repeating-conic-gradient(from -135deg,#1a0e20 0 1.4deg,transparent 1.4deg 27deg);
- -webkit-mask:radial-gradient(circle,transparent 0 33px,#000 33px 36px,transparent 36px),conic-gradient(from -135deg,#000 270.5deg,transparent 0);mask-composite:intersect;-webkit-mask-composite:source-in}
-#dash #br>*{position:relative;z-index:2}
-#dash #spd{font-size:27px;line-height:1}
-#dash #spd small{display:block;font-size:9px;margin-top:1px}
-#dash #engname{font-size:8px!important;max-width:60px;line-height:1.1;margin-top:2px}
-#dash #bl{padding-left:4px}
+ background:radial-gradient(circle at 50% 30%,#3d2842,#120a18 75%);box-shadow:inset 0 0 0 2px #000,0 0 0 2px #c9c0cd,0 0 0 4px #000,0 3px 6px rgba(0,0,0,.7)}
+#dash .dial{width:60px;height:60px;margin:0 6px 2px}
+#dash #br{width:106px;height:106px;margin:0 6px}
+#dash svg{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);pointer-events:none}
+#dash .dial b{font-size:7px;letter-spacing:1px;color:var(--yel);position:absolute;top:36%;z-index:2}
+#dash .dial span{font-size:10px;font-weight:700;color:var(--cream);position:absolute;bottom:20%;z-index:2;text-shadow:1px 1px 0 #000}
+#dash .needle{position:absolute;left:50%;top:50%;width:3px;margin-left:-1.5px;height:44%;margin-top:-44%;border-radius:2px 2px 0 0;background:linear-gradient(#ff6a4d,#c21f2f);box-shadow:0 0 0 1px #000;transform-origin:50% 100%;transform:rotate(calc(-135deg + var(--p,0)*270deg));transition:transform .18s ease-out;z-index:3}
+#dash #br .needle{height:40%;margin-top:-40%;width:4px;margin-left:-2px}
+#dash .hub{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#8a7a90 60%,#2a1b2d);box-shadow:0 0 0 1px #000;z-index:4}
+#dash #spd{font-size:21px;line-height:1;position:absolute;top:56%;z-index:2;text-shadow:1px 1px 0 #000}
+#dash #spd small{display:block;font-size:8px;margin-top:1px}
+#dash #engname{font-size:7px!important;max-width:52px;line-height:1.1;position:absolute;top:30%;z-index:2;color:#bda9c4!important}
+#dash #bl{padding-left:2px}
 #dash #seats{margin:0 0 3px;gap:3px}
 #dash .seat{width:22px;height:22px;font-size:8px;line-height:8px}
 #dash #tape{font-size:10px}
-#dash #radio{font-size:10px;line-height:1.25;margin-top:4px;padding:3px 7px;min-height:0;border:2px solid #000;border-radius:4px;background:linear-gradient(#08161a,#10262b);box-shadow:inset 0 2px 4px rgba(0,0,0,.8),0 0 0 1px rgba(94,196,182,.55);color:#9be3c4}
-#prompt{bottom:128px}
+/* the car radio: a faceplate with a dark display between two knobs */
+#radwrap{display:flex;align-items:center;gap:7px;margin-top:4px;padding:4px 8px;border-radius:5px;background:linear-gradient(#4a3f50,#2a2030);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 2px #000}
+#dash #radio{flex:1;min-width:0;font-size:10px;line-height:1.25;margin:0;padding:3px 7px;min-height:0;border:2px solid #000;border-radius:3px;background:linear-gradient(#08161a,#10262b);box-shadow:inset 0 2px 4px rgba(0,0,0,.8);color:#9be3c4}
+.knob{flex:none;width:16px;height:16px;border-radius:50%;background:conic-gradient(#d9d2dd,#6d5f73,#d9d2dd,#6d5f73,#d9d2dd);box-shadow:0 0 0 2px #000,inset 0 0 0 4px rgba(0,0,0,.3)}
+#prompt{bottom:140px}
 /* wristwatch at the top left: hour and minute hands, twelve ticks and a small day window */
 #watch{position:absolute;left:12px;top:12px;width:72px;height:72px;border-radius:50%;padding:0;background:conic-gradient(#ffe29a,#c8963a,#ffe29a,#8a6420,#ffe29a);box-shadow:0 0 0 2px #000,3px 3px 0 2px #000,0 0 14px rgba(255,209,102,.3)}
 #watch .face{position:absolute;inset:5px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#4a2a50,#1a0e20);box-shadow:inset 0 0 0 2px #000,inset 0 3px 6px rgba(0,0,0,.7);overflow:hidden}
@@ -235,14 +241,14 @@ h1,h2,h3,.card h2,#money,.logo2{font-family:var(--disp)!important;font-weight:40
         <div id="chips"><span id="permit"></span><span id="fleet"></span><span id="hotline" class="hidden"><span id="hotTxt"></span><div id="hotBar"><i></i></div></span><span id="wpinfo"></span><span id="romline"></span></div>
       </div>
       <div id="mid">
-        <div class="dial" id="gEng"><b>ENGINE</b><span id="brkTxt"></span></div>
-        <div id="br"><div id="spd">0<small> km/h</small></div><div id="engname"></div></div>
-        <div class="dial" id="gFuel"><b>FUEL</b><span id="fuelTxt"></span></div>
+        <div class="dial" id="gFuel"><svg viewBox="0 0 100 100" aria-hidden="true"><line x1="17.5" y1="82.5" x2="23.8" y2="76.2" stroke="#ff4d6d" stroke-width="2.2"/><line x1="4.9" y1="59.0" x2="8.8" y2="58.2" stroke="#ff4d6d" stroke-width="1.2"/><line x1="7.5" y1="32.4" x2="11.2" y2="33.9" stroke="#a58cae" stroke-width="1.2"/><line x1="24.4" y1="11.8" x2="26.7" y2="15.1" stroke="#a58cae" stroke-width="1.2"/><line x1="50.0" y1="4.0" x2="50.0" y2="13.0" stroke="#f4ead0" stroke-width="2.2"/><line x1="75.6" y1="11.8" x2="73.3" y2="15.1" stroke="#a58cae" stroke-width="1.2"/><line x1="92.5" y1="32.4" x2="88.8" y2="33.9" stroke="#a58cae" stroke-width="1.2"/><line x1="95.1" y1="59.0" x2="91.2" y2="58.2" stroke="#a58cae" stroke-width="1.2"/><line x1="82.5" y1="82.5" x2="76.2" y2="76.2" stroke="#f4ead0" stroke-width="2.2"/></svg><b>FUEL</b><span id="fuelTxt"></span><i class="needle"></i><u class="hub"></u></div>
+        <div id="br"><svg viewBox="0 0 100 100" aria-hidden="true"><line x1="17.5" y1="82.5" x2="25.3" y2="74.7" stroke="#f4ead0" stroke-width="2.2"/><line x1="10.8" y1="74.0" x2="15.0" y2="71.4" stroke="#a58cae" stroke-width="1.2"/><line x1="6.3" y1="64.2" x2="11.0" y2="62.7" stroke="#a58cae" stroke-width="1.2"/><line x1="4.1" y1="53.6" x2="9.1" y2="53.2" stroke="#a58cae" stroke-width="1.2"/><line x1="4.6" y1="42.8" x2="9.5" y2="43.6" stroke="#a58cae" stroke-width="1.2"/><line x1="7.5" y1="32.4" x2="17.7" y2="36.6" stroke="#f4ead0" stroke-width="2.2"/><line x1="12.8" y1="23.0" x2="16.8" y2="25.9" stroke="#a58cae" stroke-width="1.2"/><line x1="20.1" y1="15.0" x2="23.4" y2="18.8" stroke="#a58cae" stroke-width="1.2"/><line x1="29.1" y1="9.0" x2="31.4" y2="13.5" stroke="#a58cae" stroke-width="1.2"/><line x1="39.3" y1="5.3" x2="40.4" y2="10.1" stroke="#a58cae" stroke-width="1.2"/><line x1="50.0" y1="4.0" x2="50.0" y2="15.0" stroke="#f4ead0" stroke-width="2.2"/><line x1="60.7" y1="5.3" x2="59.6" y2="10.1" stroke="#a58cae" stroke-width="1.2"/><line x1="70.9" y1="9.0" x2="68.6" y2="13.5" stroke="#a58cae" stroke-width="1.2"/><line x1="79.9" y1="15.0" x2="76.6" y2="18.8" stroke="#a58cae" stroke-width="1.2"/><line x1="87.2" y1="23.0" x2="83.2" y2="25.9" stroke="#a58cae" stroke-width="1.2"/><line x1="92.5" y1="32.4" x2="82.3" y2="36.6" stroke="#f4ead0" stroke-width="2.2"/><line x1="95.4" y1="42.8" x2="90.5" y2="43.6" stroke="#a58cae" stroke-width="1.2"/><line x1="95.9" y1="53.6" x2="90.9" y2="53.2" stroke="#ff4d6d" stroke-width="1.2"/><line x1="93.7" y1="64.2" x2="89.0" y2="62.7" stroke="#ff4d6d" stroke-width="1.2"/><line x1="89.2" y1="74.0" x2="85.0" y2="71.4" stroke="#ff4d6d" stroke-width="1.2"/><line x1="82.5" y1="82.5" x2="74.7" y2="74.7" stroke="#ff4d6d" stroke-width="2.2"/></svg><div id="spd">0<small> km/h</small></div><div id="engname"></div><i class="needle"></i><u class="hub"></u></div>
+        <div class="dial" id="gEng"><svg viewBox="0 0 100 100" aria-hidden="true"><line x1="17.5" y1="82.5" x2="23.8" y2="76.2" stroke="#ff4d6d" stroke-width="2.2"/><line x1="4.9" y1="59.0" x2="8.8" y2="58.2" stroke="#ff4d6d" stroke-width="1.2"/><line x1="7.5" y1="32.4" x2="11.2" y2="33.9" stroke="#a58cae" stroke-width="1.2"/><line x1="24.4" y1="11.8" x2="26.7" y2="15.1" stroke="#a58cae" stroke-width="1.2"/><line x1="50.0" y1="4.0" x2="50.0" y2="13.0" stroke="#f4ead0" stroke-width="2.2"/><line x1="75.6" y1="11.8" x2="73.3" y2="15.1" stroke="#a58cae" stroke-width="1.2"/><line x1="92.5" y1="32.4" x2="88.8" y2="33.9" stroke="#a58cae" stroke-width="1.2"/><line x1="95.1" y1="59.0" x2="91.2" y2="58.2" stroke="#a58cae" stroke-width="1.2"/><line x1="82.5" y1="82.5" x2="76.2" y2="76.2" stroke="#f4ead0" stroke-width="2.2"/></svg><b>ENGINE</b><span id="brkTxt"></span><i class="needle"></i><u class="hub"></u></div>
       </div>
       <div id="bl">
         <div id="seats"></div>
         <div id="tape"></div>
-        <div id="radio"></div>
+        <div id="radwrap"><u class="knob"></u><div id="radio"></div><u class="knob"></u></div>
       </div>
     </div>
     <div id="mpanel" class="panel hidden" style="right:10px;top:206px;width:258px;font-size:12px"></div>
