@@ -19,6 +19,20 @@ run(async page=>{
     }
     ok(worst>14&&stopped>=1,name+': never closer than '+worst.toFixed(0)+' px; stopped for the walker in '+stopped+' of 5 trials');
   }
+  /* a walker steps across the lane of an approaching car at a zebra crossing: no car (except the rude few) drives through */
+  let clean=0;const N=8;
+  for(let trial=0;trial<N;trial++){
+    await E(`(()=>{const G=__G,X=G.X;G.cars.length=0;const c=X.newCar('civ');c.rude=false;c.t='lada';c.col='#3366cc';
+      const spr=X.carSprite({t:'lada',col:'#3366cc',seed:c.seed,rust:0});c.spr=spr;c.L=spr.L;c.W=spr.W;
+      for(let k=0;k<300;k++){X.placeOnRoad(c,0);if(Math.abs(Math.sin(c.a))>0.99&&Math.sin(c.a)>0&&c.y<1500)break}
+      c.vx=0;c.vy=c.cruise;G.cars.push(c);window.__c=c;
+      const wy=(c.cj+1)*224-8;G.S.foot={x:c.x+90,y:wy,ph:0,mv:0,stun:0,face:1};window.__thru=false;
+      G.me.x=c.x+300;G.me.y=wy;G.S.cam.x=c.x;G.S.cam.y=wy})()`);
+    for(let i=0;i<70;i++){await page.sleep(100);await E(`(()=>{const f=__G.S.foot,c=window.__c;f.x-=4.5;if(Math.hypot(c.x-f.x,c.y-f.y)<14)window.__thru=true})()`)}
+    if(!(await E(`window.__thru`)))clean++;
+  }
+  ok(clean===N,'a walker crossing at a zebra is not run through ('+clean+' of '+N+' clean)');
+  ok(await E(`(()=>{const c=__G.X.newCar('civ');return c.rude===true||c.rude===false})()`),'civilians have a rude flag (about 6% never stop)');
   /* zoo pens: no pedestrian is ever inside one */
   const zoo=JSON.parse(await E(`(()=>{const G=__G;const pk=G.PARKS.find(p=>p.kind==='zoo');const q=pk.pens[0];
     G.me.x=((q.x0+q.x1)/2)*16;G.me.y=((q.y0+q.y1)/2)*16;

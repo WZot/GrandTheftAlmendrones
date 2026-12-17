@@ -5083,6 +5083,7 @@ function newCar(kind) {
   };
   const r = Math.random();
   if (kind === 'civ') {
+    c.rude = Math.random() < 0.06;
     c.t = rollModel();
     c.col = modelColour(c.t);
     c.cruise = MODEL_CRUISE[c.t] ? rand(MODEL_CRUISE[c.t][0], MODEL_CRUISE[c.t][1]) : rand(50, 85);
@@ -5394,7 +5395,7 @@ function nearZebra(x, y) {
  */
 function footBlock(c) {
   const f = S.foot;
-  if (!f) return 1e9;
+  if (!f || c.rude) return 1e9; // about 6% of civilians are rude and never stop for walkers
   const dx = f.x - c.x,
     dy = f.y - c.y;
   if (dx * dx + dy * dy > 150 * 150) return 1e9;
@@ -5405,7 +5406,7 @@ function footBlock(c) {
     fy = Math.sin(c.a),
     along = dx * fx + dy * fy,
     side = Math.abs(-dx * fy + dy * fx);
-  if (along < 0 || side > c.W * 0.5 + (zebra ? 20 : 8)) return 1e9;
+  if (along < 0 || side > c.W * 0.5 + (zebra ? 46 : 8)) return 1e9;
   return (along - c.L * 0.5 - 4) * (zebra ? 0.55 : 1);
 }
 /**
