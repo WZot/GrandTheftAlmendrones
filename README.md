@@ -43,7 +43,7 @@ English and Spanish, switchable at any time from the title or pause menu.
 | File | What it is |
 | --- | --- |
 | `gta.html` | The game, one self-contained file (generated, opens by double-click) |
-| `src/page.html`, `src/js/*.js` | The sources: markup and CSS, and the game code in 36 files named after the sections (i18n, map, physics, ai-cars, missions, save, ...) |
+| `src/page.html`, `src/js/*.js` | The sources: markup and CSS, and the game code in 46 files named after the sections (i18n, map, physics, ai-cars, missions, save, ...) |
 | `game_concept.md` | Design notes: pitch, mechanics, world, and what is unverified |
 | `TODO.md` | Planned work, with the i18n rewrite as a top priority |
 | `LICENSE` | GPL-3.0 text |
@@ -72,10 +72,21 @@ Need Node 22 or newer and Chrome (set `CHROME` if it is not in the usual place).
 - `node tools/test-water.js`: fish in the lakes, shark fins and dolphins in the sea, animated fountains.
 - `node tools/test-extras.js`: extra radio stations and Radio Macuto, the horn, the rubber duck, the hidden spot, 5% zoom steps.
 - `node tools/test-gloss.js`: English translations next to Spanish speech (English mode only); `tools/gloss-check.js` lists Spanish lines that lack one.
-- `node tools/test-zoo.js`: the eighth park (Parque Zoológico): pens, fences, landmark, keeper.
+- `node tools/test-zoo.js`: the eighth park (Parque Zoológico): pens, fences, landmark, keeper, peanuts.
 - `node tools/test-ending.js`: Don Aurelio, the four-stop farewell tour, saving mid-tour, the epilogue and its Spanish.
 - `node tools/test-perks.js`: tip, bribe and fine perks from reputation, love interests and homes.
 - `node tools/test-traits.js`: passenger personalities (pay rules, sickness, tip-offs, saving).
+- `node tools/test-newgame.js`: the real first-run path: title screen, Start, character dialog, "Start hustling", the car drives.
+- `node tools/test-fit.js`: the stage and canvas cover the whole window, also on very wide and very tall windows.
+- `node tools/test-scroll.js`: dialogs scroll with the mouse wheel, and the wheel still zooms during play.
+- `node tools/test-pump.js`: the gas pump's offered price and the price paid agree.
+- `node tools/test-reach.js`: a parked car can be taken from beside its door but not from far away; the desguace yard is reachable.
+- `node tools/test-carjack.js`: taking over driven cars on foot, parked motorcycles and horse carts, owners who spot a thief.
+- `node tools/test-garage-free.js`: stolen-car heat can be shaken off, stored cars survive a save, and a freelancer's rocking-car scene runs and ends.
+- `node tools/test-clues.js`: mission markers never stand on a character; where they overlap, the marker wins the E key.
+- `node tools/test-sirens.js`: the police and ambulance sirens sound different and are only heard when their own kind is near.
+- `node tools/test-zebra.js`: cars stop for the walking player on a zebra crossing or on the road. It can fail now and then (about 1 run in 8): a car about 90 px away can still stop too late when a walker steps into its lane.
+- `node tools/test-release.js`: loads the release build (`dist/gta.min.html`, make it first with `node tools/minify.js`) and plays 10 seconds.
 - `node tools/test-xss.js`: puts markup in the character name and in every text field of a loaded save, opens the text screens, and checks that nothing is injected.
 - `node tools/test-monkey.js [seconds] [seed]`: random key presses; reports errors, impossible values and being stuck.
 - `node tools/test-smoke.js`: opens every dialog and mission in English and Spanish, as a man and as a woman, and fails on any script error. Also lists Spanish texts that still look English.
