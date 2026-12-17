@@ -70,6 +70,7 @@ Need Node 22 or newer and Chrome (set `CHROME` if it is not in the usual place).
 - `node tools/test-models.js`: the extra vehicles (Soviet truck, motorcycle, Ural with sidecar, horse carriage, love wagon) and the stolen-car countdown.
 - `node tools/test-konami.js`: the Konami code easter egg (flying DeLorean).
 - `node tools/test-water.js`: fish in the lakes, shark fins and dolphins in the sea, animated fountains.
+- `node tools/test-extras.js`: extra radio stations and Radio Macuto, the horn, the rubber duck, the hidden spot, 5% zoom steps.
 - `node tools/test-gloss.js`: English translations next to Spanish speech (English mode only); `tools/gloss-check.js` lists Spanish lines that lack one.
 - `node tools/test-zoo.js`: the eighth park (Parque Zoológico): pens, fences, landmark, keeper.
 - `node tools/test-ending.js`: Don Aurelio, the four-stop farewell tour, saving mid-tour, the epilogue and its Spanish.

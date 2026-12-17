@@ -32,6 +32,7 @@ function gatherInteractables() {
     })
   );
   mamaList().forEach(m => a.push(m));
+  secretInteractables().forEach(s => a.push(s));
   return a;
 }
 /**

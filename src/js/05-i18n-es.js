@@ -409,5 +409,14 @@ Object.assign(STR_ES,{
  "Taken: {0} · seats: {1}":"Robado: {0} · asientos: {1}",
  "Get back in the car first.":"Primero vuelve al carro.",
  "Great Scott! 1.21 gigawatts! Roads? Where we are going we do not need roads.":"¡Por Dios! ¡1,21 gigavatios! ¿Calles? A donde vamos no necesitamos calles.",
- "Touchdown. Back to boring old roads.":"Aterrizaje. De vuelta a las calles aburridas de siempre."
+ "Touchdown. Back to boring old roads.":"Aterrizaje. De vuelta a las calles aburridas de siempre.",
+ "A rubber duck appears on your dashboard. It squeaks whenever you honk.":"Un patito de goma aparece en tu tablero. Chilla cada vez que tocas la bocina.",
+ "Squeak squeak!":"¡Cuac cuac!",
+ "Ten honks in a row: a rubber duck joins the ride.":"Diez bocinazos seguidos: un patito de goma se une al viaje.",
+ "Read the weathered sign":"Leer el cartel gastado",
+ "Weathered sign":"Cartel gastado",
+ "The sign still says it. The tin is empty. Nothing else here, explorer.":"El cartel sigue diciéndolo. La lata está vacía. Aquí no hay nada más, explorador.",
+ "Secret found":"Secreto encontrado",
+ "You were not supposed to find this. +${0}":"No debías encontrar esto. +${0}",
+ "<b>\"NO DEBERÍAS HABER ENCONTRADO ESTO.\"</b><br>Under the sign someone buried a biscuit tin. Inside: <b style=\"color:var(--yel)\">${0}</b> in old pesos and dollars, and a note: <i>Thanks for playing. Greetings from a basement far to the north.</i>":"<b>\"NO DEBERÍAS HABER ENCONTRADO ESTO.\"</b><br>Bajo el cartel alguien enterró una lata de galletas. Dentro: <b style=\"color:var(--yel)\">${0}</b> en pesos y dólares viejos, y una nota: <i>Gracias por jugar. Saludos desde un sótano muy al norte.</i>"
 });

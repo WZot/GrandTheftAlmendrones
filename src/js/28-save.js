@@ -140,6 +140,7 @@ function sanitizeSave(d) {
   if ('station' in iS) o.S.station = sInt(iS.station, 0, 99, 1);
   if ('miniMode' in iS) o.S.miniMode = sInt(iS.miniMode, 0, 2, 0);
   if ('chopKnown' in iS) o.S.chopKnown = !!iS.chopKnown;
+  if ('duck' in iS) o.S.duck = iS.duck ? 1 : 0;
   if ('won' in iS) o.S.won = !!iS.won;
   if ('ended' in iS) o.S.ended = !!iS.ended;
   if ('voice' in iS) o.S.voice = !!iS.voice;
@@ -526,7 +527,8 @@ function snapshot() {
     'achv',
     'miniMode',
     'hotT',
-    'chopKnown'
+    'chopKnown',
+    'duck'
   ];
   const o = {
     v: SAVE_VER,

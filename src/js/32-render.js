@@ -39,6 +39,7 @@ function drawCar0(c) {
   ctx.rotate(c.a);
   if (fly) drawFlyFx(s, Math.hypot(c.vx, c.vy));
   ctx.drawImage(s.c, -s.L / 2 - s.ox, -s.W / 2 - s.oy);
+  if (c === me && S.duck) drawDuck();
   if (c === me && me.pax.length) {
     const n = me.pax.length;
     for (let i = 0; i < n; i++) {
@@ -308,6 +309,7 @@ function render() {
     }
   }
   drawWater(T0);
+  drawSecret();
   // ground markers
   paradas.forEach(p => {
     const sx = Math.round(p.x - CX),

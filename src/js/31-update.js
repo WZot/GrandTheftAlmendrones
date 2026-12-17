@@ -146,6 +146,7 @@ function update(dt) {
   updateFx(dt);
   updateCheckpoints(dt);
   updateNews(dt);
+  updateMacuto(dt);
   updateHeat(dt);
   // Interaction zone for the HUD prompt and the E/G keys. Later checks override earlier ones: garage, gas pumps (hidden above 140 px/s), car/own car/stealable car near the walker, scrapyard, then the nearest NPC or interactable (only below 110 px/s).
   // zones

@@ -2,22 +2,31 @@
 // Uses: S, me, K (held-key table), the DOM helper $, and handlers defined in other files (openGarage, bribe, useTape, ...).
 // Called by: setZoom and setMini from 28-save.js (loadGame); pauseStats from 06-i18n-page.js; startGame and beginGame from the title and character screens.
 /* ==================== input & flow ==================== */
-// Current zoom factor (1.3 default, clamped to 0.8..2.2): the visible area is SW/2*Z by SH/2*Z world pixels (480x300 times Z in a 16:10 window), so a bigger Z shows more of the map.
-let Z = 1.3;
+// Current zoom as a percentage (ZP, always a multiple of 5, from 45 to 125, 75 by default) and as a factor (Z = 100 / ZP,
+// 0.8 to 2.2). The visible area is SW/2*Z by SH/2*Z world pixels (480x300 times Z in a 16:10 window): a bigger Z shows more.
+let ZP = 75,
+  Z = 100 / 75;
 /**
- * Sets the zoom, rounded to steps of 0.05, and resizes the canvas to match (480x300 times Z).
- * @param {number} z Requested zoom; clamped to 0.8..2.2.
- * Uses/changes: Z, VW, VH, cv, ctx and the #zTxt label.
+ * Sets the zoom, rounded to the nearest 5 percent, and resizes the canvas to match (480x300 times Z).
+ * @param {number} z Requested zoom factor (for example 1.3); rounded to a whole 5% step between 45% and 125%.
+ * Uses/changes: ZP, Z, VW, VH, cv, ctx and the #zTxt label.
  */
 function setZoom(z) {
-  Z = clamp(Math.round(z * 20) / 20, 0.8, 2.2);
+  ZP = clamp(Math.round(100 / z / 5) * 5, 45, 125);
+  Z = 100 / ZP;
   VW = Math.round((SW / 2) * Z);
   VH = Math.round((SH / 2) * Z);
   cv.width = VW;
   cv.height = VH;
   ctx.imageSmoothingEnabled = false;
   const t = $('zTxt');
-  if (t) t.textContent = _t('zoom {0}%', Math.round(100 / Z));
+  if (t) t.textContent = _t('zoom {0}%', ZP);
+}
+/**
+ * Steps the zoom by whole 5% steps. @param {number} n Steps: positive zooms in (a smaller area, bigger things), negative out.
+ */
+function zoomStep(n) {
+  setZoom(100 / (ZP + n * 5));
 }
 /**
  * Applies S.miniMode to the minimap: 0 large, 1 small, 2 hidden. Also moves the mission panel so it sits below the minimap.
@@ -223,7 +232,8 @@ addEventListener('keydown', e => {
   switch (e.code) {
     case 'KeyH':
       S.hail = 1.2;
-      sfxHonk(1);
+      sfxHonk(1, undefined, me.stolen && me.stolen.t);
+      honkStreak();
       fx.push({k: 'text', x: me.x, y: me.y - 14, vy: -12, life: 0, max: 0.9, txt: '¡PIII PIII!', col: '#ffd166'});
       break;
     case 'KeyE':
@@ -274,11 +284,11 @@ addEventListener('keydown', e => {
       break;
     case 'Minus':
     case 'NumpadSubtract':
-      setZoom(Z + 0.1);
+      zoomStep(-1);
       break;
     case 'Equal':
     case 'NumpadAdd':
-      setZoom(Z - 0.1);
+      zoomStep(1);
       break;
     case 'KeyX':
       setMute(!MUTE);

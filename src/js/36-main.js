@@ -81,6 +81,12 @@ window.__G = {
   WPX,
   HPX,
   X: {
+    secretSpot,
+    readSecret,
+    honkStreak,
+    playMore,
+    MACUTO,
+    updateMacuto,
     wlife,
     startFish,
     startShark,

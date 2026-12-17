@@ -59,7 +59,80 @@ const STATIONS = [
     ],
     sc: [392, 440, 494, 587, 659]
   },
-  {name: 'Noticiero AM 640', kind: 'news'}
+  {name: 'Noticiero AM 640', kind: 'news'},
+  {
+    name: 'Radio Macuto 99.9',
+    bpm: 100,
+    kind: 'son',
+    talk: true,
+    ch: [
+      [123.5, [0, 3, 7]],
+      [164.8, [0, 3, 7]],
+      [185, [0, 4, 7, 10]],
+      [123.5, [0, 3, 7]]
+    ],
+    sc: [494, 587.3, 659.3, 740, 880]
+  },
+  {
+    name: 'Latin Jazz 92.7',
+    bpm: 148,
+    kind: 'jazz',
+    ch: [
+      [130.8, [0, 3, 7, 10]],
+      [174.6, [0, 4, 7, 11]],
+      [98, [0, 4, 7, 10]],
+      [130.8, [0, 3, 7, 10]]
+    ],
+    sc: [523.3, 622.3, 698.5, 784, 932.3]
+  },
+  {
+    name: 'Rock Habanero 106.9',
+    bpm: 128,
+    kind: 'rock',
+    ch: [
+      [82.4, [0, 7, 12]],
+      [98, [0, 7, 12]],
+      [110, [0, 7, 12]],
+      [73.4, [0, 7, 12]]
+    ],
+    sc: [329.6, 392, 440, 493.9, 587.3]
+  },
+  {
+    name: 'Cha-Cha-Chá Club 93.5',
+    bpm: 116,
+    kind: 'cha',
+    ch: [
+      [130.8, [0, 4, 7]],
+      [174.6, [0, 4, 7]],
+      [98, [0, 4, 7, 10]],
+      [130.8, [0, 4, 7]]
+    ],
+    sc: [523.3, 659.3, 784, 880, 1046.5]
+  },
+  {
+    name: 'Radio Moscú-La Habana 98.2',
+    bpm: 112,
+    kind: 'sov',
+    ch: [
+      [110, [0, 3, 7]],
+      [110, [0, 3, 7]],
+      [164.8, [0, 4, 7]],
+      [110, [0, 3, 7]]
+    ],
+    sc: [440, 493.9, 523.3, 659.3, 880]
+  },
+  {
+    name: 'Mambo Nocturno 96.1',
+    bpm: 132,
+    kind: 'salsa',
+    ch: [
+      [73.4, [0, 3, 7, 10]],
+      [98, [0, 4, 7, 10]],
+      [130.8, [0, 4, 7, 11]],
+      [110, [0, 4, 7, 10]]
+    ],
+    sc: [293.7, 349.2, 440, 523.3, 587.3]
+  }
 ];
 // MUTE: sound off; persisted in localStorage key gta_mute.
 let MUTE = false;
@@ -280,19 +353,6 @@ function nz(t, d, f, q, v, type, dest) {
 // A(): true when audio exists and is running (not muted, not suspended). Every sfx* function checks it first.
 const A = () => AU.ctx && AU.ctx.state === 'running';
 /**
- * Car horn (two square tones). Quieter the farther the source is from the player horizontally.
- * @param {number} [v] - volume scale, default 1
- * @param {number} [x] - source world x; when given, volume fades over 500 px
- * Uses/changes: reads me.x
- */
-function sfxHonk(v, x) {
-  if (!A()) return;
-  const t = AU.ctx.currentTime;
-  let vol = 0.09 * (v || 1);
-  if (x !== undefined) vol *= clamp(1 - Math.abs(x - me.x) / 500, 0.1, 1);
-  [311, 392].forEach(f => tone(f, t, 0.32, 'square', vol, 1800, AU.master));
-}
-/**
  * Collision thud plus noise, louder with impact.
  * @param {number} imp - impact strength (volume scales as imp/110 and imp/150, clamped)
  */
@@ -483,6 +543,10 @@ function playOther(st, n, t) {
  * Uses/changes: AU
  */
 function playStep(st, n, t) {
+  if (MORE_KINDS.includes(st.kind)) {
+    playMore(st, n, t);
+    return;
+  }
   if (st.kind === 'bolero' || st.kind === 'rumba') {
     playOther(st, n, t);
     return;

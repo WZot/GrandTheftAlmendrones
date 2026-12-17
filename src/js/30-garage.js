@@ -40,6 +40,7 @@ function setup() {
     copWatch: '',
     hotT: 0,
     chopKnown: false,
+    duck: 0,
     myCar: null
   });
   Object.assign(me, {

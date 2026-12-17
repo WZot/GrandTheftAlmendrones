@@ -1595,7 +1595,16 @@ Object.assign(STR_ES,{
  "Taken: {0} · seats: {1}":"Robado: {0} · asientos: {1}",
  "Get back in the car first.":"Primero vuelve al carro.",
  "Great Scott! 1.21 gigawatts! Roads? Where we are going we do not need roads.":"¡Por Dios! ¡1,21 gigavatios! ¿Calles? A donde vamos no necesitamos calles.",
- "Touchdown. Back to boring old roads.":"Aterrizaje. De vuelta a las calles aburridas de siempre."
+ "Touchdown. Back to boring old roads.":"Aterrizaje. De vuelta a las calles aburridas de siempre.",
+ "A rubber duck appears on your dashboard. It squeaks whenever you honk.":"Un patito de goma aparece en tu tablero. Chilla cada vez que tocas la bocina.",
+ "Squeak squeak!":"¡Cuac cuac!",
+ "Ten honks in a row: a rubber duck joins the ride.":"Diez bocinazos seguidos: un patito de goma se une al viaje.",
+ "Read the weathered sign":"Leer el cartel gastado",
+ "Weathered sign":"Cartel gastado",
+ "The sign still says it. The tin is empty. Nothing else here, explorer.":"El cartel sigue diciéndolo. La lata está vacía. Aquí no hay nada más, explorador.",
+ "Secret found":"Secreto encontrado",
+ "You were not supposed to find this. +${0}":"No debías encontrar esto. +${0}",
+ "<b>\"NO DEBERÍAS HABER ENCONTRADO ESTO.\"</b><br>Under the sign someone buried a biscuit tin. Inside: <b style=\"color:var(--yel)\">${0}</b> in old pesos and dollars, and a note: <i>Thanks for playing. Greetings from a basement far to the north.</i>":"<b>\"NO DEBERÍAS HABER ENCONTRADO ESTO.\"</b><br>Bajo el cartel alguien enterró una lata de galletas. Dentro: <b style=\"color:var(--yel)\">${0}</b> en pesos y dólares viejos, y una nota: <i>Gracias por jugar. Saludos desde un sótano muy al norte.</i>"
 });
 /* ==================== English glosses for Spanish speech ==================== */
 // In English mode, lines that characters say in Spanish get an English translation next to them, so the dates and talks
@@ -1603,6 +1612,7 @@ Object.assign(STR_ES,{
 // variants); a key with {0} or {1} matches any text in that place. Looked up by gloss(), which showTalk() (23-talk.js) and
 // toast() (33-hud.js) call. tools/gloss-check.js lists quoted Spanish lines in the source that have no entry here.
 const GLOSS = {
+  'NO DEBERÍAS HABER ENCONTRADO ESTO.': 'YOU WERE NOT SUPPOSED TO FIND THIS.',
   'Una lata de gasolina… <b>${0}</b>. Precio justo, compadre.': 'A can of gasoline… <b>${0}</b>. Fair price, friend.',
   '¡Bienvenido al Zoológico! El elefante se llama Pancho. La jirafa no tiene nombre: está muy alta para oírnos.':
     'Welcome to the Zoo! The elephant is called Pancho. The giraffe has no name: she is too tall to hear us.',
@@ -7796,7 +7806,80 @@ const STATIONS = [
     ],
     sc: [392, 440, 494, 587, 659]
   },
-  {name: 'Noticiero AM 640', kind: 'news'}
+  {name: 'Noticiero AM 640', kind: 'news'},
+  {
+    name: 'Radio Macuto 99.9',
+    bpm: 100,
+    kind: 'son',
+    talk: true,
+    ch: [
+      [123.5, [0, 3, 7]],
+      [164.8, [0, 3, 7]],
+      [185, [0, 4, 7, 10]],
+      [123.5, [0, 3, 7]]
+    ],
+    sc: [494, 587.3, 659.3, 740, 880]
+  },
+  {
+    name: 'Latin Jazz 92.7',
+    bpm: 148,
+    kind: 'jazz',
+    ch: [
+      [130.8, [0, 3, 7, 10]],
+      [174.6, [0, 4, 7, 11]],
+      [98, [0, 4, 7, 10]],
+      [130.8, [0, 3, 7, 10]]
+    ],
+    sc: [523.3, 622.3, 698.5, 784, 932.3]
+  },
+  {
+    name: 'Rock Habanero 106.9',
+    bpm: 128,
+    kind: 'rock',
+    ch: [
+      [82.4, [0, 7, 12]],
+      [98, [0, 7, 12]],
+      [110, [0, 7, 12]],
+      [73.4, [0, 7, 12]]
+    ],
+    sc: [329.6, 392, 440, 493.9, 587.3]
+  },
+  {
+    name: 'Cha-Cha-Chá Club 93.5',
+    bpm: 116,
+    kind: 'cha',
+    ch: [
+      [130.8, [0, 4, 7]],
+      [174.6, [0, 4, 7]],
+      [98, [0, 4, 7, 10]],
+      [130.8, [0, 4, 7]]
+    ],
+    sc: [523.3, 659.3, 784, 880, 1046.5]
+  },
+  {
+    name: 'Radio Moscú-La Habana 98.2',
+    bpm: 112,
+    kind: 'sov',
+    ch: [
+      [110, [0, 3, 7]],
+      [110, [0, 3, 7]],
+      [164.8, [0, 4, 7]],
+      [110, [0, 3, 7]]
+    ],
+    sc: [440, 493.9, 523.3, 659.3, 880]
+  },
+  {
+    name: 'Mambo Nocturno 96.1',
+    bpm: 132,
+    kind: 'salsa',
+    ch: [
+      [73.4, [0, 3, 7, 10]],
+      [98, [0, 4, 7, 10]],
+      [130.8, [0, 4, 7, 11]],
+      [110, [0, 4, 7, 10]]
+    ],
+    sc: [293.7, 349.2, 440, 523.3, 587.3]
+  }
 ];
 // MUTE: sound off; persisted in localStorage key gta_mute.
 let MUTE = false;
@@ -8017,19 +8100,6 @@ function nz(t, d, f, q, v, type, dest) {
 // A(): true when audio exists and is running (not muted, not suspended). Every sfx* function checks it first.
 const A = () => AU.ctx && AU.ctx.state === 'running';
 /**
- * Car horn (two square tones). Quieter the farther the source is from the player horizontally.
- * @param {number} [v] - volume scale, default 1
- * @param {number} [x] - source world x; when given, volume fades over 500 px
- * Uses/changes: reads me.x
- */
-function sfxHonk(v, x) {
-  if (!A()) return;
-  const t = AU.ctx.currentTime;
-  let vol = 0.09 * (v || 1);
-  if (x !== undefined) vol *= clamp(1 - Math.abs(x - me.x) / 500, 0.1, 1);
-  [311, 392].forEach(f => tone(f, t, 0.32, 'square', vol, 1800, AU.master));
-}
-/**
  * Collision thud plus noise, louder with impact.
  * @param {number} imp - impact strength (volume scales as imp/110 and imp/150, clamped)
  */
@@ -8220,6 +8290,10 @@ function playOther(st, n, t) {
  * Uses/changes: AU
  */
 function playStep(st, n, t) {
+  if (MORE_KINDS.includes(st.kind)) {
+    playMore(st, n, t);
+    return;
+  }
   if (st.kind === 'bolero' || st.kind === 'rumba') {
     playOther(st, n, t);
     return;
@@ -8343,6 +8417,266 @@ function nextStation(d) {
       speechSynthesis.cancel();
     } catch (e) {}
   }
+}
+// More radio: the music of the extra stations (latin jazz, rock, cha-cha-chá, a Soviet march), Radio Macuto's gossip bulletins,
+// the car horn and the rubber duck's squeak. The station list itself is STATIONS in 21-audio.js; playStep there hands the
+// kinds listed in MORE_KINDS to playMore. Uses: AU, tone, nz, STATIONS, S, bulletin, toast, rand, pick, clamp, me.
+/* ==================== extra stations ==================== */
+// Station kinds that playMore plays (the older kinds are handled in 21-audio.js).
+const MORE_KINDS = ['jazz', 'rock', 'cha', 'sov'];
+/**
+ * Plays one step (an eighth note) of the extra stations. Jazz: ride cymbal, walking bass, piano stabs and a sparse melody.
+ * Rock: kick and snare, hi-hat, distorted power chords and a lead. Cha-cha-chá: cowbell, guiro and the "cha cha chá" stabs.
+ * Soviet march: oom-pah bass and chords with an accordion-like melody.
+ * @param {Object} st Station from STATIONS (needs kind, ch, sc). @param {number} n Step counter (8 steps per bar).
+ * @param {number} t Audio-clock start time. Uses: AU.
+ */
+function playMore(st, n, t) {
+  const bar = Math.floor(n / 8) % 4,
+    s = n % 8,
+    ch = st.ch[bar],
+    root = ch[0],
+    tri = ch[1],
+    f = x => root * Math.pow(2, x / 12),
+    ph = PHR[(bar + Math.floor(n / 16)) % 4][s];
+  if (st.kind === 'jazz') {
+    // walking bass on the quarter notes: root, third, fifth, then a step toward the next chord
+    if (s % 2 === 0) tone(f([0, tri[1], tri[2], 11][(s / 2) % 4] - 12), t, 0.3, 'sine', 0.42, 500);
+    if ([0, 3, 4, 6, 7].includes(s)) nz(t, 0.09, 7500, 1, s === 0 ? 0.07 : 0.045, 'highpass', AU.rin);
+    if (s === 3 || s === 6) tri.forEach(x => tone(f(x) * 2, t, 0.22, 'triangle', 0.06, 2200));
+    if (s === 0 && bar % 2 === 0) nz(t, 0.05, 220, 1.5, 0.08, 'lowpass', AU.rin);
+    if (ph >= 0 && (bar + s) % 3 !== 1) tone(st.sc[ph], t, 0.4, 'sine', 0.085, 2600);
+  } else if (st.kind === 'rock') {
+    if (s === 0 || s === 4 || (s === 6 && bar % 2)) {
+      tone(66, t, 0.16, 'sine', 0.55, 220);
+      nz(t, 0.02, 100, 1, 0.2, 'lowpass', AU.rin);
+    }
+    if (s === 2 || s === 6) {
+      nz(t, 0.14, 1900, 0.8, 0.28, 'bandpass', AU.rin);
+      tone(190, t, 0.1, 'triangle', 0.22, 1200);
+    }
+    nz(t, 0.025, 8000, 1, s % 2 ? 0.045 : 0.09, 'highpass', AU.rin);
+    if ([0, 3, 4, 6].includes(s)) {
+      tone(root, t, 0.3, 'sawtooth', 0.085, 900);
+      tone(root * 1.5, t, 0.3, 'sawtooth', 0.07, 1000);
+      tone(root * 2, t, 0.3, 'sawtooth', 0.05, 1100);
+    }
+    if (ph >= 0 && bar % 2) tone(st.sc[ph], t, 0.22, 'sawtooth', 0.045, 2200);
+  } else if (st.kind === 'cha') {
+    if (s === 0 || s === 4) tone(root * 0.5, t, 0.35, 'sine', 0.45, 350);
+    if (s % 2 === 0) tone(820, t, 0.07, 'square', 0.05, 2400);
+    nz(t, 0.025, 5200, 2, s % 2 ? 0.07 : 0.035, 'bandpass', AU.rin);
+    if (s >= 5) tri.forEach(x => tone(f(x) * 2, t, 0.1, 'triangle', 0.07, 2600));
+    if (s === 2) nz(t, 0.05, 1200, 1.5, 0.12, 'bandpass', AU.rin);
+    if (ph >= 0 && s < 5) tone(st.sc[ph], t, 0.28, 'sine', 0.08, 3200);
+  } else {
+    // sov: oom-pah march with an accordion (two slightly detuned saws)
+    if (s === 0 || s === 4) tone(s === 0 ? root * 0.5 : root * 0.75, t, 0.26, 'sawtooth', 0.12, 420);
+    if (s === 2 || s === 6) tri.forEach(x => tone(f(x) * 2, t, 0.14, 'sawtooth', 0.04, 1800));
+    if (s % 2) tone(f(tri[(s >> 1) % tri.length]) * 4, t, 0.1, 'triangle', 0.045, 3200);
+    if (ph >= 0) {
+      tone(st.sc[ph], t, 0.3, 'sawtooth', 0.05, 2200);
+      tone(st.sc[ph] * 1.007, t, 0.3, 'sawtooth', 0.04, 2200);
+    }
+    if (s === 4) nz(t, 0.05, 1800, 1, 0.1, 'bandpass', AU.rin);
+  }
+}
+/* ==================== radio macuto ==================== */
+// Gossip read out on Radio Macuto as [Spanish, English]. Some of them hint at the secrets of the game.
+const MACUTO = [
+  [
+    'Radio Macuto informa: Yaneisy vio a un cerdo con sombrero en el Malecón.',
+    'Radio Macuto reports: Yaneisy saw a pig wearing a hat on the Malecón.'
+  ],
+  [
+    'Me contaron que hay algo enterrado en el Bosque de la Habana, al fondo, cerca de un cartel que nadie debería leer.',
+    'I was told something is buried in the Bosque de la Habana, far in the back, near a sign nobody should read.'
+  ],
+  [
+    'Dicen que un pato de goma da suerte. Se despierta si tocas la bocina diez veces seguidas.',
+    'They say a rubber duck brings luck. It wakes up if you honk ten times in a row.'
+  ],
+  [
+    'Un loco me cantó en la esquina: arriba, arriba, abajo, abajo, izquierda, derecha, izquierda, derecha, be, a. No sé qué significa.',
+    'A madman sang to me on the corner: up, up, down, down, left, right, left, right, B, A. I do not know what it means.'
+  ],
+  [
+    'Vieron un tiburón cerca de la playa. O era el primo de Chicho con una aleta de cartón.',
+    'A shark was seen near the beach. Or it was Chicho’s cousin with a cardboard fin.'
+  ],
+  [
+    'Hoy el camión ruso de la esquina se cayó a pedazos, pero sigue andando. Así es esto.',
+    'The Russian truck on the corner fell apart today, but it keeps running. That is how it goes.'
+  ],
+  [
+    'El caballo del coche de turistas se negó a pasar por el semáforo. Dice que no confía en el verde.',
+    'The tourist carriage horse refused to cross the traffic light. It says it does not trust the green.'
+  ],
+  [
+    'Esta emisora se hace desde un sótano en el norte, con mucho café y poca señal. No pregunten más.',
+    'This station is made from a basement in the far north, with plenty of coffee and little signal. Ask no more.'
+  ],
+  [
+    'Si ves un carro rosado con corazones, no es una ilusión: es el carro del amor, y los turistas pagan extra.',
+    'If you see a pink car with hearts, it is no illusion: it is the love wagon, and tourists tip extra.'
+  ],
+  [
+    'Un delfín saltó delante de un turista y le robó el sombrero. El turista dice que fue un tiburón.',
+    'A dolphin jumped in front of a tourist and stole his hat. The tourist says it was a shark.'
+  ],
+  [
+    'Ojo con el desguace: pagan menos si el carro todavía está caliente. Esperen a que se enfríe.',
+    'Careful at the scrapyard: they pay less while the car is still hot. Wait until it cools down.'
+  ],
+  [
+    'Mi vecina dice que su gallina vale más que mi almendrón. Tiene razón, pero no se lo digan.',
+    'My neighbour says her chicken is worth more than my almendrón. She is right, but do not tell her.'
+  ]
+];
+// Seconds until the next Radio Macuto bulletin, and the index of the last one read (so it does not repeat at once).
+let macutoT = 8,
+  macutoLast = -1;
+/**
+ * While Radio Macuto is tuned in, reads one gossip bulletin every 24 to 40 seconds (ticker line plus speech).
+ * @param {number} dt Seconds. Uses/changes: macutoT, macutoLast, S.station; calls bulletin (19-heat.js).
+ */
+function updateMacuto(dt) {
+  const st = STATIONS[S.station];
+  if (!st || !st.talk) {
+    macutoT = Math.max(macutoT, 6);
+    return;
+  }
+  macutoT -= dt;
+  if (macutoT > 0) return;
+  macutoT = rand(24, 40);
+  let i;
+  do i = Math.floor(Math.random() * MACUTO.length);
+  while (i === macutoLast && MACUTO.length > 1);
+  macutoLast = i;
+  bulletin(MACUTO[i][0], MACUTO[i][1], true);
+}
+/* ==================== horn and duck ==================== */
+// Horn note pairs in Hz (a minor third or fourth apart, like a real two-tone car horn), and a higher pair for a motorcycle.
+const HORNS = [
+  [392, 494],
+  [349, 440],
+  [415, 523],
+  [370, 466]
+];
+/**
+ * Plays a car horn: two sawtooth reeds a few cents apart that start slightly sharp and settle, held at full volume with a
+ * short release, through a nasal peak around 1 kHz. Much more "honk" than a plucked beep.
+ * @param {number} t Start time on the audio clock. @param {number} d Duration in seconds. @param {number} vol Peak gain.
+ * @param {number[]} pair Two frequencies in Hz. Uses: AU.
+ */
+function hornBlast(t, d, vol, pair) {
+  const c = AU.ctx,
+    g = c.createGain(),
+    pk = c.createBiquadFilter(),
+    lp = c.createBiquadFilter();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(vol, t + 0.018);
+  g.gain.setValueAtTime(vol, t + d - 0.05);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  pk.type = 'peaking';
+  pk.frequency.value = 1050;
+  pk.gain.value = 10;
+  pk.Q.value = 1.1;
+  lp.type = 'lowpass';
+  lp.frequency.value = 2400;
+  pk.connect(lp);
+  lp.connect(g);
+  g.connect(AU.master);
+  pair.forEach(f => {
+    [0.996, 1.004].forEach(det => {
+      const o = c.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(f * det * 1.07, t);
+      o.frequency.exponentialRampToValueAtTime(f * det, t + 0.06);
+      o.connect(pk);
+      o.start(t);
+      o.stop(t + d + 0.05);
+    });
+  });
+  nz(t, 0.05, 900, 1, vol * 0.8, 'bandpass', AU.master);
+}
+/**
+ * The car horn. A car gets a two-tone honk (a different pair per car), a motorcycle a higher "meep", and the volume fades with
+ * distance when the source position is given.
+ * @param {number} [v] Volume factor, default 1. @param {number} [x] Source world x; the volume falls off over 500 px.
+ * @param {string} [t] Model code of the honking vehicle (for the motorcycle's higher horn). Uses: AU, me.
+ */
+function sfxHonk(v, x, t) {
+  if (!A()) return;
+  const now = AU.ctx.currentTime;
+  let vol = 0.075 * (v || 1);
+  if (x !== undefined) vol *= clamp(1 - Math.abs(x - me.x) / 500, 0.1, 1);
+  const moto = t === 'moto' || t === 'ural';
+  hornBlast(
+    now,
+    moto ? 0.16 : x === undefined ? 0.34 : 0.28,
+    vol,
+    moto ? [740, 880] : x === undefined ? HORNS[0] : pick(HORNS)
+  );
+}
+/**
+ * The rubber duck's squeak: a short rising chirp, twice.
+ * Uses: AU, tone.
+ */
+function sfxSqueak() {
+  if (!A()) return;
+  const t = AU.ctx.currentTime;
+  [0, 0.13].forEach((o, i) => {
+    const c = AU.ctx,
+      osc = c.createOscillator(),
+      g = c.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880 + i * 120, t + o);
+    osc.frequency.exponentialRampToValueAtTime(2100 + i * 200, t + o + 0.07);
+    osc.frequency.exponentialRampToValueAtTime(1500, t + o + 0.1);
+    g.gain.setValueAtTime(0.0001, t + o);
+    g.gain.exponentialRampToValueAtTime(0.14, t + o + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + o + 0.11);
+    osc.connect(g);
+    g.connect(AU.master);
+    osc.start(t + o);
+    osc.stop(t + o + 0.13);
+  });
+}
+// Honks in a row (each less than 1.4 s after the one before) and the time of the last one, for the rubber duck easter egg.
+let honkRun = 0,
+  honkAt = -99;
+/**
+ * Called for every honk of the player's horn. Ten honks in a row put a rubber duck on the dashboard for good (S.duck);
+ * from then on every honk also squeaks.
+ * Uses/changes: honkRun, honkAt, S.duck, S.anim.
+ */
+function honkStreak() {
+  honkRun = S.anim - honkAt < 1.4 ? honkRun + 1 : 1;
+  honkAt = S.anim;
+  if (S.duck) {
+    sfxSqueak();
+    return;
+  }
+  if (honkRun >= 10) {
+    S.duck = 1;
+    sfxSqueak();
+    toast(_t('A rubber duck appears on your dashboard. It squeaks whenever you honk.'), 'good');
+    achieve(_t('Squeak squeak!'), _t('Ten honks in a row: a rubber duck joins the ride.'));
+  }
+}
+/**
+ * Draws the rubber duck on the dashboard of the player's car (in the car's rotated drawing space, facing the front).
+ * Uses: ctx.
+ */
+function drawDuck() {
+  ctx.fillStyle = '#ffd23f';
+  ctx.fillRect(1, -1, 3, 3);
+  ctx.fillRect(3, -1, 2, 2);
+  ctx.fillStyle = '#ff8c1a';
+  ctx.fillRect(5, 0, 1, 1);
+  ctx.fillStyle = '#1a1a1a';
+  ctx.fillRect(4, -1, 1, 1);
 }
 /* ==================== big map & waypoints ==================== */
 // Full-screen map (M key): waypoint handling, POI list and map drawing.
@@ -9703,6 +10037,7 @@ function gatherInteractables() {
     })
   );
   mamaList().forEach(m => a.push(m));
+  secretInteractables().forEach(s => a.push(s));
   return a;
 }
 /**
@@ -10922,6 +11257,116 @@ function drawWater(T0) {
       drawJumper(e.col, e.belly);
       ctx.restore();
     }
+  }
+}
+// The hidden spot: a weathered sign and a buried tin in a far corner of the Bosque de la Habana. It is not on the map; the
+// gossip of Radio Macuto (21a-radio.js) hints at it. Reading the sign gives a one-time reward (S.achv.secret).
+// Uses: PARKS, palms, tiles, T, TS, idx, MW, ctx, CX, CY, VW, VH, S, showTalk, achieve, sfxCash, _t. Called from:
+// 25-npcs.js (gatherInteractables), 32-render.js (drawSecret).
+/* ==================== hidden spot ==================== */
+// Cached position of the sign in world pixels ({x, y}), found on first use.
+let secretPos = null;
+/**
+ * Finds where the sign stands: a grass tile in the forest park whose neighbours are all grass (no path or water) and that is
+ * at least 24 px from every palm, as far into the north-east corner as possible. The map is the same every game, so is the spot.
+ * @returns {{x:number,y:number}|null} World position, or null when the map has no forest park.
+ * Uses/changes: secretPos (cache); reads PARKS, tiles, palms.
+ */
+function secretSpot() {
+  if (secretPos) return secretPos;
+  const pk = PARKS.find(p => p.kind === 'forest');
+  if (!pk) return null;
+  let best = null,
+    bs = 1e9;
+  for (let y = pk.y0 + 2; y <= pk.y1 - 2; y++)
+    for (let x = pk.x0 + 2; x <= pk.x1 - 2; x++) {
+      let ok = true;
+      for (let dy = -2; dy <= 2 && ok; dy++)
+        for (let dx = -2; dx <= 2; dx++) if (tiles[idx(x + dx, y + dy)] !== T.GRASS) ok = false;
+      if (!ok) continue;
+      const px = x * TS + TS / 2,
+        py = y * TS + TS / 2;
+      if (palms.some(p => Math.hypot(p.x - px, p.y - py) < 26)) continue;
+      const sc = pk.x1 - x + (y - pk.y0);
+      if (sc < bs) {
+        bs = sc;
+        best = {x: px, y: py};
+      }
+    }
+  return (secretPos = best);
+}
+/**
+ * The sign as an interactable for the E key (see gatherInteractables).
+ * @returns {Array<{x:number,y:number,r:number,label:string,ref:object}>} One entry, or none when there is no spot.
+ */
+function secretInteractables() {
+  const p = secretSpot();
+  return p ? [{x: p.x, y: p.y, r: 34, label: _t('Read the weathered sign'), ref: {fn: readSecret}}] : [];
+}
+/**
+ * Reads the sign: the first time it pays out a hidden reward and an achievement, later it only repeats the joke.
+ * Uses/changes: S.money, S.achv.secret.
+ */
+function readSecret() {
+  if (S.achv.secret) {
+    showTalk(_t('Weathered sign'), _t('The sign still says it. The tin is empty. Nothing else here, explorer.'), [
+      {label: 'Leave'}
+    ]);
+    return;
+  }
+  S.achv.secret = 1;
+  S.money += 300;
+  S.earned += 300;
+  sfxCash();
+  showTalk(
+    _t('Weathered sign'),
+    _t(
+      '<b>"NO DEBERÍAS HABER ENCONTRADO ESTO."</b><br>Under the sign someone buried a biscuit tin. Inside: <b style="color:var(--yel)">${0}</b> in old pesos and dollars, and a note: <i>Thanks for playing. Greetings from a basement far to the north.</i>',
+      300
+    ),
+    [{label: 'Pocket it'}]
+  );
+  achieve(_t('Secret found'), _t('You were not supposed to find this. +${0}', 300));
+}
+/**
+ * Draws the sign, a small stone ring and a mound of fresh earth; a faint sparkle shows when the player is within 140 px and
+ * the tin has not been found yet. Uses: ctx, CX, CY, VW, VH, S.anim, me.
+ */
+function drawSecret() {
+  const p = secretSpot();
+  if (!p) return;
+  const sx = Math.round(p.x - CX),
+    sy = Math.round(p.y - CY);
+  if (sx < -20 || sx > VW + 20 || sy < -20 || sy > VH + 20) return;
+  const found = S.achv && S.achv.secret;
+  ctx.fillStyle = '#7a7a72';
+  [
+    [-7, -3],
+    [-6, 2],
+    [-2, 5],
+    [4, 4],
+    [7, 0],
+    [6, -4],
+    [1, -6],
+    [-4, -6]
+  ].forEach(([dx, dy]) => ctx.fillRect(sx + dx, sy + dy, 2, 2));
+  ctx.fillStyle = found ? '#5a4a30' : '#6b4a2a';
+  ctx.fillRect(sx - 3, sy + 1, 6, 3);
+  ctx.fillStyle = '#8a6a42';
+  ctx.fillRect(sx - 3, sy + 1, 6, 1);
+  ctx.fillStyle = '#4a3320';
+  ctx.fillRect(sx - 1, sy - 7, 2, 8);
+  ctx.fillStyle = '#c9a56a';
+  ctx.fillRect(sx - 5, sy - 11, 10, 6);
+  ctx.fillStyle = '#8a6a42';
+  ctx.fillRect(sx - 5, sy - 6, 10, 1);
+  ctx.fillStyle = '#c4362d';
+  ctx.fillRect(sx - 1, sy - 10, 2, 3);
+  ctx.fillRect(sx - 1, sy - 6 - 0, 2, 1);
+  if (!found && Math.hypot(me.x - p.x, me.y - p.y) < 140 && Math.floor(S.anim * 3) % 2) {
+    ctx.fillStyle = '#fff6b0';
+    ctx.fillRect(sx + 1, sy + 2, 1, 1);
+    ctx.fillRect(sx - 2, sy, 1, 1);
   }
 }
 /* ==================== romance, style, homes ==================== */
@@ -13197,6 +13642,7 @@ function sanitizeSave(d) {
   if ('station' in iS) o.S.station = sInt(iS.station, 0, 99, 1);
   if ('miniMode' in iS) o.S.miniMode = sInt(iS.miniMode, 0, 2, 0);
   if ('chopKnown' in iS) o.S.chopKnown = !!iS.chopKnown;
+  if ('duck' in iS) o.S.duck = iS.duck ? 1 : 0;
   if ('won' in iS) o.S.won = !!iS.won;
   if ('ended' in iS) o.S.ended = !!iS.ended;
   if ('voice' in iS) o.S.voice = !!iS.voice;
@@ -13583,7 +14029,8 @@ function snapshot() {
     'achv',
     'miniMode',
     'hotT',
-    'chopKnown'
+    'chopKnown',
+    'duck'
   ];
   const o = {
     v: SAVE_VER,
@@ -14047,6 +14494,7 @@ function setup() {
     copWatch: '',
     hotT: 0,
     chopKnown: false,
+    duck: 0,
     myCar: null
   });
   Object.assign(me, {
@@ -14515,6 +14963,7 @@ function update(dt) {
   updateFx(dt);
   updateCheckpoints(dt);
   updateNews(dt);
+  updateMacuto(dt);
   updateHeat(dt);
   // Interaction zone for the HUD prompt and the E/G keys. Later checks override earlier ones: garage, gas pumps (hidden above 140 px/s), car/own car/stealable car near the walker, scrapyard, then the nearest NPC or interactable (only below 110 px/s).
   // zones
@@ -14609,6 +15058,7 @@ function drawCar0(c) {
   ctx.rotate(c.a);
   if (fly) drawFlyFx(s, Math.hypot(c.vx, c.vy));
   ctx.drawImage(s.c, -s.L / 2 - s.ox, -s.W / 2 - s.oy);
+  if (c === me && S.duck) drawDuck();
   if (c === me && me.pax.length) {
     const n = me.pax.length;
     for (let i = 0; i < n; i++) {
@@ -14878,6 +15328,7 @@ function render() {
     }
   }
   drawWater(T0);
+  drawSecret();
   // ground markers
   paradas.forEach(p => {
     const sx = Math.round(p.x - CX),
@@ -15535,22 +15986,31 @@ function hud() {
 // Uses: S, me, K (held-key table), the DOM helper $, and handlers defined in other files (openGarage, bribe, useTape, ...).
 // Called by: setZoom and setMini from 28-save.js (loadGame); pauseStats from 06-i18n-page.js; startGame and beginGame from the title and character screens.
 /* ==================== input & flow ==================== */
-// Current zoom factor (1.3 default, clamped to 0.8..2.2): the visible area is SW/2*Z by SH/2*Z world pixels (480x300 times Z in a 16:10 window), so a bigger Z shows more of the map.
-let Z = 1.3;
+// Current zoom as a percentage (ZP, always a multiple of 5, from 45 to 125, 75 by default) and as a factor (Z = 100 / ZP,
+// 0.8 to 2.2). The visible area is SW/2*Z by SH/2*Z world pixels (480x300 times Z in a 16:10 window): a bigger Z shows more.
+let ZP = 75,
+  Z = 100 / 75;
 /**
- * Sets the zoom, rounded to steps of 0.05, and resizes the canvas to match (480x300 times Z).
- * @param {number} z Requested zoom; clamped to 0.8..2.2.
- * Uses/changes: Z, VW, VH, cv, ctx and the #zTxt label.
+ * Sets the zoom, rounded to the nearest 5 percent, and resizes the canvas to match (480x300 times Z).
+ * @param {number} z Requested zoom factor (for example 1.3); rounded to a whole 5% step between 45% and 125%.
+ * Uses/changes: ZP, Z, VW, VH, cv, ctx and the #zTxt label.
  */
 function setZoom(z) {
-  Z = clamp(Math.round(z * 20) / 20, 0.8, 2.2);
+  ZP = clamp(Math.round(100 / z / 5) * 5, 45, 125);
+  Z = 100 / ZP;
   VW = Math.round((SW / 2) * Z);
   VH = Math.round((SH / 2) * Z);
   cv.width = VW;
   cv.height = VH;
   ctx.imageSmoothingEnabled = false;
   const t = $('zTxt');
-  if (t) t.textContent = _t('zoom {0}%', Math.round(100 / Z));
+  if (t) t.textContent = _t('zoom {0}%', ZP);
+}
+/**
+ * Steps the zoom by whole 5% steps. @param {number} n Steps: positive zooms in (a smaller area, bigger things), negative out.
+ */
+function zoomStep(n) {
+  setZoom(100 / (ZP + n * 5));
 }
 /**
  * Applies S.miniMode to the minimap: 0 large, 1 small, 2 hidden. Also moves the mission panel so it sits below the minimap.
@@ -15756,7 +16216,8 @@ addEventListener('keydown', e => {
   switch (e.code) {
     case 'KeyH':
       S.hail = 1.2;
-      sfxHonk(1);
+      sfxHonk(1, undefined, me.stolen && me.stolen.t);
+      honkStreak();
       fx.push({k: 'text', x: me.x, y: me.y - 14, vy: -12, life: 0, max: 0.9, txt: '¡PIII PIII!', col: '#ffd166'});
       break;
     case 'KeyE':
@@ -15807,11 +16268,11 @@ addEventListener('keydown', e => {
       break;
     case 'Minus':
     case 'NumpadSubtract':
-      setZoom(Z + 0.1);
+      zoomStep(-1);
       break;
     case 'Equal':
     case 'NumpadAdd':
-      setZoom(Z - 0.1);
+      zoomStep(1);
       break;
     case 'KeyX':
       setMute(!MUTE);
@@ -16307,8 +16768,8 @@ $('fleetBtn').onclick = () => {
 $('rivClose').onclick = closeRivals;
 $('tabRiv').onclick = () => setRivTab('riv');
 $('tabFleet').onclick = () => setRivTab('fleet');
-$('zIn').onclick = () => setZoom(Z - 0.1);
-$('zOut').onclick = () => setZoom(Z + 0.1);
+$('zIn').onclick = () => zoomStep(1);
+$('zOut').onclick = () => zoomStep(-1);
 // Mouse wheel zooms the view during play and on the title screen (wheel down zooms out). In every other mode the wheel
 // must reach the dialogs, so that a long pause menu, shop or help text can be scrolled: only handled events are cancelled.
 $('stage').addEventListener(
@@ -16316,7 +16777,7 @@ $('stage').addEventListener(
   e => {
     if (S.mode !== 'play' && S.mode !== 'title') return;
     e.preventDefault();
-    setZoom(Z + (e.deltaY > 0 ? 0.1 : -0.1));
+    zoomStep(e.deltaY > 0 ? -1 : 1);
   },
   {passive: false}
 );
@@ -16447,6 +16908,12 @@ window.__G = {
   WPX,
   HPX,
   X: {
+    secretSpot,
+    readSecret,
+    honkStreak,
+    playMore,
+    MACUTO,
+    updateMacuto,
     wlife,
     startFish,
     startShark,

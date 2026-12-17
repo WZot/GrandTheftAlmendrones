@@ -4,6 +4,7 @@
 // variants); a key with {0} or {1} matches any text in that place. Looked up by gloss(), which showTalk() (23-talk.js) and
 // toast() (33-hud.js) call. tools/gloss-check.js lists quoted Spanish lines in the source that have no entry here.
 const GLOSS = {
+  'NO DEBERÍAS HABER ENCONTRADO ESTO.': 'YOU WERE NOT SUPPOSED TO FIND THIS.',
   'Una lata de gasolina… <b>${0}</b>. Precio justo, compadre.': 'A can of gasoline… <b>${0}</b>. Fair price, friend.',
   '¡Bienvenido al Zoológico! El elefante se llama Pancho. La jirafa no tiene nombre: está muy alta para oírnos.':
     'Welcome to the Zoo! The elephant is called Pancho. The giraffe has no name: she is too tall to hear us.',
