@@ -46,6 +46,18 @@ English and Spanish, switchable at any time from the title or pause menu.
 | `TODO.md` | Planned work, with the i18n rewrite as a top priority |
 | `LICENSE` | GPL-3.0 text |
 | `NOTICE` | Copyright notice and attribution term |
+| `tools/` | Checks and tests (below) |
+| `docs/` | i18n report and plan |
+
+## Tests
+
+Need Node 22 or newer and Chrome (set `CHROME` if it is not in the usual place). No packages to install.
+
+- `node tools/i18n-check.js`: every English template has Spanish, placeholders and HTML tags match.
+- `node tools/test-save.js`: save round trip and a fuzz run on the loader.
+- `node tools/test-smoke.js`: opens every dialog and mission in English and Spanish, as a man and as a woman, and fails on any script error. Also lists Spanish texts that still look English.
+
+New player-facing text goes through `_t('English template {0}', value)` with the Spanish added to `STR_ES`. Text that changes with the player's gender needs both versions in `GV`. See `docs/i18n-plan.md`.
 
 ## Status
 

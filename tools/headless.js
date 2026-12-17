@@ -1,0 +1,34 @@
+/* Minimal headless-Chrome driver for the tests in this folder (no dependencies, Node 22+ for WebSocket).
+   Usage in a test:  const run=require('./headless'); run(async page=>{ await page.open(); ... });
+   Set CHROME to the browser binary if it is not in the usual place. */
+const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),http=require('http');
+const CANDIDATES=[process.env.CHROME,'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].filter(Boolean);
+const CHROME=CANDIDATES.find(p=>fs.existsSync(p));
+const GAME='file://'+path.join(__dirname,'..','gta.html');
+const get=u=>new Promise((res,rej)=>http.get(u,r=>{let b='';r.on('data',d=>b+=d);r.on('end',()=>res(b))}).on('error',rej));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+module.exports=async function run(test){
+  if(!CHROME){console.error('No Chrome found. Set the CHROME environment variable.');process.exit(2)}
+  const port=9333+Math.floor(Math.random()*500),dir=fs.mkdtempSync(path.join(os.tmpdir(),'gta-prof-'));
+  const proc=spawn(CHROME,['--headless=new','--disable-gpu','--no-first-run','--remote-debugging-port='+port,'--user-data-dir='+dir,'--window-size=1100,720','--allow-file-access-from-files','about:blank'],{stdio:'ignore'});
+  let list;for(let i=0;i<60;i++){try{list=JSON.parse(await get(`http://127.0.0.1:${port}/json`));break}catch(e){await sleep(200)}}
+  const ws=new WebSocket(list.find(x=>x.type==='page').webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);
+  let id=0;const pend={},errors=[];
+  ws.onmessage=m=>{const d=JSON.parse(m.data);if(d.id&&pend[d.id]){pend[d.id](d);delete pend[d.id]}
+    else if(d.method==='Runtime.exceptionThrown')errors.push((d.params.exceptionDetails.exception||{}).description||d.params.exceptionDetails.text)};
+  const send=(method,params={})=>new Promise(r=>{const i=++id;pend[i]=r;ws.send(JSON.stringify({id:i,method,params}))});
+  await send('Runtime.enable');await send('Page.enable');
+  const page={errors,sleep,
+    async goto(u){await send('Page.navigate',{url:u});await sleep(1200)},
+    async eval(e){const r=await send('Runtime.evaluate',{expression:e,awaitPromise:true,returnByValue:true});
+      if(r.result.exceptionDetails)throw new Error((r.result.exceptionDetails.exception||{}).description||r.result.exceptionDetails.text);return r.result.result.value},
+    async open({lang='en',gender='m'}={}){   /* load the game, pass the title and character screens */
+      await this.goto(GAME);await this.eval(`localStorage.setItem('gta_lang','${lang}');localStorage.removeItem('gta_char');localStorage.removeItem('gta_save')`);
+      await this.goto(GAME);await this.eval("document.getElementById('startBtn').click()");await sleep(300);
+      await this.eval(`document.querySelector('[data-g=${gender}]').click();document.getElementById('chOk').click()`);await sleep(900)}};
+  let code=0;
+  try{await test(page)}catch(e){console.log('TEST ERROR:',e.message);code=1}
+  if(errors.length){console.log('PAGE ERRORS:\n'+errors.slice(0,8).join('\n'));code=1}
+  ws.close();proc.kill();try{fs.rmSync(dir,{recursive:true,force:true})}catch(e){}
+  process.exit(code);
+};

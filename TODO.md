@@ -58,13 +58,13 @@ The result is slow (every DOM change runs a big alternation regex), fragile (a c
 
 ## 2. Save system (P0/P1)
 
-- [x] **Validate loaded data (P0, S).** Done: `sanitizeSave()` whitelists keys and clamps values; applies to browser saves and imported files. Still to do: a larger fuzz test. `applySave` does `Object.assign(S, d.S)` and `Object.assign(me, d.me)` with no checks. Whitelist keys and check types and ranges (money is a finite number, `fuel` and `brk` within 0–100, `own` is an array of known cars, etc.). This matters most for imported `.json` files.
+- [x] **Validate loaded data (P0, S).** Done: `sanitizeSave()` whitelists keys and clamps values; applies to browser saves and imported files. Fuzz test now in `tools/test-save.js`. `applySave` does `Object.assign(S, d.S)` and `Object.assign(me, d.me)` with no checks. Whitelist keys and check types and ranges (money is a finite number, `fuel` and `brk` within 0–100, `own` is an array of known cars, etc.). This matters most for imported `.json` files.
 - [x] **Migrations (P0, S).** Done: `SAVE_VER`, `SAVE_MIGRATIONS` and `migrateSave()`; newer or unknown versions are refused. Only `v:1` is accepted. Add a `migrate(d)` step that upgrades older versions, so a later schema change doesn't strand players.
 - [ ] **Save passengers and active missions (P1, M).** Currently dropped. Either save them, or tell the player clearly that a save during a mission restarts it.
 - [ ] **Autosave conditions (P1, S).** It skips saving during missions, dates and pull-overs, which can leave long gaps. Show a small "saved" indicator.
 - [ ] **Save slots (P2, M).** One manual slot and one autosave today.
 - [ ] **Storage failure (P1, S).** `saveGame` shows a toast on failure. Also surface it at autosave time, and suggest Export to file when storage is blocked (private browsing).
-- [ ] **Test (P1, M).** Round-trip test: `snapshot()` → `loadGame()` → `snapshot()` should give the same data. Use the existing `window.__G` hook.
+- [x] **Test (P1, M).** Done: `node tools/test-save.js` (round trip with a stolen car, and 400 fuzzed saves; none throw or leave NaN). `node tools/test-smoke.js` opens every dialog and mission in both languages and genders.
 
 ---
 
