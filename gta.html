@@ -1524,7 +1524,12 @@ Object.assign(STR_ES,{
  "Turn left! No, the other left. Never mind.":"¡Dobla a la izquierda! No, a la otra izquierda. Déjalo.",
  "In 1959 this street had trams, you know.":"En el 59 esta calle tenía tranvías, ¿sabes?",
  "My wife says I talk too much. What do you think?":"Mi mujer dice que hablo demasiado. ¿Tú qué opinas?",
- "You drive like my brother-in-law, God rest his Moskvitch.":"Manejas como mi cuñado, que en paz descanse su Moskvitch."
+ "You drive like my brother-in-law, God rest his Moskvitch.":"Manejas como mi cuñado, que en paz descanse su Moskvitch.",
+ "Tips +{0}%":"Propinas +{0}%",
+ "Bribes -{0}%":"Sobornos -{0}%",
+ "Fines -{0}%":"Multas -{0}%",
+ "Friends at the station: -{0}% on the price.":"Amigos en la estación: -{0}% en el precio.",
+ "Perks":"Ventajas"
 });
 // Page translation layer: translates text that reaches the page or canvas without going through _t() (HTML text nodes,
 // title attributes, canvas fillText/strokeText) using STR_ES and the gender table GV, and runs the language switcher.
@@ -5671,6 +5676,8 @@ function updatePax(dt) {
           bonus += x;
           note = _t(' (kept it clean {0})', x);
         }
+        // reputation: a known driver gets better tips (see perks() in 27-romance.js)
+        if (!(q.trait === 'drunk' && q.sick)) bonus += Math.round(q.fare * perks().tip);
         const tot = fare + bonus;
         S.money += tot;
         S.earned += tot;
@@ -6590,7 +6597,9 @@ function drawChop() {
 function openPull(why, src) {
   if (S.mode !== 'play' || S.pullImmune > 0) return;
   const hh = Math.max(0, S.heat),
-    cost = Math.round(15 + 10 * hh + 6 * hh * hh + me.pax.length * 4);
+    base = Math.round(15 + 10 * hh + 6 * hh * hh + me.pax.length * 4),
+    disc = perks().bribe,
+    cost = Math.max(1, Math.round(base * (1 - disc)));
   S.pullCost = cost;
   S.mode = 'pull';
   S.pullSrc = src;
@@ -6598,7 +6607,10 @@ function openPull(why, src) {
   $('pullTxt').innerHTML =
     _t('"Documentos, compañero. Ay, qué problema… tal vez podemos <i>resolverlo</i>."') +
     '<br><br>' +
-    _t('Bribe price: <b style="color:var(--yel)">${0}</b> (you have ${1})', cost, Math.floor(S.money));
+    _t('Bribe price: <b style="color:var(--yel)">${0}</b> (you have ${1})', cost, Math.floor(S.money)) +
+    (disc > 0
+      ? '<br><small>' + _t('Friends at the station: -{0}% on the price.', Math.round(disc * 100)) + '</small>'
+      : '');
   $('bribeBtn').disabled = S.money < cost;
   // short fuse when the player can neither pay nor drive away
   S.pullT = S.money < cost && (me.stall || me.fuel <= 0) ? 3 : 12;
@@ -6676,7 +6688,7 @@ function bust(why) {
     const e = $(id);
     e && e.classList.add('hidden');
   });
-  const fine = Math.min(Math.floor(S.money * 0.3), 400);
+  const fine = Math.floor(Math.min(Math.floor(S.money * 0.3), 400) * (1 - perks().fine));
   S.money -= fine;
   S.jails = (S.jails || 0) + 1;
   S.jail = {t: 0, why, fine, days: ri(3, 8), station: S.station};
@@ -9723,6 +9735,37 @@ const REPT = [
   [65, 'Don Juan de La Habana'],
   [100, 'El Rey de las Mamacitas']
 ];
+// ---- perks: how reputation, love interests and homes help the taxi business ----
+/**
+ * Bonuses the player has earned outside the cab, as fractions between 0 and 1:
+ *  tip   - extra tip on every fare, 3% of the fare per reputation rank (0 to 15%);
+ *  bribe - discount on bribes, 10% per love interest with affection 50 or more ("a friend at the station"), at most 40%;
+ *  fine  - discount on the fine after an arrest, 10% per home tier ("a lawyer next door"), at most 50%.
+ * @returns {{tip:number, bribe:number, fine:number, friends:number}} friends is the number of love interests counted.
+ * Uses: S.rep (through repIdx), S.aff, MAMAS, ownTier().
+ */
+function perks() {
+  const friends = MAMAS.filter(m => (S.aff[m.id] || 0) >= 50).length;
+  return {
+    tip: 0.03 * repIdx(),
+    bribe: Math.min(0.4, 0.1 * friends),
+    fine: Math.min(0.5, 0.1 * ownTier()),
+    friends
+  };
+}
+/**
+ * Short text for the HUD and the pause screen listing the active perks, or '' when there are none.
+ * @returns {string} e.g. 'Tips +6% · Bribes -10%'.
+ */
+function perkText() {
+  const p = perks(),
+    pc = x => Math.round(x * 100),
+    out = [];
+  if (p.tip > 0) out.push(_t('Tips +{0}%', pc(p.tip)));
+  if (p.bribe > 0) out.push(_t('Bribes -{0}%', pc(p.bribe)));
+  if (p.fine > 0) out.push(_t('Fines -{0}%', pc(p.fine)));
+  return out.join(' · ');
+}
 /**
  * Index into REPT of the title that S.rep currently reaches.
  * @returns {number} 0..5
@@ -14074,7 +14117,8 @@ function hud() {
         repTitle(),
         charisma(),
         S.cleanDates,
-        Object.keys(S.props).length ? _t(' · Homes {0}', Object.keys(S.props).length) : ''
+        (Object.keys(S.props).length ? _t(' · Homes {0}', Object.keys(S.props).length) : '') +
+          (perkText() ? ' · ' + perkText() : '')
       );
     if (S.romh !== t) {
       e.textContent = t;
@@ -14294,6 +14338,7 @@ function pauseStats() {
     ['Earned', '$' + Math.floor(S.earned + S.fleetEarn)],
     ['Missions', Object.keys(S.done).length + '/7'],
     ['Reputation', repTitle()],
+    ['Perks', perkText() || '–'],
     ['Charisma', charisma()],
     ['Clean dates', S.cleanDates + '/10'],
     ['Homes', Object.keys(S.props).length + '/5'],
@@ -15012,6 +15057,8 @@ window.__G = {
   STR_ES,
   _t,
   _p,
+  perks,
+  perkText,
   TRAITS,
   TALK_LINES,
   rollTrait,

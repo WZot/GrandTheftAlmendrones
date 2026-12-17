@@ -119,6 +119,8 @@ window.__G = {
   STR_ES,
   _t,
   _p,
+  perks,
+  perkText,
   TRAITS,
   TALK_LINES,
   rollTrait,

@@ -70,6 +70,7 @@ function pauseStats() {
     ['Earned', '$' + Math.floor(S.earned + S.fleetEarn)],
     ['Missions', Object.keys(S.done).length + '/7'],
     ['Reputation', repTitle()],
+    ['Perks', perkText() || '–'],
     ['Charisma', charisma()],
     ['Clean dates', S.cleanDates + '/10'],
     ['Homes', Object.keys(S.props).length + '/5'],

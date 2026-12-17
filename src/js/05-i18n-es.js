@@ -348,5 +348,10 @@ Object.assign(STR_ES,{
  "Turn left! No, the other left. Never mind.":"¡Dobla a la izquierda! No, a la otra izquierda. Déjalo.",
  "In 1959 this street had trams, you know.":"En el 59 esta calle tenía tranvías, ¿sabes?",
  "My wife says I talk too much. What do you think?":"Mi mujer dice que hablo demasiado. ¿Tú qué opinas?",
- "You drive like my brother-in-law, God rest his Moskvitch.":"Manejas como mi cuñado, que en paz descanse su Moskvitch."
+ "You drive like my brother-in-law, God rest his Moskvitch.":"Manejas como mi cuñado, que en paz descanse su Moskvitch.",
+ "Tips +{0}%":"Propinas +{0}%",
+ "Bribes -{0}%":"Sobornos -{0}%",
+ "Fines -{0}%":"Multas -{0}%",
+ "Friends at the station: -{0}% on the price.":"Amigos en la estación: -{0}% en el precio.",
+ "Perks":"Ventajas"
 });

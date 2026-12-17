@@ -14,7 +14,9 @@
 function openPull(why, src) {
   if (S.mode !== 'play' || S.pullImmune > 0) return;
   const hh = Math.max(0, S.heat),
-    cost = Math.round(15 + 10 * hh + 6 * hh * hh + me.pax.length * 4);
+    base = Math.round(15 + 10 * hh + 6 * hh * hh + me.pax.length * 4),
+    disc = perks().bribe,
+    cost = Math.max(1, Math.round(base * (1 - disc)));
   S.pullCost = cost;
   S.mode = 'pull';
   S.pullSrc = src;
@@ -22,7 +24,10 @@ function openPull(why, src) {
   $('pullTxt').innerHTML =
     _t('"Documentos, compañero. Ay, qué problema… tal vez podemos <i>resolverlo</i>."') +
     '<br><br>' +
-    _t('Bribe price: <b style="color:var(--yel)">${0}</b> (you have ${1})', cost, Math.floor(S.money));
+    _t('Bribe price: <b style="color:var(--yel)">${0}</b> (you have ${1})', cost, Math.floor(S.money)) +
+    (disc > 0
+      ? '<br><small>' + _t('Friends at the station: -{0}% on the price.', Math.round(disc * 100)) + '</small>'
+      : '');
   $('bribeBtn').disabled = S.money < cost;
   // short fuse when the player can neither pay nor drive away
   S.pullT = S.money < cost && (me.stall || me.fuel <= 0) ? 3 : 12;
@@ -100,7 +105,7 @@ function bust(why) {
     const e = $(id);
     e && e.classList.add('hidden');
   });
-  const fine = Math.min(Math.floor(S.money * 0.3), 400);
+  const fine = Math.floor(Math.min(Math.floor(S.money * 0.3), 400) * (1 - perks().fine));
   S.money -= fine;
   S.jails = (S.jails || 0) + 1;
   S.jail = {t: 0, why, fine, days: ri(3, 8), station: S.station};

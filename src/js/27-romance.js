@@ -17,6 +17,37 @@ const REPT = [
   [65, 'Don Juan de La Habana'],
   [100, 'El Rey de las Mamacitas']
 ];
+// ---- perks: how reputation, love interests and homes help the taxi business ----
+/**
+ * Bonuses the player has earned outside the cab, as fractions between 0 and 1:
+ *  tip   - extra tip on every fare, 3% of the fare per reputation rank (0 to 15%);
+ *  bribe - discount on bribes, 10% per love interest with affection 50 or more ("a friend at the station"), at most 40%;
+ *  fine  - discount on the fine after an arrest, 10% per home tier ("a lawyer next door"), at most 50%.
+ * @returns {{tip:number, bribe:number, fine:number, friends:number}} friends is the number of love interests counted.
+ * Uses: S.rep (through repIdx), S.aff, MAMAS, ownTier().
+ */
+function perks() {
+  const friends = MAMAS.filter(m => (S.aff[m.id] || 0) >= 50).length;
+  return {
+    tip: 0.03 * repIdx(),
+    bribe: Math.min(0.4, 0.1 * friends),
+    fine: Math.min(0.5, 0.1 * ownTier()),
+    friends
+  };
+}
+/**
+ * Short text for the HUD and the pause screen listing the active perks, or '' when there are none.
+ * @returns {string} e.g. 'Tips +6% · Bribes -10%'.
+ */
+function perkText() {
+  const p = perks(),
+    pc = x => Math.round(x * 100),
+    out = [];
+  if (p.tip > 0) out.push(_t('Tips +{0}%', pc(p.tip)));
+  if (p.bribe > 0) out.push(_t('Bribes -{0}%', pc(p.bribe)));
+  if (p.fine > 0) out.push(_t('Fines -{0}%', pc(p.fine)));
+  return out.join(' · ');
+}
 /**
  * Index into REPT of the title that S.rep currently reaches.
  * @returns {number} 0..5

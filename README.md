@@ -67,6 +67,7 @@ Need Node 22 or newer and Chrome (set `CHROME` if it is not in the usual place).
 - `node tools/test-save.js`: save round trip and a fuzz run on the loader.
 - `node tools/test-softlock.js`: broke and out of fuel, sinking, arrest and walking into the sea.
 - `node tools/test-settings.js`: the display settings, that they persist, that the HUD fits at every text size, and the plural helper.
+- `node tools/test-perks.js`: tip, bribe and fine perks from reputation, love interests and homes.
 - `node tools/test-traits.js`: passenger personalities (pay rules, sickness, tip-offs, saving).
 - `node tools/test-xss.js`: puts markup in the character name and in every text field of a loaded save, opens the text screens, and checks that nothing is injected.
 - `node tools/test-monkey.js [seconds] [seed]`: random key presses; reports errors, impossible values and being stuck.

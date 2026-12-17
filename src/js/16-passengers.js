@@ -215,6 +215,8 @@ function updatePax(dt) {
           bonus += x;
           note = _t(' (kept it clean {0})', x);
         }
+        // reputation: a known driver gets better tips (see perks() in 27-romance.js)
+        if (!(q.trait === 'drunk' && q.sick)) bonus += Math.round(q.fare * perks().tip);
         const tot = fare + bonus;
         S.money += tot;
         S.earned += tot;

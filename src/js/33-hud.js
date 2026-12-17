@@ -95,7 +95,8 @@ function hud() {
         repTitle(),
         charisma(),
         S.cleanDates,
-        Object.keys(S.props).length ? _t(' · Homes {0}', Object.keys(S.props).length) : ''
+        (Object.keys(S.props).length ? _t(' · Homes {0}', Object.keys(S.props).length) : '') +
+          (perkText() ? ' · ' + perkText() : '')
       );
     if (S.romh !== t) {
       e.textContent = t;
