@@ -81,6 +81,8 @@ window.__G = {
   WPX,
   HPX,
   X: {
+    fireStep,
+    FIRE_PX,
     stealCar,
     parkedEntry,
     carSprite,

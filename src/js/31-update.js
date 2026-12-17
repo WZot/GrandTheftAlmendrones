@@ -208,6 +208,7 @@ function update(dt) {
   }
   pumpStep(dt);
   rockStep(dt);
+  fireStep(dt);
   // Camera leads the car by 0.38 s of velocity (no lead on foot) and eases toward the target; screen shake decays by 14 per second.
   // camera
   const AC = S.foot || me,

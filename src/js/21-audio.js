@@ -473,6 +473,16 @@ function sfxCash() {
   tone(1568, t + 0.07, 0.18, 'square', 0.06, 3000, AU.master);
 }
 /**
+ * The "whoomp" when the DeLorean's trails ignite at 88 mph: a deep thump with a burst of rushing flame noise.
+ */
+function sfxIgnite() {
+  if (!A()) return;
+  const t = AU.ctx.currentTime;
+  tone(70, t, 0.35, 'sawtooth', 0.22, 400, AU.master);
+  tone(45, t + 0.03, 0.4, 'sine', 0.3, 300, AU.master);
+  nz(t, 0.5, 900, 0.6, 0.18, 'lowpass', AU.master);
+}
+/**
  * A rubbery spring "boing" for the rocking car.
  * @param {number} k Pitch factor (1 is normal).
  */

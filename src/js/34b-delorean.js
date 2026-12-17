@@ -108,7 +108,8 @@ function flyStep(dt) {
     ca = Math.cos(me.a),
     sa = Math.sin(me.a);
   let vf = me.vx * ca + me.vy * sa;
-  if (thr > 0) vf += 300 * thr * Math.max(0, 1 - vf / 380) * dt;
+  // top speed about 520 px/s (166 km/h), so the 88 mph fire trails (FIRE_PX) are within reach after about 3 seconds
+  if (thr > 0) vf += 360 * thr * Math.max(0, 1 - vf / 520) * dt;
   else if (thr < 0) vf -= 340 * -thr * Math.max(0, 1 + vf / 150) * dt;
   vf -= Math.sign(vf) * Math.min(Math.abs(vf), (thr === 0 ? 80 : 20) * dt + (K.space ? 260 * dt : 0));
   me.a += ((str * 3.4 * Math.min(1, Math.abs(vf) / 40)) / (1 + Math.abs(vf) / 300)) * (vf < 0 ? -1 : 1) * dt;
@@ -120,6 +121,67 @@ function flyStep(dt) {
   me.hitCD -= dt;
   S.flyT += dt;
   if (vf > 300 && Math.random() < dt * 40) spark(me.x - Math.cos(me.a) * 12, me.y - Math.sin(me.a) * 12, 2);
+}
+// 88 mph = 141.62 km/h. The speedometer shows px/s * 0.32 km/h, so the fire trails ignite at 141.62 / 0.32 px/s.
+const FIRE_KMH = 141.62,
+  FIRE_PX = FIRE_KMH / 0.32,
+  FIRE_LIFE = 4;
+// Burning trail points on the ground {x, y, life, seed}, two lines (one per side) left by the flying car at 88 mph and above.
+let fireTr = [],
+  fireAcc = 0,
+  fireOn = false;
+/**
+ * Per-frame fire trails: while flying at 88 mph (141.62 km/h) or faster, flames ignite along both sides of the car's path and
+ * keep burning for FIRE_LIFE seconds, also after the car slows down or lands. Plays a "whoomp" and shows a toast at the moment
+ * the trails ignite.
+ * @param {number} dt Seconds. Uses/changes: fireTr, S.fly, me.
+ */
+function fireStep(dt) {
+  const sp = Math.hypot(me.vx, me.vy);
+  const hot = S.fly && S.mode === 'play' && sp >= FIRE_PX;
+  if (hot && !fireOn) {
+    sfxIgnite();
+    toast(_t('88 mph! The tyre tracks catch fire.'), 'good');
+    S.shake = Math.min(6, S.shake + 2);
+  }
+  fireOn = hot;
+  if (hot) {
+    fireAcc += dt;
+    while (fireAcc > 0.014) {
+      fireAcc -= 0.014;
+      const ca = Math.cos(me.a),
+        sa = Math.sin(me.a),
+        bx = me.x - ca * me.L * 0.28,
+        by = me.y - sa * me.L * 0.28,
+        w = me.W / 2 - 1;
+      for (const s of [-1, 1]) fireTr.push({x: bx - sa * w * s, y: by + ca * w * s, life: 0, seed: Math.random() * 9});
+    }
+  }
+  for (const f of fireTr) f.life += dt;
+  if (fireTr.length) fireTr = fireTr.filter(f => f.life < FIRE_LIFE);
+}
+/**
+ * Draws the burning trails on the ground: flickering flames that cool from white-yellow to orange to dull red embers and fade out.
+ * Uses: CX, CY, VW, VH, S.anim, ctx, fireTr.
+ */
+function drawFireTrails() {
+  if (!fireTr.length) return;
+  for (const f of fireTr) {
+    const sx = Math.round(f.x - CX),
+      sy = Math.round(f.y - CY);
+    if (sx < -6 || sx > VW + 6 || sy < -8 || sy > VH + 6) continue;
+    const k = f.life / FIRE_LIFE,
+      fl = Math.sin(S.anim * 26 + f.seed * 7) > 0 ? 1 : 0,
+      h = Math.round((1 - k) * 4 + fl);
+    ctx.globalAlpha = Math.min(1, (1 - k) * 1.6);
+    ctx.fillStyle = k < 0.15 ? '#fff6c0' : k < 0.5 ? '#ffb02e' : k < 0.8 ? '#ff5a1a' : '#a02a14';
+    ctx.fillRect(sx - 1, sy - h, 3, h + 1);
+    if (k < 0.5) {
+      ctx.fillStyle = '#ffe27a';
+      ctx.fillRect(sx, sy - h - fl, 1, 1);
+    }
+  }
+  ctx.globalAlpha = 1;
 }
 // The DeLorean sprite (cached by carSprite). Returns the sprite object used while S.fly is set.
 const deloSprite = () => carSprite({t: 'delo', col: '#c4c8d0', seed: 1});

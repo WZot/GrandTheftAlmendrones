@@ -627,6 +627,8 @@ function render() {
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
   }
+  // the DeLorean's fire trails are drawn after the night lighting, so they glow in the dark
+  drawFireTrails();
   // Siren beacon: two blurry beams rotate around chasing cops and ambulances, 180 degrees apart, with a core glow whose color follows the beam sign of sin(ang).
   // siren beacon: two blurry beams spin round the light bar, red and blue
   for (const c of cars) {
