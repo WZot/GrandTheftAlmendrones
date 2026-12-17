@@ -131,15 +131,29 @@ function flyStep(dt) {
 // 88 mph = 141.62 km/h. The speedometer shows px/s * 0.32 km/h, so the fire trails ignite at 141.62 / 0.32 px/s.
 const FIRE_KMH = 141.62,
   FIRE_PX = FIRE_KMH / 0.32,
-  FIRE_LIFE = 2.2,
-  FLASH_LEN = 1.1;
+  FIRE_LIFE = 3,
+  FLASH_LEN = 1.1,
+  CUT_LEN = 1.5;
 // Burning trail points on the ground {x, y, life, seed} (two lines, one per side, left at 88 mph and above), flying embers
 // {x, y, vx, vy, life}, the time-machine flash timer (counts down from FLASH_LEN) and the ignition state.
 let fireTr = [],
   embers = [],
   fireAcc = 0,
   fireOn = false,
-  flashT = 0;
+  flashT = 0,
+  cutT = 0;
+/**
+ * Real-time tick of the ignition flash and the short cut-scene (letterbox bars and slow motion for CUT_LEN seconds; skipped with reduced
+ * flashing). Called every frame from frame() in 36-main.js.
+ * @param {number} dt Real seconds.
+ * @returns {number} The game speed factor to use for this frame (1 normally, 0.35 during the cut).
+ */
+function cutTick(dt) {
+  flashT = Math.max(0, flashT - dt);
+  if (cutT <= 0) return 1;
+  cutT = Math.max(0, cutT - dt);
+  return S.mode === 'play' ? 0.35 : 1;
+}
 /**
  * Per-frame fire trails: while flying at 88 mph (141.62 km/h) or faster, flames ignite along both sides of the car's path and
  * burn for FIRE_LIFE seconds, also after the car slows down or lands. At the moment of ignition the screen flashes like a time
@@ -153,17 +167,17 @@ function fireStep(dt) {
     sfxIgnite();
     toast(_t('88 mph! The tyre tracks catch fire.'), 'good');
     flashT = FLASH_LEN;
+    if (!CALM) cutT = CUT_LEN;
   }
   fireOn = hot;
-  flashT = Math.max(0, flashT - dt);
   if (hot) {
     fireAcc += dt;
     while (fireAcc > 0.014) {
       fireAcc -= 0.014;
       const ca = Math.cos(me.a),
         sa = Math.sin(me.a),
-        bx = me.x - ca * me.L * 0.28,
-        by = me.y - sa * me.L * 0.28,
+        bx = me.x - ca * (me.L / 2 + 1),
+        by = me.y - sa * (me.L / 2 + 1),
         w = me.W / 2 - 1;
       for (const s of [-1, 1]) {
         const x = bx - sa * w * s,
@@ -199,7 +213,7 @@ function drawFireTrails() {
     const k = f.life / FIRE_LIFE,
       fade = Math.min(1, (1 - k) * 1.8),
       fl = 0.55 + 0.45 * Math.sin(tm + f.seed * 5) * Math.sin(tm * 0.7 + f.seed * 3),
-      h = (2.5 + 7 * (1 - k)) * (0.6 + 0.6 * fl),
+      h = (2.5 + 7 * (1 - k)) * (0.6 + 0.6 * fl) * Math.min(1, f.life / 0.2),
       sw = Math.sin(tm * 0.6 + f.seed * 2) * 1.4 * (1 - k * 0.5),
       x = Math.round(sx),
       y = Math.round(sy);
@@ -234,6 +248,13 @@ function drawFireTrails() {
  * Uses: flashT, VW, VH, CALM, ctx.
  */
 function drawTimeFlash() {
+  if (cutT > 0 && !CALM) {
+    // letterbox bars slide in and out around the slow-motion moment
+    const bar = Math.round(VH * 0.11 * Math.min(1, cutT / 0.2, (CUT_LEN - cutT) / 0.15));
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, VW, bar);
+    ctx.fillRect(0, VH - bar, VW, bar);
+  }
   if (flashT <= 0) return;
   const k = flashT / FLASH_LEN;
   if (CALM) {

@@ -19,7 +19,7 @@ function frame(now) {
   updateWater(dt);
   if (S.mode === 'play') {
     // Fixed 1/60 s steps; at most 4 per frame, and if the cap is hit the backlog is dropped instead of catching up.
-    acc += dt;
+    acc += dt * cutTick(dt);
     let n = 0;
     while (acc >= 1 / 60 && n < 4) {
       update(1 / 60);
@@ -81,6 +81,7 @@ window.__G = {
   WPX,
   HPX,
   X: {
+    cutTick,
     fireStep,
     FIRE_PX,
     stealCar,
