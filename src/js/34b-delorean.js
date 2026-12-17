@@ -134,7 +134,7 @@ const FIRE_KMH = 141.62,
   FIRE_LIFE = 3,
   FLASH_LEN = 1.1,
   CUT_LEN = 1.5,
-  FIRE_BURN = 2; // seconds the boost keeps working after ignition before it is cut
+  FIRE_BURN = 1; // seconds the boost keeps working after ignition before it is cut
 // Burning trail points on the ground {x, y, life, seed} (two lines, one per side, left at 88 mph and above), flying embers
 // {x, y, vx, vy, life}, the time-machine flash timer (counts down from FLASH_LEN) and the ignition state.
 let fireTr = [],
