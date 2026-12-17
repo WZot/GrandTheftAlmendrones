@@ -1604,7 +1604,8 @@ Object.assign(STR_ES,{
  "The sign still says it. The tin is empty. Nothing else here, explorer.":"El cartel sigue diciéndolo. La lata está vacía. Aquí no hay nada más, explorador.",
  "Secret found":"Secreto encontrado",
  "You were not supposed to find this. +${0}":"No debías encontrar esto. +${0}",
- "<b>\"NO DEBERÍAS HABER ENCONTRADO ESTO.\"</b><br>Under the sign someone buried a biscuit tin. Inside: <b style=\"color:var(--yel)\">${0}</b> in old pesos and dollars, and a note: <i>Thanks for playing. Greetings from a basement far to the north.</i>":"<b>\"NO DEBERÍAS HABER ENCONTRADO ESTO.\"</b><br>Bajo el cartel alguien enterró una lata de galletas. Dentro: <b style=\"color:var(--yel)\">${0}</b> en pesos y dólares viejos, y una nota: <i>Gracias por jugar. Saludos desde un sótano muy al norte.</i>"
+ "<b>\"NO DEBERÍAS HABER ENCONTRADO ESTO.\"</b><br>Under the sign someone buried a biscuit tin. Inside: <b style=\"color:var(--yel)\">${0}</b> in old pesos and dollars, and a note: <i>Thanks for playing. Greetings from a basement far to the north.</i>":"<b>\"NO DEBERÍAS HABER ENCONTRADO ESTO.\"</b><br>Bajo el cartel alguien enterró una lata de galletas. Dentro: <b style=\"color:var(--yel)\">${0}</b> en pesos y dólares viejos, y una nota: <i>Gracias por jugar. Saludos desde un sótano muy al norte.</i>",
+ "Catch Fifí: search the yellow ring, go near, slow down!":"Atrapa a Fifí: busca en el círculo amarillo, acércate y baja la velocidad."
 });
 /* ==================== English glosses for Spanish speech ==================== */
 // In English mode, lines that characters say in Spanish get an English translation next to them, so the dates and talks
@@ -9297,7 +9298,10 @@ function spawnChicken(x, y) {
     L: 6,
     W: 6,
     state: 'go',
-    t: 0
+    t: 0,
+    // centre of the search area shown to the player: near the chicken, but not exactly on her
+    hx: x + rand(-70, 70),
+    hy: y + rand(-70, 70)
   };
   animals.push(c);
   S.mission.d.chicken = c;
@@ -9753,6 +9757,9 @@ function updateMissions(dt) {
   }
   if (M.id === 'chicken' && d.chicken && !d.caught) {
     const c = d.chicken;
+    // the search ring slowly follows the chicken so she stays inside it
+    c.hx += (c.x - c.hx) * Math.min(1, dt * 0.15);
+    c.hy += (c.y - c.hy) * Math.min(1, dt * 0.15);
     // caught if within 24 px while on foot, or while driving slower than 70
     if (Math.hypot(ACT().x - c.x, ACT().y - c.y) < 24 && (S.foot || sp < 70)) {
       d.caught = true;
@@ -9793,7 +9800,7 @@ function missionLines() {
         M.stage < 3
           ? 'Ask the neighbours (orange marker).'
           : M.stage === 3
-            ? 'Catch Fifí: go near, slow down!'
+            ? _t('Catch Fifí: search the yellow ring, go near, slow down!')
             : 'Return Fifí to Doña Marta.'
       );
       break;
@@ -15683,6 +15690,23 @@ function render() {
   S.mpts.forEach(p => {
     if (!p.hidden) arrows.push([p.x, p.y, '#ff9f1c']);
   });
+  // The lost chicken: a pulsing search ring around the area she is in, and an arrow to it from afar.
+  if (S.mission && S.mission.id === 'chicken' && S.mission.d.chicken && !S.mission.d.caught) {
+    const c = S.mission.d.chicken,
+      rx = Math.round(c.hx - CX),
+      ry = Math.round(c.hy - CY);
+    arrows.push([c.hx, c.hy, '#ffe9a8']);
+    if (rx > -150 && rx < VW + 150 && ry > -150 && ry < VH + 150) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,214,102,' + (0.55 + 0.25 * Math.sin(T0 * 4)) + ')';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      ctx.arc(rx, ry, 110, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
   if (me.pax.length < capacity() && !me.stall) {
     let b = null,
       bd = 1e9;
@@ -16912,6 +16936,7 @@ window.__G = {
   WPX,
   HPX,
   X: {
+    nextClue,
     rsp,
     mkPt,
     gatherInteractables,

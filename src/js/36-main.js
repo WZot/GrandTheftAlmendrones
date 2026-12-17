@@ -81,6 +81,7 @@ window.__G = {
   WPX,
   HPX,
   X: {
+    nextClue,
     rsp,
     mkPt,
     gatherInteractables,

@@ -156,7 +156,10 @@ function spawnChicken(x, y) {
     L: 6,
     W: 6,
     state: 'go',
-    t: 0
+    t: 0,
+    // centre of the search area shown to the player: near the chicken, but not exactly on her
+    hx: x + rand(-70, 70),
+    hy: y + rand(-70, 70)
   };
   animals.push(c);
   S.mission.d.chicken = c;
@@ -612,6 +615,9 @@ function updateMissions(dt) {
   }
   if (M.id === 'chicken' && d.chicken && !d.caught) {
     const c = d.chicken;
+    // the search ring slowly follows the chicken so she stays inside it
+    c.hx += (c.x - c.hx) * Math.min(1, dt * 0.15);
+    c.hy += (c.y - c.hy) * Math.min(1, dt * 0.15);
     // caught if within 24 px while on foot, or while driving slower than 70
     if (Math.hypot(ACT().x - c.x, ACT().y - c.y) < 24 && (S.foot || sp < 70)) {
       d.caught = true;
@@ -652,7 +658,7 @@ function missionLines() {
         M.stage < 3
           ? 'Ask the neighbours (orange marker).'
           : M.stage === 3
-            ? 'Catch Fifí: go near, slow down!'
+            ? _t('Catch Fifí: search the yellow ring, go near, slow down!')
             : 'Return Fifí to Doña Marta.'
       );
       break;

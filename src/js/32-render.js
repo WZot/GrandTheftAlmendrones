@@ -660,6 +660,23 @@ function render() {
   S.mpts.forEach(p => {
     if (!p.hidden) arrows.push([p.x, p.y, '#ff9f1c']);
   });
+  // The lost chicken: a pulsing search ring around the area she is in, and an arrow to it from afar.
+  if (S.mission && S.mission.id === 'chicken' && S.mission.d.chicken && !S.mission.d.caught) {
+    const c = S.mission.d.chicken,
+      rx = Math.round(c.hx - CX),
+      ry = Math.round(c.hy - CY);
+    arrows.push([c.hx, c.hy, '#ffe9a8']);
+    if (rx > -150 && rx < VW + 150 && ry > -150 && ry < VH + 150) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,214,102,' + (0.55 + 0.25 * Math.sin(T0 * 4)) + ')';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      ctx.arc(rx, ry, 110, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
   if (me.pax.length < capacity() && !me.stall) {
     let b = null,
       bd = 1e9;
