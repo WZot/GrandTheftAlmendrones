@@ -171,6 +171,8 @@ function hud() {
     r += '<br>' + S.ticker.es + (LANG === 'es' ? '' : ' <span style="color:#8fb">(' + S.ticker.en + ')</span>');
   el.radio.innerHTML = r;
   el.spd.innerHTML = Math.round(Math.hypot(me.vx, me.vy) * 0.32) + '<small> km/h</small>';
+  // the ring round the speedometer fills with the speed, up to the engine's top speed
+  $('br').style.setProperty('--p', clamp(Math.hypot(me.vx, me.vy) / ENG[me.engine].maxV, 0, 1).toFixed(3));
   el.eng.textContent = ENG[me.engine].n + (me.up.bench ? ' · 8 seats' : '');
   let pr = S.zone && S.mode === 'play' ? S.zone.t : '';
   if (
