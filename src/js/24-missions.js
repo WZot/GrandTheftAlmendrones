@@ -66,7 +66,7 @@ const MD = {
 /**
  * Picks a random sidewalk spot (from SPOTS) for a mission marker.
  * Tries up to 300 times for a spot between minP and maxP pixels from the player (maxP defaults to 2800)
- * and at least 140 px from existing mission points; falls back to any random spot.
+ * at least 140 px from existing mission points and 90 px from every NPC and property; falls back to any random spot.
  * @param {number} minP minimum distance from the player, in pixels.
  * @param {number} [maxP] maximum distance from the player, in pixels.
  * @returns {{x:number,y:number,d:number[],tx:number,ty:number}} a SPOTS entry.
@@ -79,6 +79,9 @@ function rsp(minP, maxP) {
     const d = Math.hypot(p.x - me.x, p.y - me.y);
     if (d < minP || d > (maxP || 2800)) continue;
     if (S.mpts.some(m => Math.hypot(m.x - p.x, m.y - p.y) < 140)) continue;
+    // not on top of a character or a property: both would answer to the same E key press
+    if (NPCS.some(n => Math.hypot(n.x - p.x, n.y - p.y) < 90) || PROPS.some(q => Math.hypot(q.x - p.x, q.y - p.y) < 90))
+      continue;
     return p;
   }
   return SPOTS[Math.floor(Math.random() * SPOTS.length)];

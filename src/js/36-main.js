@@ -81,6 +81,9 @@ window.__G = {
   WPX,
   HPX,
   X: {
+    rsp,
+    mkPt,
+    gatherInteractables,
     secretSpot,
     readSecret,
     honkStreak,

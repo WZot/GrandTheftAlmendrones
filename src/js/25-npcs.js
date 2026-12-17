@@ -20,8 +20,9 @@ function npcLabel(n) {
  */
 function gatherInteractables() {
   const a = [];
-  for (const n of NPCS) a.push({x: n.x, y: n.y, r: 40, label: npcLabel(n), ref: n});
+  // Mission points come first: when one stands exactly on a character, the E key goes to the mission point.
   for (const p of S.mpts) if (!p.hidden) a.push({x: p.x, y: p.y, r: p.r, label: p.label, ref: p});
+  for (const n of NPCS) a.push({x: n.x, y: n.y, r: 40, label: npcLabel(n), ref: n});
   PROPS.forEach(p =>
     a.push({
       x: p.x,
