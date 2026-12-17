@@ -11494,20 +11494,19 @@ function drawNPCs() {
       ctx.fillRect(sx + x, sy + y, w, h);
     };
     if (n.type === 'domino') {
-      R(-6, -3, 12, 8, '#6b3f22');
-      R(-6, -3, 12, 1, '#8a5a3a');
-      R(-3, -1, 2, 3, '#f4f0e0');
-      R(0, 0, 2, 3, '#f4f0e0');
-      R(3, -1, 1, 1, '#222');
-      [
-        [-9, -1, '#cfcfcf'],
-        [9, -1, '#e0a060'],
-        [0, -8, '#9bc']
-      ].forEach(([ox, oy, c]) => {
-        R(ox - 1, oy - 1, 3, 4, c);
-        R(ox - 1, oy - 3, 3, 2, '#e0b48c');
-        R(ox - 1, oy - 4, 3, 1, '#eee');
-      });
+      // three old men in full size round a wooden table: the one behind is drawn first so the table hides his legs
+      drawPerson(sx, sy - 6, '#e8e0c8', '#d8d8d8', true);
+      R(-9, -3, 18, 10, '#6b3f22');
+      R(-9, -3, 18, 1, '#8a5a3a');
+      R(-9, 6, 18, 1, '#3f2412');
+      R(-6, -1, 3, 5, '#f4f0e0');
+      R(-6, 1, 3, 1, '#222');
+      R(-1, 0, 5, 3, '#f4f0e0');
+      R(1, 0, 1, 3, '#222');
+      R(5, -1, 2, 2, '#222');
+      R(4, 3, 2, 2, '#f4f0e0');
+      drawPerson(sx - 14, sy + 2, '#9bc4d8', '#bbb');
+      drawPerson(sx + 14, sy + 2, '#e0a060', '#eee', true);
     } else if (n.type === 'coffee') {
       R(-7, 0, 14, 4, '#7a3f2a');
       R(-7, 0, 14, 1, '#b86a4a');
