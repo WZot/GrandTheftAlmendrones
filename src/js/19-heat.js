@@ -30,7 +30,6 @@ function openPull(why, src) {
   $('pull').classList.remove('hidden');
   me.vx *= 0.2;
   me.vy *= 0.2;
-  sfxSiren(true);
 }
 /**
  * Closes the pull-over dialog and gives 6 s of immunity (S.pullImmune) from new pull-overs. Resets every car's "near" counter.

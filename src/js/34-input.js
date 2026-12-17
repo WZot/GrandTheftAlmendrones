@@ -230,8 +230,8 @@ addEventListener('keydown', e => {
         if (Math.hypot(me.vx, me.vy) > 110) toast(_t('Slow down first!'), 'warn');
         else openChop();
       } else if (S.zone && S.zone.k === 'gas') {
-        // Refuel price: 1.5 pesos per missing fuel unit (tank is 0..100).
-        const c = Math.ceil((100 - me.fuel) * 1.5);
+        // Refuel price: pumpPrice() pesos per missing fuel unit (tank is 0..100).
+        const c = Math.ceil((100 - me.fuel) * pumpPrice());
         if (me.fuel > 98) toast(_t('Tank is full.'));
         else if (S.money < c) toast(_t('Not enough pesos for a full tank.'), 'warn');
         else {

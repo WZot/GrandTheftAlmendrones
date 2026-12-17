@@ -116,11 +116,6 @@ window.__G = {
   hasPair: v => I18N.m.has(v) || I18N_FULL[v.trim()] !== undefined,
   pairs: () => [...I18N.m],
   full: () => I18N_FULL,
-  draft: s => {
-    const t = s.trim(),
-      o = I18N_FULL[t];
-    return o !== undefined ? s.replace(t, o) : s.replace(I18N.re, x => I18N.m.get(x) || x);
-  },
   STR_ES,
   _t,
   MW,

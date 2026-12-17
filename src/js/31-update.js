@@ -83,7 +83,7 @@ function update(dt) {
   for (let i = cars.length - 1; i >= 0; i--) if (cars[i].dead) cars.splice(i, 1);
   updateMissions(dt);
   updateAnimals(dt);
-  updateWrecks();
+  updateWrecks(dt);
   {
     // Busted when cornered: a chasing cop within 38 px while the player is slower than 22 px/s. After 3 seconds of this (S.bustT) the player is arrested; the timer drains twice as fast when free.
     let cor = false;
@@ -158,7 +158,7 @@ function update(dt) {
       S.zone =
         S.shortage > 0
           ? {k: 'gasx', t: 'SIN COMBUSTIBLE — shortage!'}
-          : {k: 'gas', t: _t('[E] Fill up at the pump (${0})', Math.ceil((100 - me.fuel) * 1.5))};
+          : {k: 'gas', t: _t('[E] Fill up at the pump (${0})', Math.ceil((100 - me.fuel) * pumpPrice()))};
   });
   if (S.zone && S.zone.k !== 'garage' && sp > 140) S.zone = null;
   if (S.foot && Math.hypot(me.x - S.foot.x, me.y - S.foot.y) < 30)

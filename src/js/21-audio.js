@@ -384,8 +384,6 @@ function sfxStatic(d) {
   AU.st.gain.setValueAtTime(0.5, t);
   AU.st.gain.linearRampToValueAtTime(STATIONS[S.station].kind === 'news' ? 0.14 : 0.0, t + d);
 }
-// Empty stub: openPull calls sfxSiren(true) but does nothing. The real siren is driven in engAudio.
-function sfxSiren() {}
 // siren state: sirT = time of next pitch flip, sirF = current pitch (0 or 1)
 let sirT = 0,
   sirF = 0;
@@ -533,9 +531,8 @@ function engAudio() {
     c = AU.ctx,
     t = c.currentTime,
     en = ENG[me.engine];
-  // (me.fuel > 0 || true) is always true, so fuel does not affect "run"
   // rpm is a 0..1 estimate from speed, throttle and a small idle offset
-  const run = S.mode !== 'title' && !me.stall && !S.foot && (me.fuel > 0 || true),
+  const run = S.mode !== 'title' && !me.stall && !S.foot,
     sp = Math.hypot(me.vx, me.vy),
     rpm = clamp(sp / en.maxV, 0, 1) * 0.7 + Math.max(0, me.thr) * 0.25 + 0.12;
   let f0, lp, lf, dep;

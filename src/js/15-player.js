@@ -197,7 +197,6 @@ function updatePlayer(dt) {
     me.cough -= dt;
     thr = Math.min(thr, 0);
   }
-  if (me.fuel <= 0 && !me.stall) thr = thr * 1;
   me.thr = thr;
   me.hitCD -= dt;
   const info = stepCar(me, dt, spec, {thr, str, hand});

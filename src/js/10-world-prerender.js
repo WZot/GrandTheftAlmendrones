@@ -138,12 +138,8 @@ function renderWorld() {
       if (s !== T.BLDG && s !== T.SEA) g.fillRect(X, Y + 16, 16, 5);
       if (e !== T.BLDG && e !== T.SEA) g.fillRect(X + 16, Y + 3, 4, 16);
     }
-  // lane markings
   // Lane markings: yellow dashed centre lines. Dashes are skipped inside junction areas.
   const rd = (x, y) => x >= 0 && y >= 0 && x < MW && y < MCH && tiles[idx(x, y)] === T.ROAD;
-  // a junction only exists where roads of both axes meet; elsewhere the centre line runs on
-  const isJ = (i, j) =>
-    (rd(i * P + 1, j * P - 1) || rd(i * P + 1, j * P + 4)) && (rd(i * P - 1, j * P + 1) || rd(i * P + 4, j * P + 1));
   const dash = (x, y, w, h) => R(x, y, w, h, '#c9b458');
   for (let i = 0; i <= BX; i++) {
     const cx = (i * P + 2) * TS - 1;
@@ -397,7 +393,7 @@ function drawB(g, tx, ty, X, Y) {
     R(X + 16 - fw, Y, fw, 16, shade(w, -34));
   }
   // Tile with building on all four sides: pick at most one rooftop item by a single random roll
-    // (each range of r is one item; about 56 percent of interior tiles get one).
+  // (each range of r is one item; about 56 percent of interior tiles get one).
   if (!nN && !nS && !nW && !nE) {
     const r = Math.random(),
       sh = 'rgba(0,0,0,.22)';

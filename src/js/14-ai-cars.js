@@ -411,7 +411,7 @@ function updateAI(c, dt) {
       }
     }
   }
-  const info = stepCar(c, dt, c.spec, c.ctrl);
+  stepCar(c, dt, c.spec, c.ctrl);
   const d = Math.hypot(c.x - me.x, c.y - me.y);
   if (c.kind !== 'amb' && (c.kind !== 'cop' || c.state === 'patrol')) {
     // Teleport far-away cars to a road near the player (cops only while patrolling; ambulances are left alone).
@@ -636,7 +636,7 @@ function renderRivals() {
       s: c.st.stolen,
       top: Math.round(c.st.top * 0.32),
       st: c.hold > 0 ? _t('Carrying {0} pax', c.paxN) : 'Hunting fares',
-      d: Math.round(Math.hypot(c.x - me.x, c.y - me.y) / TS) * 1
+      d: Math.round(Math.hypot(c.x - me.x, c.y - me.y) / TS)
     }))
     .sort((a, b) => b.e - a.e);
   const you = Math.floor(S.earned),

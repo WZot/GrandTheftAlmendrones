@@ -2163,12 +2163,8 @@ function renderWorld() {
       if (s !== T.BLDG && s !== T.SEA) g.fillRect(X, Y + 16, 16, 5);
       if (e !== T.BLDG && e !== T.SEA) g.fillRect(X + 16, Y + 3, 4, 16);
     }
-  // lane markings
   // Lane markings: yellow dashed centre lines. Dashes are skipped inside junction areas.
   const rd = (x, y) => x >= 0 && y >= 0 && x < MW && y < MCH && tiles[idx(x, y)] === T.ROAD;
-  // a junction only exists where roads of both axes meet; elsewhere the centre line runs on
-  const isJ = (i, j) =>
-    (rd(i * P + 1, j * P - 1) || rd(i * P + 1, j * P + 4)) && (rd(i * P - 1, j * P + 1) || rd(i * P + 4, j * P + 1));
   const dash = (x, y, w, h) => R(x, y, w, h, '#c9b458');
   for (let i = 0; i <= BX; i++) {
     const cx = (i * P + 2) * TS - 1;
@@ -2422,7 +2418,7 @@ function drawB(g, tx, ty, X, Y) {
     R(X + 16 - fw, Y, fw, 16, shade(w, -34));
   }
   // Tile with building on all four sides: pick at most one rooftop item by a single random roll
-    // (each range of r is one item; about 56 percent of interior tiles get one).
+  // (each range of r is one item; about 56 percent of interior tiles get one).
   if (!nN && !nS && !nW && !nE) {
     const r = Math.random(),
       sh = 'rgba(0,0,0,.22)';
@@ -4044,7 +4040,7 @@ function updateAI(c, dt) {
       }
     }
   }
-  const info = stepCar(c, dt, c.spec, c.ctrl);
+  stepCar(c, dt, c.spec, c.ctrl);
   const d = Math.hypot(c.x - me.x, c.y - me.y);
   if (c.kind !== 'amb' && (c.kind !== 'cop' || c.state === 'patrol')) {
     // Teleport far-away cars to a road near the player (cops only while patrolling; ambulances are left alone).
@@ -4269,7 +4265,7 @@ function renderRivals() {
       s: c.st.stolen,
       top: Math.round(c.st.top * 0.32),
       st: c.hold > 0 ? _t('Carrying {0} pax', c.paxN) : 'Hunting fares',
-      d: Math.round(Math.hypot(c.x - me.x, c.y - me.y) / TS) * 1
+      d: Math.round(Math.hypot(c.x - me.x, c.y - me.y) / TS)
     }))
     .sort((a, b) => b.e - a.e);
   const you = Math.floor(S.earned),
@@ -4653,7 +4649,6 @@ function updatePlayer(dt) {
     me.cough -= dt;
     thr = Math.min(thr, 0);
   }
-  if (me.fuel <= 0 && !me.stall) thr = thr * 1;
   me.thr = thr;
   me.hitCD -= dt;
   const info = stepCar(me, dt, spec, {thr, str, hand});
@@ -5805,7 +5800,6 @@ function openPull(why, src) {
   $('pull').classList.remove('hidden');
   me.vx *= 0.2;
   me.vy *= 0.2;
-  sfxSiren(true);
 }
 /**
  * Closes the pull-over dialog and gives 6 s of immunity (S.pullImmune) from new pull-overs. Resets every car's "near" counter.
@@ -6658,8 +6652,6 @@ function sfxStatic(d) {
   AU.st.gain.setValueAtTime(0.5, t);
   AU.st.gain.linearRampToValueAtTime(STATIONS[S.station].kind === 'news' ? 0.14 : 0.0, t + d);
 }
-// Empty stub: openPull calls sfxSiren(true) but does nothing. The real siren is driven in engAudio.
-function sfxSiren() {}
 // siren state: sirT = time of next pitch flip, sirF = current pitch (0 or 1)
 let sirT = 0,
   sirF = 0;
@@ -6807,9 +6799,8 @@ function engAudio() {
     c = AU.ctx,
     t = c.currentTime,
     en = ENG[me.engine];
-  // (me.fuel > 0 || true) is always true, so fuel does not affect "run"
   // rpm is a 0..1 estimate from speed, throttle and a small idle offset
-  const run = S.mode !== 'title' && !me.stall && !S.foot && (me.fuel > 0 || true),
+  const run = S.mode !== 'title' && !me.stall && !S.foot,
     sp = Math.hypot(me.vx, me.vy),
     rpm = clamp(sp / en.maxV, 0, 1) * 0.7 + Math.max(0, me.thr) * 0.25 + 0.12;
   let f0, lp, lf, dep;
@@ -8325,10 +8316,6 @@ function spawnAnimal(k) {
       return;
     }
     if (k === 'dog') {
-      const rx = NX(ri(0, BX)) + (Math.random() < 0.5 ? -16 : 16),
-        ry = NY(ri(0, BY)) + rand(-60, 60);
-      const q = {x: p.x, y: p.y};
-      let tx, ty;
       for (let r = 0; r < 20; r++) {
         const i = ri(0, BX),
           j = ri(0, BY);
@@ -8587,7 +8574,7 @@ function makeWrecks() {
  * Also moves running cats and removes them after 7 s.
  * Uses/changes: cars (cat flag), animals; reads me, S.hail.
  */
-function updateWrecks() {
+function updateWrecks(dt) {
   for (const c of cars) {
     if (!c.static || !c.cat) continue;
     const dm = Math.hypot(c.x - me.x, c.y - me.y);
@@ -8617,9 +8604,8 @@ function updateWrecks() {
     const dx = t.x - a.x,
       dy = t.y - a.y,
       l = Math.hypot(dx, dy) || 1;
-    // fixed step of 1/60 s per call, assuming updateWrecks runs once per frame at 60 fps
-    a.x += (dx / l) * a.sp * (1 / 60);
-    a.y += (dy / l) * a.sp * (1 / 60);
+    a.x += (dx / l) * a.sp * dt;
+    a.y += (dy / l) * a.sp * dt;
     if (a.life > 7) animals.splice(i, 1);
   }
 }
@@ -8751,8 +8737,6 @@ function drawNPCs() {
       if (n.type === 'fixer') {
         R(3, -3, 1, 5, '#ff9f1c');
         R(2, -4, 3, 1, '#ff9f1c');
-      }
-      if (n.type === 'gossip' || n.type === 'florist') {
       }
     }
     const by = sy - 12 - Math.round(Math.sin(S.anim * 4 + n.x));
@@ -10791,7 +10775,6 @@ function heckle() {
     ];
   let t =
     mm && ch < 6 && Math.random() < 0.3 && S.lastHeck !== L[0] ? L[0] : pick(L.slice(1).filter(x => x !== S.lastHeck));
-  S.lastHeck = t;
   if (ch >= 8 && Math.random() < 0.6) t = '¡Asere, ese sí que tiene estilo!';
   S.lastHeck = t;
   ftxt(near.x, near.y - 14, t, '#ffd166');
@@ -10846,8 +10829,6 @@ function updateRomance(dt) {
       S.aff[d.m.id] = clamp((S.aff[d.m.id] || 0) - 6, 0, 100);
       failMission('She got tired of waiting.');
     }
-  }
-  if (S.pendDrama && S.mode === 'talk' && false) {
   }
 }
 // Exposed on window for 31-update.js.
@@ -12008,6 +11989,8 @@ function setup() {
  * Uses: S.shortage.
  */
 const fuelPrice = () => (S.shortage > 0 ? 2.5 : 1);
+/** Price per fuel unit at a street pump: 1.5 normally, and it rises with a fuel shortage like the garage price does. */
+const pumpPrice = () => 1.5 * fuelPrice();
 /**
  * Builds the list of shop rows (sections and items) from the current money, car and upgrades.
  * Each item row has id, name, description, price, button label and a disabled flag.
@@ -12016,7 +11999,6 @@ const fuelPrice = () => (S.shortage > 0 ? 2.5 : 1);
  */
 function shopRows() {
   const rows = [];
-  const m = Math.floor(S.money);
   const row = (id, n, d, price, label, dis) => rows.push({id, n, d, price, label, dis});
   rows.push({sec: 'Basics'});
   row('repair', 'Patch the chassis', 'Restores the engine to 100%.', 40, '$40', me.brk < 3 || S.money < 40);
@@ -12355,7 +12337,7 @@ function update(dt) {
   for (let i = cars.length - 1; i >= 0; i--) if (cars[i].dead) cars.splice(i, 1);
   updateMissions(dt);
   updateAnimals(dt);
-  updateWrecks();
+  updateWrecks(dt);
   {
     // Busted when cornered: a chasing cop within 38 px while the player is slower than 22 px/s. After 3 seconds of this (S.bustT) the player is arrested; the timer drains twice as fast when free.
     let cor = false;
@@ -12430,7 +12412,7 @@ function update(dt) {
       S.zone =
         S.shortage > 0
           ? {k: 'gasx', t: 'SIN COMBUSTIBLE — shortage!'}
-          : {k: 'gas', t: _t('[E] Fill up at the pump (${0})', Math.ceil((100 - me.fuel) * 1.5))};
+          : {k: 'gas', t: _t('[E] Fill up at the pump (${0})', Math.ceil((100 - me.fuel) * pumpPrice()))};
   });
   if (S.zone && S.zone.k !== 'garage' && sp > 140) S.zone = null;
   if (S.foot && Math.hypot(me.x - S.foot.x, me.y - S.foot.y) < 30)
@@ -13131,10 +13113,8 @@ function render() {
     if (sx > 8 && sx < VW - 8 && sy > 8 && sy < VH - 8) continue;
     const a = Math.atan2(sy - VH / 2, sx - VW / 2),
       m = 12;
-    const ex = clamp(VW / 2 + Math.cos(a) * 400, m, VW - m),
-      ey = clamp(VH / 2 + Math.sin(a) * 400, m, VH - m);
     // project on rect edge
-    // Arrow position: scale the direction vector until it hits the screen rectangle (inset by m = 12 px) on whichever axis comes first. The ex, ey values above are not used.
+    // Arrow position: scale the direction vector until it hits the screen rectangle (inset by m = 12 px) on whichever axis comes first.
     const kx = Math.abs(Math.cos(a)) > 1e-4 ? (VW / 2 - m) / Math.abs(Math.cos(a)) : 1e9,
       ky = Math.abs(Math.sin(a)) > 1e-4 ? (VH / 2 - m) / Math.abs(Math.sin(a)) : 1e9,
       k = Math.min(kx, ky);
@@ -13629,8 +13609,8 @@ addEventListener('keydown', e => {
         if (Math.hypot(me.vx, me.vy) > 110) toast(_t('Slow down first!'), 'warn');
         else openChop();
       } else if (S.zone && S.zone.k === 'gas') {
-        // Refuel price: 1.5 pesos per missing fuel unit (tank is 0..100).
-        const c = Math.ceil((100 - me.fuel) * 1.5);
+        // Refuel price: pumpPrice() pesos per missing fuel unit (tank is 0..100).
+        const c = Math.ceil((100 - me.fuel) * pumpPrice());
         if (me.fuel > 98) toast(_t('Tank is full.'));
         else if (S.money < c) toast(_t('Not enough pesos for a full tank.'), 'warn');
         else {
@@ -14119,11 +14099,6 @@ window.__G = {
   hasPair: v => I18N.m.has(v) || I18N_FULL[v.trim()] !== undefined,
   pairs: () => [...I18N.m],
   full: () => I18N_FULL,
-  draft: s => {
-    const t = s.trim(),
-      o = I18N_FULL[t];
-    return o !== undefined ? s.replace(t, o) : s.replace(I18N.re, x => I18N.m.get(x) || x);
-  },
   STR_ES,
   _t,
   MW,

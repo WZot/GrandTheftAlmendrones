@@ -658,10 +658,8 @@ function render() {
     if (sx > 8 && sx < VW - 8 && sy > 8 && sy < VH - 8) continue;
     const a = Math.atan2(sy - VH / 2, sx - VW / 2),
       m = 12;
-    const ex = clamp(VW / 2 + Math.cos(a) * 400, m, VW - m),
-      ey = clamp(VH / 2 + Math.sin(a) * 400, m, VH - m);
     // project on rect edge
-    // Arrow position: scale the direction vector until it hits the screen rectangle (inset by m = 12 px) on whichever axis comes first. The ex, ey values above are not used.
+    // Arrow position: scale the direction vector until it hits the screen rectangle (inset by m = 12 px) on whichever axis comes first.
     const kx = Math.abs(Math.cos(a)) > 1e-4 ? (VW / 2 - m) / Math.abs(Math.cos(a)) : 1e9,
       ky = Math.abs(Math.sin(a)) > 1e-4 ? (VH / 2 - m) / Math.abs(Math.sin(a)) : 1e9,
       k = Math.min(kx, ky);

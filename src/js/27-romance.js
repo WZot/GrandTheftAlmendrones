@@ -1883,7 +1883,6 @@ function heckle() {
     ];
   let t =
     mm && ch < 6 && Math.random() < 0.3 && S.lastHeck !== L[0] ? L[0] : pick(L.slice(1).filter(x => x !== S.lastHeck));
-  S.lastHeck = t;
   if (ch >= 8 && Math.random() < 0.6) t = '¡Asere, ese sí que tiene estilo!';
   S.lastHeck = t;
   ftxt(near.x, near.y - 14, t, '#ffd166');
@@ -1938,8 +1937,6 @@ function updateRomance(dt) {
       S.aff[d.m.id] = clamp((S.aff[d.m.id] || 0) - 6, 0, 100);
       failMission('She got tired of waiting.');
     }
-  }
-  if (S.pendDrama && S.mode === 'talk' && false) {
   }
 }
 // Exposed on window for 31-update.js.

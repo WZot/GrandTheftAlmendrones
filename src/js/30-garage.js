@@ -89,6 +89,8 @@ function setup() {
  * Uses: S.shortage.
  */
 const fuelPrice = () => (S.shortage > 0 ? 2.5 : 1);
+/** Price per fuel unit at a street pump: 1.5 normally, and it rises with a fuel shortage like the garage price does. */
+const pumpPrice = () => 1.5 * fuelPrice();
 /**
  * Builds the list of shop rows (sections and items) from the current money, car and upgrades.
  * Each item row has id, name, description, price, button label and a disabled flag.
@@ -97,7 +99,6 @@ const fuelPrice = () => (S.shortage > 0 ? 2.5 : 1);
  */
 function shopRows() {
   const rows = [];
-  const m = Math.floor(S.money);
   const row = (id, n, d, price, label, dis) => rows.push({id, n, d, price, label, dis});
   rows.push({sec: 'Basics'});
   row('repair', 'Patch the chassis', 'Restores the engine to 100%.', 40, '$40', me.brk < 3 || S.money < 40);

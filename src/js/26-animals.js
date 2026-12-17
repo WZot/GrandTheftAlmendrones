@@ -64,10 +64,6 @@ function spawnAnimal(k) {
       return;
     }
     if (k === 'dog') {
-      const rx = NX(ri(0, BX)) + (Math.random() < 0.5 ? -16 : 16),
-        ry = NY(ri(0, BY)) + rand(-60, 60);
-      const q = {x: p.x, y: p.y};
-      let tx, ty;
       for (let r = 0; r < 20; r++) {
         const i = ri(0, BX),
           j = ri(0, BY);
@@ -326,7 +322,7 @@ function makeWrecks() {
  * Also moves running cats and removes them after 7 s.
  * Uses/changes: cars (cat flag), animals; reads me, S.hail.
  */
-function updateWrecks() {
+function updateWrecks(dt) {
   for (const c of cars) {
     if (!c.static || !c.cat) continue;
     const dm = Math.hypot(c.x - me.x, c.y - me.y);
@@ -356,9 +352,8 @@ function updateWrecks() {
     const dx = t.x - a.x,
       dy = t.y - a.y,
       l = Math.hypot(dx, dy) || 1;
-    // fixed step of 1/60 s per call, assuming updateWrecks runs once per frame at 60 fps
-    a.x += (dx / l) * a.sp * (1 / 60);
-    a.y += (dy / l) * a.sp * (1 / 60);
+    a.x += (dx / l) * a.sp * dt;
+    a.y += (dy / l) * a.sp * dt;
     if (a.life > 7) animals.splice(i, 1);
   }
 }
@@ -490,8 +485,6 @@ function drawNPCs() {
       if (n.type === 'fixer') {
         R(3, -3, 1, 5, '#ff9f1c');
         R(2, -4, 3, 1, '#ff9f1c');
-      }
-      if (n.type === 'gossip' || n.type === 'florist') {
       }
     }
     const by = sy - 12 - Math.round(Math.sin(S.anim * 4 + n.x));
