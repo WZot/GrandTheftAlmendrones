@@ -98,7 +98,13 @@ function nearestParked(f, maxD) {
     bd = maxD;
   for (const c of cars) {
     if (c.kind !== 'parked') continue;
-    const d = Math.hypot(c.x - f.x, c.y - f.y);
+    // distance from the walker to the car's body (a rectangle turned by c.a), not to its centre: a long car is reachable from
+    // beside its door, however far its middle is. Reach is maxD - 12 beyond the body, and the centre distance is kept as a floor.
+    const dx = f.x - c.x,
+      dy = f.y - c.y,
+      lx = Math.abs(dx * Math.cos(c.a) + dy * Math.sin(c.a)),
+      ly = Math.abs(-dx * Math.sin(c.a) + dy * Math.cos(c.a)),
+      d = Math.min(Math.hypot(dx, dy), Math.hypot(Math.max(0, lx - c.L / 2), Math.max(0, ly - c.W / 2)) + 12);
     if (d < bd) {
       bd = d;
       best = c;
@@ -344,33 +350,18 @@ function chopSell(amt, tape) {
   toast(_t('Sold. +${0}. Your almendrón is marked on the map; walk back to it.', amt), 'good');
 }
 /**
- * Draws the chop shop (a small yard with the DESGUACE sign) in world space. Skipped when off screen. Pulses an orange outline once the player has learned of it.
+ * Draws the pulsing orange outline round the chop shop yard once the player has learned of it (the yard is in the pre-rendered map).
  * Uses/changes: reads CX, CY (camera), VW, VH, S.chopKnown, S.anim; draws to ctx
  */
 function drawChop() {
+  // The yard itself is part of the pre-rendered map (see the 'chop' block in 10-world-prerender.js); only the pulsing outline
+  // that shows the player has learned of it is drawn here.
+  if (!S.chopKnown) return;
   const sx = Math.round(CHOP_Z.x - CX),
     sy = Math.round(CHOP_Z.y - CY);
-  if (sx < -50 || sx > VW + 50 || sy < -40 || sy > VH + 40) return;
-  ctx.fillStyle = 'rgba(30,22,28,.55)';
-  ctx.fillRect(sx - 24, sy - 15, 48, 30);
-  ctx.strokeStyle = '#8a8a8a';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(sx - 24.5, sy - 15.5, 49, 31);
-  ctx.fillStyle = '#6b5a4e';
-  ctx.fillRect(sx - 18, sy - 8, 14, 7);
-  ctx.fillRect(sx + 4, sy + 2, 13, 7);
-  ctx.fillStyle = '#4a3f38';
-  ctx.fillRect(sx - 14, sy + 4, 8, 4);
-  ctx.font = 'bold 7px monospace';
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#000';
-  ctx.fillText('DESGUACE', sx + 1, sy - 18);
-  ctx.fillStyle = '#ffb347';
-  ctx.fillText('DESGUACE', sx, sy - 19);
-  if (S.chopKnown) {
-    ctx.strokeStyle = '#ff9f1c';
-    ctx.globalAlpha = 0.55 + 0.3 * Math.sin(S.anim * 4);
-    ctx.strokeRect(sx - 28.5, sy - 19.5, 57, 39);
-    ctx.globalAlpha = 1;
-  }
+  if (sx < -70 || sx > VW + 70 || sy < -50 || sy > VH + 50) return;
+  ctx.strokeStyle = '#ff9f1c';
+  ctx.globalAlpha = 0.55 + 0.3 * Math.sin(S.anim * 4);
+  ctx.strokeRect(sx - 49.5, sy - 33.5, 99, 67);
+  ctx.globalAlpha = 1;
 }

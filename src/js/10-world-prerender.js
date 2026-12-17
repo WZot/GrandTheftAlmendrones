@@ -625,6 +625,38 @@ function decor(g, R) {
         R(gx + 11, gy - 7, 74, 6, '#ff7aa2');
         label('TALLER DE CHICHO', gx + 48, gy - 4, '#2a1b2d');
         signs.push({x: gx + 10, y: gy - 8, w: 76, h: 8, c: '#ff4fa3', big: 1});
+      } else if (sp.k === 'chop') {
+        // The desguace: a scrap yard with a hazard-striped frame, rusty car shells, tyre stacks and a crane, under a neon sign.
+        const gx = o.x + 2 * TS,
+          gy = o.y + 6 * TS;
+        R(gx, gy, 96, 2, '#ff9f1c');
+        R(gx, gy + 8, 2, 56, '#ff9f1c');
+        R(gx + 94, gy + 8, 2, 56, '#ff9f1c');
+        for (let k = 0; k < 96; k += 12) {
+          R(gx + k, gy + 60, 6, 4, '#ff9f1c');
+          R(gx + k + 6, gy + 60, 6, 4, '#222');
+        }
+        // wrecks: a stripped car body (no wheels) and a flattened one
+        R(gx + 6, gy + 10, 28, 13, '#6f4a3a');
+        R(gx + 6, gy + 10, 28, 3, '#8d6350');
+        R(gx + 12, gy + 14, 12, 6, '#2c2c34');
+        R(gx + 40, gy + 12, 24, 9, '#4f5a63');
+        R(gx + 40, gy + 12, 24, 2, '#6c7882');
+        // tyre stack
+        for (let k = 0; k < 3; k++) {
+          R(gx + 72, gy + 8 + k * 5, 10, 4, '#1c1c20');
+          R(gx + 74, gy + 9 + k * 5, 6, 2, '#44444c');
+        }
+        // crane arm with hook
+        R(gx + 84, gy + 6, 3, 30, '#c9a23a');
+        R(gx + 58, gy + 6, 28, 3, '#c9a23a');
+        R(gx + 60, gy + 9, 1, 10, '#222');
+        R(gx + 58, gy + 19, 5, 3, '#222');
+        R(gx + 24, gy + 30, 50, 12, 'rgba(20,15,25,.28)');
+        R(gx + 10, gy - 8, 76, 8, '#2a1b2d');
+        R(gx + 11, gy - 7, 74, 6, '#ff9f1c');
+        label('DESGUACE', gx + 48, gy - 4, '#2a1b2d');
+        signs.push({x: gx + 10, y: gy - 8, w: 76, h: 8, c: '#ff9f1c', big: 1});
       } else if (sp.k === 'gas') {
         const px = (bx * P + 4 + 1) * TS,
           py = (by * P + 4) * TS;

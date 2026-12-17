@@ -383,11 +383,6 @@ const PROPD = [
     desc: 'A pool. In Havana. People will talk.'
   }
 ];
-// Chop-shop (desguace) zone: centre in world pixels and radius 46. Placed here so it shares takeSpot()'s spacing.
-const CHOP_Z = (() => {
-  const p = takeSpot(260);
-  return {x: p.x, y: p.y, r: 46};
-})();
 // Properties placed in the world: PROPD plus x/y (world pixels) and tier (1-based index).
 const PROPS = PROPD.map((d, i) => {
   const p = takeSpot(240);

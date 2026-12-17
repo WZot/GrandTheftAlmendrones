@@ -48,6 +48,7 @@ function takeSpot(minD) {
           break;
         }
     if (ok && Math.hypot(GARAGE_Z.x - p.x, GARAGE_Z.y - p.y) < 90) ok = false;
+    if (ok && Math.hypot(CHOP_Z.x - p.x, CHOP_Z.y - p.y) < 90) ok = false;
     if (ok) {
       USED.push(p);
       return p;

@@ -81,6 +81,10 @@ window.__G = {
   WPX,
   HPX,
   X: {
+    tileAt,
+    T,
+    CHOP_Z,
+    nearestParked,
     cutTick,
     fireStep,
     FIRE_PX,

@@ -76,6 +76,7 @@ const SP = {
   '6,2': {k: 'market', n: 'MERCADO'},
   '9,5': {k: 'park', n: 'PARQUE DEL LAGO'},
   '3,7': {k: 'garage'},
+  '5,2': {k: 'chop'},
   '2,4': {k: 'gas'},
   '7,1': {k: 'gas'},
   '10,5': {k: 'gas'}
@@ -83,6 +84,9 @@ const SP = {
 // Zones in pixels: x, y = centre and r = radius. The garage zone is where the player can use the garage;
 // GAS_Z has one zone per gas station in SP (same order).
 const GARAGE_Z = {x: (3 * P + 4 + 5) * TS, y: (7 * P + 4 + 8) * TS, r: 42};
+// The chop shop (desguace) is a walled yard in block 5,2, built like Chicho's garage: open to the road on the south side, with
+// buildings on the north half of the block. Same layout as GARAGE_Z, radius 46.
+const CHOP_Z = {x: (5 * P + 4 + 5) * TS, y: (2 * P + 4 + 8) * TS, r: 46};
 const GAS_Z = [
   [2, 4],
   [7, 1],
@@ -177,7 +181,7 @@ function genMap() {
           [1.6, 4.5],
           [8.4, 4.5]
         ].forEach(([a, b]) => addPalm(o.x + (a + 0.5) * TS, o.y + (b + 0.5) * TS));
-      } else if (k === 'garage') {
+      } else if (k === 'garage' || k === 'chop') {
         rect(bx, by, 2, 6, 7, 9, T.GARAGE);
       } else if (k === 'gas') {
         rect(bx, by, 2, 0, 7, 5, T.GAS);

@@ -2357,6 +2357,7 @@ const SP = {
   '6,2': {k: 'market', n: 'MERCADO'},
   '9,5': {k: 'park', n: 'PARQUE DEL LAGO'},
   '3,7': {k: 'garage'},
+  '5,2': {k: 'chop'},
   '2,4': {k: 'gas'},
   '7,1': {k: 'gas'},
   '10,5': {k: 'gas'}
@@ -2364,6 +2365,9 @@ const SP = {
 // Zones in pixels: x, y = centre and r = radius. The garage zone is where the player can use the garage;
 // GAS_Z has one zone per gas station in SP (same order).
 const GARAGE_Z = {x: (3 * P + 4 + 5) * TS, y: (7 * P + 4 + 8) * TS, r: 42};
+// The chop shop (desguace) is a walled yard in block 5,2, built like Chicho's garage: open to the road on the south side, with
+// buildings on the north half of the block. Same layout as GARAGE_Z, radius 46.
+const CHOP_Z = {x: (5 * P + 4 + 5) * TS, y: (2 * P + 4 + 8) * TS, r: 46};
 const GAS_Z = [
   [2, 4],
   [7, 1],
@@ -2458,7 +2462,7 @@ function genMap() {
           [1.6, 4.5],
           [8.4, 4.5]
         ].forEach(([a, b]) => addPalm(o.x + (a + 0.5) * TS, o.y + (b + 0.5) * TS));
-      } else if (k === 'garage') {
+      } else if (k === 'garage' || k === 'chop') {
         rect(bx, by, 2, 6, 7, 9, T.GARAGE);
       } else if (k === 'gas') {
         rect(bx, by, 2, 0, 7, 5, T.GAS);
@@ -3014,6 +3018,7 @@ function takeSpot(minD) {
           break;
         }
     if (ok && Math.hypot(GARAGE_Z.x - p.x, GARAGE_Z.y - p.y) < 90) ok = false;
+    if (ok && Math.hypot(CHOP_Z.x - p.x, CHOP_Z.y - p.y) < 90) ok = false;
     if (ok) {
       USED.push(p);
       return p;
@@ -3705,6 +3710,38 @@ function decor(g, R) {
         R(gx + 11, gy - 7, 74, 6, '#ff7aa2');
         label('TALLER DE CHICHO', gx + 48, gy - 4, '#2a1b2d');
         signs.push({x: gx + 10, y: gy - 8, w: 76, h: 8, c: '#ff4fa3', big: 1});
+      } else if (sp.k === 'chop') {
+        // The desguace: a scrap yard with a hazard-striped frame, rusty car shells, tyre stacks and a crane, under a neon sign.
+        const gx = o.x + 2 * TS,
+          gy = o.y + 6 * TS;
+        R(gx, gy, 96, 2, '#ff9f1c');
+        R(gx, gy + 8, 2, 56, '#ff9f1c');
+        R(gx + 94, gy + 8, 2, 56, '#ff9f1c');
+        for (let k = 0; k < 96; k += 12) {
+          R(gx + k, gy + 60, 6, 4, '#ff9f1c');
+          R(gx + k + 6, gy + 60, 6, 4, '#222');
+        }
+        // wrecks: a stripped car body (no wheels) and a flattened one
+        R(gx + 6, gy + 10, 28, 13, '#6f4a3a');
+        R(gx + 6, gy + 10, 28, 3, '#8d6350');
+        R(gx + 12, gy + 14, 12, 6, '#2c2c34');
+        R(gx + 40, gy + 12, 24, 9, '#4f5a63');
+        R(gx + 40, gy + 12, 24, 2, '#6c7882');
+        // tyre stack
+        for (let k = 0; k < 3; k++) {
+          R(gx + 72, gy + 8 + k * 5, 10, 4, '#1c1c20');
+          R(gx + 74, gy + 9 + k * 5, 6, 2, '#44444c');
+        }
+        // crane arm with hook
+        R(gx + 84, gy + 6, 3, 30, '#c9a23a');
+        R(gx + 58, gy + 6, 28, 3, '#c9a23a');
+        R(gx + 60, gy + 9, 1, 10, '#222');
+        R(gx + 58, gy + 19, 5, 3, '#222');
+        R(gx + 24, gy + 30, 50, 12, 'rgba(20,15,25,.28)');
+        R(gx + 10, gy - 8, 76, 8, '#2a1b2d');
+        R(gx + 11, gy - 7, 74, 6, '#ff9f1c');
+        label('DESGUACE', gx + 48, gy - 4, '#2a1b2d');
+        signs.push({x: gx + 10, y: gy - 8, w: 76, h: 8, c: '#ff9f1c', big: 1});
       } else if (sp.k === 'gas') {
         const px = (bx * P + 4 + 1) * TS,
           py = (by * P + 4) * TS;
@@ -7131,7 +7168,13 @@ function nearestParked(f, maxD) {
     bd = maxD;
   for (const c of cars) {
     if (c.kind !== 'parked') continue;
-    const d = Math.hypot(c.x - f.x, c.y - f.y);
+    // distance from the walker to the car's body (a rectangle turned by c.a), not to its centre: a long car is reachable from
+    // beside its door, however far its middle is. Reach is maxD - 12 beyond the body, and the centre distance is kept as a floor.
+    const dx = f.x - c.x,
+      dy = f.y - c.y,
+      lx = Math.abs(dx * Math.cos(c.a) + dy * Math.sin(c.a)),
+      ly = Math.abs(-dx * Math.sin(c.a) + dy * Math.cos(c.a)),
+      d = Math.min(Math.hypot(dx, dy), Math.hypot(Math.max(0, lx - c.L / 2), Math.max(0, ly - c.W / 2)) + 12);
     if (d < bd) {
       bd = d;
       best = c;
@@ -7377,35 +7420,20 @@ function chopSell(amt, tape) {
   toast(_t('Sold. +${0}. Your almendrón is marked on the map; walk back to it.', amt), 'good');
 }
 /**
- * Draws the chop shop (a small yard with the DESGUACE sign) in world space. Skipped when off screen. Pulses an orange outline once the player has learned of it.
+ * Draws the pulsing orange outline round the chop shop yard once the player has learned of it (the yard is in the pre-rendered map).
  * Uses/changes: reads CX, CY (camera), VW, VH, S.chopKnown, S.anim; draws to ctx
  */
 function drawChop() {
+  // The yard itself is part of the pre-rendered map (see the 'chop' block in 10-world-prerender.js); only the pulsing outline
+  // that shows the player has learned of it is drawn here.
+  if (!S.chopKnown) return;
   const sx = Math.round(CHOP_Z.x - CX),
     sy = Math.round(CHOP_Z.y - CY);
-  if (sx < -50 || sx > VW + 50 || sy < -40 || sy > VH + 40) return;
-  ctx.fillStyle = 'rgba(30,22,28,.55)';
-  ctx.fillRect(sx - 24, sy - 15, 48, 30);
-  ctx.strokeStyle = '#8a8a8a';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(sx - 24.5, sy - 15.5, 49, 31);
-  ctx.fillStyle = '#6b5a4e';
-  ctx.fillRect(sx - 18, sy - 8, 14, 7);
-  ctx.fillRect(sx + 4, sy + 2, 13, 7);
-  ctx.fillStyle = '#4a3f38';
-  ctx.fillRect(sx - 14, sy + 4, 8, 4);
-  ctx.font = 'bold 7px monospace';
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#000';
-  ctx.fillText('DESGUACE', sx + 1, sy - 18);
-  ctx.fillStyle = '#ffb347';
-  ctx.fillText('DESGUACE', sx, sy - 19);
-  if (S.chopKnown) {
-    ctx.strokeStyle = '#ff9f1c';
-    ctx.globalAlpha = 0.55 + 0.3 * Math.sin(S.anim * 4);
-    ctx.strokeRect(sx - 28.5, sy - 19.5, 57, 39);
-    ctx.globalAlpha = 1;
-  }
+  if (sx < -70 || sx > VW + 70 || sy < -50 || sy > VH + 50) return;
+  ctx.strokeStyle = '#ff9f1c';
+  ctx.globalAlpha = 0.55 + 0.3 * Math.sin(S.anim * 4);
+  ctx.strokeRect(sx - 49.5, sy - 33.5, 99, 67);
+  ctx.globalAlpha = 1;
 }
 /* ==================== heat, checkpoints, news ==================== */
 // Police pressure: pull-over dialog (bribe or flee), arrest and jail, heat cooling and backup,
@@ -12079,11 +12107,6 @@ const PROPD = [
     desc: 'A pool. In Havana. People will talk.'
   }
 ];
-// Chop-shop (desguace) zone: centre in world pixels and radius 46. Placed here so it shares takeSpot()'s spacing.
-const CHOP_Z = (() => {
-  const p = takeSpot(260);
-  return {x: p.x, y: p.y, r: 46};
-})();
 // Properties placed in the world: PROPD plus x/y (world pixels) and tier (1-based index).
 const PROPS = PROPD.map((d, i) => {
   const p = takeSpot(240);
@@ -17608,6 +17631,10 @@ window.__G = {
   WPX,
   HPX,
   X: {
+    tileAt,
+    T,
+    CHOP_Z,
+    nearestParked,
     cutTick,
     fireStep,
     FIRE_PX,
