@@ -16143,16 +16143,18 @@ function render() {
   const seaY = (MCH + 1) * TS - CY;
   if (seaY < VH) {
     for (let y = Math.max(0, seaY + 3); y < VH; y += 7)
-      for (let x = -((y * 3) % 17); x < VW; x += 17) {
+      // anchored to the world (not the screen), so the dashes scroll with the sea when driving fast
+      for (let x = -((y * 3) % 17) - (((CX % 17) + 17) % 17); x < VW; x += 17) {
         const o = Math.sin(T0 * 1.4 + (x + CX) * 0.05 + y * 0.4);
         ctx.fillStyle = 'rgba(255,255,255,' + (0.12 + 0.1 * o) + ')';
         ctx.fillRect(x + Math.round(o * 3), y, 5, 1);
       }
-    for (let x = 0; x < VW; x += 9) {
-      const o = Math.sin(T0 * 2 + (x + CX) * 0.31);
-      if (o > 0.7) {
-        ctx.fillStyle = 'rgba(255,255,255,.55)';
-        ctx.fillRect(x, seaY - 2 - Math.round((o - 0.7) * 8), 2, 2);
+    // shoreline sparkles: few, slow, and fixed to world columns (every 12 px) so they do not flicker as the view scrolls
+    for (let wx = Math.floor(CX / 12) * 12; wx < CX + VW; wx += 12) {
+      const o = Math.sin(T0 * 1.1 + wx * 0.37);
+      if (o > 0.9) {
+        ctx.fillStyle = 'rgba(255,255,255,' + (0.45 * (o - 0.9) * 10).toFixed(2) + ')';
+        ctx.fillRect(wx - CX, seaY - 1 - Math.round((o - 0.9) * 10), 2, 2);
       }
     }
   }
