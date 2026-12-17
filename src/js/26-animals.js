@@ -523,10 +523,14 @@ function drawAnimals() {
     const sx = Math.round(a.x - CX),
       sy = Math.round(a.y - CY);
     if (sx < -12 || sx > VW + 12 || sy < -12 || sy > VH + 12) continue;
-    const R = (x, y, w, h, c) => {
-      ctx.fillStyle = c;
-      ctx.fillRect(sx + x, sy + y, w, h);
-    };
+    // The sprites are drawn facing right; when the animal walks to the left they are mirrored, so nothing walks backwards.
+    if (a.dx < -0.2) a.face = -1;
+    else if (a.dx > 0.2) a.face = 1;
+    const fc = a.state === 'sleep' ? 1 : a.face || 1,
+      R = (x, y, w, h, c) => {
+        ctx.fillStyle = c;
+        ctx.fillRect(fc < 0 ? sx - x - w + 1 : sx + x, sy + y, w, h);
+      };
     R(-3, 1, 7, 2, 'rgba(20,10,30,.3)');
     if (a.k === 'chicken') {
       const f = Math.floor(S.anim * 10) % 2;

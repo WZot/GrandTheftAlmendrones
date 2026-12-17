@@ -449,5 +449,6 @@ Object.assign(STR_ES,{
  "[G] Take over this car (throw the driver out)":"[G] Quitarle el carro (sacar al conductor)",
  "You threw the driver out and took the wheel! Someone saw it all.":"¡Sacaste al conductor y tomaste el volante! Todos lo vieron.",
  "That car is moving too fast to grab. Wait for it to slow down.":"Ese carro va muy rápido. Espera a que frene.",
- "You cannot take over that vehicle.":"A ese vehículo no se lo puedes quitar."
+ "You cannot take over that vehicle.":"A ese vehículo no se lo puedes quitar.",
+ "honk (whistle on foot) / hail passengers":"claxon (silbido a pie) / llamar pasajeros"
 });

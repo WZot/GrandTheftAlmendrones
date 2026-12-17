@@ -81,6 +81,9 @@ window.__G = {
   WPX,
   HPX,
   X: {
+    nearZebra,
+    footBlock,
+    placeOnRoad,
     spawnPed,
     carjack,
     nearestDriven,

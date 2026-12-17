@@ -483,6 +483,39 @@ function sfxIgnite() {
   nz(t, 0.5, 900, 0.6, 0.18, 'lowpass', AU.master);
 }
 /**
+ * A person's two-note whistle (for the player standing outside the car): a quick rise, then a longer fall, with a little vibrato
+ * and breath.
+ */
+function sfxWhistle() {
+  if (!A()) return;
+  const c = AU.ctx,
+    t = c.currentTime,
+    o = c.createOscillator(),
+    g = c.createGain(),
+    v = c.createOscillator(),
+    vg = c.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(1300, t);
+  o.frequency.exponentialRampToValueAtTime(2000, t + 0.16);
+  o.frequency.setValueAtTime(2000, t + 0.2);
+  o.frequency.exponentialRampToValueAtTime(1500, t + 0.62);
+  v.frequency.value = 22;
+  vg.gain.value = 22;
+  v.connect(vg);
+  vg.connect(o.frequency);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.13, t + 0.03);
+  g.gain.setValueAtTime(0.13, t + 0.16);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.66);
+  o.connect(g);
+  g.connect(AU.master);
+  o.start(t);
+  v.start(t);
+  o.stop(t + 0.7);
+  v.stop(t + 0.7);
+  nz(t, 0.6, 5200, 2, 0.012, 'bandpass', AU.master);
+}
+/**
  * A rubbery spring "boing" for the rocking car.
  * @param {number} k Pitch factor (1 is normal).
  */

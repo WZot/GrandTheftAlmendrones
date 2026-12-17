@@ -189,7 +189,8 @@ function update(dt) {
       S.zone = {k: 'own', t: '[G] Back to your almendrón'};
     else if (pc)
       S.zone = {k: 'steal', t: pc.locked && !pc.forced ? '[G] Locked car: try the door' : '[G] Take this car'};
-    else if (nearestDriven(S.foot, JACK_REACH)) S.zone = {k: 'steal', t: _t('[G] Take over this car (throw the driver out)')};
+    else if (nearestDriven(S.foot, JACK_REACH))
+      S.zone = {k: 'steal', t: _t('[G] Take over this car (throw the driver out)')};
   }
   if (!S.foot && Math.hypot(me.x - CHOP_Z.x, me.y - CHOP_Z.y) < CHOP_Z.r)
     S.zone = me.stolen

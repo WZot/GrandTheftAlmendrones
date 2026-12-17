@@ -233,6 +233,21 @@ addEventListener('keydown', e => {
   switch (e.code) {
     case 'KeyH':
       S.hail = 1.2;
+      if (S.foot) {
+        // standing outside the car: a two-note whistle instead of the horn
+        sfxWhistle();
+        fx.push({
+          k: 'text',
+          x: S.foot.x,
+          y: S.foot.y - 16,
+          vy: -12,
+          life: 0,
+          max: 0.9,
+          txt: '¡Fiu, fiuuu!',
+          col: '#ffd166'
+        });
+        break;
+      }
       sfxHonk(1, undefined, me.stolen && me.stolen.t);
       honkStreak();
       fx.push({k: 'text', x: me.x, y: me.y - 14, vy: -12, life: 0, max: 0.9, txt: '¡PIII PIII!', col: '#ffd166'});

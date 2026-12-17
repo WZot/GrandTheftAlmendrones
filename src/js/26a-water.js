@@ -215,11 +215,26 @@ function drawJumper(col, belly) {
  * Draws the fountains of the plaza parks: ripples in the basin, a central jet and eight arcing sprays.
  * @param {number} T0 Animation time in seconds. Uses: PARKS, CX, CY, VW, VH, ctx.
  */
+let fountainList = null;
+/**
+ * @returns {{x:number,y:number}[]} World pixel centres of every fountain: the centre of each big plaza park and the basin in the
+ * middle of each named plaza block (Plaza Vieja, Parque Central, Plaza de Armas, Plaza del Cristo). Built once.
+ */
+function fountainSpots() {
+  if (fountainList) return fountainList;
+  fountainList = PARKS.filter(pk => pk.kind === 'plaza').map(pk => ({x: (pk.xm + 1) * TS, y: (pk.ym + 1) * TS}));
+  for (const key in SP)
+    if (SP[key].k === 'plaza') {
+      const [bx, by] = key.split(',').map(Number),
+        o = blockO(bx, by);
+      fountainList.push({x: o.x + 5 * TS, y: o.y + 5 * TS});
+    }
+  return fountainList;
+}
 function drawFountains(T0) {
-  for (const pk of PARKS) {
-    if (pk.kind !== 'plaza') continue;
-    const cx = (pk.xm + 1) * TS - CX,
-      cy = (pk.ym + 1) * TS - CY;
+  for (const c of fountainSpots()) {
+    const cx = c.x - CX,
+      cy = c.y - CY;
     if (cx < -30 || cx > VW + 30 || cy < -30 || cy > VH + 30) continue;
     ctx.save();
     ctx.translate(Math.round(cx), Math.round(cy));

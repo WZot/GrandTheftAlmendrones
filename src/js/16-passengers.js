@@ -283,6 +283,16 @@ function spawnPed(x, y, walkAway) {
   return p;
 }
 /**
+ * @param {number} tx Tile x. @param {number} ty Tile y.
+ * @returns {boolean} True if the tile is inside one of the zoo's fenced pens (including the fence line itself).
+ * Uses: PARKS (pk.pens, built in genMap).
+ */
+function inPen(tx, ty) {
+  for (const pk of PARKS)
+    if (pk.pens) for (const q of pk.pens) if (tx >= q.x0 && tx <= q.x1 && ty >= q.y0 && ty <= q.y1) return true;
+  return false;
+}
+/**
  * Per-frame update of pedestrians: tops up to 30 around the player (160 to 420 px away, on walkable tiles), removes far ones,
  * moves them along sidewalks, plazas, grass and sand, and makes them run from a fast player car.
  * Hurt pedestrians (p.st) stay still; after 75 s a 'down' one gets up and flees.
@@ -290,6 +300,9 @@ function spawnPed(x, y, walkAway) {
  * Uses/changes: peds; reads me.
  */
 function updatePeds(dt) {
+  // Pedestrians never belong inside a zoo pen (they could not get out through the fence): drop any that are there
+  for (let i = peds.length - 1; i >= 0; i--)
+    if (inPen(Math.floor(peds[i].x / TS), Math.floor(peds[i].y / TS))) peds.splice(i, 1);
   while (peds.length < 30) {
     let ok = false;
     for (let t = 0; t < 12; t++) {
@@ -300,7 +313,7 @@ function updatePeds(dt) {
         tx = Math.floor(x / TS),
         ty = Math.floor(y / TS);
       const tt = tileAt(tx, ty);
-      if (tt === T.SIDE || tt === T.PLAZA || tt === T.GRASS || tt === T.SAND) {
+      if ((tt === T.SIDE || tt === T.PLAZA || tt === T.GRASS || tt === T.SAND) && !inPen(tx, ty)) {
         const p = spawnPed((tx + 0.5) * TS, (ty + 0.5) * TS);
         const d = pick(DIRS);
         p.dx = d[0];

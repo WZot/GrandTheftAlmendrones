@@ -327,6 +327,47 @@ function frontBlock(c, ang) {
   return best;
 }
 /**
+ * True if a world point is on or just beside a zebra crossing of a junction (the stripes lie 3 to 12 px outside the 4-tile
+ * junction box on each of its four sides; 14 px more is counted as "beside").
+ * @param {number} x World x. @param {number} y World y. @returns {boolean}
+ */
+function nearZebra(x, y) {
+  const per = P * TS,
+    mx = ((x % per) + per) % per,
+    my = ((y % per) + per) % per,
+    band = v => (v >= per - 28 && v < per - 0) || (v >= 64 && v < 64 + 28),
+    road = v => v < 64 || v >= per - 28 || (v >= 64 && v < 92);
+  // a stripe band on one axis while within the road (or its crossing margin) on the other axis
+  return (
+    (band(my) && (mx < 78 || mx >= per - 14)) ||
+    (band(mx) && (my < 78 || my >= per - 14)) ||
+    (road(mx) && road(my) && (band(mx) || band(my)))
+  );
+}
+/**
+ * How far ahead of a car the walking player blocks it, in px (1e9 if not at all). The walker only counts when standing on a
+ * road tile or on/next to a zebra crossing, and is seen from farther away at a crossing (cars brake early and stop for the
+ * walker "in most cases"): the returned distance is shortened by a factor there so the usual braking ramp starts about 110 px out.
+ * @param {object} c Car. @returns {number}
+ * Uses: S.foot.
+ */
+function footBlock(c) {
+  const f = S.foot;
+  if (!f) return 1e9;
+  const dx = f.x - c.x,
+    dy = f.y - c.y;
+  if (dx * dx + dy * dy > 150 * 150) return 1e9;
+  const onRoad = tileAt(Math.floor(f.x / TS), Math.floor(f.y / TS)) === T.ROAD,
+    zebra = nearZebra(f.x, f.y);
+  if (!onRoad && !zebra) return 1e9;
+  const fx = Math.cos(c.a),
+    fy = Math.sin(c.a),
+    along = dx * fx + dy * fy,
+    side = Math.abs(-dx * fy + dy * fx);
+  if (along < 0 || side > c.W * 0.5 + (zebra ? 20 : 8)) return 1e9;
+  return (along - c.L * 0.5 - 4) * (zebra ? 0.55 : 1);
+}
+/**
  * Steers and throttles an AI car toward (tx, ty) at up to the cruise speed, slowing for obstacles and big heading errors.
  * It only sets c.ctrl; stepCar applies it. If blocked for 2.5 to 4.5 s the car "ghosts" for 2 s (ignores obstacles) to clear jams.
  * If it barely moves while it should, it reverses with opposite steering for a moment (c.stuck).
@@ -351,10 +392,14 @@ function driveTo(c, dt, tx, ty, cruise, noAvoid) {
       const tb = frontBlock(c, Math.atan2(ty - c.y, tx - c.x));
       if (tb < b) b = tb;
     } /* also look where the car is turning to */
+    // the walking player: cars stop for them on the road and at zebra crossings, and never "give up and drive through"
+    const fb = footBlock(c);
+    if (fb < b) b = fb;
+    const byFoot = fb <= b + 0.001 && fb < 1e8;
     // Stop within 22 px of an obstacle; between 22 and 60 px the speed ramps up linearly.
     if (b < 22) v = 0;
     else if (b < 60) v = Math.min(v, (cruise * (b - 22)) / 38);
-    if (b < 60 && spd < 6) c.wait = (c.wait || 0) + dt;
+    if (b < 60 && spd < 6 && !byFoot) c.wait = (c.wait || 0) + dt;
     else c.wait = Math.max(0, (c.wait || 0) - dt * 2);
     if (c.wait > 2.5 + Math.random() * 2) {
       c.ghost = 2;

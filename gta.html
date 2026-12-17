@@ -240,7 +240,7 @@ h1,h2,h3,.card h2,#money,.logo2{font-family:var(--disp)!important;font-weight:40
 <div class="sec" style="border-bottom:1px dashed #5b4560;color:var(--teal);font-weight:bold" data-i18n="Controls">Controls</div>
 <div class="keys">
 <div><kbd>W A S D</kbd> / <kbd>←↑↓→</kbd></div><div data-i18n="drive">drive</div><div data-i18n="<kbd>SPACE</kbd>"><kbd>SPACE</kbd></div><div data-i18n="handbrake · mash when stalled">handbrake · mash when stalled</div>
-<div><kbd>H</kbd></div><div data-i18n="honk / hail passengers">honk / hail passengers</div><div><kbd>E</kbd></div><div data-i18n="garage / hold at a pump to refuel">garage / hold at a pump to refuel</div>
+<div><kbd>H</kbd></div><div data-i18n="honk (whistle on foot) / hail passengers">honk (whistle on foot) / hail passengers</div><div><kbd>E</kbd></div><div data-i18n="garage / hold at a pump to refuel">garage / hold at a pump to refuel</div>
 <div><kbd>T</kbd></div><div data-i18n="duct tape (+24% engine)">duct tape (+24% engine)</div><div><kbd>R</kbd></div><div data-i18n="radio station">radio station</div>
 <div><kbd>X</kbd></div><div data-i18n="mute / unmute all sound">mute / unmute all sound</div><div><kbd>V</kbd></div><div data-i18n="news voice on/off">news voice on/off</div><div><kbd>B</kbd> / <kbd>F</kbd></div><div data-i18n="bribe / floor it (pulled over)">bribe / floor it (pulled over)</div><div><kbd>G</kbd></div><div data-i18n="get out of / into the car (walk, talk, shop)">get out of / into the car (walk, talk, shop)</div><div><kbd>⇧</kbd></div><div data-i18n="run (on foot)">run (on foot)</div><div><kbd>N</kbd></div><div data-i18n="minimap: large / small / hidden">minimap: large / small / hidden</div><div><kbd>I</kbd> / <kbd>O</kbd></div><div data-i18n="competitors / my fleet stats">competitors / my fleet stats</div><div><kbd>+</kbd> / <kbd>−</kbd></div><div data-i18n="zoom (or mouse wheel)">zoom (or mouse wheel)</div><div><kbd>M</kbd></div><div data-i18n="map: set waypoints, find gas &amp;amp; garage">map: set waypoints, find gas &amp; garage</div><div><kbd>⇧R</kbd></div><div data-i18n="previous radio station">previous radio station</div>
 </div>
@@ -1635,7 +1635,8 @@ Object.assign(STR_ES,{
  "[G] Take over this car (throw the driver out)":"[G] Quitarle el carro (sacar al conductor)",
  "You threw the driver out and took the wheel! Someone saw it all.":"¡Sacaste al conductor y tomaste el volante! Todos lo vieron.",
  "That car is moving too fast to grab. Wait for it to slow down.":"Ese carro va muy rápido. Espera a que frene.",
- "You cannot take over that vehicle.":"A ese vehículo no se lo puedes quitar."
+ "You cannot take over that vehicle.":"A ese vehículo no se lo puedes quitar.",
+ "honk (whistle on foot) / hail passengers":"claxon (silbido a pie) / llamar pasajeros"
 });
 /* ==================== English glosses for Spanish speech ==================== */
 // In English mode, lines that characters say in Spanish get an English translation next to them, so the dates and talks
@@ -5367,6 +5368,47 @@ function frontBlock(c, ang) {
   return best;
 }
 /**
+ * True if a world point is on or just beside a zebra crossing of a junction (the stripes lie 3 to 12 px outside the 4-tile
+ * junction box on each of its four sides; 14 px more is counted as "beside").
+ * @param {number} x World x. @param {number} y World y. @returns {boolean}
+ */
+function nearZebra(x, y) {
+  const per = P * TS,
+    mx = ((x % per) + per) % per,
+    my = ((y % per) + per) % per,
+    band = v => (v >= per - 28 && v < per - 0) || (v >= 64 && v < 64 + 28),
+    road = v => v < 64 || v >= per - 28 || (v >= 64 && v < 92);
+  // a stripe band on one axis while within the road (or its crossing margin) on the other axis
+  return (
+    (band(my) && (mx < 78 || mx >= per - 14)) ||
+    (band(mx) && (my < 78 || my >= per - 14)) ||
+    (road(mx) && road(my) && (band(mx) || band(my)))
+  );
+}
+/**
+ * How far ahead of a car the walking player blocks it, in px (1e9 if not at all). The walker only counts when standing on a
+ * road tile or on/next to a zebra crossing, and is seen from farther away at a crossing (cars brake early and stop for the
+ * walker "in most cases"): the returned distance is shortened by a factor there so the usual braking ramp starts about 110 px out.
+ * @param {object} c Car. @returns {number}
+ * Uses: S.foot.
+ */
+function footBlock(c) {
+  const f = S.foot;
+  if (!f) return 1e9;
+  const dx = f.x - c.x,
+    dy = f.y - c.y;
+  if (dx * dx + dy * dy > 150 * 150) return 1e9;
+  const onRoad = tileAt(Math.floor(f.x / TS), Math.floor(f.y / TS)) === T.ROAD,
+    zebra = nearZebra(f.x, f.y);
+  if (!onRoad && !zebra) return 1e9;
+  const fx = Math.cos(c.a),
+    fy = Math.sin(c.a),
+    along = dx * fx + dy * fy,
+    side = Math.abs(-dx * fy + dy * fx);
+  if (along < 0 || side > c.W * 0.5 + (zebra ? 20 : 8)) return 1e9;
+  return (along - c.L * 0.5 - 4) * (zebra ? 0.55 : 1);
+}
+/**
  * Steers and throttles an AI car toward (tx, ty) at up to the cruise speed, slowing for obstacles and big heading errors.
  * It only sets c.ctrl; stepCar applies it. If blocked for 2.5 to 4.5 s the car "ghosts" for 2 s (ignores obstacles) to clear jams.
  * If it barely moves while it should, it reverses with opposite steering for a moment (c.stuck).
@@ -5391,10 +5433,14 @@ function driveTo(c, dt, tx, ty, cruise, noAvoid) {
       const tb = frontBlock(c, Math.atan2(ty - c.y, tx - c.x));
       if (tb < b) b = tb;
     } /* also look where the car is turning to */
+    // the walking player: cars stop for them on the road and at zebra crossings, and never "give up and drive through"
+    const fb = footBlock(c);
+    if (fb < b) b = fb;
+    const byFoot = fb <= b + 0.001 && fb < 1e8;
     // Stop within 22 px of an obstacle; between 22 and 60 px the speed ramps up linearly.
     if (b < 22) v = 0;
     else if (b < 60) v = Math.min(v, (cruise * (b - 22)) / 38);
-    if (b < 60 && spd < 6) c.wait = (c.wait || 0) + dt;
+    if (b < 60 && spd < 6 && !byFoot) c.wait = (c.wait || 0) + dt;
     else c.wait = Math.max(0, (c.wait || 0) - dt * 2);
     if (c.wait > 2.5 + Math.random() * 2) {
       c.ghost = 2;
@@ -6460,6 +6506,16 @@ function spawnPed(x, y, walkAway) {
   return p;
 }
 /**
+ * @param {number} tx Tile x. @param {number} ty Tile y.
+ * @returns {boolean} True if the tile is inside one of the zoo's fenced pens (including the fence line itself).
+ * Uses: PARKS (pk.pens, built in genMap).
+ */
+function inPen(tx, ty) {
+  for (const pk of PARKS)
+    if (pk.pens) for (const q of pk.pens) if (tx >= q.x0 && tx <= q.x1 && ty >= q.y0 && ty <= q.y1) return true;
+  return false;
+}
+/**
  * Per-frame update of pedestrians: tops up to 30 around the player (160 to 420 px away, on walkable tiles), removes far ones,
  * moves them along sidewalks, plazas, grass and sand, and makes them run from a fast player car.
  * Hurt pedestrians (p.st) stay still; after 75 s a 'down' one gets up and flees.
@@ -6467,6 +6523,9 @@ function spawnPed(x, y, walkAway) {
  * Uses/changes: peds; reads me.
  */
 function updatePeds(dt) {
+  // Pedestrians never belong inside a zoo pen (they could not get out through the fence): drop any that are there
+  for (let i = peds.length - 1; i >= 0; i--)
+    if (inPen(Math.floor(peds[i].x / TS), Math.floor(peds[i].y / TS))) peds.splice(i, 1);
   while (peds.length < 30) {
     let ok = false;
     for (let t = 0; t < 12; t++) {
@@ -6477,7 +6536,7 @@ function updatePeds(dt) {
         tx = Math.floor(x / TS),
         ty = Math.floor(y / TS);
       const tt = tileAt(tx, ty);
-      if (tt === T.SIDE || tt === T.PLAZA || tt === T.GRASS || tt === T.SAND) {
+      if ((tt === T.SIDE || tt === T.PLAZA || tt === T.GRASS || tt === T.SAND) && !inPen(tx, ty)) {
         const p = spawnPed((tx + 0.5) * TS, (ty + 0.5) * TS);
         const d = pick(DIRS);
         p.dx = d[0];
@@ -8567,6 +8626,39 @@ function sfxIgnite() {
   tone(70, t, 0.35, 'sawtooth', 0.22, 400, AU.master);
   tone(45, t + 0.03, 0.4, 'sine', 0.3, 300, AU.master);
   nz(t, 0.5, 900, 0.6, 0.18, 'lowpass', AU.master);
+}
+/**
+ * A person's two-note whistle (for the player standing outside the car): a quick rise, then a longer fall, with a little vibrato
+ * and breath.
+ */
+function sfxWhistle() {
+  if (!A()) return;
+  const c = AU.ctx,
+    t = c.currentTime,
+    o = c.createOscillator(),
+    g = c.createGain(),
+    v = c.createOscillator(),
+    vg = c.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(1300, t);
+  o.frequency.exponentialRampToValueAtTime(2000, t + 0.16);
+  o.frequency.setValueAtTime(2000, t + 0.2);
+  o.frequency.exponentialRampToValueAtTime(1500, t + 0.62);
+  v.frequency.value = 22;
+  vg.gain.value = 22;
+  v.connect(vg);
+  vg.connect(o.frequency);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.13, t + 0.03);
+  g.gain.setValueAtTime(0.13, t + 0.16);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.66);
+  o.connect(g);
+  g.connect(AU.master);
+  o.start(t);
+  v.start(t);
+  o.stop(t + 0.7);
+  v.stop(t + 0.7);
+  nz(t, 0.6, 5200, 2, 0.012, 'bandpass', AU.master);
 }
 /**
  * A rubbery spring "boing" for the rocking car.
@@ -11296,10 +11388,14 @@ function drawAnimals() {
     const sx = Math.round(a.x - CX),
       sy = Math.round(a.y - CY);
     if (sx < -12 || sx > VW + 12 || sy < -12 || sy > VH + 12) continue;
-    const R = (x, y, w, h, c) => {
-      ctx.fillStyle = c;
-      ctx.fillRect(sx + x, sy + y, w, h);
-    };
+    // The sprites are drawn facing right; when the animal walks to the left they are mirrored, so nothing walks backwards.
+    if (a.dx < -0.2) a.face = -1;
+    else if (a.dx > 0.2) a.face = 1;
+    const fc = a.state === 'sleep' ? 1 : a.face || 1,
+      R = (x, y, w, h, c) => {
+        ctx.fillStyle = c;
+        ctx.fillRect(fc < 0 ? sx - x - w + 1 : sx + x, sy + y, w, h);
+      };
     R(-3, 1, 7, 2, 'rgba(20,10,30,.3)');
     if (a.k === 'chicken') {
       const f = Math.floor(S.anim * 10) % 2;
@@ -11628,11 +11724,26 @@ function drawJumper(col, belly) {
  * Draws the fountains of the plaza parks: ripples in the basin, a central jet and eight arcing sprays.
  * @param {number} T0 Animation time in seconds. Uses: PARKS, CX, CY, VW, VH, ctx.
  */
+let fountainList = null;
+/**
+ * @returns {{x:number,y:number}[]} World pixel centres of every fountain: the centre of each big plaza park and the basin in the
+ * middle of each named plaza block (Plaza Vieja, Parque Central, Plaza de Armas, Plaza del Cristo). Built once.
+ */
+function fountainSpots() {
+  if (fountainList) return fountainList;
+  fountainList = PARKS.filter(pk => pk.kind === 'plaza').map(pk => ({x: (pk.xm + 1) * TS, y: (pk.ym + 1) * TS}));
+  for (const key in SP)
+    if (SP[key].k === 'plaza') {
+      const [bx, by] = key.split(',').map(Number),
+        o = blockO(bx, by);
+      fountainList.push({x: o.x + 5 * TS, y: o.y + 5 * TS});
+    }
+  return fountainList;
+}
 function drawFountains(T0) {
-  for (const pk of PARKS) {
-    if (pk.kind !== 'plaza') continue;
-    const cx = (pk.xm + 1) * TS - CX,
-      cy = (pk.ym + 1) * TS - CY;
+  for (const c of fountainSpots()) {
+    const cx = c.x - CX,
+      cy = c.y - CY;
     if (cx < -30 || cx > VW + 30 || cy < -30 || cy > VH + 30) continue;
     ctx.save();
     ctx.translate(Math.round(cx), Math.round(cy));
@@ -15646,7 +15757,8 @@ function update(dt) {
       S.zone = {k: 'own', t: '[G] Back to your almendrón'};
     else if (pc)
       S.zone = {k: 'steal', t: pc.locked && !pc.forced ? '[G] Locked car: try the door' : '[G] Take this car'};
-    else if (nearestDriven(S.foot, JACK_REACH)) S.zone = {k: 'steal', t: _t('[G] Take over this car (throw the driver out)')};
+    else if (nearestDriven(S.foot, JACK_REACH))
+      S.zone = {k: 'steal', t: _t('[G] Take over this car (throw the driver out)')};
   }
   if (!S.foot && Math.hypot(me.x - CHOP_Z.x, me.y - CHOP_Z.y) < CHOP_Z.r)
     S.zone = me.stolen
@@ -16965,6 +17077,21 @@ addEventListener('keydown', e => {
   switch (e.code) {
     case 'KeyH':
       S.hail = 1.2;
+      if (S.foot) {
+        // standing outside the car: a two-note whistle instead of the horn
+        sfxWhistle();
+        fx.push({
+          k: 'text',
+          x: S.foot.x,
+          y: S.foot.y - 16,
+          vy: -12,
+          life: 0,
+          max: 0.9,
+          txt: '¡Fiu, fiuuu!',
+          col: '#ffd166'
+        });
+        break;
+      }
       sfxHonk(1, undefined, me.stolen && me.stolen.t);
       honkStreak();
       fx.push({k: 'text', x: me.x, y: me.y - 14, vy: -12, life: 0, max: 0.9, txt: '¡PIII PIII!', col: '#ffd166'});
@@ -17828,6 +17955,9 @@ window.__G = {
   WPX,
   HPX,
   X: {
+    nearZebra,
+    footBlock,
+    placeOnRoad,
     spawnPed,
     carjack,
     nearestDriven,
