@@ -43,7 +43,7 @@ English and Spanish, switchable at any time from the title or pause menu.
 | File | What it is |
 | --- | --- |
 | `gta.html` | The game, one self-contained file (generated, opens by double-click) |
-| `src/page.html`, `src/js/*.js` | The sources: markup and CSS, and the game code in 46 files named after the sections (i18n, map, physics, ai-cars, missions, save, ...) |
+| `src/page.html`, `src/js/*.js` | The sources: markup and CSS, and the game code in 47 files named after the sections (i18n, map, physics, ai-cars, missions, save, ...) |
 | `game_concept.md` | Design notes: pitch, mechanics, world, and what is unverified |
 | `TODO.md` | Planned work, with the i18n rewrite as a top priority |
 | `LICENSE` | GPL-3.0 text |

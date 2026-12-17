@@ -141,6 +141,9 @@ window.__G = {
     get zooAn() {
       return zooAn;
     },
+    get pigeons() {
+      return pigeons;
+    },
     MD,
     PROPS,
     npcTalk,

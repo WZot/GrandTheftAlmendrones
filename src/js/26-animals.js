@@ -130,6 +130,7 @@ function nearestSide(x, y) {
  */
 function updateAnimals(dt) {
   updateZoo(dt);
+  updatePigeons(dt);
   S.chT = (S.chT || 0) - dt;
   if (S.chT <= 0) {
     S.chT = rand(5, 10);

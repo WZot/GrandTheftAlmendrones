@@ -480,6 +480,7 @@ function render() {
   drawMamas();
   drawNPCs();
   drawZoo();
+  drawPigeons();
   drawAnimals();
   paradas.forEach(p =>
     p.q.forEach(q => {
