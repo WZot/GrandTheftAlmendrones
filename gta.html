@@ -16256,6 +16256,7 @@ function render() {
     ctx.fillStyle = 'rgba(255,40,40,' + (0.04 + 0.04 * Math.sin(S.anim * 10)) + ')';
     ctx.fillRect(0, 0, VW, VH);
   }
+  drawTimeFlash();
 }
 // Per-frame HUD: DOM text/bars for money, heat, permit, fuel, seats, radio, prompts, plus the minimap overlay.
 // Uses: S, me, cars, NPCS, PROPS and the DOM helper $ from earlier files.
@@ -17023,16 +17024,20 @@ function flyStep(dt) {
 // 88 mph = 141.62 km/h. The speedometer shows px/s * 0.32 km/h, so the fire trails ignite at 141.62 / 0.32 px/s.
 const FIRE_KMH = 141.62,
   FIRE_PX = FIRE_KMH / 0.32,
-  FIRE_LIFE = 4;
-// Burning trail points on the ground {x, y, life, seed}, two lines (one per side) left by the flying car at 88 mph and above.
+  FIRE_LIFE = 2.2,
+  FLASH_LEN = 1.1;
+// Burning trail points on the ground {x, y, life, seed} (two lines, one per side, left at 88 mph and above), flying embers
+// {x, y, vx, vy, life}, the time-machine flash timer (counts down from FLASH_LEN) and the ignition state.
 let fireTr = [],
+  embers = [],
   fireAcc = 0,
-  fireOn = false;
+  fireOn = false,
+  flashT = 0;
 /**
  * Per-frame fire trails: while flying at 88 mph (141.62 km/h) or faster, flames ignite along both sides of the car's path and
- * keep burning for FIRE_LIFE seconds, also after the car slows down or lands. Plays a "whoomp" and shows a toast at the moment
- * the trails ignite.
- * @param {number} dt Seconds. Uses/changes: fireTr, S.fly, me.
+ * burn for FIRE_LIFE seconds, also after the car slows down or lands. At the moment of ignition the screen flashes like a time
+ * machine jump, a "whoomp" plays and a toast shows.
+ * @param {number} dt Seconds. Uses/changes: fireTr, embers, flashT, S.fly, me.
  */
 function fireStep(dt) {
   const sp = Math.hypot(me.vx, me.vy);
@@ -17040,9 +17045,10 @@ function fireStep(dt) {
   if (hot && !fireOn) {
     sfxIgnite();
     toast(_t('88 mph! The tyre tracks catch fire.'), 'good');
-    S.shake = Math.min(6, S.shake + 2);
+    flashT = FLASH_LEN;
   }
   fireOn = hot;
+  flashT = Math.max(0, flashT - dt);
   if (hot) {
     fireAcc += dt;
     while (fireAcc > 0.014) {
@@ -17052,34 +17058,104 @@ function fireStep(dt) {
         bx = me.x - ca * me.L * 0.28,
         by = me.y - sa * me.L * 0.28,
         w = me.W / 2 - 1;
-      for (const s of [-1, 1]) fireTr.push({x: bx - sa * w * s, y: by + ca * w * s, life: 0, seed: Math.random() * 9});
+      for (const s of [-1, 1]) {
+        const x = bx - sa * w * s,
+          y = by + ca * w * s;
+        fireTr.push({x, y, life: 0, seed: Math.random() * 9});
+        if (Math.random() < 0.12) embers.push({x, y, vx: rand(-14, 14), vy: rand(-46, -20), life: 0});
+      }
     }
   }
   for (const f of fireTr) f.life += dt;
   if (fireTr.length) fireTr = fireTr.filter(f => f.life < FIRE_LIFE);
+  for (const e of embers) {
+    e.life += dt;
+    e.x += e.vx * dt;
+    e.y += e.vy * dt;
+    e.vx += rand(-30, 30) * dt;
+  }
+  if (embers.length) embers = embers.filter(e => e.life < 1.1);
 }
 /**
- * Draws the burning trails on the ground: flickering flames that cool from white-yellow to orange to dull red embers and fade out.
- * Uses: CX, CY, VW, VH, S.anim, ctx, fireTr.
+ * Draws the burning trails on the ground as real flames: every point is a flickering tongue (a red outer flame, an orange body, a
+ * yellow core) that rises, sways and shrinks as it ages, over a soft additive glow, with embers drifting up. The flames fade
+ * out over FIRE_LIFE seconds. Uses: CX, CY, VW, VH, S.anim, ctx, fireTr, embers.
  */
 function drawFireTrails() {
-  if (!fireTr.length) return;
+  if (!fireTr.length && !embers.length) return;
+  const tm = S.anim * 24;
+  ctx.globalCompositeOperation = 'lighter';
   for (const f of fireTr) {
-    const sx = Math.round(f.x - CX),
-      sy = Math.round(f.y - CY);
-    if (sx < -6 || sx > VW + 6 || sy < -8 || sy > VH + 6) continue;
+    const sx = f.x - CX,
+      sy = f.y - CY;
+    if (sx < -10 || sx > VW + 10 || sy < -14 || sy > VH + 10) continue;
     const k = f.life / FIRE_LIFE,
-      fl = Math.sin(S.anim * 26 + f.seed * 7) > 0 ? 1 : 0,
-      h = Math.round((1 - k) * 4 + fl);
-    ctx.globalAlpha = Math.min(1, (1 - k) * 1.6);
-    ctx.fillStyle = k < 0.15 ? '#fff6c0' : k < 0.5 ? '#ffb02e' : k < 0.8 ? '#ff5a1a' : '#a02a14';
-    ctx.fillRect(sx - 3, sy - h, 6, h + 1);
-    if (k < 0.5) {
-      ctx.fillStyle = '#ffe27a';
-      ctx.fillRect(sx, sy - h - fl, 1, 1);
-    }
+      fade = Math.min(1, (1 - k) * 1.8),
+      fl = 0.55 + 0.45 * Math.sin(tm + f.seed * 5) * Math.sin(tm * 0.7 + f.seed * 3),
+      h = (2.5 + 7 * (1 - k)) * (0.6 + 0.6 * fl),
+      sw = Math.sin(tm * 0.6 + f.seed * 2) * 1.4 * (1 - k * 0.5),
+      x = Math.round(sx),
+      y = Math.round(sy);
+    ctx.globalAlpha = 0.16 * fade;
+    ctx.fillStyle = '#ff7a1a';
+    ctx.fillRect(x - 6, y - 6, 12, 10);
+    ctx.globalAlpha = 0.8 * fade;
+    ctx.fillStyle = '#c8301a';
+    ctx.fillRect(x - 3, y - Math.round(h), 6, Math.round(h) + 1);
+    ctx.fillStyle = '#ff8a22';
+    ctx.fillRect(x - 2 + Math.round(sw * 0.5), y - Math.round(h * 0.78), 4, Math.round(h * 0.78) + 1);
+    ctx.globalAlpha = 0.9 * fade;
+    ctx.fillStyle = '#ffd25a';
+    ctx.fillRect(x - 1 + Math.round(sw * 0.3), y - Math.round(h * 0.5), 2, Math.round(h * 0.5) + 1);
+    ctx.fillStyle = '#fff6d0';
+    ctx.fillRect(x, y - Math.round(h * 0.25), 1, Math.round(h * 0.25) + 1);
+    ctx.globalAlpha = 0.9 * fade;
+    ctx.fillStyle = '#ffe9a0';
+    if (fl > 0.8) ctx.fillRect(x + Math.round(sw), y - Math.round(h) - 2, 1, 2);
+  }
+  for (const e of embers) {
+    ctx.globalAlpha = Math.max(0, 1 - e.life / 1.1);
+    ctx.fillStyle = e.life < 0.4 ? '#ffe27a' : '#ff7a2a';
+    ctx.fillRect(Math.round(e.x - CX), Math.round(e.y - CY), 1, 1);
   }
   ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+}
+/**
+ * Draws the time-machine flash over the whole frame when the trails ignite: a blinding white flash, then a blue-white afterglow
+ * with light streaks rushing from the centre that fades away. With reduced flashing (CALM) it is only a soft blue-white tint.
+ * Uses: flashT, VW, VH, CALM, ctx.
+ */
+function drawTimeFlash() {
+  if (flashT <= 0) return;
+  const k = flashT / FLASH_LEN;
+  if (CALM) {
+    ctx.fillStyle = 'rgba(200,230,255,' + 0.25 * k + ')';
+    ctx.fillRect(0, 0, VW, VH);
+    return;
+  }
+  const white = Math.max(0, (k - 0.7) / 0.3);
+  ctx.fillStyle = 'rgba(255,255,255,' + 0.95 * white + ')';
+  ctx.fillRect(0, 0, VW, VH);
+  const g = ctx.createRadialGradient(VW / 2, VH / 2, 0, VW / 2, VH / 2, Math.max(VW, VH) * 0.7);
+  g.addColorStop(0, 'rgba(210,240,255,' + 0.55 * k + ')');
+  g.addColorStop(1, 'rgba(70,150,255,' + 0.35 * k + ')');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, VW, VH);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.strokeStyle = 'rgba(200,240,255,' + 0.8 * k + ')';
+  ctx.lineWidth = 1;
+  const n = 26,
+    r0 = (1 - k) * Math.max(VW, VH) * 0.5;
+  ctx.beginPath();
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + i * 0.37,
+      r1 = r0 + 16 + ((i * 53) % 40);
+    ctx.moveTo(VW / 2 + Math.cos(a) * (r0 + (i % 5) * 6), VH / 2 + Math.sin(a) * (r0 + (i % 5) * 6));
+    ctx.lineTo(VW / 2 + Math.cos(a) * r1, VH / 2 + Math.sin(a) * r1);
+  }
+  ctx.stroke();
+  ctx.globalCompositeOperation = 'source-over';
 }
 // The DeLorean sprite (cached by carSprite). Returns the sprite object used while S.fly is set.
 const deloSprite = () => carSprite({t: 'delo', col: '#c4c8d0', seed: 1});

@@ -743,4 +743,5 @@ function render() {
     ctx.fillStyle = 'rgba(255,40,40,' + (0.04 + 0.04 * Math.sin(S.anim * 10)) + ')';
     ctx.fillRect(0, 0, VW, VH);
   }
+  drawTimeFlash();
 }
