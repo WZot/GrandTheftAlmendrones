@@ -1,0 +1,19 @@
+{
+  "name": "grand-theft-almendrones",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Top-down taxi hustle in Havana, 1994. One self-contained HTML file.",
+  "license": "GPL-3.0-or-later",
+  "author": "Espen Sae-Tang Ottersen <espen@ottersen.ws>",
+  "scripts": {
+    "build": "node tools/build.js",
+    "check": "node tools/build.js --check && node tools/i18n-check.js",
+    "test": "node tools/test-save.js && node tools/test-softlock.js && node tools/test-smoke.js",
+    "minify": "node tools/minify.js",
+    "format": "prettier --write src/js/*.js"
+  },
+  "devDependencies": {
+    "prettier": "^3.3.0",
+    "terser": "^5.31.0"
+  }
+}

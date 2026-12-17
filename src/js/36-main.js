@@ -1,18 +1,185 @@
 /* ==================== main loop ==================== */
-setup();S.mode='title';
-let last=performance.now(),acc=0;
-function frame(now){
-  const dt=Math.min(.1,(now-last)/1000);last=now;S.anim+=dt;
-  if(S.mode==='play'){acc+=dt;let n=0;while(acc>=1/60&&n<4){update(1/60);acc-=1/60;n++}if(n===4)acc=0}else acc=0;
-  if(S.mode==='pull'){S.pullT-=dt;const e=$('pullTm');if(e)e.textContent=_t("Decide now! {0}s, or it is prison.",Math.max(0,Math.ceil(S.pullT)));if(S.pullT<=0)bust('Could not pay or flee')}
-  if(S.mode==='jail'){S.jail.t+=dt;drawJail();if(S.jail.t>6.8)jailEnd()}
-  if(S.mode==='sink'&&S.sink){const k=S.sink;k.t+=dt;me.x+=k.vx*dt;me.y+=k.vy*dt;k.vx*=Math.pow(.2,dt);k.vy*=Math.pow(.2,dt);S.cam.x+=(me.x-S.cam.x)*Math.min(1,dt*3);S.cam.y+=(me.y-S.cam.y)*Math.min(1,dt*3);if(k.t>.7)$('sinkMsg').classList.add('on');if(k.t>4.6)sinkEnd()}
-  if(S.mode==='rivals'){S.rivT=(S.rivT||0)-dt;if(S.rivT<=0){S.rivT=.5;renderRivals()}}
-  if(window.__danceStep&&S.mode==='dance')window.__danceStep(dt);
-  if(S.mode==='title'){S.cam.x=me.x+Math.sin(S.anim*.15)*60;S.cam.y=me.y-30}
-  render();hud();engAudio();
+setup();
+S.mode = 'title';
+let last = performance.now(),
+  acc = 0;
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  S.anim += dt;
+  if (S.mode === 'play') {
+    acc += dt;
+    let n = 0;
+    while (acc >= 1 / 60 && n < 4) {
+      update(1 / 60);
+      acc -= 1 / 60;
+      n++;
+    }
+    if (n === 4) acc = 0;
+  } else acc = 0;
+  if (S.mode === 'pull') {
+    S.pullT -= dt;
+    const e = $('pullTm');
+    if (e) e.textContent = _t('Decide now! {0}s, or it is prison.', Math.max(0, Math.ceil(S.pullT)));
+    if (S.pullT <= 0) bust('Could not pay or flee');
+  }
+  if (S.mode === 'jail') {
+    S.jail.t += dt;
+    drawJail();
+    if (S.jail.t > 6.8) jailEnd();
+  }
+  if (S.mode === 'sink' && S.sink) {
+    const k = S.sink;
+    k.t += dt;
+    me.x += k.vx * dt;
+    me.y += k.vy * dt;
+    k.vx *= Math.pow(0.2, dt);
+    k.vy *= Math.pow(0.2, dt);
+    S.cam.x += (me.x - S.cam.x) * Math.min(1, dt * 3);
+    S.cam.y += (me.y - S.cam.y) * Math.min(1, dt * 3);
+    if (k.t > 0.7) $('sinkMsg').classList.add('on');
+    if (k.t > 4.6) sinkEnd();
+  }
+  if (S.mode === 'rivals') {
+    S.rivT = (S.rivT || 0) - dt;
+    if (S.rivT <= 0) {
+      S.rivT = 0.5;
+      renderRivals();
+    }
+  }
+  if (window.__danceStep && S.mode === 'dance') window.__danceStep(dt);
+  if (S.mode === 'title') {
+    S.cam.x = me.x + Math.sin(S.anim * 0.15) * 60;
+    S.cam.y = me.y - 30;
+  }
+  render();
+  hud();
+  engAudio();
   requestAnimationFrame(frame);
 }
 i18nInit();
 requestAnimationFrame(frame);
-window.__G={missionSnap,paxSnap,autoSave,GV,WPX,HPX,X:{MPT,paradas,startSink,sinkEnd,bust,jailEnd,addWp,walkOk,MAMAS,NPCS,MD,PROPS,npcTalk,propMenu,dateMenu,danceMenu,drama,openGarage,openRivals,openMap,openPull,startMission,startRomMission,missionLines,dateLines,shopRows,pauseStats,showTalk,toast,mapPOIs,failMission,gatherInteractables},hasPair:v=>I18N.m.has(v)||I18N_FULL[v.trim()]!==undefined,pairs:()=>[...I18N.m],full:()=>I18N_FULL,draft:s=>{const t=s.trim(),o=I18N_FULL[t];return o!==undefined?s.replace(t,o):s.replace(I18N.re,x=>I18N.m.get(x)||x)},STR_ES,_t,MW,crews,CHOP_Z,toggleFoot,stealCar,nearestParked,openChop,hitPed,stains,peds,prepareSave,sanitizeSave,migrateSave,snapshot,STATIONS,BEACHES,MCH,tileAt,T,checkSink,openGarage,openPull,PARKS,loadGame,newestSave,readSave,MAMAS,PROPS,VEN,mamaMenu,mamaPos,startDance,danceKey,runDate,startRide,buyProp,propMenu,boutique,charisma,addRep,startRomMission,drama,heckle,bust,openRivals,setZoom,setMini,renderRivals,startMission,MD,NPCS,animals,gatherInteractables,completeMission,showTalk,megas,world,tiles,S,me,cars,peds,paradas,cps,update,startGame,K,openGarage,buy,render,TS,hud};
+window.__G = {
+  missionSnap,
+  paxSnap,
+  autoSave,
+  GV,
+  WPX,
+  HPX,
+  X: {
+    MPT,
+    paradas,
+    startSink,
+    sinkEnd,
+    bust,
+    jailEnd,
+    addWp,
+    walkOk,
+    MAMAS,
+    NPCS,
+    MD,
+    PROPS,
+    npcTalk,
+    propMenu,
+    dateMenu,
+    danceMenu,
+    drama,
+    openGarage,
+    openRivals,
+    openMap,
+    openPull,
+    startMission,
+    startRomMission,
+    missionLines,
+    dateLines,
+    shopRows,
+    pauseStats,
+    showTalk,
+    toast,
+    mapPOIs,
+    failMission,
+    gatherInteractables
+  },
+  hasPair: v => I18N.m.has(v) || I18N_FULL[v.trim()] !== undefined,
+  pairs: () => [...I18N.m],
+  full: () => I18N_FULL,
+  draft: s => {
+    const t = s.trim(),
+      o = I18N_FULL[t];
+    return o !== undefined ? s.replace(t, o) : s.replace(I18N.re, x => I18N.m.get(x) || x);
+  },
+  STR_ES,
+  _t,
+  MW,
+  crews,
+  CHOP_Z,
+  toggleFoot,
+  stealCar,
+  nearestParked,
+  openChop,
+  hitPed,
+  stains,
+  peds,
+  prepareSave,
+  sanitizeSave,
+  migrateSave,
+  snapshot,
+  STATIONS,
+  BEACHES,
+  MCH,
+  tileAt,
+  T,
+  checkSink,
+  openGarage,
+  openPull,
+  PARKS,
+  loadGame,
+  newestSave,
+  readSave,
+  MAMAS,
+  PROPS,
+  VEN,
+  mamaMenu,
+  mamaPos,
+  startDance,
+  danceKey,
+  runDate,
+  startRide,
+  buyProp,
+  propMenu,
+  boutique,
+  charisma,
+  addRep,
+  startRomMission,
+  drama,
+  heckle,
+  bust,
+  openRivals,
+  setZoom,
+  setMini,
+  renderRivals,
+  startMission,
+  MD,
+  NPCS,
+  animals,
+  gatherInteractables,
+  completeMission,
+  showTalk,
+  megas,
+  world,
+  tiles,
+  S,
+  me,
+  cars,
+  peds,
+  paradas,
+  cps,
+  update,
+  startGame,
+  K,
+  openGarage,
+  buy,
+  render,
+  TS,
+  hud
+};

@@ -1,40 +1,175 @@
 /* ==================== update loop ==================== */
-function lightAt(h){const KF=[[0,[38,48,96],1],[5,[55,66,118],.9],[7,[255,214,176],.12],[9,[255,250,236],0],[15,[255,246,226],0],[17,[255,224,180],.05],[18.7,[255,166,138],.22],[20,[118,88,150],.68],[21.5,[48,58,108],1],[24,[38,48,96],1]];
-  for(let i=0;i<KF.length-1;i++)if(h<=KF[i+1][0]){const a=KF[i],b=KF[i+1],t=(h-a[0])/(b[0]-a[0]);return{c:a[1].map((v,k)=>v+(b[1][k]-v)*t),n:a[2]+(b[2]-a[2])*t}}return{c:[255,255,255],n:0}}
-const hourNow=()=>((S.startHour+S.clock/15)%24+24)%24;
-function update(dt){
-  S.clock+=dt;
-  S.pullImmune=Math.max(0,(S.pullImmune||0)-dt);S.permit=Math.max(0,S.permit-dt);S.bribeCd=Math.max(0,S.bribeCd-dt);S.shortage=Math.max(0,S.shortage-dt);
-  if(S.permitWas>0&&S.permit<=0)toast(me.pax.length?'Your taxi permit EXPIRED and you have passengers aboard. The police will warn, fine, then chase you! Drop them off, then renew at the garage.':'Your taxi permit expired. Fine while empty, but renew it at the garage before taking fares.','warn');
-  if(S.permitWas>30&&S.permit<=30&&S.permit>0)toast(_t("Taxi permit expires in 30 seconds. Renew it at the garage."),'warn');S.permitWas=S.permit;
-  updatePlayer(dt);updateFoot(dt);updatePedHits(dt);updateCrews(dt);
-  if(me.stolen&&S.hotT>0){if(copSeesAt(me.x,me.y,300))S.hotT=HOT_MAX;else{S.hotT-=dt;if(S.hotT<=0){S.hotT=0;toast(_t("Nobody is looking for this car any more."),'good')}}}
-  S.copWatch='';S.copWarnCd=Math.max(0,(S.copWarnCd||0)-dt);S.strikes=Math.max(0,(S.strikes||0)-dt/100);
-  for(const c of cars){if(!c.static)updateAI(c,dt)}
-  for(let i=cars.length-1;i>=0;i--)if(cars[i].dead)cars.splice(i,1);
-  updateMissions(dt);updateAnimals(dt);updateWrecks();
-  {let cor=false;const sp0=Math.hypot(me.vx,me.vy);for(const c of cars)if(c.kind==='cop'&&c.state==='chase'&&Math.hypot(c.x-me.x,c.y-me.y)<38&&sp0<22)cor=true;
-   S.bustT=cor?(S.bustT||0)+dt:Math.max(0,(S.bustT||0)-dt*2);if(cor&&!S.bustW){S.bustW=1;toast(_t("The cops are boxing you in! MOVE!"),'warn')}if(!cor)S.bustW=0;if(S.bustT>3){S.bustT=0;bust('Cornered by the police')}}
-  if(window.__romUpdate)window.__romUpdate(dt);
-  const all=[me,...cars];
-  for(let i=0;i<all.length;i++){const a=all[i];for(let j=i+1;j<all.length;j++){const b=all[j],dx=a.x-b.x,dy=a.y-b.y,rr=(a.L+b.L)*.55;if(dx*dx+dy*dy>rr*rr)continue;const imp=carVsCar(a,b);if(imp>0&&a!==me&&b!==me){S.aiHits=(S.aiHits||0)+1;S.aiImp=(S.aiImp||0)+imp}   /* debug stat: car-vs-car contacts between AI cars */
-    if(imp>0&&(a===me||b===me)){S.meHits=(S.meHits||0)+1;S.meImp=(S.meImp||0)+imp;const o=a===me?b:a;if(imp>22){damage(imp,o.kind==='bus'?1.4:1);S.shake=Math.min(6,S.shake+imp*.05);sfxCrash(imp);spark((a.x+b.x)/2,(a.y+b.y)/2,5);if(o.kind==='civ'||o.kind==='rival'||o.kind==='bus')sfxHonk(.7,o.x)}
-      if(o.kind==='cop'&&me.hitCD<=0&&imp>40){me.hitCD=2;S.heat=Math.min(5,S.heat+.5)}}}}
-  for(let i=S.wps.length-1;i>=0;i--){if(Math.hypot(me.x-S.wps[i].x,me.y-S.wps[i].y)<44){toast(_t("Arrived: {0}",S.wps[i].label),'good');S.wps.splice(i,1)}}
-  updatePax(dt);updatePeds(dt);updateFx(dt);updateCheckpoints(dt);updateNews(dt);updateHeat(dt);
-  // zones
-  S.zone=null;const sp=Math.hypot(me.vx,me.vy);
-  if(Math.hypot(ACT().x-GARAGE_Z.x,ACT().y-GARAGE_Z.y)<GARAGE_Z.r)S.zone={k:'garage',t:'[E] Enter Chicho\'s garage'};
-  GAS_Z.forEach(z=>{if(Math.hypot(me.x-z.x,me.y-z.y)<z.r)S.zone=S.shortage>0?{k:'gasx',t:'SIN COMBUSTIBLE — shortage!'}:{k:'gas',t:_t("[E] Fill up at the pump (${0})",Math.ceil((100-me.fuel)*1.5))}});
-  if(S.zone&&S.zone.k!=='garage'&&sp>140)S.zone=null;
-  if(S.foot&&Math.hypot(me.x-S.foot.x,me.y-S.foot.y)<30)S.zone={k:'car',t:me.stolen?'[G] Get in the stolen car':'[G] Get in the car'};
-  else if(S.foot){const pc=nearestParked(S.foot,34);
-    if(S.myCar&&Math.hypot(S.myCar.ent.x-S.foot.x,S.myCar.ent.y-S.foot.y)<34)S.zone={k:'own',t:'[G] Back to your almendrón'};
-    else if(pc)S.zone={k:'steal',t:pc.locked&&!pc.forced?'[G] Locked car: try the door':'[G] Take this car'}}
-  if(!S.foot&&Math.hypot(me.x-CHOP_Z.x,me.y-CHOP_Z.y)<CHOP_Z.r)S.zone=me.stolen?{k:'chop',t:'[E] Desguace: sell or re-plate this car'}:{k:'chop',t:'[E] Desguace (needs a stolen car)'};
-  if(sp<110){let best=null,bd=1e9;for(const it of gatherInteractables()){const d=Math.hypot(ACT().x-it.x,ACT().y-it.y);if(d<it.r&&d<bd){bd=d;best=it}}if(best)S.zone={k:'npc',ref:best.mama?best:best.ref,t:'[E] '+best.label}}
-  // camera
-  const AC=S.foot||me,tx=AC.x+(S.foot?0:me.vx*.38),ty=AC.y+(S.foot?0:me.vy*.38);S.cam.x+=(tx-S.cam.x)*Math.min(1,dt*4);S.cam.y+=(ty-S.cam.y)*Math.min(1,dt*4);S.shake=Math.max(0,S.shake-dt*14);
-  if(S.ticker){S.ticker.t-=dt;if(S.ticker.t<=0)S.ticker=null}
+function lightAt(h) {
+  const KF = [
+    [0, [38, 48, 96], 1],
+    [5, [55, 66, 118], 0.9],
+    [7, [255, 214, 176], 0.12],
+    [9, [255, 250, 236], 0],
+    [15, [255, 246, 226], 0],
+    [17, [255, 224, 180], 0.05],
+    [18.7, [255, 166, 138], 0.22],
+    [20, [118, 88, 150], 0.68],
+    [21.5, [48, 58, 108], 1],
+    [24, [38, 48, 96], 1]
+  ];
+  for (let i = 0; i < KF.length - 1; i++)
+    if (h <= KF[i + 1][0]) {
+      const a = KF[i],
+        b = KF[i + 1],
+        t = (h - a[0]) / (b[0] - a[0]);
+      return {c: a[1].map((v, k) => v + (b[1][k] - v) * t), n: a[2] + (b[2] - a[2]) * t};
+    }
+  return {c: [255, 255, 255], n: 0};
 }
-
+const hourNow = () => (((S.startHour + S.clock / 15) % 24) + 24) % 24;
+function update(dt) {
+  S.clock += dt;
+  S.pullImmune = Math.max(0, (S.pullImmune || 0) - dt);
+  S.permit = Math.max(0, S.permit - dt);
+  S.bribeCd = Math.max(0, S.bribeCd - dt);
+  S.shortage = Math.max(0, S.shortage - dt);
+  if (S.permitWas > 0 && S.permit <= 0)
+    toast(
+      me.pax.length
+        ? 'Your taxi permit EXPIRED and you have passengers aboard. The police will warn, fine, then chase you! Drop them off, then renew at the garage.'
+        : 'Your taxi permit expired. Fine while empty, but renew it at the garage before taking fares.',
+      'warn'
+    );
+  if (S.permitWas > 30 && S.permit <= 30 && S.permit > 0)
+    toast(_t('Taxi permit expires in 30 seconds. Renew it at the garage.'), 'warn');
+  S.permitWas = S.permit;
+  updatePlayer(dt);
+  updateFoot(dt);
+  updatePedHits(dt);
+  updateCrews(dt);
+  if (me.stolen && S.hotT > 0) {
+    if (copSeesAt(me.x, me.y, 300)) S.hotT = HOT_MAX;
+    else {
+      S.hotT -= dt;
+      if (S.hotT <= 0) {
+        S.hotT = 0;
+        toast(_t('Nobody is looking for this car any more.'), 'good');
+      }
+    }
+  }
+  S.copWatch = '';
+  S.copWarnCd = Math.max(0, (S.copWarnCd || 0) - dt);
+  S.strikes = Math.max(0, (S.strikes || 0) - dt / 100);
+  for (const c of cars) {
+    if (!c.static) updateAI(c, dt);
+  }
+  for (let i = cars.length - 1; i >= 0; i--) if (cars[i].dead) cars.splice(i, 1);
+  updateMissions(dt);
+  updateAnimals(dt);
+  updateWrecks();
+  {
+    let cor = false;
+    const sp0 = Math.hypot(me.vx, me.vy);
+    for (const c of cars)
+      if (c.kind === 'cop' && c.state === 'chase' && Math.hypot(c.x - me.x, c.y - me.y) < 38 && sp0 < 22) cor = true;
+    S.bustT = cor ? (S.bustT || 0) + dt : Math.max(0, (S.bustT || 0) - dt * 2);
+    if (cor && !S.bustW) {
+      S.bustW = 1;
+      toast(_t('The cops are boxing you in! MOVE!'), 'warn');
+    }
+    if (!cor) S.bustW = 0;
+    if (S.bustT > 3) {
+      S.bustT = 0;
+      bust('Cornered by the police');
+    }
+  }
+  if (window.__romUpdate) window.__romUpdate(dt);
+  const all = [me, ...cars];
+  for (let i = 0; i < all.length; i++) {
+    const a = all[i];
+    for (let j = i + 1; j < all.length; j++) {
+      const b = all[j],
+        dx = a.x - b.x,
+        dy = a.y - b.y,
+        rr = (a.L + b.L) * 0.55;
+      if (dx * dx + dy * dy > rr * rr) continue;
+      const imp = carVsCar(a, b);
+      if (imp > 0 && a !== me && b !== me) {
+        S.aiHits = (S.aiHits || 0) + 1;
+        S.aiImp = (S.aiImp || 0) + imp;
+      } /* debug stat: car-vs-car contacts between AI cars */
+      if (imp > 0 && (a === me || b === me)) {
+        S.meHits = (S.meHits || 0) + 1;
+        S.meImp = (S.meImp || 0) + imp;
+        const o = a === me ? b : a;
+        if (imp > 22) {
+          damage(imp, o.kind === 'bus' ? 1.4 : 1);
+          S.shake = Math.min(6, S.shake + imp * 0.05);
+          sfxCrash(imp);
+          spark((a.x + b.x) / 2, (a.y + b.y) / 2, 5);
+          if (o.kind === 'civ' || o.kind === 'rival' || o.kind === 'bus') sfxHonk(0.7, o.x);
+        }
+        if (o.kind === 'cop' && me.hitCD <= 0 && imp > 40) {
+          me.hitCD = 2;
+          S.heat = Math.min(5, S.heat + 0.5);
+        }
+      }
+    }
+  }
+  for (let i = S.wps.length - 1; i >= 0; i--) {
+    if (Math.hypot(me.x - S.wps[i].x, me.y - S.wps[i].y) < 44) {
+      toast(_t('Arrived: {0}', S.wps[i].label), 'good');
+      S.wps.splice(i, 1);
+    }
+  }
+  updatePax(dt);
+  updatePeds(dt);
+  updateFx(dt);
+  updateCheckpoints(dt);
+  updateNews(dt);
+  updateHeat(dt);
+  // zones
+  S.zone = null;
+  const sp = Math.hypot(me.vx, me.vy);
+  if (Math.hypot(ACT().x - GARAGE_Z.x, ACT().y - GARAGE_Z.y) < GARAGE_Z.r)
+    S.zone = {k: 'garage', t: "[E] Enter Chicho's garage"};
+  GAS_Z.forEach(z => {
+    if (Math.hypot(me.x - z.x, me.y - z.y) < z.r)
+      S.zone =
+        S.shortage > 0
+          ? {k: 'gasx', t: 'SIN COMBUSTIBLE — shortage!'}
+          : {k: 'gas', t: _t('[E] Fill up at the pump (${0})', Math.ceil((100 - me.fuel) * 1.5))};
+  });
+  if (S.zone && S.zone.k !== 'garage' && sp > 140) S.zone = null;
+  if (S.foot && Math.hypot(me.x - S.foot.x, me.y - S.foot.y) < 30)
+    S.zone = {k: 'car', t: me.stolen ? '[G] Get in the stolen car' : '[G] Get in the car'};
+  else if (S.foot) {
+    const pc = nearestParked(S.foot, 34);
+    if (S.myCar && Math.hypot(S.myCar.ent.x - S.foot.x, S.myCar.ent.y - S.foot.y) < 34)
+      S.zone = {k: 'own', t: '[G] Back to your almendrón'};
+    else if (pc)
+      S.zone = {k: 'steal', t: pc.locked && !pc.forced ? '[G] Locked car: try the door' : '[G] Take this car'};
+  }
+  if (!S.foot && Math.hypot(me.x - CHOP_Z.x, me.y - CHOP_Z.y) < CHOP_Z.r)
+    S.zone = me.stolen
+      ? {k: 'chop', t: '[E] Desguace: sell or re-plate this car'}
+      : {k: 'chop', t: '[E] Desguace (needs a stolen car)'};
+  if (sp < 110) {
+    let best = null,
+      bd = 1e9;
+    for (const it of gatherInteractables()) {
+      const d = Math.hypot(ACT().x - it.x, ACT().y - it.y);
+      if (d < it.r && d < bd) {
+        bd = d;
+        best = it;
+      }
+    }
+    if (best) S.zone = {k: 'npc', ref: best.mama ? best : best.ref, t: '[E] ' + best.label};
+  }
+  // camera
+  const AC = S.foot || me,
+    tx = AC.x + (S.foot ? 0 : me.vx * 0.38),
+    ty = AC.y + (S.foot ? 0 : me.vy * 0.38);
+  S.cam.x += (tx - S.cam.x) * Math.min(1, dt * 4);
+  S.cam.y += (ty - S.cam.y) * Math.min(1, dt * 4);
+  S.shake = Math.max(0, S.shake - dt * 14);
+  if (S.ticker) {
+    S.ticker.t -= dt;
+    if (S.ticker.t <= 0) S.ticker = null;
+  }
+}
