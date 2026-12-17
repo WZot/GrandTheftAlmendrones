@@ -541,7 +541,8 @@ function render() {
   drawCrews();
   drawFoot();
   drawSink();
-  drawCar(me);
+  // a flying DeLorean is drawn after the palm canopies below, so it passes over the treetops
+  if (!S.fly) drawCar(me);
   drawMpts();
   // siren lights
   for (const c of cars) {
@@ -586,6 +587,7 @@ function render() {
       ctx.drawImage(palmSh, sx - 22 + 9, sy - 26 + 6);
       ctx.drawImage(palmSpr, sx - 22 + sw, sy - 26);
     }
+  if (S.fly) drawCar(me);
   // Lighting. Night strength n above 0.15 uses a light map: fill it with the darkness color, add headlight cones with "lighter", then multiply it over the frame so lamps reveal the scene. Lighter n just multiplies a flat color. Blackout forces full night.
   // day/night
   const h = hourNow();

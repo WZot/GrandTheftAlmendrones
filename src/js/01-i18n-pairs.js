@@ -154,7 +154,7 @@ const I18N_PAIRS=[
   ["Cans: ", "Latas: "],
   ["/3 · sellers = orange markers", "/3 · vendedores = marcadores naranja"],
   ["Deliver the pig (see seat chip).", "Entrega el cerdo (mira la ficha del asiento)."],
-  ["Go to the backyard marker.", "Ve al marcador del patio."],
+  ["Go to the violet backyard marker (violet arrow at the screen edge, or press M).", "Ve al marcador violeta del patio (flecha violeta en el borde de la pantalla, o pulsa M)."],
   ["Pig stress: ", "Estrés del cerdo: "],
   ["Deliver it! ", "¡Entrégalo! "],
   ["Pick up the package. ", "Recoge el paquete. "],

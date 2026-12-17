@@ -525,7 +525,7 @@ const I18N_PAIRS=[
   ["Cans: ", "Latas: "],
   ["/3 · sellers = orange markers", "/3 · vendedores = marcadores naranja"],
   ["Deliver the pig (see seat chip).", "Entrega el cerdo (mira la ficha del asiento)."],
-  ["Go to the backyard marker.", "Ve al marcador del patio."],
+  ["Go to the violet backyard marker (violet arrow at the screen edge, or press M).", "Ve al marcador violeta del patio (flecha violeta en el borde de la pantalla, o pulsa M)."],
   ["Pig stress: ", "Estrés del cerdo: "],
   ["Deliver it! ", "¡Entrégalo! "],
   ["Pick up the package. ", "Recoge el paquete. "],
@@ -10441,7 +10441,11 @@ function missionLines() {
       l.push(_t('Cans: {0}/3 · sellers = orange markers', d.cans));
       break;
     case 'pig':
-      l.push(M.stage ? 'Deliver the pig (see seat chip).' : 'Go to the backyard marker.');
+      l.push(
+        M.stage
+          ? 'Deliver the pig (see seat chip).'
+          : 'Go to the violet backyard marker (violet arrow at the screen edge, or press M).'
+      );
       if (M.stage) l.push(_t('Pig stress: <b>{0}%</b> {1}', Math.floor(d.anx), bar(d.anx, '#ff7aa2')));
       break;
     case 'blackout':
@@ -16467,7 +16471,8 @@ function render() {
   drawCrews();
   drawFoot();
   drawSink();
-  drawCar(me);
+  // a flying DeLorean is drawn after the palm canopies below, so it passes over the treetops
+  if (!S.fly) drawCar(me);
   drawMpts();
   // siren lights
   for (const c of cars) {
@@ -16512,6 +16517,7 @@ function render() {
       ctx.drawImage(palmSh, sx - 22 + 9, sy - 26 + 6);
       ctx.drawImage(palmSpr, sx - 22 + sw, sy - 26);
     }
+  if (S.fly) drawCar(me);
   // Lighting. Night strength n above 0.15 uses a light map: fill it with the darkness color, add headlight cones with "lighter", then multiply it over the frame so lamps reveal the scene. Lighter n just multiplies a flat color. Blackout forces full night.
   // day/night
   const h = hourNow();

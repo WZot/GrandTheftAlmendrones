@@ -646,7 +646,11 @@ function missionLines() {
       l.push(_t('Cans: {0}/3 · sellers = orange markers', d.cans));
       break;
     case 'pig':
-      l.push(M.stage ? 'Deliver the pig (see seat chip).' : 'Go to the backyard marker.');
+      l.push(
+        M.stage
+          ? 'Deliver the pig (see seat chip).'
+          : 'Go to the violet backyard marker (violet arrow at the screen edge, or press M).'
+      );
       if (M.stage) l.push(_t('Pig stress: <b>{0}%</b> {1}', Math.floor(d.anx), bar(d.anx, '#ff7aa2')));
       break;
     case 'blackout':
