@@ -333,5 +333,20 @@ Object.assign(STR_ES,{
  "✨ Screen effects: ON":"✨ Efectos de pantalla: SÍ",
  "✨ Screen effects: OFF":"✨ Efectos de pantalla: NO",
  "⚡ Reduced flashing: ON":"⚡ Menos destellos: SÍ",
- "⚡ Reduced flashing: OFF":"⚡ Menos destellos: NO"
+ "⚡ Reduced flashing: OFF":"⚡ Menos destellos: NO",
+ "Talker":"Hablador",
+ "Tipsy":"Con traguitos",
+ "Man in sunglasses":"Tipo con espejuelos oscuros",
+ "A talker climbs in: a smooth ride earns a bigger tip.":"Se sube un hablador: un viaje suave da mejor propina.",
+ "A tipsy passenger climbs in. Go easy on the corners!":"Se sube un pasajero con unos traguitos. ¡Suave en las curvas!",
+ "A man in sunglasses climbs in. He is scribbling notes…":"Se sube un tipo con espejuelos oscuros. Está apuntando cosas…",
+ "Your passenger was sick in the back seat! Half fare, -${0} for cleaning.":"¡Tu pasajero vomitó en el asiento de atrás! Media tarifa, -${0} de limpieza.",
+ "¡Chivato! The man in sunglasses reported you and ran off. The police are on alert.":"¡Chivato! El tipo de los espejuelos te denunció y salió corriendo. La policía está en alerta.",
+ " (conversation {0})":" (conversación {0})",
+ " (kept it clean {0})":" (todo en regla {0})",
+ "…and my cousin in Miami says the coffee there is terrible.":"…y mi primo en Miami dice que el café de allá es malísimo.",
+ "Turn left! No, the other left. Never mind.":"¡Dobla a la izquierda! No, a la otra izquierda. Déjalo.",
+ "In 1959 this street had trams, you know.":"En el 59 esta calle tenía tranvías, ¿sabes?",
+ "My wife says I talk too much. What do you think?":"Mi mujer dice que hablo demasiado. ¿Tú qué opinas?",
+ "You drive like my brother-in-law, God rest his Moskvitch.":"Manejas como mi cuñado, que en paz descanse su Moskvitch."
 });

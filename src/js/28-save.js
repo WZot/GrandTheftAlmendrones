@@ -223,7 +223,8 @@ function sanitizeSave(d) {
         t: sNum(q.t, 0, 1e5, 0),
         col: /^#[0-9a-fA-F]{6}$/.test(q.col) ? q.col : '#ffd166',
         bail: sNum(q.bail, 0, 1e4, 0),
-        pig: !!q.pig
+        pig: !!q.pig,
+        trait: TRAITS.includes(q.trait) ? q.trait : undefined
       }))
       .filter(q => q.dest >= 0);
   // Mission in progress. Per-mission fields are whitelisted in the switch below. r.bad marks a mission that cannot be restored (wifi with fewer than 4 spots, romance with an unknown love interest) and it is then dropped.
@@ -426,7 +427,8 @@ function paxSnap() {
       t: p.t,
       col: p.col,
       bail: p.bail,
-      pig: !!p.pig
+      pig: !!p.pig,
+      trait: p.trait
     }))
     .filter(p => p.dest >= 0);
 }
@@ -640,7 +642,9 @@ function applySave(d) {
     t: p.t,
     col: p.col,
     bail: p.bail,
-    pig: p.pig || undefined
+    pig: p.pig || undefined,
+    trait: p.trait,
+    rough: 0
   }));
   restoreMission(d.mission);
   S.cam.x = (S.foot || me).x;

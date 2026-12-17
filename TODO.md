@@ -190,7 +190,7 @@ What the code does today, so the work below starts from the right place:
 - [ ] **Fuel black market and rationing.** Fits 1994 Havana (the "Special Period"). Gas stations that run out, and a street seller with expensive fuel.
 - [ ] **Hurricane or blackout event.** A rare city-wide event with new missions and risks.
 - [ ] **Tourist fares.** Passengers who pay more in dollars but want a tour, with stops at landmarks. Gives a use for the landmarks on the map.
-- [ ] **Passenger personalities.** Talkers, chickens or goats as cargo, a drunk who may be sick, an informer who tips off the police.
+- [x] **Passenger personalities. Done:** talkers (tip for a smooth ride), drunks (pay more, sick if you crash or slide), informers (report you after 4 s of offences; a clean ride tips). Tourists already existed. Original item: **Passenger personalities.** Talkers, chickens or goats as cargo, a drunk who may be sick, an informer who tips off the police.
 - [ ] **Car customisation.** Horns, paint jobs, stickers and a radio upgrade. Some exist already (paint). Extend it.
 - [ ] **Chases and street races** against rivals for pink slips. Works with the rival driver stats.
 - [ ] **Daily and weekly goals** and a stats screen, so there is a reason to return.

@@ -59,7 +59,10 @@ function refreshSprite() {
  * Uses/changes: me.brk (engine wear, 0 to 100; 100 means stalled), ENG wear and the shocks upgrade.
  */
 function damage(imp, mult) {
-  if (imp > 20) missionCrash(imp);
+  if (imp > 20) {
+    missionCrash(imp);
+    paxJolt(imp);
+  }
   const m = ENG[me.engine].wear * (me.up.shocks ? 0.65 : 1) * (mult || 1);
   if (imp > 26) me.brk += (imp - 26) * 0.14 * m;
 }

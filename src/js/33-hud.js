@@ -132,8 +132,20 @@ function hud() {
   const cap = capacity();
   for (let i = 0; i < 8; i++) {
     const p = me.pax[i];
-    if (p) sh += '<div class="seat" style="background:' + p.col + '" title="' + p.dest.name + '">$' + p.fare + '</div>';
-    else if (i < cap) sh += '<div class="seat free"></div>';
+    if (p) {
+      const tn = p.trait ? ' · ' + _t(TRAIT_NAME[p.trait]) : '';
+      sh +=
+        '<div class="seat" style="background:' +
+        p.col +
+        '" title="' +
+        p.dest.name +
+        tn +
+        '">' +
+        (p.trait ? TRAIT_ICON[p.trait] : '') +
+        '$' +
+        p.fare +
+        '</div>';
+    } else if (i < cap) sh += '<div class="seat free"></div>';
     else sh += '<div class="seat lock"></div>';
   }
   if (S.hudSeats !== sh) {

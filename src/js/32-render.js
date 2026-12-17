@@ -436,6 +436,21 @@ function render() {
         ctx.fillStyle = '#ffd700';
         ctx.fillRect(sx - 1, sy - 19, 3, 1);
       }
+      if (q.trait === 'talker') {
+        // speech bubble beside the head
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(sx + 2, sy - 8, 5, 3);
+        ctx.fillRect(sx + 2, sy - 5, 1, 1);
+      } else if (q.trait === 'drunk') {
+        // green bottle in hand, wobbling
+        ctx.fillStyle = '#3a8f4a';
+        ctx.fillRect(sx + 3 + Math.round(Math.sin(S.anim * 3 + q.ph)), sy - 8, 2, 4);
+      } else if (q.trait === 'informer') {
+        // dark hat and sunglasses
+        ctx.fillStyle = '#1b1b24';
+        ctx.fillRect(sx - 2, sy - 7, 5, 1);
+        ctx.fillRect(sx - 1, sy - 5, 3, 1);
+      }
       if (q.state === 'wait') {
         ctx.fillStyle = '#ffd166';
         ctx.fillRect(sx, sy - 12 - Math.round(Math.sin(S.anim * 5 + q.ph)), 1, 3);
