@@ -8137,6 +8137,40 @@ function auInit() {
     o2.start();
     lfo.start();
     AU.eng = {o1, o2, ef, eg, lfo, lg};
+    // The flying DeLorean has no engine note: a swoosh (band-passed noise whose pitch and loudness follow the speed, with a
+    // slow flutter) over a soft rising hum from a sine and a triangle. Silent unless S.fly (see engAudio).
+    const fn = c.createBufferSource();
+    fn.buffer = nb;
+    fn.loop = true;
+    const ff = c.createBiquadFilter();
+    ff.type = 'bandpass';
+    ff.frequency.value = 700;
+    ff.Q.value = 0.8;
+    const fg = c.createGain();
+    fg.gain.value = 0;
+    fn.connect(ff);
+    ff.connect(fg);
+    fg.connect(AU.master);
+    const h1 = c.createOscillator(),
+      h2 = c.createOscillator(),
+      hg = c.createGain();
+    h1.type = 'sine';
+    h2.type = 'triangle';
+    hg.gain.value = 0;
+    h1.connect(hg);
+    h2.connect(hg);
+    hg.connect(AU.master);
+    const fl = c.createOscillator(),
+      flg = c.createGain();
+    fl.frequency.value = 5;
+    flg.gain.value = 0.25;
+    fl.connect(flg);
+    flg.connect(fg.gain);
+    fn.start();
+    h1.start();
+    h2.start();
+    fl.start();
+    AU.flyS = {ff, fg, h1, h2, hg};
     // skid
     const sk = c.createBufferSource();
     sk.buffer = nb;
@@ -8614,7 +8648,18 @@ function engAudio() {
   e.lfo.frequency.setTargetAtTime(lf, t, 0.05);
   e.lg.gain.setTargetAtTime(dep, t, 0.1);
   const vol = run && S.mode === 'play' ? 0.05 + 0.07 * rpm : run && S.mode !== 'title' ? 0.025 : 0;
-  e.eg.gain.setTargetAtTime(me.cough > 0 ? vol * 0.2 : vol, t, 0.08);
+  e.eg.gain.setTargetAtTime(S.fly ? 0 : me.cough > 0 ? vol * 0.2 : vol, t, 0.08);
+  // flying: the swoosh and the hum take over from the engine
+  {
+    const fs = AU.flyS,
+      on = S.fly && S.mode === 'play',
+      v = clamp(sp / 400, 0, 1);
+    fs.fg.gain.setTargetAtTime(on ? 0.05 + 0.13 * v : 0, t, 0.15);
+    fs.ff.frequency.setTargetAtTime(500 + v * 2200, t, 0.1);
+    fs.h1.frequency.setTargetAtTime(220 + v * 330, t, 0.1);
+    fs.h2.frequency.setTargetAtTime(331 + v * 495, t, 0.1);
+    fs.hg.gain.setTargetAtTime(on ? 0.018 + 0.02 * v : 0, t, 0.2);
+  }
   // sideways speed component; skid noise starts above 65 and reaches full at 185
   const slip = Math.abs(-me.vx * Math.sin(me.a) + me.vy * Math.cos(me.a));
   AU.skid.gain.setTargetAtTime(S.mode === 'play' ? clamp((slip - 65) / 120, 0, 1) * 0.07 : 0, t, 0.05);
