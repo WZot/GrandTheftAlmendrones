@@ -63,11 +63,16 @@ function update(dt) {
   updateFoot(dt);
   updatePedHits(dt);
   updateCrews(dt);
-  // Stolen car stays "hot" at full HOT_MAX while a cop can see it; otherwise the timer runs down.
+  // The stolen car's heat: it is renewed to HOT_MAX while a cop in pursuit can see it. Otherwise it cools: slowly (0.2 per
+  // second) while a patrolling cop can see it, normally when it is hidden, twice as fast when the car stands still, and three
+  // times as fast when it is parked in a park or on a plaza. A hot car can always be cooled by hiding it.
   if (me.stolen && S.hotT > 0) {
-    if (copSeesAt(me.x, me.y, 300)) S.hotT = HOT_MAX;
+    if (copSeesAt(me.x, me.y, 300, true)) S.hotT = HOT_MAX;
     else {
-      S.hotT -= dt;
+      const still = Math.hypot(me.vx, me.vy) < 15,
+        tt = tileAt(Math.floor(me.x / TS), Math.floor(me.y / TS)),
+        rate = copSeesAt(me.x, me.y, 300) ? 0.2 : still && (tt === T.GRASS || tt === T.PLAZA) ? 3 : still ? 2 : 1;
+      S.hotT -= dt * rate;
       if (S.hotT <= 0) {
         S.hotT = 0;
         toast(_t('Nobody is looking for this car any more.'), 'good');
@@ -172,6 +177,9 @@ function update(dt) {
                     )
               };
   });
+  if (!S.zone && !S.foot && rockPartner())
+    S.zone = {k: 'rock', t: _t('[E] Rock the car with the freelancer (${0})', ROCK_PRICE)};
+  if (S.rock) S.zone = null;
   if (S.zone && S.zone.k !== 'garage' && sp > 140) S.zone = null;
   if (S.foot && Math.hypot(me.x - S.foot.x, me.y - S.foot.y) < 30)
     S.zone = {k: 'car', t: me.stolen ? '[G] Get in the stolen car' : '[G] Get in the car'};
@@ -199,6 +207,7 @@ function update(dt) {
     if (best) S.zone = {k: 'npc', ref: best.mama ? best : best.ref, t: '[E] ' + best.label};
   }
   pumpStep(dt);
+  rockStep(dt);
   // Camera leads the car by 0.38 s of velocity (no lead on foot) and eases toward the target; screen shake decays by 14 per second.
   // camera
   const AC = S.foot || me,

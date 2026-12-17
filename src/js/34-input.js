@@ -238,7 +238,9 @@ addEventListener('keydown', e => {
       fx.push({k: 'text', x: me.x, y: me.y - 14, vy: -12, life: 0, max: 0.9, txt: '¡PIII PIII!', col: '#ffd166'});
       break;
     case 'KeyE':
-      if (S.zone && S.zone.k === 'npc') {
+      if (S.zone && S.zone.k === 'rock') {
+        rockStart();
+      } else if (S.zone && S.zone.k === 'npc') {
         interact(S.zone.ref);
       } else if (S.zone && S.zone.k === 'garage') {
         if (Math.hypot(me.vx, me.vy) > 110) toast(_t('Slow down first!'), 'warn');

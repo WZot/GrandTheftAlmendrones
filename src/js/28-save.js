@@ -181,6 +181,19 @@ function sanitizeSave(d) {
       rust: sInt(v.rust, 0, 40, 0)
     };
   }
+  // Cars stored in the garage car park (at most STASH_MAX).
+  o.stash = (Array.isArray(d.stash) ? d.stash : [])
+    .slice(0, STASH_MAX)
+    .map(sObj)
+    .filter(q => q && ['alm', 'mosk', 'lada', 'truck', 'moto', 'ural', 'cart', 'love'].includes(q.t))
+    .map(q => ({
+      t: q.t,
+      col: /^#[0-9a-fA-F]{6}$/.test(q.col) ? q.col : '#b9573c',
+      seed: sInt(q.seed, 1, 9999, 1),
+      rust: sInt(q.rust, 0, 40, 0),
+      fuel: sNum(q.fuel, 0, 100, 50),
+      brk: sNum(q.brk, 0, 7, 0)
+    }));
   // The parked own car is only kept together with a valid stolen-car record (o.veh).
   if (sObj(d.myCar) && o.veh) {
     const q = d.myCar;
@@ -539,6 +552,7 @@ function snapshot() {
     mamas: {},
     fleet: [],
     rivals: [],
+    stash: S.stash.map(q => Object.assign({}, q)),
     zoom: Z,
     veh: me.stolen ? {t: me.stolen.t, col: me.stolen.col, seed: me.stolen.seed, rust: me.stolen.rust || 0} : null,
     myCar: S.myCar ? {x: S.myCar.x, y: S.myCar.y, a: S.myCar.a, fuel: S.myCar.fuel, brk: S.myCar.brk} : null,
@@ -645,6 +659,7 @@ function applySave(d) {
   S.permitWas = S.permit;
   Object.assign(me, d.me, {vx: 0, vy: 0, pax: [], stall: null, cough: 0, prevT: 7});
   me.stolen = d.veh ? {t: d.veh.t, col: d.veh.col, seed: d.veh.seed, rust: d.veh.rust || 0} : null;
+  S.stash = d.stash || [];
   refreshSprite();
   if (d.myCar) {
     const spr = ownSprite(),

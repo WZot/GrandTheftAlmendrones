@@ -111,12 +111,19 @@ function nearestParked(f, maxD) {
  * @param {number} x - world x
  * @param {number} y - world y
  * @param {number} maxD - range in pixels
+ * @param {boolean} [chaseOnly] - count only cops that are chasing, not patrolling ones
  * @returns {boolean}
  * Uses/changes: reads cars
  */
-function copSeesAt(x, y, maxD) {
+function copSeesAt(x, y, maxD, chaseOnly) {
   for (const k of cars)
-    if (k.kind === 'cop' && Math.hypot(k.x - x, k.y - y) < maxD && clearLine(k.x, k.y, x, y)) return true;
+    if (
+      k.kind === 'cop' &&
+      (!chaseOnly || k.state === 'chase') &&
+      Math.hypot(k.x - x, k.y - y) < maxD &&
+      clearLine(k.x, k.y, x, y)
+    )
+      return true;
   return false;
 }
 /**
@@ -157,7 +164,7 @@ function stealCar(c) {
     toast(_t('Locked! Press G again to force it.{0}', c.alarm ? _t(' (It may have an alarm.)') : ''), 'warn');
     return;
   }
-  const seen = copSeesAt(c.x, c.y, 230);
+  const seen = !c.mine && copSeesAt(c.x, c.y, 230);
   let crowd = 0;
   for (const q of peds) if (!q.st && Math.hypot(q.x - c.x, q.y - c.y) < 100) crowd++;
   // first theft: remember the player's own car so returnToOwn() can bring it back
@@ -181,8 +188,10 @@ function stealCar(c) {
   refreshSprite();
   sfxBoard();
   if (VCAP[c.t]) toast(_t('Taken: {0} · seats: {1}', modelName(c.t), capacity()), 'good');
-  S.hotT = HOT_MAX;
-  if (seen) {
+  S.hotT = c.mine ? 0 : HOT_MAX;
+  if (c.mine) {
+    toast(_t('Back behind the wheel of {0}.', modelName(c.t)), 'good');
+  } else if (seen) {
     S.heat = Math.max(S.heat, 2);
     toast(_t('A cop saw you take that car!'), 'warn');
   } else if (c.locked && c.alarm) {
@@ -192,7 +201,11 @@ function stealCar(c) {
   } else if (crowd >= 2) {
     S.heat = Math.max(S.heat, 0.5);
     toast(_t('Someone shouts: ¡Ladrón! ¡Se llevan el carro!'), 'warn');
-  } else toast(_t('You hot-wired it. Stay out of sight until the heat on this car fades.'), 'good');
+  } else
+    toast(
+      _t('You hot-wired it. Hide it (parking in a park cools it fastest) until the heat on this car fades.'),
+      'good'
+    );
   if (!S.chopKnown) {
     S.chopKnown = true;
     S.wps.push({x: CHOP_Z.x, y: CHOP_Z.y, label: 'Desguace (chop shop)'});

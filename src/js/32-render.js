@@ -35,8 +35,9 @@ function drawCar0(c) {
   ctx.drawImage(s.sh, -s.L / 2 - s.ox, -s.W / 2 - s.oy);
   ctx.restore();
   ctx.save();
-  ctx.translate(sx, sy - lift);
-  ctx.rotate(c.a);
+  const ro = c === me ? rockOffset() : {x: 0, y: 0, a: 0};
+  ctx.translate(sx + ro.x, sy - lift + ro.y);
+  ctx.rotate(c.a + ro.a);
   if (fly) drawFlyFx(s, Math.hypot(c.vx, c.vy));
   ctx.drawImage(s.c, -s.L / 2 - s.ox, -s.W / 2 - s.oy);
   if (c === me && S.duck) drawDuck();
@@ -310,6 +311,7 @@ function render() {
   }
   drawWater(T0);
   drawSecret();
+  drawRockFx();
   // ground markers
   paradas.forEach(p => {
     const sx = Math.round(p.x - CX),
@@ -452,6 +454,17 @@ function render() {
         // green bottle in hand, wobbling
         ctx.fillStyle = '#3a8f4a';
         ctx.fillRect(sx + 3 + Math.round(Math.sin(S.anim * 3 + q.ph)), sy - 8, 2, 4);
+      } else if (q.trait === 'free') {
+        // bright outfit, long hair (or a cap on a man) and a hand on the hip
+        ctx.fillStyle = '#ff4fa3';
+        ctx.fillRect(sx - 2, sy - 3, 5, 4);
+        // the freelancer is of the opposite sex to the player: a woman when the player is a man, a man when the player is a woman
+        ctx.fillStyle = FEM() ? '#fff' : '#2a1b2d';
+        if (FEM()) ctx.fillRect(sx - 2, sy - 7, 5, 2);
+        else {
+          ctx.fillRect(sx - 2, sy - 6, 5, 1);
+          ctx.fillRect(sx - 2, sy - 6, 1, 4);
+        }
       } else if (q.trait === 'informer') {
         // dark hat and sunglasses
         ctx.fillStyle = '#1b1b24';

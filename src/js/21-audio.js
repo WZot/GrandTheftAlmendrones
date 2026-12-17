@@ -439,6 +439,57 @@ function sfxCash() {
   tone(1568, t + 0.07, 0.18, 'square', 0.06, 3000, AU.master);
 }
 /**
+ * A rubbery spring "boing" for the rocking car.
+ * @param {number} k Pitch factor (1 is normal).
+ */
+function sfxBoing(k) {
+  if (!A()) return;
+  const c = AU.ctx,
+    t = c.currentTime,
+    o = c.createOscillator(),
+    g = c.createGain();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(180 * k, t);
+  o.frequency.exponentialRampToValueAtTime(430 * k, t + 0.07);
+  o.frequency.exponentialRampToValueAtTime(150 * k, t + 0.26);
+  g.gain.setValueAtTime(0.09, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+  o.connect(g);
+  g.connect(AU.master);
+  o.start(t);
+  o.stop(t + 0.32);
+}
+/**
+ * A cheerful little giggle: four quick rising notes.
+ */
+function sfxGiggle() {
+  if (!A()) return;
+  const t = AU.ctx.currentTime;
+  [880, 1046, 1175, 1318].forEach((f, i) =>
+    tone(f * (i % 2 ? 1.04 : 1), t + i * 0.07, 0.06, 'sine', 0.05, 3000, AU.master)
+  );
+}
+/**
+ * A slide-whistle "ta-da" to end the scene.
+ */
+function sfxTada() {
+  if (!A()) return;
+  const c = AU.ctx,
+    t = c.currentTime,
+    o = c.createOscillator(),
+    g = c.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(500, t);
+  o.frequency.exponentialRampToValueAtTime(1800, t + 0.45);
+  g.gain.setValueAtTime(0.07, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+  o.connect(g);
+  g.connect(AU.master);
+  o.start(t);
+  o.stop(t + 0.6);
+  tone(1568, t + 0.5, 0.25, 'square', 0.04, 3000, AU.master);
+}
+/**
  * A soft click-gurgle while the pump runs (called a few times a second).
  */
 function sfxPumpTick() {

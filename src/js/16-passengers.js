@@ -3,12 +3,13 @@
 // Some fares have a trait (q.trait on waiting passengers, p.trait on board). None before the third delivered fare.
 //   talker   (+30% fare as a tip if the ride is smooth; chats along the way)
 //   drunk    (pays 30% more, but is sick if you drive roughly: half fare and a cleaning bill)
+//   free     (a "freelancer" of the opposite sex to the player, who pays 60% more; the police fine you if a cop sees the ride)
 //   informer (tips off the police if you are doing something illegal while they ride; a clean ride earns a +35% tip)
 // "Roughness" (p.rough) rises with crashes (paxJolt, called from damage() in 15-player.js) and sideways slides, and falls over time.
-const TRAITS = ['talker', 'drunk', 'informer'];
+const TRAITS = ['talker', 'drunk', 'informer', 'free'];
 // Names shown when hovering a seat in the HUD, and the emoji shown on the seat.
-const TRAIT_NAME = {talker: 'Talker', drunk: 'Tipsy', informer: 'Man in sunglasses'};
-const TRAIT_ICON = {talker: '💬', drunk: '🍺', informer: '🕶'};
+const TRAIT_NAME = {talker: 'Talker', drunk: 'Tipsy', informer: 'Man in sunglasses', free: 'Freelancer'};
+const TRAIT_ICON = {talker: '💬', drunk: '🍺', informer: '🕶', free: '💃'};
 // Roughness at which a drunk passenger is sick.
 const SICK_AT = 55;
 // Seconds of offence before an informer reports you.
@@ -20,7 +21,7 @@ const SNITCH_AT = 4;
 function rollTrait() {
   if (S.delivered < 3) return undefined;
   const r = Math.random();
-  return r < 0.14 ? 'talker' : r < 0.24 ? 'drunk' : r < 0.32 ? 'informer' : undefined;
+  return r < 0.14 ? 'talker' : r < 0.24 ? 'drunk' : r < 0.32 ? 'informer' : r < 0.4 ? 'free' : undefined;
 }
 /**
  * Adds roughness to every drunk passenger on board after a crash.
@@ -63,6 +64,20 @@ function updateTraits(dt) {
         ftxt(me.x, me.y - 22, '🤢', '#9be36a');
         toast(_t('Your passenger was sick in the back seat! Half fare, -${0} for cleaning.', clean), 'warn');
       }
+    } else if (p.trait === 'free' && !p.reported) {
+      // a cop who can see the car (within 150 px) for 3 s fines the driver; the freelancer jumps out
+      p.snitch = copSeesAt(me.x, me.y, 150) ? (p.snitch || 0) + dt : Math.max(0, (p.snitch || 0) - dt);
+      if (p.snitch >= 3) {
+        p.reported = true;
+        const fine = Math.min(S.money, 40);
+        S.money -= fine;
+        me.pax.splice(i, 1);
+        ftxt(me.x, me.y - 22, '¡Policía!', '#ff7a7a');
+        toast(
+          _t('The police saw you with a freelancer: -${0}. The freelancer jumps out and disappears.', fine),
+          'warn'
+        );
+      }
     } else if (p.trait === 'informer' && !p.reported) {
       const bad = S.permit <= 0 || me.pax.length > 6 || S.heat >= 1;
       p.snitch = bad ? (p.snitch || 0) + dt : Math.max(0, (p.snitch || 0) - dt);
@@ -100,11 +115,13 @@ function spawnPax() {
       y: p.y + rand(-5, 5),
       home: p,
       dest: d,
-      fare: Math.round((8 + dist / 14) * (tour ? 2.2 : 1) * (trait === 'drunk' ? 1.3 : 1)),
+      fare: Math.round(
+        (8 + dist / 14) * (tour ? 2.2 : 1) * (trait === 'drunk' ? 1.3 : 1) * (trait === 'free' ? 1.6 : 1)
+      ),
       est: dist / 85 + 9,
       pat: rand(32, 46) * (tour ? 0.75 : 1),
       mx: 0,
-      col: tour ? '#ffd700' : pick(SHIRTS),
+      col: tour ? '#ffd700' : trait === 'free' ? '#ff4fa3' : pick(SHIRTS),
       tour,
       trait,
       state: 'wait',
@@ -174,7 +191,9 @@ function updatePax(dt) {
                   ? _t('A talker climbs in: a smooth ride earns a bigger tip.')
                   : q.trait === 'drunk'
                     ? _t('A tipsy passenger climbs in. Go easy on the corners!')
-                    : _t('A man in sunglasses climbs in. He is scribbling notes…')
+                    : q.trait === 'free'
+                      ? _t('A freelancer climbs in and gives you a wink. Keep an eye out for the police!')
+                      : _t('A man in sunglasses climbs in. He is scribbling notes…')
               );
             ftxt(me.x, me.y - 14, '→ ' + q.dest.name, '#9be3c4');
             sfxBoard();

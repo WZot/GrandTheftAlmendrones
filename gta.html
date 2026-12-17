@@ -1610,7 +1610,26 @@ Object.assign(STR_ES,{
  "garage / hold at a pump to refuel":"taller / mantén en la bomba para echar gasolina",
  "Refuelling… {0}% · -${1}":"Echando gasolina… {0}% · -${1}",
  "[E] Hold to refuel (tank {0}%, ${1} to fill up)":"[E] Mantén para echar gasolina (tanque {0}%, ${1} para llenar)",
- "Refuelled to {0}%. -${1}":"Tanque al {0}%. -${1}"
+ "Refuelled to {0}%. -${1}":"Tanque al {0}%. -${1}",
+ "You hot-wired it. Hide it (parking in a park cools it fastest) until the heat on this car fades.":"Lo prendiste por los cables. Escóndelo (en un parque se enfría más rápido) hasta que se enfríe.",
+ "Car park ({0}/{1} cars stored)":"Estacionamiento ({0}/{1} carros guardados)",
+ "Store this {0}":"Guardar este {0}",
+ "Park it in the garage for good: no heat, no fuss. You can fetch it any time.":"Déjalo en el garaje: sin lío con la policía. Lo recoges cuando quieras.",
+ "Store":"Guardar",
+ "Drive a stolen car in to store it here.":"Entra con un carro robado para guardarlo aquí.",
+ "Fuel {0}%, condition {1}%. It waits outside the garage.":"Gasolina {0}%, estado {1}%. Te espera fuera del garaje.",
+ "Fetch":"Sacar",
+ "Stored. Your almendrón is marked on the map; walk back to it.":"Guardado. Tu almendrón está marcado en el mapa; vuelve caminando.",
+ "Your {0} is waiting outside the garage. Walk up and press G.":"Tu {0} te espera fuera del garaje. Acércate y pulsa G.",
+ "Back behind the wheel of {0}.":"De vuelta al volante: {0}.",
+ "A freelancer climbs in and gives you a wink. Keep an eye out for the police!":"Un jinetero sube y te guiña el ojo. ¡Ojo con la policía!",
+ "The police saw you with a freelancer: -${0}. The freelancer jumps out and disappears.":"La policía te vio con un jinetero: -${0}. Se baja y desaparece.",
+ "Freelancer":"Jinetero",
+ "[E] Rock the car with the freelancer (${0})":"[E] Un ratico a solas con el jinetero (${0})",
+ "Not enough pesos: the freelancer wants ${0}.":"No te alcanzan los pesos: el jinetero quiere ${0}.",
+ "Not here: a cop can see the car!":"Aquí no: ¡un policía ve el carro!",
+ "A cop spotted the rocking car: -${0}. The freelancer jumps out and runs.":"Un policía vio el carro mecerse: -${0}. El jinetero se baja y sale corriendo.",
+ "The freelancer straightens up, waves and strolls off with a big smile.":"El jinetero se arregla, saluda y se va tan contento."
 });
 /* ==================== English glosses for Spanish speech ==================== */
 // In English mode, lines that characters say in Spanish get an English translation next to them, so the dates and talks
@@ -6118,12 +6137,13 @@ function useTape() {
 // Some fares have a trait (q.trait on waiting passengers, p.trait on board). None before the third delivered fare.
 //   talker   (+30% fare as a tip if the ride is smooth; chats along the way)
 //   drunk    (pays 30% more, but is sick if you drive roughly: half fare and a cleaning bill)
+//   free     (a "freelancer" of the opposite sex to the player, who pays 60% more; the police fine you if a cop sees the ride)
 //   informer (tips off the police if you are doing something illegal while they ride; a clean ride earns a +35% tip)
 // "Roughness" (p.rough) rises with crashes (paxJolt, called from damage() in 15-player.js) and sideways slides, and falls over time.
-const TRAITS = ['talker', 'drunk', 'informer'];
+const TRAITS = ['talker', 'drunk', 'informer', 'free'];
 // Names shown when hovering a seat in the HUD, and the emoji shown on the seat.
-const TRAIT_NAME = {talker: 'Talker', drunk: 'Tipsy', informer: 'Man in sunglasses'};
-const TRAIT_ICON = {talker: '💬', drunk: '🍺', informer: '🕶'};
+const TRAIT_NAME = {talker: 'Talker', drunk: 'Tipsy', informer: 'Man in sunglasses', free: 'Freelancer'};
+const TRAIT_ICON = {talker: '💬', drunk: '🍺', informer: '🕶', free: '💃'};
 // Roughness at which a drunk passenger is sick.
 const SICK_AT = 55;
 // Seconds of offence before an informer reports you.
@@ -6135,7 +6155,7 @@ const SNITCH_AT = 4;
 function rollTrait() {
   if (S.delivered < 3) return undefined;
   const r = Math.random();
-  return r < 0.14 ? 'talker' : r < 0.24 ? 'drunk' : r < 0.32 ? 'informer' : undefined;
+  return r < 0.14 ? 'talker' : r < 0.24 ? 'drunk' : r < 0.32 ? 'informer' : r < 0.4 ? 'free' : undefined;
 }
 /**
  * Adds roughness to every drunk passenger on board after a crash.
@@ -6178,6 +6198,20 @@ function updateTraits(dt) {
         ftxt(me.x, me.y - 22, '🤢', '#9be36a');
         toast(_t('Your passenger was sick in the back seat! Half fare, -${0} for cleaning.', clean), 'warn');
       }
+    } else if (p.trait === 'free' && !p.reported) {
+      // a cop who can see the car (within 150 px) for 3 s fines the driver; the freelancer jumps out
+      p.snitch = copSeesAt(me.x, me.y, 150) ? (p.snitch || 0) + dt : Math.max(0, (p.snitch || 0) - dt);
+      if (p.snitch >= 3) {
+        p.reported = true;
+        const fine = Math.min(S.money, 40);
+        S.money -= fine;
+        me.pax.splice(i, 1);
+        ftxt(me.x, me.y - 22, '¡Policía!', '#ff7a7a');
+        toast(
+          _t('The police saw you with a freelancer: -${0}. The freelancer jumps out and disappears.', fine),
+          'warn'
+        );
+      }
     } else if (p.trait === 'informer' && !p.reported) {
       const bad = S.permit <= 0 || me.pax.length > 6 || S.heat >= 1;
       p.snitch = bad ? (p.snitch || 0) + dt : Math.max(0, (p.snitch || 0) - dt);
@@ -6215,11 +6249,13 @@ function spawnPax() {
       y: p.y + rand(-5, 5),
       home: p,
       dest: d,
-      fare: Math.round((8 + dist / 14) * (tour ? 2.2 : 1) * (trait === 'drunk' ? 1.3 : 1)),
+      fare: Math.round(
+        (8 + dist / 14) * (tour ? 2.2 : 1) * (trait === 'drunk' ? 1.3 : 1) * (trait === 'free' ? 1.6 : 1)
+      ),
       est: dist / 85 + 9,
       pat: rand(32, 46) * (tour ? 0.75 : 1),
       mx: 0,
-      col: tour ? '#ffd700' : pick(SHIRTS),
+      col: tour ? '#ffd700' : trait === 'free' ? '#ff4fa3' : pick(SHIRTS),
       tour,
       trait,
       state: 'wait',
@@ -6289,7 +6325,9 @@ function updatePax(dt) {
                   ? _t('A talker climbs in: a smooth ride earns a bigger tip.')
                   : q.trait === 'drunk'
                     ? _t('A tipsy passenger climbs in. Go easy on the corners!')
-                    : _t('A man in sunglasses climbs in. He is scribbling notes…')
+                    : q.trait === 'free'
+                      ? _t('A freelancer climbs in and gives you a wink. Keep an eye out for the police!')
+                      : _t('A man in sunglasses climbs in. He is scribbling notes…')
               );
             ftxt(me.x, me.y - 14, '→ ' + q.dest.name, '#9be3c4');
             sfxBoard();
@@ -6474,6 +6512,120 @@ function updatePeds(dt) {
       }
     }
   }
+}
+/* ==================== the freelancer's offer: "rock the car" ==================== */
+// A freelancer on board (trait 'free') offers to rock the car for ROCK_PRICE pesos while it stands still. It is a cartoon
+// scene, nothing more: the car bounces on its springs, hearts and "¡Ay!" bubbles float up, boings and giggles play, and the
+// freelancer then hops out. A cop who can see the car (within 150 px) spoils it with a fine.
+// Depends on: S, me, cars, ftxt, spawnPed, copSeesAt, sfxCash, AU/tone helpers (21-audio.js). Used by 31-update.js (rockStep,
+// the E prompt), 34-input.js (rockStart) and 32-render.js (rockOffset, drawRockFx).
+const ROCK_PRICE = 30,
+  ROCK_LEN = 4.4;
+/**
+ * @returns {Object|undefined} the freelancer on board who is ready to make the offer, if the car is standing still.
+ */
+const rockPartner = () =>
+  S.mode === 'play' && !S.rock && !me.stall && Math.hypot(me.vx, me.vy) < 25
+    ? me.pax.find(p => p.trait === 'free' && !p.reported)
+    : undefined;
+/**
+ * Starts the scene if the player can pay and no cop is watching.
+ * Uses/changes: S.rock, S.money.
+ */
+function rockStart() {
+  const p = rockPartner();
+  if (!p) return;
+  if (S.money < ROCK_PRICE) {
+    toast(_t('Not enough pesos: the freelancer wants ${0}.', ROCK_PRICE), 'warn');
+    return;
+  }
+  if (copSeesAt(me.x, me.y, 150)) {
+    toast(_t('Not here: a cop can see the car!'), 'warn');
+    return;
+  }
+  S.money -= ROCK_PRICE;
+  S.rock = {t: 0, p, h: [], boing: 0, gig: 0.9};
+  me.vx = me.vy = 0;
+  sfxCash();
+}
+/**
+ * Per-frame update of the scene: bounces and sounds, hearts, the cop check, and the finish.
+ * @param {number} dt Seconds. Uses/changes: S.rock, me, me.pax.
+ */
+function rockStep(dt) {
+  const r = S.rock;
+  if (!r) return;
+  if (S.mode !== 'play' || !me.pax.includes(r.p)) {
+    S.rock = null;
+    return;
+  }
+  me.vx = me.vy = 0;
+  r.t += dt;
+  r.boing -= dt;
+  r.gig -= dt;
+  if (r.boing <= 0) {
+    r.boing = 0.32;
+    sfxBoing(0.8 + (r.t / ROCK_LEN) * 0.5);
+  }
+  if (r.gig <= 0) {
+    r.gig = 1.1;
+    sfxGiggle();
+    ftxt(me.x + rand(-6, 6), me.y - 20, pick(['¡Ay!', '¡Ay, mi madre!', 'Hihi!', '¡Oye!']), '#ff9ecb');
+  }
+  if (Math.random() < dt * 7) r.h.push({x: rand(-8, 8), y: -4, v: rand(14, 26), life: 0});
+  r.h.forEach(h => {
+    h.life += dt;
+    h.y -= h.v * dt;
+  });
+  r.h = r.h.filter(h => h.life < 1.6);
+  if (copSeesAt(me.x, me.y, 150)) {
+    const fine = Math.min(S.money, 60);
+    S.money -= fine;
+    S.heat = Math.max(S.heat, 1);
+    me.pax.splice(me.pax.indexOf(r.p), 1);
+    S.rock = null;
+    ftxt(me.x, me.y - 22, '¡Policía!', '#ff7a7a');
+    toast(_t('A cop spotted the rocking car: -${0}. The freelancer jumps out and runs.', fine), 'warn');
+    return;
+  }
+  if (r.t >= ROCK_LEN) {
+    me.pax.splice(me.pax.indexOf(r.p), 1);
+    S.rock = null;
+    sfxTada();
+    ftxt(me.x, me.y - 22, '💋', '#ff9ecb');
+    toast(_t('The freelancer straightens up, waves and strolls off with a big smile.'), 'good');
+    spawnPed(me.x + 14, me.y + 10, true);
+  }
+}
+/**
+ * @returns {{x:number,y:number,a:number}} the extra offset (pixels) and wobble (radians) of the player's car while it rocks.
+ */
+function rockOffset() {
+  const r = S.rock;
+  if (!r) return {x: 0, y: 0, a: 0};
+  const k = Math.min(1, r.t / 0.6, (ROCK_LEN - r.t) / 0.6 + 0.2) * Math.sin(r.t * 19);
+  return {x: k * 1.2, y: Math.abs(k) * -1.5, a: k * 0.03};
+}
+/**
+ * Draws the hearts rising from the car (in world space). Uses: CX, CY, ctx, S.rock.
+ */
+function drawRockFx() {
+  const r = S.rock;
+  if (!r) return;
+  const sx = Math.round(me.x - CX),
+    sy = Math.round(me.y - CY);
+  r.h.forEach(h => {
+    const x = Math.round(sx + h.x + Math.sin(h.life * 5) * 2),
+      y = Math.round(sy + h.y - 6);
+    ctx.globalAlpha = Math.max(0, 1 - h.life / 1.6);
+    ctx.fillStyle = '#ff5c93';
+    ctx.fillRect(x - 2, y, 2, 2);
+    ctx.fillRect(x + 1, y, 2, 2);
+    ctx.fillRect(x - 2, y + 1, 5, 2);
+    ctx.fillRect(x - 1, y + 3, 3, 1);
+    ctx.fillRect(x, y + 4, 1, 1);
+  });
+  ctx.globalAlpha = 1;
 }
 /* ==================== road accidents: pedestrians, blood, ambulance ==================== */
 // Blood stains on the ground: {x, y, t (age in seconds), s (random seed), big}. At most 24; they fade out and expire after 80 s.
@@ -6990,12 +7142,19 @@ function nearestParked(f, maxD) {
  * @param {number} x - world x
  * @param {number} y - world y
  * @param {number} maxD - range in pixels
+ * @param {boolean} [chaseOnly] - count only cops that are chasing, not patrolling ones
  * @returns {boolean}
  * Uses/changes: reads cars
  */
-function copSeesAt(x, y, maxD) {
+function copSeesAt(x, y, maxD, chaseOnly) {
   for (const k of cars)
-    if (k.kind === 'cop' && Math.hypot(k.x - x, k.y - y) < maxD && clearLine(k.x, k.y, x, y)) return true;
+    if (
+      k.kind === 'cop' &&
+      (!chaseOnly || k.state === 'chase') &&
+      Math.hypot(k.x - x, k.y - y) < maxD &&
+      clearLine(k.x, k.y, x, y)
+    )
+      return true;
   return false;
 }
 /**
@@ -7036,7 +7195,7 @@ function stealCar(c) {
     toast(_t('Locked! Press G again to force it.{0}', c.alarm ? _t(' (It may have an alarm.)') : ''), 'warn');
     return;
   }
-  const seen = copSeesAt(c.x, c.y, 230);
+  const seen = !c.mine && copSeesAt(c.x, c.y, 230);
   let crowd = 0;
   for (const q of peds) if (!q.st && Math.hypot(q.x - c.x, q.y - c.y) < 100) crowd++;
   // first theft: remember the player's own car so returnToOwn() can bring it back
@@ -7060,8 +7219,10 @@ function stealCar(c) {
   refreshSprite();
   sfxBoard();
   if (VCAP[c.t]) toast(_t('Taken: {0} · seats: {1}', modelName(c.t), capacity()), 'good');
-  S.hotT = HOT_MAX;
-  if (seen) {
+  S.hotT = c.mine ? 0 : HOT_MAX;
+  if (c.mine) {
+    toast(_t('Back behind the wheel of {0}.', modelName(c.t)), 'good');
+  } else if (seen) {
     S.heat = Math.max(S.heat, 2);
     toast(_t('A cop saw you take that car!'), 'warn');
   } else if (c.locked && c.alarm) {
@@ -7071,7 +7232,11 @@ function stealCar(c) {
   } else if (crowd >= 2) {
     S.heat = Math.max(S.heat, 0.5);
     toast(_t('Someone shouts: ¡Ladrón! ¡Se llevan el carro!'), 'warn');
-  } else toast(_t('You hot-wired it. Stay out of sight until the heat on this car fades.'), 'good');
+  } else
+    toast(
+      _t('You hot-wired it. Hide it (parking in a park cools it fastest) until the heat on this car fades.'),
+      'good'
+    );
   if (!S.chopKnown) {
     S.chopKnown = true;
     S.wps.push({x: CHOP_Z.x, y: CHOP_Z.y, label: 'Desguace (chop shop)'});
@@ -8190,6 +8355,57 @@ function sfxCash() {
   const t = AU.ctx.currentTime;
   tone(1175, t, 0.08, 'square', 0.06, 3000, AU.master);
   tone(1568, t + 0.07, 0.18, 'square', 0.06, 3000, AU.master);
+}
+/**
+ * A rubbery spring "boing" for the rocking car.
+ * @param {number} k Pitch factor (1 is normal).
+ */
+function sfxBoing(k) {
+  if (!A()) return;
+  const c = AU.ctx,
+    t = c.currentTime,
+    o = c.createOscillator(),
+    g = c.createGain();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(180 * k, t);
+  o.frequency.exponentialRampToValueAtTime(430 * k, t + 0.07);
+  o.frequency.exponentialRampToValueAtTime(150 * k, t + 0.26);
+  g.gain.setValueAtTime(0.09, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+  o.connect(g);
+  g.connect(AU.master);
+  o.start(t);
+  o.stop(t + 0.32);
+}
+/**
+ * A cheerful little giggle: four quick rising notes.
+ */
+function sfxGiggle() {
+  if (!A()) return;
+  const t = AU.ctx.currentTime;
+  [880, 1046, 1175, 1318].forEach((f, i) =>
+    tone(f * (i % 2 ? 1.04 : 1), t + i * 0.07, 0.06, 'sine', 0.05, 3000, AU.master)
+  );
+}
+/**
+ * A slide-whistle "ta-da" to end the scene.
+ */
+function sfxTada() {
+  if (!A()) return;
+  const c = AU.ctx,
+    t = c.currentTime,
+    o = c.createOscillator(),
+    g = c.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(500, t);
+  o.frequency.exponentialRampToValueAtTime(1800, t + 0.45);
+  g.gain.setValueAtTime(0.07, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+  o.connect(g);
+  g.connect(AU.master);
+  o.start(t);
+  o.stop(t + 0.6);
+  tone(1568, t + 0.5, 0.25, 'square', 0.04, 3000, AU.master);
 }
 /**
  * A soft click-gurgle while the pump runs (called a few times a second).
@@ -13734,6 +13950,19 @@ function sanitizeSave(d) {
       rust: sInt(v.rust, 0, 40, 0)
     };
   }
+  // Cars stored in the garage car park (at most STASH_MAX).
+  o.stash = (Array.isArray(d.stash) ? d.stash : [])
+    .slice(0, STASH_MAX)
+    .map(sObj)
+    .filter(q => q && ['alm', 'mosk', 'lada', 'truck', 'moto', 'ural', 'cart', 'love'].includes(q.t))
+    .map(q => ({
+      t: q.t,
+      col: /^#[0-9a-fA-F]{6}$/.test(q.col) ? q.col : '#b9573c',
+      seed: sInt(q.seed, 1, 9999, 1),
+      rust: sInt(q.rust, 0, 40, 0),
+      fuel: sNum(q.fuel, 0, 100, 50),
+      brk: sNum(q.brk, 0, 7, 0)
+    }));
   // The parked own car is only kept together with a valid stolen-car record (o.veh).
   if (sObj(d.myCar) && o.veh) {
     const q = d.myCar;
@@ -14092,6 +14321,7 @@ function snapshot() {
     mamas: {},
     fleet: [],
     rivals: [],
+    stash: S.stash.map(q => Object.assign({}, q)),
     zoom: Z,
     veh: me.stolen ? {t: me.stolen.t, col: me.stolen.col, seed: me.stolen.seed, rust: me.stolen.rust || 0} : null,
     myCar: S.myCar ? {x: S.myCar.x, y: S.myCar.y, a: S.myCar.a, fuel: S.myCar.fuel, brk: S.myCar.brk} : null,
@@ -14198,6 +14428,7 @@ function applySave(d) {
   S.permitWas = S.permit;
   Object.assign(me, d.me, {vx: 0, vy: 0, pax: [], stall: null, cough: 0, prevT: 7});
   me.stolen = d.veh ? {t: d.veh.t, col: d.veh.col, seed: d.veh.seed, rust: d.veh.rust || 0} : null;
+  S.stash = d.stash || [];
   refreshSprite();
   if (d.myCar) {
     const spr = ownSprite(),
@@ -14546,6 +14777,8 @@ function setup() {
     hotT: 0,
     chopKnown: false,
     duck: 0,
+    stash: [],
+    rock: null,
     myCar: null
   });
   Object.assign(me, {
@@ -14603,6 +14836,8 @@ const pumpPrice = () => 1.5 * fuelPrice();
 // True when less than half a fuel unit is missing: the pump neither offers nor charges for a refill (the price shown and the
 // price paid used to disagree for a tank between 98 and 100).
 const tankFull = () => 100 - me.fuel < 0.5;
+// How many cars the garage can keep for the player.
+const STASH_MAX = 6;
 // Litres per second that flow while E is held at a pump (the tank is 0..100, so a full refill from empty takes 4 s).
 const PUMP_RATE = 25;
 /**
@@ -14654,6 +14889,29 @@ function pumpStep(dt) {
 function shopRows() {
   const rows = [];
   const row = (id, n, d, price, label, dis) => rows.push({id, n, d, price, label, dis});
+  // The car park: a stolen car can be stored here (also a way to make it cool down), and stored cars can be fetched again.
+  rows.push({sec: _t('Car park ({0}/{1} cars stored)', S.stash.length, STASH_MAX)});
+  if (me.stolen)
+    row(
+      'st_store',
+      _t('Store this {0}', modelName(me.stolen.t)),
+      _t('Park it in the garage for good: no heat, no fuss. You can fetch it any time.'),
+      0,
+      _t('Store'),
+      S.stash.length >= STASH_MAX
+    );
+  else rows.push({n: _t('Drive a stolen car in to store it here.'), d: '', label: '–', dis: true, id: 'x'});
+  S.stash.forEach((v, i) =>
+    row(
+      'st_get' + i,
+      modelName(v.t) + ' <span class="sw" style="background:' + v.col + '"></span>',
+      _t('Fuel {0}%, condition {1}%. It waits outside the garage.', Math.round(v.fuel), Math.round(100 - v.brk * 14)),
+      0,
+      _t('Fetch'),
+      false
+    )
+  );
+  if (me.stolen) return rows;
   rows.push({sec: 'Basics'});
   row('repair', 'Patch the chassis', 'Restores the engine to 100%.', 40, '$40', me.brk < 3 || S.money < 40);
   const fcost = Math.ceil((100 - me.fuel) * fuelPrice());
@@ -14843,6 +15101,12 @@ function buy(id) {
       });
       refreshSprite();
     }
+  } else if (id === 'st_store') {
+    storeCar();
+    return;
+  } else if (id.startsWith('st_get')) {
+    fetchCar(+id.slice(6));
+    return;
   } else if (id === 'fleet') {
     const fn = S.fleetN();
     if (fn < 4 && m >= FLEETP[fn]) {
@@ -14872,14 +15136,68 @@ function buy(id) {
  */
 function openGarage() {
   if (S.mode !== 'play') return;
-  if (me.stolen) {
-    toast(_t('Chicho: "Not with that car, compadre. Try the desguace."'), 'warn');
-    return;
-  }
   S.mode = 'garage';
   me.vx = me.vy = 0;
   renderShop();
   $('garage').classList.remove('hidden');
+}
+/**
+ * Stores the stolen car the player is driving in the garage car park and puts the player on foot at the garage door, with the
+ * own car marked on the map (like selling at the chop shop, but the car is kept). Cools the car down for good.
+ * Uses/changes: S.stash, me, cars, S (myCar, hotT, wps, foot, cam, mode).
+ */
+function storeCar() {
+  if (!me.stolen || S.stash.length >= STASH_MAX) return;
+  const v = me.stolen;
+  S.stash.push({t: v.t, col: v.col, seed: v.seed, rust: v.rust || 0, fuel: me.fuel, brk: me.brk});
+  const o = S.myCar;
+  me.stolen = null;
+  S.hotT = 0;
+  if (o) {
+    const k = cars.indexOf(o.ent);
+    if (k >= 0) cars.splice(k, 1);
+    me.x = o.x;
+    me.y = o.y;
+    me.a = o.a;
+    me.fuel = o.fuel;
+    me.brk = o.brk;
+    S.myCar = null;
+    S.wps = S.wps.filter(w => w.label !== 'Your almendrón');
+  }
+  me.vx = me.vy = 0;
+  refreshSprite();
+  S.wps.push({x: me.x, y: me.y, label: 'Your almendrón'});
+  S.foot = {x: GARAGE_Z.x + 30, y: GARAGE_Z.y + 30, ph: 0, mv: 0, stun: 0, face: 1};
+  S.cam.x = S.foot.x;
+  S.cam.y = S.foot.y;
+  sfxBoard();
+  toast(_t('Stored. Your almendrón is marked on the map; walk back to it.'), 'good');
+  closeGarage();
+}
+/**
+ * Takes stored car i out of the car park: it stands unlocked, owned (no heat) beside the garage, ready for G.
+ * @param {number} i Index into S.stash. Uses/changes: S.stash, cars.
+ */
+function fetchCar(i) {
+  const v = S.stash[i];
+  if (!v) return;
+  const spr = carSprite({t: v.t, col: v.col, seed: v.seed, rust: v.rust || 0});
+  const e = parkedEntry(GARAGE_Z.x - 46, GARAGE_Z.y + 34, 0, spr, {
+    t: v.t,
+    col: v.col,
+    seed: v.seed,
+    rust: v.rust || 0,
+    fuel: v.fuel,
+    brk: v.brk,
+    locked: false,
+    alarm: false,
+    mine: true
+  });
+  S.stash.splice(i, 1);
+  cars.push(e);
+  sfxBoard();
+  toast(_t('Your {0} is waiting outside the garage. Walk up and press G.', modelName(v.t)), 'good');
+  closeGarage();
 }
 /**
  * Closes the garage and returns to play mode; shows the win screen if the win was reached while shopping.
@@ -14976,11 +15294,16 @@ function update(dt) {
   updateFoot(dt);
   updatePedHits(dt);
   updateCrews(dt);
-  // Stolen car stays "hot" at full HOT_MAX while a cop can see it; otherwise the timer runs down.
+  // The stolen car's heat: it is renewed to HOT_MAX while a cop in pursuit can see it. Otherwise it cools: slowly (0.2 per
+  // second) while a patrolling cop can see it, normally when it is hidden, twice as fast when the car stands still, and three
+  // times as fast when it is parked in a park or on a plaza. A hot car can always be cooled by hiding it.
   if (me.stolen && S.hotT > 0) {
-    if (copSeesAt(me.x, me.y, 300)) S.hotT = HOT_MAX;
+    if (copSeesAt(me.x, me.y, 300, true)) S.hotT = HOT_MAX;
     else {
-      S.hotT -= dt;
+      const still = Math.hypot(me.vx, me.vy) < 15,
+        tt = tileAt(Math.floor(me.x / TS), Math.floor(me.y / TS)),
+        rate = copSeesAt(me.x, me.y, 300) ? 0.2 : still && (tt === T.GRASS || tt === T.PLAZA) ? 3 : still ? 2 : 1;
+      S.hotT -= dt * rate;
       if (S.hotT <= 0) {
         S.hotT = 0;
         toast(_t('Nobody is looking for this car any more.'), 'good');
@@ -15085,6 +15408,9 @@ function update(dt) {
                     )
               };
   });
+  if (!S.zone && !S.foot && rockPartner())
+    S.zone = {k: 'rock', t: _t('[E] Rock the car with the freelancer (${0})', ROCK_PRICE)};
+  if (S.rock) S.zone = null;
   if (S.zone && S.zone.k !== 'garage' && sp > 140) S.zone = null;
   if (S.foot && Math.hypot(me.x - S.foot.x, me.y - S.foot.y) < 30)
     S.zone = {k: 'car', t: me.stolen ? '[G] Get in the stolen car' : '[G] Get in the car'};
@@ -15112,6 +15438,7 @@ function update(dt) {
     if (best) S.zone = {k: 'npc', ref: best.mama ? best : best.ref, t: '[E] ' + best.label};
   }
   pumpStep(dt);
+  rockStep(dt);
   // Camera leads the car by 0.38 s of velocity (no lead on foot) and eases toward the target; screen shake decays by 14 per second.
   // camera
   const AC = S.foot || me,
@@ -15162,8 +15489,9 @@ function drawCar0(c) {
   ctx.drawImage(s.sh, -s.L / 2 - s.ox, -s.W / 2 - s.oy);
   ctx.restore();
   ctx.save();
-  ctx.translate(sx, sy - lift);
-  ctx.rotate(c.a);
+  const ro = c === me ? rockOffset() : {x: 0, y: 0, a: 0};
+  ctx.translate(sx + ro.x, sy - lift + ro.y);
+  ctx.rotate(c.a + ro.a);
   if (fly) drawFlyFx(s, Math.hypot(c.vx, c.vy));
   ctx.drawImage(s.c, -s.L / 2 - s.ox, -s.W / 2 - s.oy);
   if (c === me && S.duck) drawDuck();
@@ -15437,6 +15765,7 @@ function render() {
   }
   drawWater(T0);
   drawSecret();
+  drawRockFx();
   // ground markers
   paradas.forEach(p => {
     const sx = Math.round(p.x - CX),
@@ -15579,6 +15908,17 @@ function render() {
         // green bottle in hand, wobbling
         ctx.fillStyle = '#3a8f4a';
         ctx.fillRect(sx + 3 + Math.round(Math.sin(S.anim * 3 + q.ph)), sy - 8, 2, 4);
+      } else if (q.trait === 'free') {
+        // bright outfit, long hair (or a cap on a man) and a hand on the hip
+        ctx.fillStyle = '#ff4fa3';
+        ctx.fillRect(sx - 2, sy - 3, 5, 4);
+        // the freelancer is of the opposite sex to the player: a woman when the player is a man, a man when the player is a woman
+        ctx.fillStyle = FEM() ? '#fff' : '#2a1b2d';
+        if (FEM()) ctx.fillRect(sx - 2, sy - 7, 5, 2);
+        else {
+          ctx.fillRect(sx - 2, sy - 6, 5, 1);
+          ctx.fillRect(sx - 2, sy - 6, 1, 4);
+        }
       } else if (q.trait === 'informer') {
         // dark hat and sunglasses
         ctx.fillStyle = '#1b1b24';
@@ -16347,7 +16687,9 @@ addEventListener('keydown', e => {
       fx.push({k: 'text', x: me.x, y: me.y - 14, vy: -12, life: 0, max: 0.9, txt: '¡PIII PIII!', col: '#ffd166'});
       break;
     case 'KeyE':
-      if (S.zone && S.zone.k === 'npc') {
+      if (S.zone && S.zone.k === 'rock') {
+        rockStart();
+      } else if (S.zone && S.zone.k === 'npc') {
         interact(S.zone.ref);
       } else if (S.zone && S.zone.k === 'garage') {
         if (Math.hypot(me.vx, me.vy) > 110) toast(_t('Slow down first!'), 'warn');
@@ -17027,6 +17369,14 @@ window.__G = {
   WPX,
   HPX,
   X: {
+    stealCar,
+    parkedEntry,
+    carSprite,
+    rockStart,
+    STASH_MAX,
+    storeCar,
+    fetchCar,
+    shopRows,
     newCar,
     AU,
     GAS_Z,
@@ -17049,8 +17399,6 @@ window.__G = {
     toggleFly,
     flyEnd,
     modelColour,
-    parkedEntry,
-    carSprite,
     rollModel,
     capacity,
     VCAP,
@@ -17079,13 +17427,11 @@ window.__G = {
     startRomMission,
     missionLines,
     dateLines,
-    shopRows,
     pauseStats,
     showTalk,
     toast,
     mapPOIs,
-    failMission,
-    gatherInteractables
+    failMission
   },
   hasPair: v => I18N.m.has(v) || I18N_FULL[v.trim()] !== undefined,
   pairs: () => [...I18N.m],
