@@ -85,31 +85,83 @@ function drawCar0(c) {
 function ped(p) {
   const sx = Math.round(p.x - CX),
     jo = p.jump > 0 ? -Math.round(Math.sin(((0.25 - p.jump) / 0.25) * Math.PI) * 2) : 0,
-    sy = Math.round(p.y - CY) + jo;
+    sy = Math.round(p.y - CY) + jo,
+    f = folk(p);
   if (p.st) {
+    // lying on the ground: the same person, flat
+    const s = f.s;
     ctx.fillStyle = 'rgba(20,10,30,.3)';
-    ctx.fillRect(sx - 3, sy + 1, 8, 2);
+    ctx.fillRect(sx - Math.round(5 * s), sy + 1, Math.round(11 * s), 2);
+    ctx.fillStyle = f.pants;
+    ctx.fillRect(sx - Math.round(6 * s), sy - 1, Math.round(4 * s), Math.max(2, Math.round(3 * s)));
     ctx.fillStyle = p.col;
-    ctx.fillRect(sx - 3, sy - 1, 5, 3);
-    ctx.fillStyle = '#e0b48c';
-    ctx.fillRect(sx + 2, sy - 1, 2, 3);
-    ctx.fillStyle = '#2a1b2d';
-    ctx.fillRect(sx + 3, sy - 1, 1, 1);
+    ctx.fillRect(sx - Math.round(3 * s), sy - 2, Math.round(6 * s), Math.max(3, Math.round(4 * s)));
+    ctx.fillStyle = f.skin;
+    ctx.fillRect(sx + Math.round(3 * s), sy - 1, Math.round(3 * s), Math.max(2, Math.round(3 * s)));
+    ctx.fillStyle = f.hair;
+    ctx.fillRect(sx + Math.round(4 * s), sy - 1, Math.max(1, Math.round(2 * s)), 1);
     if (p.st === 'down' && Math.floor(S.anim * 2) % 2) {
       ctx.fillStyle = '#ff4d6d';
-      ctx.fillRect(sx - 1, sy - 6, 3, 1);
-      ctx.fillRect(sx, sy - 7, 1, 3);
+      ctx.fillRect(sx - 1, sy - 8, 3, 1);
+      ctx.fillRect(sx, sy - 9, 1, 3);
     }
     return;
   }
-  ctx.fillStyle = 'rgba(20,10,30,.3)';
-  ctx.fillRect(sx - 1, sy + 1, 4, 2);
-  ctx.fillStyle = p.col;
-  ctx.fillRect(sx - 1, sy - 3, 3, 4);
-  ctx.fillStyle = '#e0b48c';
-  ctx.fillRect(sx - 1, sy - 5, 3, 2);
-  ctx.fillStyle = '#2a1b2d';
-  ctx.fillRect(sx - 1, sy - 5, 3, 1);
+  drawFolk(sx, sy, f, p.col, Math.floor(S.anim * 6 + p.ph * 3) % 2, 0);
+}
+/**
+ * Gives a pedestrian or waiting passenger a stable look, made from its random phase: a gender, an age (children are smaller,
+ * adults vary a little) and skin, hair and trouser colours. Cached on the object as o.folk.
+ * @param {{ph:number}} o A ped or passenger. @returns {{g:string,s:number,skin:string,hair:string,pants:string,hat:number}}
+ */
+function folk(o) {
+  if (o.folk) return o.folk;
+  const r = mulberry(Math.floor(o.ph * 100000) + 11),
+    kid = r() < 0.2,
+    g = r() < 0.5 ? 'f' : 'm';
+  return (o.folk = {
+    g,
+    s: kid ? 0.6 + r() * 0.15 : 0.9 + r() * 0.17,
+    skin: SKINS[Math.floor(r() * SKINS.length)],
+    hair: HAIRS[Math.floor(r() * HAIRS.length)],
+    pants: ['#2a2a3a', '#3a4a6a', '#5a4a3a', '#6a6a72', '#2f4a3a'][Math.floor(r() * 5)],
+    hat: !kid && g === 'm' && r() < 0.18 ? 1 : 0
+  });
+}
+/**
+ * Draws one standing person in the same style and proportions as the player (about 8 px wide and 15 px tall for an adult), scaled
+ * by f.s so children are smaller. Women have long hair and a skirt hem, men short hair, some with a cap.
+ * @param {number} sx Screen x of the feet. @param {number} sy Screen y of the feet. @param {Object} f Look from folk().
+ * @param {string} shirt Shirt colour. @param {number} st Walking step 0 or 1. @param {number} wave 1 to raise an arm (waiting passenger).
+ */
+function drawFolk(sx, sy, f, shirt, st, wave) {
+  const s = f.s,
+    R = (x, y, w, h, c) => {
+      ctx.fillStyle = c;
+      ctx.fillRect(
+        sx + Math.round(x * s),
+        sy + Math.round(y * s),
+        Math.max(1, Math.round(w * s)),
+        Math.max(1, Math.round(h * s))
+      );
+    };
+  R(-3, 3, 7, 2, 'rgba(20,10,30,.35)');
+  R(-2 + st, 3, 2, 3, f.pants);
+  R(1 - st, 3, 2, 3, f.pants);
+  R(-3, -4, 6, 7, shirt);
+  R(-4, -3 + st, 1, 4, f.skin);
+  if (wave) R(3, -8, 1, 5, f.skin);
+  else R(3, -3 - st, 1, 4, f.skin);
+  R(-2, -8, 4, 4, f.skin);
+  if (f.g === 'f') {
+    R(-3, -9, 6, 2, f.hair);
+    R(-3, -8, 1, 5, f.hair);
+    R(2, -8, 1, 5, f.hair);
+    R(-3, -1, 6, 1, '#c8223a');
+  } else if (f.hat) {
+    R(-3, -10, 6, 2, '#2a5a8a');
+    R(-3, -8, 6, 1, '#1d3d5c');
+  } else R(-2, -9, 4, 2, f.hair);
 }
 /* Camera margins: the camera may scroll past the world edge by as much as the HUD panels take up,
    so the car is never hidden behind a panel when driving along the top, bottom or right edge. */
@@ -432,15 +484,12 @@ function render() {
       const sx = Math.round(q.x - CX),
         sy = Math.round(q.y - CY);
       if (sx < -10 || sx > VW + 10 || sy < -14 || sy > VH + 10) return;
-      ctx.fillStyle = 'rgba(20,10,30,.3)';
-      ctx.fillRect(sx - 1, sy + 1, 4, 2);
-      ctx.fillStyle = q.col;
-      ctx.fillRect(sx - 1, sy - 3, 3, 4);
-      ctx.fillStyle = '#e0b48c';
-      ctx.fillRect(sx - 1, sy - 5, 3, 2);
-      const w = Math.sin(S.anim * 8 + q.ph) > 0;
-      ctx.fillStyle = '#e0b48c';
-      ctx.fillRect(sx + (w ? 2 : -2), sy - (w ? 7 : 4), 1, w ? 4 : 2);
+      const w = Math.sin(S.anim * 8 + q.ph) > 0,
+        fo = folk(q);
+      drawFolk(sx, sy, fo, q.col, 0, w ? 1 : 0);
+      // the markers and bars sit above the taller figure
+      ctx.save();
+      ctx.translate(0, -Math.round(5 * fo.s));
       if (q.tour) {
         ctx.fillStyle = '#ffd700';
         ctx.fillRect(sx - 1, sy - 19, 3, 1);
@@ -480,6 +529,7 @@ function render() {
       ctx.fillRect(sx - 4, sy - 16, 9, 2);
       ctx.fillStyle = q.pat / q.mx > 0.4 ? '#7bd88f' : '#ff6a6a';
       ctx.fillRect(sx - 4, sy - 16, Math.round(9 * clamp(q.pat / q.mx, 0, 1)), 2);
+      ctx.restore();
     })
   );
   // cars

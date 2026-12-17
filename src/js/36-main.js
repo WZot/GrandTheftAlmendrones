@@ -81,6 +81,7 @@ window.__G = {
   WPX,
   HPX,
   X: {
+    spawnPed,
     carjack,
     nearestDriven,
     ownerStep,
