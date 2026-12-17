@@ -113,9 +113,9 @@ function flyStep(dt) {
   let vf = me.vx * ca + me.vy * sa;
   // Cruising tops out at 380 px/s (122 km/h), under the 88 mph fire speed (FIRE_PX): to reach it the player must hold Shift
   // (K.run) for the boost, which allows up to 520 px/s (166 km/h). Letting go of Shift slows the car back to cruising speed.
-  const cap = K.run ? 520 : 380;
+  const cap = K.run && !boostLock ? 520 : 380;
   if (thr > 0) vf += 360 * thr * Math.max(0, 1 - vf / cap) * dt;
-  if (vf > cap) vf -= Math.min(vf - cap, 160 * dt);
+  if (vf > cap) vf -= Math.min(vf - cap, (boostLock ? 130 : 160) * dt);
   else if (thr < 0) vf -= 340 * -thr * Math.max(0, 1 + vf / 150) * dt;
   vf -= Math.sign(vf) * Math.min(Math.abs(vf), (thr === 0 ? 80 : 20) * dt + (K.space ? 260 * dt : 0));
   me.a += ((str * 3.4 * Math.min(1, Math.abs(vf) / 40)) / (1 + Math.abs(vf) / 300)) * (vf < 0 ? -1 : 1) * dt;
@@ -133,7 +133,8 @@ const FIRE_KMH = 141.62,
   FIRE_PX = FIRE_KMH / 0.32,
   FIRE_LIFE = 3,
   FLASH_LEN = 1.1,
-  CUT_LEN = 1.5;
+  CUT_LEN = 1.5,
+  FIRE_BURN = 2; // seconds the boost keeps working after ignition before it is cut
 // Burning trail points on the ground {x, y, life, seed} (two lines, one per side, left at 88 mph and above), flying embers
 // {x, y, vx, vy, life}, the time-machine flash timer (counts down from FLASH_LEN) and the ignition state.
 let fireTr = [],
@@ -141,7 +142,9 @@ let fireTr = [],
   fireAcc = 0,
   fireOn = false,
   flashT = 0,
-  cutT = 0;
+  cutT = 0,
+  burnT = 0, // seconds of boost left after ignition
+  boostLock = false; // true: the Shift boost is cut until the car is below FIRE_PX and Shift has been released
 /**
  * Real-time tick of the ignition flash and the short cut-scene (letterbox bars and slow motion for CUT_LEN seconds; skipped with reduced
  * flashing). Called every frame from frame() in 36-main.js.
@@ -167,9 +170,18 @@ function fireStep(dt) {
     sfxIgnite();
     toast(_t('88 mph! The tyre tracks catch fire.'), 'good');
     flashT = FLASH_LEN;
+    burnT = FIRE_BURN;
     if (!CALM) cutT = CUT_LEN;
   }
   fireOn = hot;
+  // The boost lasts FIRE_BURN seconds after ignition and is then cut: the car slows back down, and Shift works again only when
+  // the speed is below the 88 mph level and Shift has been released (so holding it down cannot re-ignite the fire over and over).
+  if (hot && burnT > 0) {
+    burnT -= dt;
+    if (burnT <= 0) boostLock = true;
+  }
+  if (boostLock && sp < FIRE_PX && !K.run) boostLock = false;
+  if (!S.fly) boostLock = false;
   if (hot) {
     fireAcc += dt;
     while (fireAcc > 0.014) {
