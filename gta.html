@@ -453,6 +453,9 @@ let LANG='en';try{LANG=localStorage.getItem('gta_lang')==='es'?'es':'en'}catch(e
 const STR_ES={};
 function _t(k,...a){let s=(LANG==='es'&&STR_ES[k])||k;if(FEM()){const g=GV.get(s);if(g!==undefined)s=g}return a.length?s.replace(/\{(\d+)\}/g,(m,i)=>+i<a.length?a[+i]:m):s}
 Object.assign(STR_ES,{
+ "Note: passengers and the mission in progress are not saved. After loading, you start without them.":"Ojo: los pasajeros y la misión en curso no se guardan. Al cargar, empiezas sin ellos.",
+});
+Object.assign(STR_ES,{
  "💾 Saved":"💾 Guardado",
  "Autosave failed: browser storage is blocked or full. Use Export to file in the pause menu.":"Falló el autoguardado: el almacenamiento del navegador está bloqueado o lleno. Usa Exportar a archivo en el menú de pausa.",
  "Could not save (browser storage blocked or full). Use Export to file in the pause menu.":"No se pudo guardar (almacenamiento del navegador bloqueado o lleno). Usa Exportar a archivo en el menú de pausa.",
@@ -2501,7 +2504,7 @@ function snapshot(){
 function readSave(k){try{const r=localStorage.getItem(k);if(!r)return null;return prepareSave(JSON.parse(r))}catch(e){return null}}
 function writeSave(k){try{localStorage.setItem(k,JSON.stringify(snapshot()));return true}catch(e){return false}}
 function newestSave(){const a=readSave(SAVEK),b=readSave(AUTOK);return a&&b?(a.t>=b.t?a:b):(a||b)}
-function saveGame(){if(S.mode!=='play'&&S.mode!=='paused')return;const ok=writeSave(SAVEK);toast(ok?'Game saved.':_t('Could not save (browser storage blocked or full). Use Export to file in the pause menu.'),ok?'good':'warn');if(ok)showSaved();refreshSaveUI()}
+function saveGame(){if(S.mode!=='play'&&S.mode!=='paused')return;const ok=writeSave(SAVEK);toast(ok?'Game saved.':_t('Could not save (browser storage blocked or full). Use Export to file in the pause menu.'),ok?'good':'warn');if(ok){showSaved();if(S.mission||S.date||me.pax.length)setTimeout(()=>toast(_t('Note: passengers and the mission in progress are not saved. After loading, you start without them.'),'warn'),700)}refreshSaveUI()}
 function applySave(d){
   if(d.ch){CH.name=String(d.ch.name||'').slice(0,14);CH.g=d.ch.g==='f'?'f':'m';CH.sk=d.ch.sk|0;CH.hc=d.ch.hc|0;try{localStorage.setItem('gta_char',JSON.stringify(CH))}catch(e){}applyGender();retranslate()}
   Object.assign(S,d.S);S.heat=0;S.chasing=0;S.permitWas=S.permit;
