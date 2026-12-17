@@ -7140,7 +7140,7 @@ function ambAI(c, dt) {
 // 34-input.js (openChop), 32-render.js (drawChop), 19-heat.js (dropStolen).
 // VK: top-speed factor per car model (applied to max speed in 15-player.js). HOT_MAX: seconds a stolen car stays "hot".
 const VK = {alm: 1, mosk: 0.9, lada: 0.92, truck: 0.78, moto: 1.1, ural: 1, cart: 0.42, love: 0.95},
-  HOT_MAX = 45; /* speed factor of each model; seconds a stolen car stays "hot" */
+  HOT_MAX = 30; /* speed factor of each model; seconds a stolen car stays "hot" */
 /**
  * Builds the record for a static parked car (kind "parked", or "mine" for the player's own car) from a sprite.
  * Used so that parked, left-behind and saved cars share one shape.
