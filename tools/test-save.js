@@ -9,6 +9,11 @@ run(async page=>{
   const rt=await page.eval(`(()=>{const G=__G,a=JSON.parse(JSON.stringify(G.snapshot()));G.loadGame(G.prepareSave(JSON.parse(JSON.stringify(a))));const b=JSON.parse(JSON.stringify(G.snapshot()));
     const diff=[];for(const k of ['S','me','veh','myCar']){const x=JSON.stringify(a[k]),y=JSON.stringify(b[k]);if(x!==y)diff.push(k)}return JSON.stringify(diff)})()`);
   ok(rt==='[]','round trip with a stolen car keeps S, me, veh and myCar ('+rt+')');
+  /* 1a. rival drivers keep their stats through a save and load */
+  const rvs=JSON.parse(await page.eval(`(()=>{const G=__G,rv=G.cars.filter(c=>c.kind==='rival');rv.forEach((c,i)=>{if(!c.st)G.X.initRival(c);c.st.fares=5+i;c.st.earn=100+i*7;c.st.stolen=i;c.st.top=88;c.st.t=321});
+    const before=rv.map(c=>JSON.stringify(c.st));const a=JSON.parse(JSON.stringify(G.snapshot()));G.loadGame(G.prepareSave(JSON.parse(JSON.stringify(a))));
+    const after=G.cars.filter(c=>c.kind==='rival').map(c=>JSON.stringify(c.st));return JSON.stringify({n:before.length,same:before.join()===after.join()})})()`));
+  ok(rvs.n>0&&rvs.same,'rival names, fares and earnings survive a save and load ('+rvs.n+' rivals)');
   /* 1b. passengers and every mission survive a round trip, and the restored points still work */
   const ms=JSON.parse(await page.eval(`(()=>{const G=__G,X=G.X,out=[];
     const snap=()=>JSON.stringify({m:G.missionSnap(),p:G.paxSnap()});

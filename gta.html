@@ -12579,7 +12579,16 @@ function sanitizeSave(d) {
   const iS = sObj(d && d.S),
     iM = sObj(d && d.me);
   if (!iS || !iM) return null;
-  const o = {v: SAVE_VER, t: sNum(d.t, 0, 8.64e15, Date.now()), S: {}, me: {}, mamas: {}, fleet: [], wps: []};
+  const o = {
+    v: SAVE_VER,
+    t: sNum(d.t, 0, 8.64e15, Date.now()),
+    S: {},
+    me: {},
+    mamas: {},
+    fleet: [],
+    rivals: [],
+    wps: []
+  };
   const ic = sObj(d.ch);
   if (ic)
     o.ch = {name: sText(ic.name, 14), g: ic.g === 'f' ? 'f' : 'm', sk: sInt(ic.sk, 0, 5, 2), hc: sInt(ic.hc, 0, 5, 0)};
@@ -12684,6 +12693,20 @@ function sanitizeSave(d) {
         top: sNum(q.top, 0, big, 0),
         t: sNum(q.t, 0, big, 0),
         cost: sNum(q.cost, 0, big, 0)
+      });
+    }
+  /* rival drivers' stats (at most 8, in car order) */
+  if (Array.isArray(d.rivals))
+    for (const f of d.rivals.slice(0, 8)) {
+      const q = sObj(f);
+      if (!q) continue;
+      o.rivals.push({
+        name: sText(q.name, 24) || 'Chofer',
+        fares: sInt(q.fares, 0, big, 0),
+        earn: sNum(q.earn, 0, big, 0),
+        stolen: sInt(q.stolen, 0, big, 0),
+        top: sNum(q.top, 0, big, 0),
+        t: sNum(q.t, 0, big, 0)
       });
     }
   /* passengers and mission in progress */
@@ -12989,6 +13012,7 @@ function snapshot() {
     me: {},
     mamas: {},
     fleet: [],
+    rivals: [],
     zoom: Z,
     veh: me.stolen ? {t: me.stolen.t, col: me.stolen.col, seed: me.stolen.seed, rust: me.stolen.rust || 0} : null,
     myCar: S.myCar ? {x: S.myCar.x, y: S.myCar.y, a: S.myCar.a, fuel: S.myCar.fuel, brk: S.myCar.brk} : null,
@@ -13006,6 +13030,7 @@ function snapshot() {
   MAMAS.forEach(m => (o.mamas[m.id] = {fl: m.fl, dcd: m.dcd, story: m.story, qdone: m.qdone}));
   cars.forEach(c => {
     if (c.kind === 'fleet' && c.fs) o.fleet.push(Object.assign({}, c.fs));
+    if (c.kind === 'rival' && c.st) o.rivals.push(Object.assign({}, c.st));
   });
   // Round trip through JSON to detach the result from live objects.
   return JSON.parse(JSON.stringify(o));
@@ -13111,6 +13136,13 @@ function applySave(d) {
     initFleet(c, fs.cost);
     Object.assign(c.fs, fs);
     if (placeOnRoad(c, 0)) cars.push(c);
+  });
+  // Rival drivers keep their names, fares and earnings: the saved records go to the rival cars in order.
+  const rv = cars.filter(c => c.kind === 'rival');
+  (d.rivals || []).forEach((st, i) => {
+    if (!rv[i]) return;
+    if (!rv[i].st) initRival(rv[i]);
+    Object.assign(rv[i].st, st);
   });
   S.wps = d.wps || [];
   if (d.zoom) setZoom(d.zoom);
