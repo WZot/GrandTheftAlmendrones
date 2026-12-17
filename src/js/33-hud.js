@@ -237,7 +237,7 @@ function hud() {
     mg.fillRect(Math.floor(mx(m.x)) - 1, Math.floor(my(m.y)) - 1, 3, 3);
   });
   PROPS.forEach(p => {
-    mg.fillStyle = S.props[p.id] ? '#7bd88f' : '#ff7a7a';
+    mg.fillStyle = S.props[p.id] ? '#5aa0ff' : '#ff7a7a';
     mg.fillRect(Math.floor(mx(p.x)) - 1, Math.floor(my(p.y)) - 1, 3, 3);
   });
   S.wps.forEach(w => {

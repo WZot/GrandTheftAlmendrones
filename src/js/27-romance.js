@@ -2053,7 +2053,7 @@ function drawProps() {
     if (p.tier >= 4) R(-9, -17, 18, 3, '#c9a24a');
     if (own) {
       R(9, -18, 1, 12, '#6b5a42');
-      R(10, -18, 5, 3, '#7bd88f');
+      R(10, -18, 5, 3, '#5aa0ff');
     } else {
       R(9, -10, 1, 10, '#6b5a42');
       R(5, -14, 11, 6, '#fff');
@@ -2065,7 +2065,7 @@ function drawProps() {
       ctx.textAlign = 'center';
       ctx.fillStyle = '#000';
       ctx.fillText(p.n.slice(0, 30), sx + 1, sy - 21);
-      ctx.fillStyle = own ? '#7bd88f' : '#ffd166';
+      ctx.fillStyle = own ? '#5aa0ff' : '#ffd166';
       ctx.fillText(p.n.slice(0, 30), sx, sy - 22);
       if (!own) {
         ctx.fillStyle = '#fff';

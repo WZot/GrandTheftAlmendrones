@@ -9352,7 +9352,7 @@ function mapPOIs() {
       x: p.x,
       y: p.y,
       n: p.n + (S.props[p.id] ? ' (yours)' : _t(' — for sale ${0}', p.price)),
-      c: S.props[p.id] ? '#7bd88f' : '#ff7a7a',
+      c: S.props[p.id] ? '#5aa0ff' : '#ff7a7a',
       k: 'n',
       t: 'home'
     })
@@ -14081,7 +14081,7 @@ function drawProps() {
     if (p.tier >= 4) R(-9, -17, 18, 3, '#c9a24a');
     if (own) {
       R(9, -18, 1, 12, '#6b5a42');
-      R(10, -18, 5, 3, '#7bd88f');
+      R(10, -18, 5, 3, '#5aa0ff');
     } else {
       R(9, -10, 1, 10, '#6b5a42');
       R(5, -14, 11, 6, '#fff');
@@ -14093,7 +14093,7 @@ function drawProps() {
       ctx.textAlign = 'center';
       ctx.fillStyle = '#000';
       ctx.fillText(p.n.slice(0, 30), sx + 1, sy - 21);
-      ctx.fillStyle = own ? '#7bd88f' : '#ffd166';
+      ctx.fillStyle = own ? '#5aa0ff' : '#ffd166';
       ctx.fillText(p.n.slice(0, 30), sx, sy - 22);
       if (!own) {
         ctx.fillStyle = '#fff';
@@ -16906,7 +16906,7 @@ function hud() {
     mg.fillRect(Math.floor(mx(m.x)) - 1, Math.floor(my(m.y)) - 1, 3, 3);
   });
   PROPS.forEach(p => {
-    mg.fillStyle = S.props[p.id] ? '#7bd88f' : '#ff7a7a';
+    mg.fillStyle = S.props[p.id] ? '#5aa0ff' : '#ff7a7a';
     mg.fillRect(Math.floor(mx(p.x)) - 1, Math.floor(my(p.y)) - 1, 3, 3);
   });
   S.wps.forEach(w => {

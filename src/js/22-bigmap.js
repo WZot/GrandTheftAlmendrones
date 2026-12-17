@@ -94,7 +94,7 @@ function mapPOIs() {
       x: p.x,
       y: p.y,
       n: p.n + (S.props[p.id] ? ' (yours)' : _t(' — for sale ${0}', p.price)),
-      c: S.props[p.id] ? '#7bd88f' : '#ff7a7a',
+      c: S.props[p.id] ? '#5aa0ff' : '#ff7a7a',
       k: 'n',
       t: 'home'
     })
