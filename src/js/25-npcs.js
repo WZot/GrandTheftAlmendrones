@@ -193,7 +193,7 @@ function zooMenu() {
               showTalk(
                 'Guardián del Zoológico',
                 _t(
-                  '"Pancho llegó en el 61 y nunca se fue. Los monos se escapan cada mes y siempre vuelven a la hora de comer."<br><i>(Pancho arrived in 1961 and never left. The monkeys escape every month and always come back for lunch.)</i>'
+                  '"Pancho llegó en el 61 y nunca se fue. Los monos se escapan cada mes y siempre vuelven a la hora de comer."'
                 ),
                 [{label: _t('Thanks'), pink: 1}]
               ),

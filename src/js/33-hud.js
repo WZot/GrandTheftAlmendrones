@@ -31,7 +31,7 @@ const heatEls = [...el.heat.children];
 function toast(m, k) {
   const d = document.createElement('div');
   d.className = 'toast ' + (k || '');
-  d.textContent = m;
+  d.textContent = gloss(m, true);
   const t = $('toasts');
   t.appendChild(d);
   while (t.children.length > 4) t.removeChild(t.firstChild);

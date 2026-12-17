@@ -20,13 +20,13 @@ const animals = [];
 function showTalk(name, text, btns) {
   S.mode = 'talk';
   $('tkName').textContent = name;
-  $('tkText').innerHTML = text;
+  $('tkText').innerHTML = gloss(text);
   const b = $('tkBtns');
   b.innerHTML = '';
   btns.forEach((x, i) => {
     const e = document.createElement('button');
     e.className = 'btn' + (x.pink ? ' pink' : '');
-    e.innerHTML = i + 1 + '. ' + x.label;
+    e.innerHTML = i + 1 + '. ' + gloss(x.label);
     e.disabled = !!x.dis;
     e.onclick = () => {
       if (x.dis) return;

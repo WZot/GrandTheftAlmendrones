@@ -386,7 +386,6 @@ Object.assign(STR_ES,{
  "Ask about the animals":"Preguntar por los animales",
  "Thanks":"Gracias",
  "Leave":"Salir",
- "\"Pancho llegó en el 61 y nunca se fue. Los monos se escapan cada mes y siempre vuelven a la hora de comer.\"<br><i>(Pancho arrived in 1961 and never left. The monkeys escape every month and always come back for lunch.)</i>":"\"Pancho llegó en el 61 y nunca se fue. Los monos se escapan cada mes y siempre vuelven a la hora de comer.\"<br><i>(Pancho llegó en 1961 y nunca se fue. Los monos se escapan cada mes y siempre vuelven a la hora del almuerzo.)</i>",
  "The elephant takes the peanuts and sneezes on you.":"El elefante agarra el maní y te estornuda encima.",
  "A monkey steals the whole bag. Respect.":"Un mono se roba la bolsa entera. Respeto.",
  "The flamingos ignore you completely.":"Los flamencos te ignoran por completo.",

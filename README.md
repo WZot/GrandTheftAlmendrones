@@ -67,6 +67,7 @@ Need Node 22 or newer and Chrome (set `CHROME` if it is not in the usual place).
 - `node tools/test-save.js`: save round trip and a fuzz run on the loader.
 - `node tools/test-softlock.js`: broke and out of fuel, sinking, arrest and walking into the sea.
 - `node tools/test-settings.js`: the display settings, that they persist, that the HUD fits at every text size, and the plural helper.
+- `node tools/test-gloss.js`: English translations next to Spanish speech (English mode only); `tools/gloss-check.js` lists Spanish lines that lack one.
 - `node tools/test-zoo.js`: the eighth park (Parque Zoológico): pens, fences, landmark, keeper.
 - `node tools/test-ending.js`: Don Aurelio, the four-stop farewell tour, saving mid-tour, the epilogue and its Spanish.
 - `node tools/test-perks.js`: tip, bribe and fine perks from reputation, love interests and homes.

@@ -119,6 +119,7 @@ window.__G = {
   STR_ES,
   _t,
   _p,
+  gloss,
   ZOO_FEED,
   ensureAurelio,
   lastStop,
