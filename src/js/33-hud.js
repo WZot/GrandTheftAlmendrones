@@ -143,6 +143,9 @@ function hud() {
       $('gFuelL').textContent = hz ? _t('GRASS') : 'FUEL';
     }
   }
+  // a dial blinks red when its level is low: fuel (or grass) under 15, engine health (or stamina) under 25
+  el.brk.classList.toggle('low', 100 - me.brk < 25);
+  el.fuel.classList.toggle('low', me.fuel < 15);
   el.fuel.style.setProperty('--p', (clamp(me.fuel, 0, 100) / 100).toFixed(3));
   el.fuelT.textContent = Math.floor(me.fuel) + '%';
   let sh = '';

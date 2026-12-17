@@ -173,8 +173,6 @@ h1,h2,h3,.card h2,#money,.logo2{font-family:var(--disp)!important;font-weight:40
 #dash{left:6px;right:6px;bottom:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;padding:12px 18px 8px;gap:0 12px;border-radius:46px 46px 0 0/26px 26px 0 0;border:0;
  background:linear-gradient(180deg,rgba(255,255,255,.1),transparent 12px),repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 4px),linear-gradient(180deg,#352536,#1c1220 70%,#120a16);
  box-shadow:inset 0 3px 0 #8a7a90,inset 0 5px 0 #0c0610,0 -3px 12px rgba(0,0,0,.55),0 0 0 2px #000}
-#dash::before{content:"";position:absolute;left:26px;right:26px;top:9px;bottom:4px;border-radius:38px 38px 0 0/20px 20px 0 0;border:1px dashed rgba(244,234,208,.28);pointer-events:none;left:26px;transform:none;width:auto;height:auto;background:none}
-#dash::after{display:none}
 #dash #tl,#dash #bl,#dash #mid{position:static;min-width:0;width:auto}
 #dash .top{display:flex;align-items:center;gap:12px}
 #lcd{background:linear-gradient(#0b0510,#1b0d1f);border:2px solid #000;border-radius:4px;padding:1px 9px 0;box-shadow:inset 0 2px 4px rgba(0,0,0,.8),0 0 0 2px #6d5f73;position:relative;overflow:hidden}
@@ -204,9 +202,9 @@ h1,h2,h3,.card h2,#money,.logo2{font-family:var(--disp)!important;font-weight:40
 #dash .needle{position:absolute;left:50%;top:50%;width:3px;margin-left:-1.5px;height:44%;margin-top:-44%;border-radius:2px 2px 0 0;background:linear-gradient(#ff6a4d,#c21f2f);box-shadow:0 0 0 1px #000;transform-origin:50% 100%;transform:rotate(calc(-135deg + var(--p,0)*270deg));transition:transform .18s ease-out;z-index:3}
 #dash #br .needle{height:40%;margin-top:-40%;width:4px;margin-left:-2px}
 #dash .hub{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#8a7a90 60%,#2a1b2d);box-shadow:0 0 0 1px #000;z-index:4}
-#dash #spd{font-size:21px;line-height:1;position:absolute;top:56%;z-index:2;text-shadow:1px 1px 0 #000}
+#dash #spd{font-size:21px;line-height:1;position:absolute;top:60%;z-index:2;text-shadow:1px 1px 0 #000}
 #dash #spd small{display:block;font-size:8px;margin-top:1px}
-#dash #engname{font-size:7px!important;max-width:52px;line-height:1.1;position:absolute;top:30%;z-index:2;color:#bda9c4!important}
+#dash #engname{font-size:10px!important;line-height:1.1;margin-top:1px;color:#bda9c4!important}
 #dash #bl{padding-left:2px}
 #dash #seats{margin:0 0 3px;gap:3px}
 #dash .seat{width:22px;height:22px;font-size:8px;line-height:8px}
@@ -215,6 +213,10 @@ h1,h2,h3,.card h2,#money,.logo2{font-family:var(--disp)!important;font-weight:40
 #radwrap{display:flex;align-items:center;gap:7px;margin-top:4px;padding:4px 8px;border-radius:5px;background:linear-gradient(#4a3f50,#2a2030);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 2px #000}
 #dash #radio{flex:1;min-width:0;font-size:10px;line-height:1.25;margin:0;padding:3px 7px;min-height:0;border:2px solid #000;border-radius:3px;background:linear-gradient(#08161a,#10262b);box-shadow:inset 0 2px 4px rgba(0,0,0,.8);color:#9be3c4}
 .knob{flex:none;width:16px;height:16px;border-radius:50%;background:conic-gradient(#d9d2dd,#6d5f73,#d9d2dd,#6d5f73,#d9d2dd);box-shadow:0 0 0 2px #000,inset 0 0 0 4px rgba(0,0,0,.3)}
+/* low-level warnings: the dial label and its rim blink red */
+#dash .dial.low{box-shadow:inset 0 0 0 2px #000,0 0 0 2px #ff4d6d,0 0 0 4px #000,0 0 10px #ff4d6d}
+#dash .dial.low b{color:#ff4d6d;animation:blink .6s steps(2) infinite}
+body.calm #dash .dial.low b{animation:none}
 #prompt{bottom:140px}
 /* wristwatch at the top left: hour and minute hands, twelve ticks and a small day window */
 #watch{position:absolute;left:12px;top:12px;width:72px;height:72px;border-radius:50%;padding:0;background:conic-gradient(#ffe29a,#c8963a,#ffe29a,#8a6420,#ffe29a);box-shadow:0 0 0 2px #000,3px 3px 0 2px #000,0 0 14px rgba(255,209,102,.3)}
@@ -237,12 +239,12 @@ h1,h2,h3,.card h2,#money,.logo2{font-family:var(--disp)!important;font-weight:40
     <div id="dash" class="panel">
       <div id="tl">
         <div class="top"><div id="lcd"><div id="money">$ 0</div></div><div id="heat"><b>★</b><b>★</b><b>★</b><b>★</b><b>★</b></div></div>
-        <div id="sub"></div>
+        <div id="sub"></div><div id="engname"></div>
         <div id="chips"><span id="permit"></span><span id="fleet"></span><span id="hotline" class="hidden"><span id="hotTxt"></span><div id="hotBar"><i></i></div></span><span id="wpinfo"></span><span id="romline"></span></div>
       </div>
       <div id="mid">
         <div class="dial" id="gFuel"><svg viewBox="0 0 100 100" aria-hidden="true"><line x1="17.5" y1="82.5" x2="23.8" y2="76.2" stroke="#ff4d6d" stroke-width="2.2"/><line x1="4.9" y1="59.0" x2="8.8" y2="58.2" stroke="#ff4d6d" stroke-width="1.2"/><line x1="7.5" y1="32.4" x2="11.2" y2="33.9" stroke="#a58cae" stroke-width="1.2"/><line x1="24.4" y1="11.8" x2="26.7" y2="15.1" stroke="#a58cae" stroke-width="1.2"/><line x1="50.0" y1="4.0" x2="50.0" y2="13.0" stroke="#f4ead0" stroke-width="2.2"/><line x1="75.6" y1="11.8" x2="73.3" y2="15.1" stroke="#a58cae" stroke-width="1.2"/><line x1="92.5" y1="32.4" x2="88.8" y2="33.9" stroke="#a58cae" stroke-width="1.2"/><line x1="95.1" y1="59.0" x2="91.2" y2="58.2" stroke="#a58cae" stroke-width="1.2"/><line x1="82.5" y1="82.5" x2="76.2" y2="76.2" stroke="#f4ead0" stroke-width="2.2"/></svg><b id="gFuelL">FUEL</b><span id="fuelTxt"></span><i class="needle"></i><u class="hub"></u></div>
-        <div id="br"><svg viewBox="0 0 100 100" aria-hidden="true"><line x1="17.5" y1="82.5" x2="25.3" y2="74.7" stroke="#f4ead0" stroke-width="2.2"/><line x1="10.8" y1="74.0" x2="15.0" y2="71.4" stroke="#a58cae" stroke-width="1.2"/><line x1="6.3" y1="64.2" x2="11.0" y2="62.7" stroke="#a58cae" stroke-width="1.2"/><line x1="4.1" y1="53.6" x2="9.1" y2="53.2" stroke="#a58cae" stroke-width="1.2"/><line x1="4.6" y1="42.8" x2="9.5" y2="43.6" stroke="#a58cae" stroke-width="1.2"/><line x1="7.5" y1="32.4" x2="17.7" y2="36.6" stroke="#f4ead0" stroke-width="2.2"/><line x1="12.8" y1="23.0" x2="16.8" y2="25.9" stroke="#a58cae" stroke-width="1.2"/><line x1="20.1" y1="15.0" x2="23.4" y2="18.8" stroke="#a58cae" stroke-width="1.2"/><line x1="29.1" y1="9.0" x2="31.4" y2="13.5" stroke="#a58cae" stroke-width="1.2"/><line x1="39.3" y1="5.3" x2="40.4" y2="10.1" stroke="#a58cae" stroke-width="1.2"/><line x1="50.0" y1="4.0" x2="50.0" y2="15.0" stroke="#f4ead0" stroke-width="2.2"/><line x1="60.7" y1="5.3" x2="59.6" y2="10.1" stroke="#a58cae" stroke-width="1.2"/><line x1="70.9" y1="9.0" x2="68.6" y2="13.5" stroke="#a58cae" stroke-width="1.2"/><line x1="79.9" y1="15.0" x2="76.6" y2="18.8" stroke="#a58cae" stroke-width="1.2"/><line x1="87.2" y1="23.0" x2="83.2" y2="25.9" stroke="#a58cae" stroke-width="1.2"/><line x1="92.5" y1="32.4" x2="82.3" y2="36.6" stroke="#f4ead0" stroke-width="2.2"/><line x1="95.4" y1="42.8" x2="90.5" y2="43.6" stroke="#a58cae" stroke-width="1.2"/><line x1="95.9" y1="53.6" x2="90.9" y2="53.2" stroke="#ff4d6d" stroke-width="1.2"/><line x1="93.7" y1="64.2" x2="89.0" y2="62.7" stroke="#ff4d6d" stroke-width="1.2"/><line x1="89.2" y1="74.0" x2="85.0" y2="71.4" stroke="#ff4d6d" stroke-width="1.2"/><line x1="82.5" y1="82.5" x2="74.7" y2="74.7" stroke="#ff4d6d" stroke-width="2.2"/></svg><div id="spd">0<small> km/h</small></div><div id="engname"></div><i class="needle"></i><u class="hub"></u></div>
+        <div id="br"><svg viewBox="0 0 100 100" aria-hidden="true"><line x1="17.5" y1="82.5" x2="25.3" y2="74.7" stroke="#f4ead0" stroke-width="2.2"/><line x1="10.8" y1="74.0" x2="15.0" y2="71.4" stroke="#a58cae" stroke-width="1.2"/><line x1="6.3" y1="64.2" x2="11.0" y2="62.7" stroke="#a58cae" stroke-width="1.2"/><line x1="4.1" y1="53.6" x2="9.1" y2="53.2" stroke="#a58cae" stroke-width="1.2"/><line x1="4.6" y1="42.8" x2="9.5" y2="43.6" stroke="#a58cae" stroke-width="1.2"/><line x1="7.5" y1="32.4" x2="17.7" y2="36.6" stroke="#f4ead0" stroke-width="2.2"/><line x1="12.8" y1="23.0" x2="16.8" y2="25.9" stroke="#a58cae" stroke-width="1.2"/><line x1="20.1" y1="15.0" x2="23.4" y2="18.8" stroke="#a58cae" stroke-width="1.2"/><line x1="29.1" y1="9.0" x2="31.4" y2="13.5" stroke="#a58cae" stroke-width="1.2"/><line x1="39.3" y1="5.3" x2="40.4" y2="10.1" stroke="#a58cae" stroke-width="1.2"/><line x1="50.0" y1="4.0" x2="50.0" y2="15.0" stroke="#f4ead0" stroke-width="2.2"/><line x1="60.7" y1="5.3" x2="59.6" y2="10.1" stroke="#a58cae" stroke-width="1.2"/><line x1="70.9" y1="9.0" x2="68.6" y2="13.5" stroke="#a58cae" stroke-width="1.2"/><line x1="79.9" y1="15.0" x2="76.6" y2="18.8" stroke="#a58cae" stroke-width="1.2"/><line x1="87.2" y1="23.0" x2="83.2" y2="25.9" stroke="#a58cae" stroke-width="1.2"/><line x1="92.5" y1="32.4" x2="82.3" y2="36.6" stroke="#f4ead0" stroke-width="2.2"/><line x1="95.4" y1="42.8" x2="90.5" y2="43.6" stroke="#a58cae" stroke-width="1.2"/><line x1="95.9" y1="53.6" x2="90.9" y2="53.2" stroke="#ff4d6d" stroke-width="1.2"/><line x1="93.7" y1="64.2" x2="89.0" y2="62.7" stroke="#ff4d6d" stroke-width="1.2"/><line x1="89.2" y1="74.0" x2="85.0" y2="71.4" stroke="#ff4d6d" stroke-width="1.2"/><line x1="82.5" y1="82.5" x2="74.7" y2="74.7" stroke="#ff4d6d" stroke-width="2.2"/></svg><div id="spd">0<small> km/h</small></div><i class="needle"></i><u class="hub"></u></div>
         <div class="dial" id="gEng"><svg viewBox="0 0 100 100" aria-hidden="true"><line x1="17.5" y1="82.5" x2="23.8" y2="76.2" stroke="#ff4d6d" stroke-width="2.2"/><line x1="4.9" y1="59.0" x2="8.8" y2="58.2" stroke="#ff4d6d" stroke-width="1.2"/><line x1="7.5" y1="32.4" x2="11.2" y2="33.9" stroke="#a58cae" stroke-width="1.2"/><line x1="24.4" y1="11.8" x2="26.7" y2="15.1" stroke="#a58cae" stroke-width="1.2"/><line x1="50.0" y1="4.0" x2="50.0" y2="13.0" stroke="#f4ead0" stroke-width="2.2"/><line x1="75.6" y1="11.8" x2="73.3" y2="15.1" stroke="#a58cae" stroke-width="1.2"/><line x1="92.5" y1="32.4" x2="88.8" y2="33.9" stroke="#a58cae" stroke-width="1.2"/><line x1="95.1" y1="59.0" x2="91.2" y2="58.2" stroke="#a58cae" stroke-width="1.2"/><line x1="82.5" y1="82.5" x2="76.2" y2="76.2" stroke="#f4ead0" stroke-width="2.2"/></svg><b id="gEngL">ENGINE</b><span id="brkTxt"></span><i class="needle"></i><u class="hub"></u></div>
       </div>
       <div id="bl">
@@ -16936,6 +16938,9 @@ function hud() {
       $('gFuelL').textContent = hz ? _t('GRASS') : 'FUEL';
     }
   }
+  // a dial blinks red when its level is low: fuel (or grass) under 15, engine health (or stamina) under 25
+  el.brk.classList.toggle('low', 100 - me.brk < 25);
+  el.fuel.classList.toggle('low', me.fuel < 15);
   el.fuel.style.setProperty('--p', (clamp(me.fuel, 0, 100) / 100).toFixed(3));
   el.fuelT.textContent = Math.floor(me.fuel) + '%';
   let sh = '';
