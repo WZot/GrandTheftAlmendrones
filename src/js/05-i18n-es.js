@@ -451,5 +451,11 @@ Object.assign(STR_ES,{
  "That car is moving too fast to grab. Wait for it to slow down.":"Ese carro va muy rápido. Espera a que frene.",
  "You cannot take over that vehicle.":"A ese vehículo no se lo puedes quitar.",
  "honk (whistle on foot) / hail passengers":"claxon (silbido a pie) / llamar pasajeros",
- "Follow the green arrow; more bars means closer.":"Sigue la flecha verde; más barras, más cerca."
+ "Follow the green arrow; more bars means closer.":"Sigue la flecha verde; más barras, más cerca.",
+ "STAMINA":"ENERGÍA",
+ "GRASS":"HIERBA",
+ "The horse is exhausted! Let it rest a moment.":"¡El caballo está agotado! Déjalo descansar un momento.",
+ "The horse is getting hungry. Find some grass!":"El caballo tiene hambre. ¡Busca un poco de hierba!",
+ "The horse is starving and slows to a walk.":"El caballo se muere de hambre y va al paso.",
+ "A horse does not drink petrol. Find some grass!":"Un caballo no bebe gasolina. ¡Busca hierba!"
 });

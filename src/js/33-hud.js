@@ -134,6 +134,15 @@ function hud() {
     el.brk.style.setProperty('--c', 'hsl(' + Math.round(hp * 1.2) + ',72%,52%)');
     el.brkT.textContent = Math.ceil(hp) + '%';
   }
+  {
+    // a horse carriage has stamina instead of engine health, and grass instead of fuel
+    const hz = isHorse();
+    if (S.hudHorse !== hz) {
+      S.hudHorse = hz;
+      $('gEngL').textContent = hz ? _t('STAMINA') : 'ENGINE';
+      $('gFuelL').textContent = hz ? _t('GRASS') : 'FUEL';
+    }
+  }
   el.fuel.style.setProperty('--p', (clamp(me.fuel, 0, 100) / 100).toFixed(3));
   el.fuelT.textContent = Math.floor(me.fuel) + '%';
   let sh = '';
@@ -174,7 +183,7 @@ function hud() {
   el.spd.innerHTML = Math.round(Math.hypot(me.vx, me.vy) * 0.32) + '<small> km/h</small>';
   // the ring round the speedometer fills with the speed, up to the engine's top speed
   $('br').style.setProperty('--p', clamp(Math.hypot(me.vx, me.vy) / ENG[me.engine].maxV, 0, 1).toFixed(3));
-  el.eng.textContent = ENG[me.engine].n + (me.up.bench ? ' · 8 seats' : '');
+  el.eng.textContent = isHorse() ? modelName('cart') : ENG[me.engine].n + (me.up.bench ? ' · 8 seats' : '');
   let pr = S.zone && S.mode === 'play' ? S.zone.t : '';
   if (
     !pr &&

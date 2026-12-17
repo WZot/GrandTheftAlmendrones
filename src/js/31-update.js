@@ -161,8 +161,9 @@ function update(dt) {
     S.zone = {k: 'garage', t: "[E] Enter Chicho's garage"};
   GAS_Z.forEach(z => {
     if (Math.hypot(me.x - z.x, me.y - z.y) < z.r)
-      S.zone =
-        S.shortage > 0
+      S.zone = isHorse()
+        ? {k: 'gasx', t: _t('A horse does not drink petrol. Find some grass!')}
+        : S.shortage > 0
           ? {k: 'gasx', t: 'SIN COMBUSTIBLE — shortage!'}
           : tankFull()
             ? {k: 'gas', t: _t('[E] The tank is full')}

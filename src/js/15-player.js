@@ -11,14 +11,22 @@ function mySpec() {
   let maxV = e.maxV * (1 - 0.02 * n * (1 - e.torque));
   if (me.stolen) maxV *= VK[me.stolen.t] || 1;
   if (me.fuel <= 0) maxV = 38;
+  // a tired horse slows down: from 60% tiredness the top speed and the pull fade by up to 55% and 40%
+  const tired = isHorse() ? clamp((me.brk - 60) / 40, 0, 1) : 0;
+  maxV *= 1 - 0.55 * tired;
   return {
-    accel: (e.accel / (1 + e.loadPen * n)) * (me.fuel <= 0 ? 0.3 : 1) * (S.buff > 0 ? 1.25 : 1),
+    accel: (e.accel / (1 + e.loadPen * n)) * (me.fuel <= 0 ? 0.3 : 1) * (S.buff > 0 ? 1.25 : 1) * (1 - 0.4 * tired),
     maxV,
     brake: 260 / (1 + 0.05 * n),
     grip: (8.6 * (me.up.wheel ? 1.18 : 1)) / (1 + 0.05 * n),
     turn: (2.75 * (me.up.wheel ? 1.2 : 1)) / (1 + 0.035 * n)
   };
 }
+/**
+ * True while the player drives a stolen horse carriage. It has no engine and no petrol: me.fuel is how well fed the horse is
+ * (it grazes while standing on grass), and me.brk is how tired it is (it rests while standing still).
+ */
+const isHorse = () => !!me.stolen && me.stolen.t === 'cart';
 // Maximum passengers the player can carry normally: 6, or 8 with the bench upgrade.
 const capacity = () => (me.stolen && VCAP[me.stolen.t]) || 6 + (me.up.bench ? 2 : 0);
 /**
@@ -196,7 +204,7 @@ function updatePlayer(dt) {
   str = S.foot ? 0 : K.right - K.left;
   if (S.foot) hand = true;
   // A badly worn engine coughs now and then: throttle is cut for 0.28 s.
-  if (me.brk > 85 && !me.stall && me.cough <= 0 && Math.random() < dt * 1.1) {
+  if (me.brk > 85 && !isHorse() && !me.stall && me.cough <= 0 && Math.random() < dt * 1.1) {
     me.cough = 0.28;
     sfxPop();
   }
@@ -224,7 +232,15 @@ function updatePlayer(dt) {
   if (info.tt === T.SIDE && sp > 50) add += 0.5 * (sp / 100) * dt;
   if (sp > 20) add += 0.05 * dt * (1 + 0.1 * n);
   if (n > 6 && sp > 80) add += 0.3 * dt;
-  me.brk = Math.min(100, me.brk + add * w);
+  const horse = isHorse();
+  if (horse) {
+    // the horse tires when it runs (above 65% of its top speed, more with passengers) and rests when it stands or walks
+    const f = sp / Math.max(1, spec.maxV / (1 - 0.55 * clamp((me.brk - 60) / 40, 0, 1)));
+    add = f > 0.65 ? (f - 0.65) * 5 * (1 + 0.1 * n) : f < 0.1 ? -4 : -0.5;
+    const was = me.brk;
+    me.brk = clamp(me.brk + add * dt, 0, 99);
+    if (was < 85 && me.brk >= 85) toast(_t('The horse is exhausted! Let it rest a moment.'), 'warn');
+  } else me.brk = Math.min(100, me.brk + add * w);
   // Hitting the kerb at speed adds a wear jump and a shake.
   if (me.prevT === T.ROAD && info.tt === T.SIDE && sp > 85) {
     me.brk += (sp - 85) * 0.035 * w;
@@ -233,7 +249,14 @@ function updatePlayer(dt) {
   }
   me.prevT = info.tt;
   // fuel
-  if (!me.stall && S.mode === 'play') {
+  if (horse && S.mode === 'play') {
+    // the horse eats grass: standing still on grass refills it quickly; otherwise it slowly gets hungry
+    const was = me.fuel;
+    if (info.tt === T.GRASS && sp < 14) me.fuel = Math.min(100, me.fuel + 8 * dt);
+    else me.fuel = Math.max(0, me.fuel - (0.2 + 0.3 * Math.min(1, sp / 100)) * dt);
+    if (was > 15 && me.fuel <= 15) toast(_t('The horse is getting hungry. Find some grass!'), 'warn');
+    if (was > 0 && me.fuel <= 0) toast(_t('The horse is starving and slows to a walk.'), 'warn');
+  } else if (!me.stall && S.mode === 'play') {
     const rate = (0.12 + 0.36 * Math.max(0, thr) * (0.3 + sp / 200)) * e.fuel * (1 + 0.05 * n) * 0.5;
     const was = me.fuel;
     me.fuel = Math.max(0, me.fuel - rate * dt);
@@ -243,7 +266,7 @@ function updatePlayer(dt) {
   // stall
   // Stall: the engine dies, each passenger gets a random bail-out time, and the player must mash SPACE (me.stall.prog)
   // to restart. Progress decays over time; at 0.95 the engine restarts with wear set to 42.
-  if (me.brk >= 100 && !me.stall) {
+  if (me.brk >= 100 && !me.stall && !horse) {
     me.brk = 100;
     me.stall = {prog: 0, t: 0};
     me.pax.forEach(p => (p.bail = rand(2.5, 5.5)));
