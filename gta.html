@@ -2060,6 +2060,10 @@ const TS = 16,
 // Visible canvas size in pixels. Changed by setZoom() in 34-input.js (480 x 300 times the zoom).
 let VW = 480,
   VH = 300;
+// Size of the stage in stage pixels: 960x600 at least, larger on the axis where the window is wider than 16:10, so the game
+// board fills the whole browser window. fit() in 35-character.js sets them; the canvas has half as many pixels (2x scale).
+let SW = 960,
+  SH = 600;
 // Tile type ids, stored in the tiles array. Other tables (SOLIDT, SURF, the minimap colours) are indexed by these.
 const T = {
   SEA: 0,
@@ -14067,7 +14071,7 @@ const MG = {l: 0, r: 0, t: 0, b: 0},
 let mgTick = 0;
 /**
  * Measures how much of the canvas the HUD panels cover, so the camera can scroll past the world edge by that amount.
- * Panel boxes are converted from page pixels to the 960x600 stage and then to canvas pixels.
+ * Panel boxes are converted from page pixels to the stage (SW x SH) and then to canvas pixels.
  * @returns {{l: number, r: number, t: number, b: number}} Margins in canvas pixels; zero on the title screen or when the HUD is hidden.
  */
 function hudMargins() {
@@ -14075,7 +14079,7 @@ function hudMargins() {
   if (S.mode === 'title' || $('hud').classList.contains('hidden')) return o;
   const st = $('stage'),
     sr = st.getBoundingClientRect(),
-    k = sr.width / 960;
+    k = sr.width / SW;
   if (!k) return o;
   const box = id => {
     const e = $(id);
@@ -14098,11 +14102,11 @@ function hudMargins() {
     if (x) t = Math.max(t, x.b + PAD);
   });
   [bl, br].forEach(x => {
-    if (x) b = Math.max(b, 600 - x.t + PAD);
+    if (x) b = Math.max(b, SH - x.t + PAD);
   });
-  if (mp) r = Math.max(r, 960 - mp.l + PAD);
-  const fx = VW / 960,
-    fy = VH / 600;
+  if (mp) r = Math.max(r, SW - mp.l + PAD);
+  const fx = VW / SW,
+    fy = VH / SH;
   o.l = Math.round(PAD * fx);
   o.r = Math.round(r * fx);
   o.t = Math.round(t * fy);
@@ -14905,7 +14909,7 @@ function hud() {
 // Uses: S, me, K (held-key table), the DOM helper $, and handlers defined in other files (openGarage, bribe, useTape, ...).
 // Called by: setZoom and setMini from 28-save.js (loadGame); pauseStats from 06-i18n-page.js; startGame and beginGame from the title and character screens.
 /* ==================== input & flow ==================== */
-// Current zoom factor (1.3 default, clamped to 0.8..2.2): the visible area is 480*Z by 300*Z world pixels, so a bigger Z shows more of the map.
+// Current zoom factor (1.3 default, clamped to 0.8..2.2): the visible area is SW/2*Z by SH/2*Z world pixels (480x300 times Z in a 16:10 window), so a bigger Z shows more of the map.
 let Z = 1.3;
 /**
  * Sets the zoom, rounded to steps of 0.05, and resizes the canvas to match (480x300 times Z).
@@ -14914,8 +14918,8 @@ let Z = 1.3;
  */
 function setZoom(z) {
   Z = clamp(Math.round(z * 20) / 20, 0.8, 2.2);
-  VW = Math.round(480 * Z);
-  VH = Math.round(300 * Z);
+  VW = Math.round((SW / 2) * Z);
+  VH = Math.round((SH / 2) * Z);
   cv.width = VW;
   cv.height = VH;
   ctx.imageSmoothingEnabled = false;
@@ -15571,7 +15575,20 @@ $('restartBtn').onclick = () => {
 function fit() {
   const s = Math.min(innerWidth / 960, innerHeight / 600);
   document.documentElement.style.setProperty('--ui', (Math.min(1, Math.max(0.75, 1.35 / s)) * UIS).toFixed(3));
-  $('stage').style.transform = 'translate(' + -480 * s + 'px,' + -300 * s + 'px) scale(' + s + ')';
+  // The stage keeps the scale of the 960x600 fit but grows on the longer axis to cover the whole window.
+  const w = Math.max(960, Math.round(innerWidth / s)),
+    h = Math.max(600, Math.round(innerHeight / s)),
+    st = $('stage');
+  st.style.width = w + 'px';
+  st.style.height = h + 'px';
+  $('cv').style.width = w + 'px';
+  $('cv').style.height = h + 'px';
+  st.style.transform = 'translate(' + (-w / 2) * s + 'px,' + (-h / 2) * s + 'px) scale(' + s + ')';
+  if (w !== SW || h !== SH) {
+    SW = w;
+    SH = h;
+    setZoom(Z);
+  }
 }
 addEventListener('resize', fit);
 fit();

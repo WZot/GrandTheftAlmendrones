@@ -296,7 +296,20 @@ $('restartBtn').onclick = () => {
 function fit() {
   const s = Math.min(innerWidth / 960, innerHeight / 600);
   document.documentElement.style.setProperty('--ui', (Math.min(1, Math.max(0.75, 1.35 / s)) * UIS).toFixed(3));
-  $('stage').style.transform = 'translate(' + -480 * s + 'px,' + -300 * s + 'px) scale(' + s + ')';
+  // The stage keeps the scale of the 960x600 fit but grows on the longer axis to cover the whole window.
+  const w = Math.max(960, Math.round(innerWidth / s)),
+    h = Math.max(600, Math.round(innerHeight / s)),
+    st = $('stage');
+  st.style.width = w + 'px';
+  st.style.height = h + 'px';
+  $('cv').style.width = w + 'px';
+  $('cv').style.height = h + 'px';
+  st.style.transform = 'translate(' + (-w / 2) * s + 'px,' + (-h / 2) * s + 'px) scale(' + s + ')';
+  if (w !== SW || h !== SH) {
+    SW = w;
+    SH = h;
+    setZoom(Z);
+  }
 }
 addEventListener('resize', fit);
 fit();

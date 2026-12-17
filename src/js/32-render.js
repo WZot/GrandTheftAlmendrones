@@ -116,7 +116,7 @@ const MG = {l: 0, r: 0, t: 0, b: 0},
 let mgTick = 0;
 /**
  * Measures how much of the canvas the HUD panels cover, so the camera can scroll past the world edge by that amount.
- * Panel boxes are converted from page pixels to the 960x600 stage and then to canvas pixels.
+ * Panel boxes are converted from page pixels to the stage (SW x SH) and then to canvas pixels.
  * @returns {{l: number, r: number, t: number, b: number}} Margins in canvas pixels; zero on the title screen or when the HUD is hidden.
  */
 function hudMargins() {
@@ -124,7 +124,7 @@ function hudMargins() {
   if (S.mode === 'title' || $('hud').classList.contains('hidden')) return o;
   const st = $('stage'),
     sr = st.getBoundingClientRect(),
-    k = sr.width / 960;
+    k = sr.width / SW;
   if (!k) return o;
   const box = id => {
     const e = $(id);
@@ -147,11 +147,11 @@ function hudMargins() {
     if (x) t = Math.max(t, x.b + PAD);
   });
   [bl, br].forEach(x => {
-    if (x) b = Math.max(b, 600 - x.t + PAD);
+    if (x) b = Math.max(b, SH - x.t + PAD);
   });
-  if (mp) r = Math.max(r, 960 - mp.l + PAD);
-  const fx = VW / 960,
-    fy = VH / 600;
+  if (mp) r = Math.max(r, SW - mp.l + PAD);
+  const fx = VW / SW,
+    fy = VH / SH;
   o.l = Math.round(PAD * fx);
   o.r = Math.round(r * fx);
   o.t = Math.round(t * fy);

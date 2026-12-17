@@ -2,7 +2,7 @@
 // Uses: S, me, K (held-key table), the DOM helper $, and handlers defined in other files (openGarage, bribe, useTape, ...).
 // Called by: setZoom and setMini from 28-save.js (loadGame); pauseStats from 06-i18n-page.js; startGame and beginGame from the title and character screens.
 /* ==================== input & flow ==================== */
-// Current zoom factor (1.3 default, clamped to 0.8..2.2): the visible area is 480*Z by 300*Z world pixels, so a bigger Z shows more of the map.
+// Current zoom factor (1.3 default, clamped to 0.8..2.2): the visible area is SW/2*Z by SH/2*Z world pixels (480x300 times Z in a 16:10 window), so a bigger Z shows more of the map.
 let Z = 1.3;
 /**
  * Sets the zoom, rounded to steps of 0.05, and resizes the canvas to match (480x300 times Z).
@@ -11,8 +11,8 @@ let Z = 1.3;
  */
 function setZoom(z) {
   Z = clamp(Math.round(z * 20) / 20, 0.8, 2.2);
-  VW = Math.round(480 * Z);
-  VH = Math.round(300 * Z);
+  VW = Math.round((SW / 2) * Z);
+  VH = Math.round((SH / 2) * Z);
   cv.width = VW;
   cv.height = VH;
   ctx.imageSmoothingEnabled = false;

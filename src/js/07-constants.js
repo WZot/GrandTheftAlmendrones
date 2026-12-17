@@ -19,6 +19,10 @@ const TS = 16,
 // Visible canvas size in pixels. Changed by setZoom() in 34-input.js (480 x 300 times the zoom).
 let VW = 480,
   VH = 300;
+// Size of the stage in stage pixels: 960x600 at least, larger on the axis where the window is wider than 16:10, so the game
+// board fills the whole browser window. fit() in 35-character.js sets them; the canvas has half as many pixels (2x scale).
+let SW = 960,
+  SH = 600;
 // Tile type ids, stored in the tiles array. Other tables (SOLIDT, SURF, the minimap colours) are indexed by these.
 const T = {
   SEA: 0,
