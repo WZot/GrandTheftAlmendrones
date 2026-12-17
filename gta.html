@@ -332,6 +332,63 @@ let LANG='en';try{LANG=localStorage.getItem('gta_lang')==='es'?'es':'en'}catch(e
 const STR_ES={};
 function _t(k,...a){const s=(LANG==='es'&&STR_ES[k])||k;return a.length?s.replace(/\{(\d+)\}/g,(m,i)=>+i<a.length?a[+i]:m):s}
 Object.assign(STR_ES,{
+ "Chicho: \"{0}\" — You have <b style=\"color:var(--yel)\">${1}</b>":"Chicho: \"{0}\" — Tienes <b style=\"color:var(--yel)\">${1}</b>",
+});
+Object.assign(STR_ES,{
+ "You have nothing to give. The florist (R on the map) sells gifts.":"No tienes nada que dar. La floristería (R en el mapa) vende regalos.",
+ "Her eyes shine. \"¡Qué lindo, justo lo que quería!\"":"A ella le brillan los ojos. \"¡Qué lindo, justo lo que quería!\"",
+ "\"Ay, gracias… qué detalle.\" A polite smile.":"\"Ay, gracias… qué detalle.\" Una sonrisa educada.",
+});
+Object.assign(STR_ES,{
+ "Bribe price: <b style=\"color:var(--yel)\">${0}</b> (you have ${1})":"Precio del arreglo: <b style=\"color:var(--yel)\">${0}</b> (tienes ${1})",
+ "Cash ${0}<br>Charisma: <b style=\"color:var(--yel)\">{1}</b>":"Efectivo ${0}<br>Carisma: <b style=\"color:var(--yel)\">{1}</b>",
+ "wearing":"puesto",
+ "equip":"ponértelo",
+ "{0} with {1}{2}":"{0} con {1}{2}",
+ "  ★ her favourite":"  ★ su favorito",
+ "{0}% health":"{0}% de salud",
+ "Tourist fare":"Pasajera turista",
+ "Deliver it!":"¡Entrégalo!",
+ "Pick up the package.":"Recoge el paquete.",
+ "Signal: {0}":"Señal: {0}",
+ "Parts: {0}/3{1}":"Piezas: {0}/3{1}",
+ " → back to Orestes":" → de vuelta con Orestes",
+ " (melts {0}s)":" (se derrite en {0}s)",
+ "rum":"ron",
+ "ice":"hielo",
+ "music":"música",
+ "food":"comida",
+ "Cash":"Efectivo",
+ "Charisma:":"Carisma:",
+ "Reward:":"Recompensa:",
+ "Wardrobe: change style":"Guardarropa: cambiar de estilo",
+ "Roses":"Rosas",
+ "OWNED":"COMPRADA",
+ "Listen ($5)":"Escuchar ($5)",
+ "No thanks":"No, gracias",
+ "Just listen":"Solo escuchar",
+ "Mark for-sale homes on my map":"Marcar en el mapa las casas en venta",
+ "Sleep until 07:00 (repairs engine, clears heat)":"Dormir hasta las 07:00 (arregla el motor y borra la búsqueda)",
+});
+Object.assign(STR_ES,{
+ "Permit: {0}:{1}":"Licencia: {0}:{1}",
+ "Arrived: {0}":"Llegaste: {0}",
+ "ROMANCE MISSION: {0}":"MISIÓN DE ROMANCE: {0}",
+
+ "DATE LOST: {0}":"CITA PERDIDA: {0}",
+ "Date: {0}":"Cita: {0}",
+ "{0} (yours)":"{0} (tuyo)",
+ "MISSION FAILED: {0}":"MISIÓN FALLIDA: {0}",
+ "MISSION: {0}":"MISIÓN: {0}",
+ "Checkpoint: overloaded ({0} pax)":"Control: sobrecargado ({0} pax)",
+ " (tip {0})":" (propina {0})",
+ "Overloaded: {0} passengers":"Sobrecargado: {0} pasajeros",
+ "Minimap: {0}":"Minimapa: {0}",
+ "large":"grande",
+ "small":"pequeño",
+ "hidden":"oculto",
+});
+Object.assign(STR_ES,{
  "La Habana · 1994 · duct tape, diesel and destiny":"La Habana · 1994 · cinta, diésel y destino",
  "You're a broke mechanic with one rusting 1955 almendrón. Honk for passengers, cram them in, dodge the inspectors, keep the engine alive, and build a fleet of <b style=\"color:var(--yel)\">5 cars</b>.":"Eres un mecánico sin un peso con un almendrón oxidado de 1955. Toca el claxon para atraer pasajeros, mételos adentro, esquiva a los inspectores, mantén vivo el motor y arma una flota de <b style=\"color:var(--yel)\">5 carros</b>.",
  "drive":"conducir",
@@ -589,12 +646,18 @@ Object.assign(STR_ES,{
  "Carrying {0} pax":"Llevando {0} pax",
  " · invested ${0} · payback <b>{1}%</b>":" · invertido ${0} · recuperado <b>{1}%</b>",
 });
-const I18N=(()=>{const m=new Map();I18N_PAIRS.forEach(([a,b])=>m.set(a,b));const keys=[...m.keys()].sort((a,b)=>b.length-a.length);
-  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),W='A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u024F0-9_',isW=c=>new RegExp('['+W+']').test(c);
-  const src=keys.map(k=>(isW(k[0])?'(?<!['+W+'])':'')+esc(k)+(isW(k[k.length-1])?'(?!['+W+'])':'')).join('|');
-  return{m,re:new RegExp(src,'g')}})();
+const I18N={m:new Map(I18N_PAIRS)};   /* old pair table, kept only to fill STR_ES below */
+I18N_PAIRS.forEach(([a,b])=>{if(!(a in STR_ES))STR_ES[a]=b});for(const a in I18N_FULL)if(!(a in STR_ES))STR_ES[a]=I18N_FULL[a];   /* old pairs now count as whole-string entries */
 const trMemo=new Map();
-function tr(s){const f=FEM();if((LANG!=='es'&&!f)||!s)return s;const mk=LANG+(f?'f':'m')+s;let r=trMemo.get(mk);if(r!==undefined)return r;r=s;if(LANG==='es'){const t=s.trim(),o=I18N_FULL[t];r=o!==undefined?s.replace(t,o):s.replace(I18N.re,x=>I18N.m.get(x)||x)}if(f)r=gsw(r);if(trMemo.size>5000)trMemo.clear();trMemo.set(mk,r);return r}
+/* Whole-string lookup for text that reaches the page in pieces: exact, then without a "3. " menu number, then with
+   numbers turned into {0}, {1}... so that "Cash $900" finds the entry "Cash ${0}". */
+function trExact(t){
+  let o=STR_ES[t];if(o!==undefined)return o;
+  const m=/^(\d+\. )([\s\S]*)$/.exec(t);if(m){const r=trExact(m[2]);return r===undefined?undefined:m[1]+r}
+  const nums=[],key=t.replace(/\d+(?:[.,:]\d+)*/g,x=>{nums.push(x);return'{'+(nums.length-1)+'}'});
+  if(nums.length){o=STR_ES[key];if(o!==undefined)return o.replace(/\{(\d+)\}/g,(q,i)=>nums[+i]??q)}
+  const b=/^(.+?)(\s+[$×(+]?\d[\s\S]*)$/.exec(t);if(b){const r=trExact(b[1]);if(r!==undefined)return r+b[2]}}
+function tr(s){const f=FEM();if((LANG!=='es'&&!f)||!s)return s;const mk=LANG+(f?'f':'m')+s;let r=trMemo.get(mk);if(r!==undefined)return r;r=s;if(LANG==='es'){const t=s.trim(),o=trExact(s)??trExact(t);if(o!==undefined)r=s.replace(t,()=>o);else if(window.__AUDIT&&/[A-Za-z]{3,}/.test(t.replace(/<[^>]+>/g,' ')))window.__AUDIT.add(t)}if(f)r=gsw(r);if(trMemo.size>5000)trMemo.clear();trMemo.set(mk,r);return r}
 function retranslate(){trMemo.clear();i18nWalk(document.body,true);if(LANG==='es'||FEM())i18nWalk(document.body)}
 function trNode(n){const d=n.data;if(n._es!==undefined&&d===n._es)return;const r=tr(d);if(r!==d){n._en=d;n._es=r;n.data=r}else n._es=undefined}
 function trAttr(el){const v=el.getAttribute('title');if(v===null)return;if(el._tes!==undefined&&v===el._tes)return;const r=tr(v);if(r!==v){el._ten=v;el._tes=r;el.setAttribute('title',r)}else el._tes=undefined}
@@ -1307,7 +1370,7 @@ function copAI(c,dt){
   const da=wrapA(Math.atan2(ty-c.y,tx-c.x)-c.a);
   c.ctrl.str=clamp(da*2.6,-1,1);c.ctrl.thr=Math.abs(da)>1.3?.35:1;if(!(los&&dist<300)&&c.vlim&&Math.hypot(c.vx,c.vy)>c.vlim*1.7)c.ctrl.thr=-.4;if(dist<30&&Math.hypot(me.vx,me.vy)<40)c.ctrl.thr=-.2;c.ctrl.hand=false;
   const vf=c.vx*Math.cos(c.a)+c.vy*Math.sin(c.a);if(vf<8&&Math.hypot(c.vx,c.vy)<8){c.stuck+=dt;if(c.stuck>1){c.ctrl.thr=-1;c.ctrl.str*=-1;if(c.stuck>2)c.stuck=0}}else c.stuck=0;
-  if(dist<40&&S.mode==='play'){c.near+=dt;if(c.near>1.2){c.near=0;openPull(NOPERM()?'No taxi permit':me.pax.length>6?'Overloaded: '+me.pax.length+' passengers':'Wanted vehicle (you were seen with heat on, lay low or repaint)','cop')}}else c.near=Math.max(0,c.near-dt*.5);
+  if(dist<40&&S.mode==='play'){c.near+=dt;if(c.near>1.2){c.near=0;openPull(NOPERM()?'No taxi permit':me.pax.length>6?_t("Overloaded: {0} passengers",me.pax.length):'Wanted vehicle (you were seen with heat on, lay low or repaint)','cop')}}else c.near=Math.max(0,c.near-dt*.5);
 }
 
 /* ==================== player ==================== */
@@ -1405,7 +1468,7 @@ function updatePax(dt){
   if(!me.stall){
     for(let i=me.pax.length-1;i>=0;i--){const q=me.pax[i];const d=Math.hypot(me.x-q.dest.x,me.y-q.dest.y);
       if(d<62&&sp<150){if(q.pig||q.date){me.pax.splice(i,1);if(q.date){const mm=q.m;setTimeout(()=>rideArrived(mm),60)}else pigDelivered();continue}const bonus=Math.round(q.fare*.5*Math.max(0,1-q.t/q.est));const tot=q.fare+bonus;S.money+=tot;S.earned+=tot;S.delivered++;me.pax.splice(i,1);
-        ftxt(me.x+rand(-8,8),me.y-16-i*3,'+$'+tot+(bonus?' (tip '+bonus+')':''),'#ffd166');sfxCash();spawnPed(q.dest.x,q.dest.y,true)}}
+        ftxt(me.x+rand(-8,8),me.y-16-i*3,'+$'+tot+(bonus?_t(" (tip {0})",bonus):''),'#ffd166');sfxCash();spawnPed(q.dest.x,q.dest.y,true)}}
   }
 }
 function spawnPed(x,y,walkAway){const p={x,y,dx:Math.random()<.5?1:-1,dy:0,sp:rand(12,20),col:pick(SHIRTS),flee:0,ph:Math.random()*6};peds.push(p);p.rd=Math.random();if(peds.length>60){const k=peds.findIndex(q=>!q.st);peds.splice(k<0?0:k,1)}return p}
@@ -1579,7 +1642,7 @@ function openPull(why,src){
   if(S.mode!=='play'||S.pullImmune>0)return;
   const hh=Math.max(0,S.heat),cost=Math.round(15+10*hh+6*hh*hh+me.pax.length*4);S.pullCost=cost;S.mode='pull';S.pullSrc=src;
   $('pullWhy').textContent=why;
-  $('pullTxt').innerHTML='"Documentos, compañero. Ay, qué problema… tal vez podemos <i>resolverlo</i>."<br><br>Bribe price: <b style="color:var(--yel)">$'+cost+'</b> (you have $'+Math.floor(S.money)+')';
+  $('pullTxt').innerHTML='"Documentos, compañero. Ay, qué problema… tal vez podemos <i>resolverlo</i>."<br><br>'+_t('Bribe price: <b style="color:var(--yel)">${0}</b> (you have ${1})',cost,Math.floor(S.money));
   $('bribeBtn').disabled=S.money<cost;S.pullT=(S.money<cost&&(me.stall||me.fuel<=0))?3:12;$('pullTxt').innerHTML+='<br><b id="pullTm" style="color:#ff4d6d"></b>';$('pull').classList.remove('hidden');me.vx*=.2;me.vy*=.2;sfxSiren(true);
 }
 function closePull(){S.pullImmune=6;cars.forEach(c=>{c.near=0});$('pull').classList.add('hidden');S.mode='play'}
@@ -1634,7 +1697,7 @@ function updateCheckpoints(dt){
   for(let i=cps.length-1;i>=0;i--){const c=cps[i];c.t-=dt;if(c.t<=0){cps.splice(i,1);continue}
     if(!c.done&&S.mode==='play'&&Math.hypot(me.x-c.x,me.y-c.y)<c.r){
       if(NOPERM())openPull('Checkpoint: no taxi permit','cp');
-      else if(me.pax.length>6)openPull('Checkpoint: overloaded ('+me.pax.length+' pax)','cp');
+      else if(me.pax.length>6)openPull(_t("Checkpoint: overloaded ({0} pax)",me.pax.length),'cp');
       else{c.done=true;toast(S.permit<=0?'Inspector waves you through. No passengers, no problem.':'Inspector waves you through. Permit OK.','good')}}}
 }
 const NEWS=[
@@ -1888,7 +1951,7 @@ function startMission(id){
   case'repair':d.parts=0;['Washing-machine drum','Soviet motor','Rubber belt'].forEach(n=>addPt(rsp(200),n,o=>{d.parts++;rmPt(o);toast(_t("Got: {0} ({1}/3)",n,d.parts),'good');sfxBoard();
       if(d.parts>=3){const g=giverNPC('repair');addPt(g,'Orestes: fix the fridge',o2=>{rmPt(o2);completeMission()})}}));break;
   }
-  sfxBoard();toast('MISSION: '+MD[id].title,'good');
+  sfxBoard();toast(_t("MISSION: {0}",MD[id].title),'good');
 }
 function gasSeller(p){const d=S.mission.d;
   showTalk(_t("Gas seller"),_t("\"Una lata de gasolina… <b>${0}</b>. Precio justo, compadre.\"<br><i>(Everyone has a different price.)</i><br>You have ${1}.",p.price,Math.floor(S.money)),[
@@ -1899,7 +1962,7 @@ function completeMission(bonus){const M=S.mission;if(!M)return;const def=MD[M.id
   if(M.id==='gas'){me.fuel=100;me.tape++}if(M.id==='repair')me.tape+=3;
   S.mission=null;S.mpts=[];S.blackout=false;sfxCash();
   const n=Object.keys(S.done).length;setTimeout(()=>showTalk(_t("¡Misión cumplida!"),'<b>'+def.title+'</b><br>Reward: <b style="color:var(--yel)">$'+rew+'</b>'+(M.id==='gas'?' + full tank + tape':'')+(M.id==='repair'?' + 3 duct tape':'')+'<br>Missions completed: '+n+'/7',[{label:'Dale'}]),80)}
-function failMission(msg){if(!S.mission)return;toast('MISSION FAILED: '+msg,'warn');S.mission=null;S.mpts=[];S.blackout=false;me.pax=me.pax.filter(p=>!p.pig)}
+function failMission(msg){if(!S.mission)return;toast(_t("MISSION FAILED: {0}",msg),'warn');S.mission=null;S.mpts=[];S.blackout=false;me.pax=me.pax.filter(p=>!p.pig)}
 function pigDelivered(){completeMission(Math.max(0,Math.floor(60-(S.mission?S.mission.d.anx:0))))}
 function missionCrash(imp){missionCrashDate(imp);const M=S.mission;if(!M)return;if(M.id==='pig'&&M.stage===1)M.d.anx+=imp*.55;
   if(M.id==='party'&&M.d.items.rum&&imp>45){M.d.items.rum=false;toast(_t("¡Se rompió el ron! Buy another bottle."),'warn')}}
@@ -1922,18 +1985,18 @@ function missionLines(){const M=S.mission;if(!M)return S.date?dateLines():null;c
   switch(M.id){
   case'gas':l.push(_t("Cans: {0}/3 · sellers = orange markers",d.cans));break;
   case'pig':l.push(M.stage?'Deliver the pig (see seat chip).':'Go to the backyard marker.');if(M.stage)l.push(_t("Pig stress: <b>{0}%</b> {1}",Math.floor(d.anx),bar(d.anx,'#ff7aa2')));break;
-  case'blackout':l.push(M.stage?'Deliver it! ':'Pick up the package. ');l.push(_t("Time left: <b>{0}s</b>",Math.ceil(d.tl)));break;
+  case'blackout':l.push((M.stage?_t('Deliver it!'):_t('Pick up the package.'))+' ');l.push(_t("Time left: <b>{0}s</b>",Math.ceil(d.tl)));break;
   case'chicken':l.push(M.stage<3?'Ask the neighbours (orange marker).':M.stage===3?'Catch Fifí: go near, slow down!':'Return Fifí to Doña Marta.');break;
-  case'wifi':l.push('Signal: '+'▮'.repeat(d.bars||0)+'▯'.repeat(5-(d.bars||0)));l.push(_t("Download: <b>{0} / 2000 MB</b> {1}",Math.floor(d.dl),bar(d.dl/20,'#33e0ff')));l.push(_t("Park inside the hotspot ring · time {0}s",Math.ceil(d.tl)));break;
-  case'party':['rum','ice','music','food'].forEach(k=>l.push((d.items[k]?'✔ ':'☐ ')+k+(k==='ice'&&d.items.ice?' (melts '+Math.ceil(d.iceT)+'s)':'')));l.push('Then go to the birthday house.');break;
+  case'wifi':l.push(_t('Signal: {0}','▮'.repeat(d.bars||0)+'▯'.repeat(5-(d.bars||0))));l.push(_t("Download: <b>{0} / 2000 MB</b> {1}",Math.floor(d.dl),bar(d.dl/20,'#33e0ff')));l.push(_t("Park inside the hotspot ring · time {0}s",Math.ceil(d.tl)));break;
+  case'party':['rum','ice','music','food'].forEach(k=>l.push((d.items[k]?'✔ ':'☐ ')+_t(k)+(k==='ice'&&d.items.ice?_t(' (melts {0}s)',Math.ceil(d.iceT)):'')));l.push('Then go to the birthday house.');break;
   case'rom':l.push(M.stage?_t("Find {0} (pink ♥ marker follows her routine)",d.m.name):(d.kind==='flowers'?'Buy roses at the florist.':d.kind==='serenade'?'Find a bolero cassette.':'Buy a gift at the jeweller.'));l.push(_t("Time left: <b>{0}s</b>",Math.ceil(d.tl)));break;
-  case'repair':l.push('Parts: '+d.parts+'/3'+(d.parts>=3?' → back to Orestes':''));break}
+  case'repair':l.push(_t('Parts: {0}/3{1}',d.parts,d.parts>=3?_t(' → back to Orestes'):''));break}
   return{title:def.title,lines:l}}
 const bar=(p,c)=>'<span style="display:inline-block;width:70px;height:7px;background:#1a0f1c;border:1px solid #000;vertical-align:middle"><i style="display:block;height:100%;width:'+clamp(p,0,100)+'%;background:'+c+'"></i></span>';
 /* ==================== NPCs ==================== */
 function npcLabel(n){return n.type==='giver'?(S.done[n.mid]?n.name+' (done)':n.name+': '+MD[n.mid].title):n.name}
 
-function gatherInteractables(){const a=[];for(const n of NPCS)a.push({x:n.x,y:n.y,r:40,label:npcLabel(n),ref:n});for(const p of S.mpts)if(!p.hidden)a.push({x:p.x,y:p.y,r:p.r,label:p.label,ref:p});PROPS.forEach(p=>a.push({x:p.x,y:p.y,r:38,label:(S.props[p.id]?p.n+' (yours)':_t("{0} — for sale ${1}",p.n,p.price)),ref:{fn:()=>propMenu(p)}}));mamaList().forEach(m=>a.push(m));return a}
+function gatherInteractables(){const a=[];for(const n of NPCS)a.push({x:n.x,y:n.y,r:40,label:npcLabel(n),ref:n});for(const p of S.mpts)if(!p.hidden)a.push({x:p.x,y:p.y,r:p.r,label:p.label,ref:p});PROPS.forEach(p=>a.push({x:p.x,y:p.y,r:38,label:(S.props[p.id]?_t("{0} (yours)",p.n):_t("{0} — for sale ${1}",p.n,p.price)),ref:{fn:()=>propMenu(p)}}));mamaList().forEach(m=>a.push(m));return a}
 function interact(ref){if(ref.mama){mamaMenu(ref);return}if(ref.type)npcTalk(ref);else if(ref.fn)ref.fn()}
 function npcTalk(n){
   if(n.type==='giver'){const def=MD[n.mid];
@@ -1956,7 +2019,7 @@ function gossip(n){const M=S.mission;let msg,wp=null,label='';
   else if(M&&M.id==='chicken'&&S.mpts[0]){msg=_t("\"¿Fifí? Pregunta con {0}.\" (marked)",S.mpts[0].label);wp=S.mpts[0];label='Chicken clue'}
   else if(cps.length){const c=cps[0];msg=_t("\"Hay un control en {0}. No pases por ahí sin permiso.\"",c.name);wp=c;label='Checkpoint'}
   else{let t=null;paradas.forEach(p=>p.q.forEach(q=>{if(q.tour&&!t)t=q}));
-    if(t){msg=_t("\"Una turista con dinero espera en {0}.\"",t.home.name);wp=t;label='Tourist fare'}
+    if(t){msg=_t("\"Una turista con dinero espera en {0}.\"",t.home.name);wp=t;label=_t('Tourist fare')}
     else msg=pick(['"Dicen que el Lada gris del fondo es policía. Ojo."','"Yaneisy y su prima no se hablan desde el carnaval."','"A Doña Marta se le perdió la gallina, y yo sé dónde está… pero no te lo digo gratis."','"El primo de Chicho vende guayaberas a buen precio."','"Hoy hay fiesta en el barrio esta noche. Todo el mundo va."'])}
   showTalk(_t("El vecino que lo sabe todo"),_t("{0}<br><i>(Information costs $5. The neighbour knows everything about everyone.)</i>",msg),[{label:'Listen ($5)',dis:S.money<5,fn:()=>{S.money-=5;if(wp)addWp(wp.x,wp.y,label)}},{label:'No thanks',pink:1}])}
 /* ==================== animals ==================== */
@@ -2058,9 +2121,9 @@ function boutique(slot){
   const av='<canvas id="avc" width="60" height="70" style="float:left;margin:0 14px 6px 0;border:2px solid #000;width:96px;image-rendering:pixelated"></canvas>';
   if(!slot){showTalk(_t("Sastre Lázaro — Moda y Estilo"),_t("{0}\"Un hombre con estilo abre todas las puertas… y algunos corazones.\"<br>Charisma: <b style=\"color:var(--yel)\">{1}</b> (outfit + reputation)<br>Cash ${2}",av,charisma(),Math.floor(S.money)),Object.keys(STYLE).map(k=>({label:STYLE[k][0],fn:()=>{boutique(k);return'keep'}})).concat([{label:'Leave',pink:1}]));drawAvatar($('avc'));return}
   const nm=STYLE[slot][0],items=STYLE[slot][1];
-  showTalk(nm,av+'Cash $'+Math.floor(S.money)+'<br>Charisma: <b style="color:var(--yel)">'+charisma()+'</b>',items.map((it,i)=>{const own=i===0||S.sown[slot+i],eq=S.style[slot]===i;return{label:it[0]+' <small>('+(eq?'wearing':own?'equip':'$'+it[1]+' · +'+it[2])+')</small>',dis:eq||(!own&&S.money<it[1]),fn:()=>{if(!own){S.money-=it[1];S.sown[slot+i]=1;sfxCash()}S.style[slot]=i;boutique(slot);return'keep'}}}).concat([{label:'Back',pink:1,fn:()=>{boutique();return'keep'}}]));drawAvatar($('avc'))}
+  showTalk(nm,av+_t('Cash ${0}<br>Charisma: <b style="color:var(--yel)">{1}</b>',Math.floor(S.money),charisma()),items.map((it,i)=>{const own=i===0||S.sown[slot+i],eq=S.style[slot]===i;return{label:_t(it[0])+' <small>('+(eq?_t('wearing'):own?_t('equip'):'$'+it[1]+' · +'+it[2])+')</small>',dis:eq||(!own&&S.money<it[1]),fn:()=>{if(!own){S.money-=it[1];S.sown[slot+i]=1;sfxCash()}S.style[slot]=i;boutique(slot);return'keep'}}}).concat([{label:'Back',pink:1,fn:()=>{boutique();return'keep'}}]));drawAvatar($('avc'))}
 const GIFTS={flores:['Roses',12],ron:['Bottle of rum',18],perfume:['Perfume',25],casete:['Cassette tape',10],joya:['Gold earrings',60]};
-function floristMenu(){showTalk(_t("Floristería y regalos"),_t("\"Flores, perfume, ron… todo para conquistar, mi hijo.\"<br>Cash ${0} · you carry: {1}",Math.floor(S.money),Object.keys(GIFTS).map(k=>GIFTS[k][0]+' ×'+(S.inv[k]||0)).join(', ')),Object.keys(GIFTS).map(k=>({label:GIFTS[k][0]+' $'+GIFTS[k][1],dis:S.money<GIFTS[k][1],fn:()=>{S.money-=GIFTS[k][1];S.inv[k]=(S.inv[k]||0)+1;sfxCash();floristMenu();return'keep'}})).concat([{label:'Leave',pink:1}]))}
+function floristMenu(){showTalk(_t("Floristería y regalos"),_t("\"Flores, perfume, ron… todo para conquistar, mi hijo.\"<br>Cash ${0} · you carry: {1}",Math.floor(S.money),Object.keys(GIFTS).map(k=>_t(GIFTS[k][0])+' ×'+(S.inv[k]||0)).join(', ')),Object.keys(GIFTS).map(k=>({label:_t(GIFTS[k][0])+' $'+GIFTS[k][1],dis:S.money<GIFTS[k][1],fn:()=>{S.money-=GIFTS[k][1];S.inv[k]=(S.inv[k]||0)+1;sfxCash();floristMenu();return'keep'}})).concat([{label:'Leave',pink:1}]))}
 /* homes */
 const PROPD=[{id:'cuarto',n:'Cuarto en un solar',price:1200,rent:3,desc:'A tiny room in Centro Habana. A roof, mostly.'},{id:'apto',n:'Apartamento en el Vedado',price:3500,rent:9,desc:'Balcony, a working fan, and a view of somebody else\'s balcony.'},{id:'casa',n:'Casa con portal',price:8000,rent:22,desc:'Rocking chairs, a front porch and a loyal dog.'},{id:'casona',n:'Casona colonial, La Habana Vieja',price:18000,rent:50,desc:'High ceilings, stained glass, questionable plumbing.'},{id:'villa',n:'Villa con piscina en Miramar',price:40000,rent:110,desc:'A pool. In Havana. People will talk.'}];
 const CHOP_Z=(()=>{const p=takeSpot(260);return{x:p.x,y:p.y,r:46}})();
@@ -2070,7 +2133,7 @@ function restAt(){const h=hourNow(),need=((7-h)%24+24)%24||24;S.clock+=need*15;m
 function propMenu(p){
   if(!S.props[p.id]){showTalk(p.n,_t('<i>{0}</i><br>Price: <b style="color:var(--yel)">${1}</b> · rent income ${2}/min · lets you host dinner dates{3}<br>Cash ${4}',p.desc,p.price,p.rent,p.tier>=2?'':_t(' (apartment or better)'),Math.floor(S.money)),[{label:_t("Buy for ${0}",p.price),dis:S.money<p.price,fn:()=>{buyProp(p);propMenu(p);return'keep'}},{label:'Not now',pink:1}]);return}
   const rent=Math.floor(S.rentAcc);
-  showTalk(p.n+' (yours)',_t("Home sweet home. Rent collected so far (all properties): <b>${0}</b>.",rent),[{label:_t("Collect rent ${0}",rent),dis:rent<1,fn:()=>{S.money+=rent;S.rentAcc-=rent;sfxCash();propMenu(p);return'keep'}},{label:'Sleep until 07:00 (repairs engine, clears heat)',fn:()=>{restAt()}},{label:'Wardrobe: change style',fn:()=>{boutique();return'keep'}},{label:'Leave',pink:1}])}
+  showTalk(_t("{0} (yours)",p.n),_t("Home sweet home. Rent collected so far (all properties): <b>${0}</b>.",rent),[{label:_t("Collect rent ${0}",rent),dis:rent<1,fn:()=>{S.money+=rent;S.rentAcc-=rent;sfxCash();propMenu(p);return'keep'}},{label:'Sleep until 07:00 (repairs engine, clears heat)',fn:()=>{restAt()}},{label:'Wardrobe: change style',fn:()=>{boutique();return'keep'}},{label:'Leave',pink:1}])}
 function realtorMenu(){showTalk(_t("Yunior, agente inmobiliario"),'"Casas, cuartos, apartamentos… con papeles (más o menos). ¿Cuánto traes en el bolsillo?"<br>Cash <b style="color:var(--yel)">$'+Math.floor(S.money)+'</b>',PROPS.map(p=>({label:p.n+' — '+(S.props[p.id]?'OWNED':'$'+p.price),dis:!!S.props[p.id]||S.money<p.price,fn:()=>{buyProp(p);realtorMenu();return'keep'}})).concat([{label:'Mark for-sale homes on my map',fn:()=>{PROPS.forEach(p=>{if(!S.props[p.id])addWp(p.x,p.y,p.n)})}}]))}
 /* mamacitas */
 const VOPEN={cafe:'08–20h',beach:'10–19h',club:'20–05h',fiesta:'17–01h'};
@@ -2123,7 +2186,7 @@ function drama(m,cb){const who=m.bf?{n:m.bf,k:'bf'}:m.ex?{n:m.ex,k:'ex'}:null;if
     {label:'Dance-off!',fn:()=>{startDance(m,'reggaeton',{cb:(sc)=>{if(sc>=.55){addRep(6);end(_t("The crowd roars. {0} bows out. (+6 rep)",who.n),true)}else{S.money=Math.max(0,S.money-30);addRep(-3);end('You lose the dance-off. Humiliating. (-$30, -3 rep)',false)}}})}},
     {label:'Run for it!',pink:1,fn:()=>{damage(25,1);addRep(-3);S.aff[m.id]=clamp((S.aff[m.id]||0)-8,0,100);end('You flee, but he kicks your bumper on the way out. She is mad. (-8 affection)',false);return'keep'}}])}
 function giftMenu(m){const items=Object.keys(GIFTS).filter(k=>S.inv[k]>0);
-  showTalk(_t("Gift for {0}",m.name),items.length?_t("What will you give her? She likes: {0}.",m.likes.map(k=>GIFTS[k][0]).join(', ')):'You have nothing to give. The florist (R on the map) sells gifts.',items.map(k=>({label:GIFTS[k][0]+' ×'+S.inv[k],fn:()=>{S.inv[k]--;const like=m.likes.includes(k),d=like?26:9;S.aff[m.id]=clamp((S.aff[m.id]||0)+d,0,100);addRep(like?3:1);sfxBoard();showTalk(m.name,(like?'Her eyes shine. "¡Qué lindo, justo lo que quería!"':'"Ay, gracias… qué detalle." A polite smile.')+' (+'+d+')',[{label:'Continue',fn:()=>{mamaMenu({mama:m});return'keep'}}]);return'keep'}})).concat([BACK(m)]))}
+  showTalk(_t("Gift for {0}",m.name),items.length?_t("What will you give her? She likes: {0}.",m.likes.map(k=>_t(GIFTS[k][0])).join(', ')):_t('You have nothing to give. The florist (R on the map) sells gifts.'),items.map(k=>({label:_t(GIFTS[k][0])+' ×'+S.inv[k],fn:()=>{S.inv[k]--;const like=m.likes.includes(k),d=like?26:9;S.aff[m.id]=clamp((S.aff[m.id]||0)+d,0,100);addRep(like?3:1);sfxBoard();showTalk(m.name,_t('{0} (+{1})',like?_t('Her eyes shine. "¡Qué lindo, justo lo que quería!"'):_t('"Ay, gracias… qué detalle." A polite smile.'),d),[{label:'Continue',fn:()=>{mamaMenu({mama:m});return'keep'}}]);return'keep'}})).concat([BACK(m)]))}
 function chat(m){const s=m.story||0,a=S.aff[m.id]||0;let t;
   if(s<3&&a>=s*12){t=m.bio[s];m.story=s+1;S.aff[m.id]=clamp(a+4,0,100);t+='<br><small>(+4: she opens up)</small>'}
   else if(s<3)t='"Todavía no te conozco tanto como para contarte eso…" <small>(raise affection first)</small>';
@@ -2156,7 +2219,7 @@ function drawDance(){const c=$('dcv').getContext('2d'),W=480,H=270,pulse=D.t>0?1
   dancer(52,'#b9573c','#1b1010');dancer(428,D.m.col,'#2a1010');
   const xs=[150,210,270,330],hy=208;for(let i=0;i<4;i++){c.fillStyle='rgba(255,255,255,.06)';c.fillRect(xs[i]-26,0,52,H);arrow(c,xs[i],hy,i,'rgba(255,255,255,.3)',1+(D.press[i]>0?.25:0),true)}
   for(const n of D.N){if(n.hit>0)continue;const y=hy-(n.t-D.t)*150;if(y<-20||y>H+20)continue;arrow(c,xs[n.l],y,n.l,n.hit<0?'#555':DCOL[n.l],1,false)}
-  c.textAlign='center';c.font='500 14px '+UIF;c.fillStyle='#ffd166';c.fillText(DSTY[D.sty].n+' with '+D.m.name+(D.sty===D.m.dance?'  ★ her favourite':''),240,20);
+  c.textAlign='center';c.font='500 14px '+UIF;c.fillStyle='#ffd166';c.fillText(_t('{0} with {1}{2}',_t(DSTY[D.sty].n),D.m.name,D.sty===D.m.dance?_t('  ★ her favourite'):''),240,20);
   if(D.t<1.8){c.font='500 22px '+UIF;c.fillStyle='#fff';c.fillText(D.t<.9?'¡Prepárate!':'¡Al ritmo!',240,110)}
   if(D.fbT>0){c.font='500 20px '+UIF;c.fillStyle=D.fc;c.fillText(D.fb,240,150)}
   c.font='500 11px '+UIF;c.fillStyle='#fff';c.textAlign='left';c.fillText(_t("Combo {0}   Perfect {1}  Good {2}  Miss {3}",D.combo,D.per,D.good,D.miss),12,262);c.textAlign='right';c.fillText('Esc: stop',468,262);
@@ -2189,19 +2252,19 @@ function endDate(m,type,score,clean){const g=score>=2?2:score>=1.2?1:0;let txt,d
   if(S.cleanDates>=10&&!S.achv.don){S.achv.don=1;achieve('Don Juan de La Habana','10 clean dates without trouble!')}}
 function startRide(m){if(me.pax.length){toast(_t("Empty your car first."),'warn');return}closeTalk();let best=null;paradas.forEach(p=>{if(p.lm&&Math.hypot(p.x-me.x,p.y-me.y)>700&&(!best||Math.random()<.35))best=p});best=best||pick(paradas);
   me.pax.push({date:true,m,dest:best,fare:0,est:120,t:0,col:m.col,bail:7});S.date={m,mood:100};toast(_t("♥ {0} is in your car. Drive smoothly to {1}!",m.name,best.name),'good')}
-function dateLines(){const d=S.date,p=me.pax.find(x=>x.date);return{title:'Date: '+d.m.name,lines:['Mood ♥ '+Math.floor(d.mood)+'% '+bar(d.mood,'#ff6fa5'),_t("Take her to <b>{0}</b>",(p?p.dest.name:'?')),'Smooth driving, no crashes. Radio helps.']}}
-function dateFail(msg){if(!S.date)return;const m=S.date.m;toast('DATE LOST: '+msg,'warn');S.aff[m.id]=clamp((S.aff[m.id]||0)-12,0,100);addRep(-2);S.date=null;me.pax=me.pax.filter(p=>!p.date)}
+function dateLines(){const d=S.date,p=me.pax.find(x=>x.date);return{title:_t("Date: {0}",d.m.name),lines:['Mood ♥ '+Math.floor(d.mood)+'% '+bar(d.mood,'#ff6fa5'),_t("Take her to <b>{0}</b>",(p?p.dest.name:'?')),'Smooth driving, no crashes. Radio helps.']}}
+function dateFail(msg){if(!S.date)return;const m=S.date.m;toast(_t("DATE LOST: {0}",msg),'warn');S.aff[m.id]=clamp((S.aff[m.id]||0)-12,0,100);addRep(-2);S.date=null;me.pax=me.pax.filter(p=>!p.date)}
 function rideArrived(m){const d=S.date||{mood:50};S.date=null;const sc=d.mood>80?1:d.mood>50?.6:.2;
   showTalk(m.name,_t("You park by the sea. She watches the waves. Mood: {0}%.",Math.floor(d.mood)),[{label:'Continue',fn:()=>{runDate(m,'ride',1,sc,d.mood>50,true);return'keep'}}])}
 function missionCrashDate(imp){if(S.date)S.date.mood-=imp*.6}
 /* romance missions */
 function startRomMission(m){if(S.mission){toast(_t("Finish your current mission first."),'warn');return}
-  MD.rom={title:'Romance: '+m.name,rew:0};const d={m,kind:m.quest,tl:200};S.mission={id:'rom',stage:0,t:0,d};S.mpts=[];const M=S.mission;
+  MD.rom={title:_t("Romance: {0}",m.name),rew:0};const d={m,kind:m.quest,tl:200};S.mission={id:'rom',stage:0,t:0,d};S.mpts=[];const M=S.mission;
   const deliver=label=>{const p=mamaPos(m)||VEN.cafe;addPt(p,label,o2=>{if(!mamaPos(m)){toast(_t("{0} left. Find her again!",m.name),'warn');return}rmPt(o2);finishRom(m)},{follow:m,r:46})};
   if(m.quest==='flowers'){addPt(NPCS.find(n=>n.type==='florist'),'Florist: buy roses ($12)',o=>{if(S.money<12){toast(_t("You need $12."),'warn');return}S.money-=12;rmPt(o);M.stage=1;sfxCash();toast(_t("Roses bought! Find {0} (pink heart).",m.name),'good');deliver(_t("Give roses to {0}",m.name))})}
   else if(m.quest==='serenade'){[0,1].forEach(k=>addPt(rsp(150),_t("Cassette seller{0}",(k?' (B)':'')),o=>{if(k===0&&!o.tried&&Math.random()<.6){o.tried=true;toast(_t("\"El casete se enredó, hermano.\""),'warn');return}S.mpts.filter(x=>x.label.startsWith('Cassette')).forEach(rmPt);M.stage=1;toast(_t("Bolero cassette found! Find {0}",m.name),'good');sfxBoard();deliver(_t("Give the cassette to {0}",m.name))}))}
   else{addPt(rsp(200),'Jeweller: buy a gift ($40)',o=>{if(S.money<40){toast(_t("You need $40."),'warn');return}S.money-=40;rmPt(o);M.stage=1;sfxCash();toast(_t("Gift bought! Find {0}",m.name),'good');deliver(_t("Give the gift to {0}",m.name))})}
-  toast('ROMANCE MISSION: '+m.name,'good')}
+  toast(_t("ROMANCE MISSION: {0}",m.name),'good')}
 function finishRom(m){S.mission=null;S.mpts=[];m.qdone=1;S.aff[m.id]=clamp((S.aff[m.id]||0)+25,0,100);addRep(5);S.money+=20;sfxCash();showTalk(m.name,_t("\"¡Ay, qué detalle más lindo!\" She hugs you. (+25 affection, +5 rep, +$20)"),[{label:'Continue',fn:()=>{mamaMenu({mama:m});return'keep'}}])}
 /* shouts, rent, per-frame */
 function heckle(){let near=null,bd=200;for(const p of peds){const d=Math.hypot(p.x-me.x,p.y-me.y);if(d<bd&&d>25){bd=d;near=p}}if(!near)return;
@@ -2407,7 +2470,7 @@ function renderShop(){
   const sh=$('shop');let h='';
   shopRows().forEach(r=>{if(r.sec){h+='<div class="sec">'+r.sec+'</div>';return}
     h+='<div><div class="n">'+r.n+'</div><div class="d">'+r.d+'</div></div><button class="btn" data-id="'+r.id+'" '+(r.dis?'disabled':'')+'>'+r.label+'</button>'});
-  sh.innerHTML=h;$('chicho').innerHTML='Chicho: "'+pick(['Coño, qué desastre es este motor.','Tengo cinta, tengo diésel, tengo fe.','Esto lo arreglo con una cuchara.','Mi hermano, con eso no llegas a Marianao.'])+'" — You have <b style="color:var(--yel)">$'+Math.floor(S.money)+'</b>';
+  sh.innerHTML=h;$('chicho').innerHTML=''+_t('Chicho: "{0}" — You have <b style="color:var(--yel)">${1}</b>',pick(['Coño, qué desastre es este motor.','Tengo cinta, tengo diésel, tengo fe.','Esto lo arreglo con una cuchara.','Mi hermano, con eso no llegas a Marianao.']),Math.floor(S.money));
 }
 function buy(id){
   const m=S.money;
@@ -2449,7 +2512,7 @@ function update(dt){
   for(let i=0;i<all.length;i++){const a=all[i];for(let j=i+1;j<all.length;j++){const b=all[j],dx=a.x-b.x,dy=a.y-b.y,rr=(a.L+b.L)*.55;if(dx*dx+dy*dy>rr*rr)continue;const imp=carVsCar(a,b);if(imp>0&&a!==me&&b!==me){S.aiHits=(S.aiHits||0)+1;S.aiImp=(S.aiImp||0)+imp}   /* debug stat: car-vs-car contacts between AI cars */
     if(imp>0&&(a===me||b===me)){S.meHits=(S.meHits||0)+1;S.meImp=(S.meImp||0)+imp;const o=a===me?b:a;if(imp>22){damage(imp,o.kind==='bus'?1.4:1);S.shake=Math.min(6,S.shake+imp*.05);sfxCrash(imp);spark((a.x+b.x)/2,(a.y+b.y)/2,5);if(o.kind==='civ'||o.kind==='rival'||o.kind==='bus')sfxHonk(.7,o.x)}
       if(o.kind==='cop'&&me.hitCD<=0&&imp>40){me.hitCD=2;S.heat=Math.min(5,S.heat+.5)}}}}
-  for(let i=S.wps.length-1;i>=0;i--){if(Math.hypot(me.x-S.wps[i].x,me.y-S.wps[i].y)<44){toast('Arrived: '+S.wps[i].label,'good');S.wps.splice(i,1)}}
+  for(let i=S.wps.length-1;i>=0;i--){if(Math.hypot(me.x-S.wps[i].x,me.y-S.wps[i].y)<44){toast(_t("Arrived: {0}",S.wps[i].label),'good');S.wps.splice(i,1)}}
   updatePax(dt);updatePeds(dt);updateFx(dt);updateCheckpoints(dt);updateNews(dt);updateHeat(dt);
   // zones
   S.zone=null;const sp=Math.hypot(me.vx,me.vy);
@@ -2632,7 +2695,7 @@ function hud(){
   const dist=me.x<(6*P+4)*TS?'Habana Vieja':me.x<(9*P+4)*TS?'Centro Habana':'Vedado';
   el.sub.textContent='Día '+day+' · '+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')+' · '+(me.y>MCH*TS-80?'Malecón':dist);
   const hl=Math.ceil(S.heat-1e-6);heatEls.forEach((b,i)=>b.className=i<hl?'on':'');el.heat.className=S.chasing?'chase':'';
-  if(S.permit>0){el.permit.className='';el.permit.textContent='Permit: '+Math.floor(S.permit/60)+':'+String(Math.floor(S.permit%60)).padStart(2,'0')}else{el.permit.className=me.pax.length?'bad':'';el.permit.textContent=me.pax.length?'NO TAXI PERMIT!':'No permit (OK while empty)'}
+  if(S.permit>0){el.permit.className='';el.permit.textContent=_t("Permit: {0}:{1}",Math.floor(S.permit/60),String(Math.floor(S.permit%60)).padStart(2,'0'))}else{el.permit.className=me.pax.length?'bad':'';el.permit.textContent=me.pax.length?'NO TAXI PERMIT!':'No permit (OK while empty)'}
   if(S.copWatch){el.permit.className='bad';el.permit.textContent+=_t(" · 👮 watching: {0}",S.copWatch)}
   if(me.stolen){el.permit.className=S.hotT>0?'bad':'';el.permit.textContent+=S.hotT>0?_t(" · 🚨 stolen car, cools in {0}s",Math.ceil(S.hotT)):' · stolen car (cold)'}
   $('wpinfo').textContent=S.wps[0]?'📍 '+S.wps[0].label+' · '+Math.round(Math.hypot(S.wps[0].x-me.x,S.wps[0].y-me.y)/6)+' m':'';
@@ -2668,12 +2731,12 @@ function hud(){
 /* ==================== input & flow ==================== */
 let Z=1.3;
 function setZoom(z){Z=clamp(Math.round(z*20)/20,.8,2.2);VW=Math.round(480*Z);VH=Math.round(300*Z);cv.width=VW;cv.height=VH;ctx.imageSmoothingEnabled=false;const t=$('zTxt');if(t)t.textContent=_t("zoom {0}%",Math.round(100/Z))}
-function setMini(){const m=S.miniMode||0,e=$('mini');e.style.display=m===2?'none':'block';e.classList.toggle('sm',m===1);$('mpanel').style.top=(m===0?206:m===1?130:10)+'px';const b=$('miniBtn');if(b)b.textContent='Minimap: '+['large','small','hidden'][m]}
+function setMini(){const m=S.miniMode||0,e=$('mini');e.style.display=m===2?'none':'block';e.classList.toggle('sm',m===1);$('mpanel').style.top=(m===0?206:m===1?130:10)+'px';const b=$('miniBtn');if(b)b.textContent=_t('Minimap: {0}',[_t('large'),_t('small'),_t('hidden')][m])}
 function startGame(){auInit();openChar('new')}
 function beginGame(){auInit();$('title').classList.add('hidden');$('hud').classList.remove('hidden');setup();S.mode='play';S.permitWas=S.permit;
   toast(_t("Honk [H] near the yellow \"!\" passengers. Cyan ring = drop-off."),'good');setTimeout(()=>toast(_t("Need fuel/permit? The garage is right behind you. Watch the engine health!")),3600);window.focus()}
 function pauseStats(){{const e=$('pName');if(e)e.textContent='♦ '+(CH.name||(FEM()?'La Mecánica':'El Mecánico'))}
-const st=[['Money','$'+Math.floor(S.money)],['Fleet',(S.fleetN()+1)+'/5'],['Fares done',S.delivered],['Earned','$'+Math.floor(S.earned+S.fleetEarn)],['Missions',Object.keys(S.done).length+'/7'],['Reputation',repTitle()],['Charisma',charisma()],['Clean dates',S.cleanDates+'/10'],['Homes',Object.keys(S.props).length+'/5'],['Arrests',S.jails||0],['Heat',Math.ceil(S.heat-1e-6)+'/5'],['Permit',S.permit>0?Math.ceil(S.permit)+'s':'NONE'],['Engine',Math.ceil(100-me.brk)+'% health']];$('pStats').innerHTML=st.map(a=>'<div style="background:#1a0f1c;border:2px solid #000;padding:4px"><div style="color:#bda9c4">'+a[0]+'</div><b style="font-size:15px;color:var(--yel)">'+a[1]+'</b></div>').join('');$('voiceBtn').textContent=(S.voice?_t('News voice: ON'):_t('News voice: OFF'))}
+const st=[['Money','$'+Math.floor(S.money)],['Fleet',(S.fleetN()+1)+'/5'],['Fares done',S.delivered],['Earned','$'+Math.floor(S.earned+S.fleetEarn)],['Missions',Object.keys(S.done).length+'/7'],['Reputation',repTitle()],['Charisma',charisma()],['Clean dates',S.cleanDates+'/10'],['Homes',Object.keys(S.props).length+'/5'],['Arrests',S.jails||0],['Heat',Math.ceil(S.heat-1e-6)+'/5'],['Permit',S.permit>0?Math.ceil(S.permit)+'s':'NONE'],['Engine',_t('{0}% health',Math.ceil(100-me.brk))]];$('pStats').innerHTML=st.map(a=>'<div style="background:#1a0f1c;border:2px solid #000;padding:4px"><div style="color:#bda9c4">'+a[0]+'</div><b style="font-size:15px;color:var(--yel)">'+a[1]+'</b></div>').join('');$('voiceBtn').textContent=(S.voice?_t('News voice: ON'):_t('News voice: OFF'))}
 function pTab(t){S.pTab=t;document.querySelectorAll('.ptab').forEach(e=>e.classList.toggle('hidden',e.id!=='pt-'+t));document.querySelectorAll('.ptb').forEach(b=>b.style.opacity=b.dataset.t===t?1:.55);const c=document.querySelector('#pause .card');if(c)c.scrollTop=0}
 document.querySelectorAll('.ptb').forEach(b=>b.onclick=()=>pTab(b.dataset.t));
 function pause(on){if(on&&S.mode==='play'){S.mode='paused';pauseStats();pTab(S.pTab||'stats');$('pause').classList.remove('hidden')}else if(!on&&S.mode==='paused'){S.mode='play';$('pause').classList.add('hidden')}}
@@ -2767,7 +2830,7 @@ function frame(now){
 }
 i18nInit();
 requestAnimationFrame(frame);
-window.__G={draft:s=>{const t=s.trim(),o=I18N_FULL[t];return o!==undefined?s.replace(t,o):s.replace(I18N.re,x=>I18N.m.get(x)||x)},STR_ES,_t,MW,crews,CHOP_Z,toggleFoot,stealCar,nearestParked,openChop,hitPed,stains,peds,prepareSave,sanitizeSave,migrateSave,snapshot,STATIONS,BEACHES,MCH,tileAt,T,checkSink,openGarage,openPull,PARKS,loadGame,newestSave,readSave,MAMAS,PROPS,VEN,mamaMenu,mamaPos,startDance,danceKey,runDate,startRide,buyProp,propMenu,boutique,charisma,addRep,startRomMission,drama,heckle,bust,openRivals,setZoom,setMini,renderRivals,startMission,MD,NPCS,animals,gatherInteractables,completeMission,showTalk,megas,world,tiles,S,me,cars,peds,paradas,cps,update,startGame,K,openGarage,buy,render,TS,hud};
+window.__G={X:{MAMAS,NPCS,MD,PROPS,npcTalk,propMenu,dateMenu,danceMenu,drama,openGarage,openRivals,openMap,openPull,startMission,startRomMission,missionLines,dateLines,shopRows,pauseStats,showTalk,toast,mapPOIs,failMission,gatherInteractables},hasPair:v=>I18N.m.has(v)||I18N_FULL[v.trim()]!==undefined,pairs:()=>[...I18N.m],full:()=>I18N_FULL,draft:s=>{const t=s.trim(),o=I18N_FULL[t];return o!==undefined?s.replace(t,o):s.replace(I18N.re,x=>I18N.m.get(x)||x)},STR_ES,_t,MW,crews,CHOP_Z,toggleFoot,stealCar,nearestParked,openChop,hitPed,stains,peds,prepareSave,sanitizeSave,migrateSave,snapshot,STATIONS,BEACHES,MCH,tileAt,T,checkSink,openGarage,openPull,PARKS,loadGame,newestSave,readSave,MAMAS,PROPS,VEN,mamaMenu,mamaPos,startDance,danceKey,runDate,startRide,buyProp,propMenu,boutique,charisma,addRep,startRomMission,drama,heckle,bust,openRivals,setZoom,setMini,renderRivals,startMission,MD,NPCS,animals,gatherInteractables,completeMission,showTalk,megas,world,tiles,S,me,cars,peds,paradas,cps,update,startGame,K,openGarage,buy,render,TS,hud};
 })();
 </script>
 </body>

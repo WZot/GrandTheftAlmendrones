@@ -13,7 +13,7 @@ for(const m of html.matchAll(/data-i18n="([^"]*)"/g))keys.add(dec(m[1]));
 const es={};
 for(const m of js.matchAll(/Object\.assign\(STR_ES,(\{[\s\S]*?\n\})\);/g))Object.assign(es,eval('('+m[1]+')'));
 const noWords=s=>!/[a-záéíóúñ]{2,}/.test(s.replace(/<[^>]*>/g,''));   /* only capitals, keys and symbols */
-const spanishAlready=s=>noWords(s)||/[¡¿áéíóúñÁÉÍÓÚÑ]/.test(s)||/^(Desguace|Doña|Floristería|zoom|Gracias,|Multa:|El que |El vecino|Yunior|FIESTA|"Una turista)/.test(s);
+const spanishAlready=s=>noWords(s)||/[¡¿áéíóúñÁÉÍÓÚÑ]/.test(s)||/^(Desguace|Doña|Floristería|zoom|Romance:|Gracias,|Multa:|El que |El vecino|Yunior|FIESTA|"Una turista)/.test(s);
 const ph=s=>(s.match(/\{\d+\}/g)||[]).sort().join(),tags=s=>(s.match(/<[^>]*>/g)||[]).join('|');
 let bad=0;const say=(k,msg)=>{bad++;console.log(msg+': '+JSON.stringify(k).slice(0,150))};
 for(const k of keys){
@@ -21,6 +21,6 @@ for(const k of keys){
   if(ph(k)!==ph(es[k]))say(k,'placeholders differ');
   if(tags(k)!==tags(es[k]))say(k,'HTML tags differ');
   if(es[k]===k)say(k,'Spanish equals English')}
-for(const k of Object.keys(es))if(!keys.has(k))say(k,'unused entry');
-console.log(keys.size+' templates, '+Object.keys(es).length+' Spanish entries, '+bad+' problem(s)');
+let unused=0;for(const k of Object.keys(es))if(!keys.has(k))unused++;   /* entries for plain-text nodes found by the page-level lookup (menu labels, data tables) */
+console.log(keys.size+' templates, '+Object.keys(es).length+' Spanish entries, '+bad+' problem(s), '+unused+' entries used only by the whole-string page lookup');
 process.exit(bad?1:0);

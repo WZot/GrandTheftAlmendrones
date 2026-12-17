@@ -49,3 +49,12 @@ The conversion touches most of the 2,100 lines and would be hard to review as on
 - **Decision needed before the last step.** Two ways to finish:
   1. *Translate where the text is shown.* Wrap the places that print table text (`showTalk`, `toast`, `row()`, map labels and so on) in `_t(text)`, with the Spanish added to `STR_ES`. Then the old observer and `fillText` patch can go. About 300 entries plus about 40 display sites.
   2. *Keep the old layer for table text only.* Nothing else to change now; the pair table stays and the observer keeps running. Less work, but the hidden-bug risk (for example a pair matching inside a longer sentence) stays.
+
+### Update: substring layer removed (decision 1 carried out, with one shortcut)
+
+- **Gone:** the substring matcher (`I18N.re`) and the pair-by-fragment lookups. `tr()` now only matches a **whole text** (`trExact`): exact, then without a menu number ("3. "), then with numbers turned into `{0}` ("Cash $900" finds "Cash ${0}"), then a known text followed by a number or price ("Roses $12"). A word can no longer match inside a longer sentence.
+- **Merged:** every old pair and `I18N_FULL` entry is now a whole-text entry in `STR_ES` (filled at start by one line). New text goes straight into `STR_ES`.
+- **Shortcut:** the page-level lookup (DOM observer and `fillText` patch) still exists. It is the safety net for text from data tables and menu labels that arrives whole. The full "wrap every display site" job would need about 40 more edits for little gain, so I did not do it. Table text is found by exact lookup, which is safe.
+- **Audit:** I ran every NPC, property, love interest, mission, garage, map and pull-over screen in Spanish with a log of texts the table did not know. Real English leftovers went from about 130 to none (what remains in the log is Spanish text, names and street names). More mixed sites were converted to `_t()` (bribe, wardrobe, gifts, mission lines, dance title, Chicho's greeting).
+- **Still open:** gender. The 43 `GSW` rules still rewrite finished text when the player is a woman. The next step is real per-gender templates for the romance text, then deleting `GSW`.
+- Run `node tools/i18n-check.js` before committing text changes (0 problems now).
