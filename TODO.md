@@ -60,8 +60,8 @@ The result is slow (every DOM change runs a big alternation regex), fragile (a c
 
 - [x] **Validate loaded data (P0, S).** Done: `sanitizeSave()` whitelists keys and clamps values; applies to browser saves and imported files. Fuzz test now in `tools/test-save.js`. `applySave` does `Object.assign(S, d.S)` and `Object.assign(me, d.me)` with no checks. Whitelist keys and check types and ranges (money is a finite number, `fuel` and `brk` within 0–100, `own` is an array of known cars, etc.). This matters most for imported `.json` files.
 - [x] **Migrations (P0, S).** Done: `SAVE_VER`, `SAVE_MIGRATIONS` and `migrateSave()`; newer or unknown versions are refused. Only `v:1` is accepted. Add a `migrate(d)` step that upgrades older versions, so a later schema change doesn't strand players.
-- [x] **Passengers and active missions: told, not saved (P1, M).** A manual save during a mission, date or with passengers now says they are not saved. Saving them for real is still open.
-- [x] **Autosave indicator (P1, S).** A small "💾 Saved" mark shows after every save. Still open: autosave skips missions, dates and pull-overs.
+- [x] **Passengers and active missions are saved (P1, M).** Taxi passengers (with destination, fare and timers) and all seven story missions and the romance quests are saved and rebuilt on load, including mission points, counters, timers and the chicken's position. Mission points are now data plus a named handler (`MPT`), not closures. Not saved: a date in progress (a note says so), waiting passengers at stops (they respawn).
+- [x] **Autosave indicator (P1, S).** A small "💾 Saved" mark shows after every save. Autosave now also runs during missions; it still skips dates and pull-overs.
 - [ ] **Save slots (P2, M).** One manual slot and one autosave today.
 - [x] **Storage failure (P1, S).** Save and autosave both warn and point to Export to file (autosave warns once per session).
 - [x] **Test (P1, M).** Done: `node tools/test-save.js` (round trip with a stolen car, and 400 fuzzed saves; none throw or leave NaN). `node tools/test-smoke.js` opens every dialog and mission in both languages and genders.

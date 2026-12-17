@@ -453,6 +453,9 @@ let LANG='en';try{LANG=localStorage.getItem('gta_lang')==='es'?'es':'en'}catch(e
 const STR_ES={};
 function _t(k,...a){let s=(LANG==='es'&&STR_ES[k])||k;if(FEM()){const g=GV.get(s);if(g!==undefined)s=g}return a.length?s.replace(/\{(\d+)\}/g,(m,i)=>+i<a.length?a[+i]:m):s}
 Object.assign(STR_ES,{
+ "Note: a date in progress is not saved. After loading, you start without it.":"Ojo: una cita en curso no se guarda. Al cargar, empiezas sin ella.",
+});
+Object.assign(STR_ES,{
  "Note: passengers and the mission in progress are not saved. After loading, you start without them.":"Ojo: los pasajeros y la misión en curso no se guardan. Al cargar, empiezas sin ellos.",
 });
 Object.assign(STR_ES,{
@@ -2058,31 +2061,50 @@ const MD={
  repair:{title:'La Reparación Imposible',giver:'Orestes',rew:160,en:'Fix a fridge with parts from a Soviet washing machine.',es:'Se rompió el refrigerador y solo se arregla con piezas de una lavadora soviética. Búscalas por los patios.'}
 };
 function rsp(minP,maxP){for(let t=0;t<300;t++){const p=SPOTS[Math.floor(Math.random()*SPOTS.length)];const d=Math.hypot(p.x-me.x,p.y-me.y);if(d<minP||d>(maxP||2800))continue;if(S.mpts.some(m=>Math.hypot(m.x-p.x,m.y-p.y)<140))continue;return p}return SPOTS[Math.floor(Math.random()*SPOTS.length)]}
-function addPt(p,label,fn,extra){const o=Object.assign({x:p.x,y:p.y,label,r:34},extra||{});o.fn=()=>fn(o);S.mpts.push(o);return o}
+function mkPt(kind,p,label,extra){const o=Object.assign({kind,x:p.x,y:p.y,label,r:34},extra||{});o.fn=()=>MPT[kind](o);S.mpts.push(o);return o}   /* mission point: kind picks the handler in MPT, so it can be saved and rebuilt */
 function rmPt(o){const i=S.mpts.indexOf(o);if(i>=0)S.mpts.splice(i,1)}
 const giverNPC=id=>NPCS.find(n=>n.mid===id);
+const CHICKEN={names:['Nena la de al lado','Chino el de la esquina','Abuelo Pepe'],lines:['"¿La gallina de Marta? Yo vi algo… pregúntale a Chino, que él lo ve todo."','"¡Ay, asere! Una gallina pasó corriendo. Dicen que Abuelo Pepe le dio maíz."','"Fifí? Está por la zona, escondida. Mira bien, ¡se mueve rápido!"']};
+const PARTY={rum:['Rum seller','"Se me acabó… ¡se me cayó la última botella!"'],ice:['Ice vendor','"El camión del hielo se descompuso."'],music:['Cassette guy','"El casete se enredó, hermano."'],food:['Lechón guy','"Se me quemó el lechón. Pasa por el otro."']};
+function spawnChicken(x,y){const c={k:'chicken',x,y,dx:1,dy:0,sp:30,life:0,flee:0,ph:0,mission:true,L:6,W:6,state:'go',t:0};animals.push(c);S.mission.d.chicken=c}
+function nextClue(i){const M=S.mission,d=M.d;
+  if(i>=3){const sp=rsp(300,1800);spawnChicken(sp.x,sp.y);toast(_t("Fifí is somewhere near the marker. Slow down next to her!"),'good');M.stage=3;return}
+  mkPt('clue',rsp(200,1600),d.names[i],{i})}
+/* what happens when the player uses a mission point (E); state lives in S.mission.d so it can be saved */
+const MPT={
+  gas:o=>gasSeller(o),
+  pigyard:o=>{const M=S.mission,d=M.d;if(me.pax.length>=capacity()){toast(_t("No free seat for a pig!"),'warn');return}
+    let best=null;paradas.forEach(p=>{const dd=Math.hypot(p.x-me.x,p.y-me.y);if(dd>900&&(!best||Math.random()<.3))best=p});best=best||paradas[0];
+    me.pax.push({pig:true,dest:best,fare:0,est:90,t:0,col:'#ffb6c1',bail:0});d.anx=0;M.stage=1;rmPt(o);toast(_t("The pig is aboard! Smooth driving…"),'good')},
+  pkg:o=>{const M=S.mission;M.stage=1;rmPt(o);toast(_t("Got it! Deliver before the lights return!"),'good');mkPt('deliver',rsp(800,2400),'Deliver the package')},
+  deliver:o=>{rmPt(o);completeMission(Math.floor(S.mission.d.tl*.8))},
+  clue:o=>{const d=S.mission.d,i=o.i;showTalk(d.names[i],_t("{0}<br><i>(Neighbour clue {1}/3)</i>",d.lines[i],(i+1)),[{label:'Gracias',fn:()=>{rmPt(o);nextClue(i+1)}}])},
+  seller:o=>{const d=S.mission.d,it=o.item;
+    if(d.items[it]){toast(_t("You already have that."));return}
+    if(o.mishap&&!o.tried){o.tried=true;toast(PARTY[it][1],'warn');return}
+    d.items[it]=true;if(it==='ice')d.iceT=80;S.mpts.filter(m=>m.item===it).forEach(rmPt);toast(_t("Got the {0}! {1}/4",it,Object.keys(d.items).length),'good');sfxBoard()},
+  house:o=>{const d=S.mission.d,miss=['rum','ice','music','food'].filter(x=>!d.items[x]);if(miss.length){toast(_t("Still missing: {0}",miss.join(', ')),'warn');return}rmPt(o);completeMission()},
+  part:o=>{const d=S.mission.d;d.parts++;rmPt(o);toast(_t("Got: {0} ({1}/3)",o.label,d.parts),'good');sfxBoard();if(d.parts>=3)mkPt('orestes',giverNPC('repair'),'Orestes: fix the fridge')},
+  orestes:o=>{rmPt(o);completeMission()},
+  chickret:o=>{rmPt(o);completeMission()},
+  florist:o=>{const M=S.mission,m=M.d.m;if(S.money<12){toast(_t("You need $12."),'warn');return}S.money-=12;rmPt(o);M.stage=1;sfxCash();toast(_t("Roses bought! Find {0} (pink heart).",m.name),'good');romGive(m,_t("Give roses to {0}",m.name))},
+  cassette:o=>{const M=S.mission,m=M.d.m;if(o.k===0&&!o.tried&&Math.random()<.6){o.tried=true;toast(_t("\"El casete se enredó, hermano.\""),'warn');return}S.mpts.filter(x=>x.kind==='cassette').forEach(rmPt);M.stage=1;toast(_t("Bolero cassette found! Find {0}",m.name),'good');sfxBoard();romGive(m,_t("Give the cassette to {0}",m.name))},
+  jeweller:o=>{const M=S.mission,m=M.d.m;if(S.money<40){toast(_t("You need $40."),'warn');return}S.money-=40;rmPt(o);M.stage=1;sfxCash();toast(_t("Gift bought! Find {0}",m.name),'good');romGive(m,_t("Give the gift to {0}",m.name))},
+  romgive:o=>{const m=o.follow;if(!mamaPos(m)){toast(_t("{0} left. Find her again!",m.name),'warn');return}rmPt(o);finishRom(m)}
+};
+function romGive(m,label){const p=mamaPos(m)||VEN.cafe;mkPt('romgive',p,label,{follow:m,r:46})}
 function startMission(id){
   S.mission={id,stage:0,t:0,d:{}};S.mpts=[];const M=S.mission,d=M.d;
   switch(id){
-  case'gas':d.cans=0;for(let i=0;i<4;i++)addPt(rsp(150),'Gas seller',gasSeller,{price:ri(25,95),hag:false});break;
-  case'pig':addPt(rsp(200,1500),"Don Ernesto's backyard: load the pig",o=>{if(me.pax.length>=capacity()){toast(_t("No free seat for a pig!"),'warn');return}
-      let best=null,bd=0;paradas.forEach(p=>{const dd=Math.hypot(p.x-me.x,p.y-me.y);if(dd>900&&(!best||Math.random()<.3)){best=p;bd=dd}});best=best||paradas[0];
-      me.pax.push({pig:true,dest:best,fare:0,est:90,t:0,col:'#ffb6c1',bail:0});d.anx=0;M.stage=1;rmPt(o);toast(_t("The pig is aboard! Smooth driving…"),'good')});break;
-  case'blackout':S.blackout=true;d.tl=140;addPt(rsp(250,1400),'Medicine package',o=>{M.stage=1;rmPt(o);toast(_t("Got it! Deliver before the lights return!"),'good');
-      addPt(rsp(800,2400),'Deliver the package',o2=>{rmPt(o2);completeMission(Math.floor(d.tl*.8))})});break;
-  case'chicken':d.names=['Nena la de al lado','Chino el de la esquina','Abuelo Pepe'];d.lines=['"¿La gallina de Marta? Yo vi algo… pregúntale a Chino, que él lo ve todo."','"¡Ay, asere! Una gallina pasó corriendo. Dicen que Abuelo Pepe le dio maíz."','"Fifí? Está por la zona, escondida. Mira bien, ¡se mueve rápido!"'];
-    const clue=i=>{if(i>=3){const sp=rsp(300,1800);const c={k:'chicken',x:sp.x,y:sp.y,dx:1,dy:0,sp:30,life:0,flee:0,ph:0,mission:true,L:6,W:6,state:'go',t:0};animals.push(c);d.chicken=c;toast(_t("Fifí is somewhere near the marker. Slow down next to her!"),'good');M.stage=3;return}
-      addPt(rsp(200,1600),d.names[i],o=>{showTalk(d.names[i],_t("{0}<br><i>(Neighbour clue {1}/3)</i>",d.lines[i],(i+1)),[{label:'Gracias',fn:()=>{rmPt(o);clue(i+1)}}]);return 0})};clue(0);break;
+  case'gas':d.cans=0;for(let i=0;i<4;i++)mkPt('gas',rsp(150),'Gas seller',{price:ri(25,95),hag:false});break;
+  case'pig':mkPt('pigyard',rsp(200,1500),"Don Ernesto's backyard: load the pig");break;
+  case'blackout':S.blackout=true;d.tl=140;mkPt('pkg',rsp(250,1400),'Medicine package');break;
+  case'chicken':d.names=CHICKEN.names;d.lines=CHICKEN.lines;nextClue(0);break;
   case'wifi':d.spots=[];for(let i=0;i<4;i++)d.spots.push(rsp(200));d.live=Math.floor(Math.random()*4);d.next=rand(18,26);d.dl=0;d.tl=260;break;
   case'party':d.items={};d.iceT=0;d.sellers=[];
-    [['rum','Rum seller','"Se me acabó… ¡se me cayó la última botella!"'],['ice','Ice vendor','"El camión del hielo se descompuso."'],['music','Cassette guy','"El casete se enredó, hermano."'],['food','Lechón guy','"Se me quemó el lechón. Pasa por el otro."']].forEach(([it,lab,fail])=>{
-      let bad=Math.random()<.6;[0,1].forEach(k=>{const o=addPt(rsp(150),lab+(k?' (B)':''),o=>{
-          if(d.items[it]){toast(_t("You already have that."));return}
-          if(o.mishap&&!o.tried){o.tried=true;toast(fail,'warn');return}
-          d.items[it]=true;if(it==='ice')d.iceT=80;S.mpts.filter(m=>m.item===it).forEach(rmPt);toast(_t("Got the {0}! {1}/4",it,Object.keys(d.items).length),'good');sfxBoard()},{item:it,mishap:(k===0&&bad)});})});
-    addPt(rsp(400),"Birthday house",o=>{const miss=['rum','ice','music','food'].filter(x=>!d.items[x]);if(miss.length){toast(_t("Still missing: {0}",miss.join(', ')),'warn');return}rmPt(o);completeMission()});break;
-  case'repair':d.parts=0;['Washing-machine drum','Soviet motor','Rubber belt'].forEach(n=>addPt(rsp(200),n,o=>{d.parts++;rmPt(o);toast(_t("Got: {0} ({1}/3)",n,d.parts),'good');sfxBoard();
-      if(d.parts>=3){const g=giverNPC('repair');addPt(g,'Orestes: fix the fridge',o2=>{rmPt(o2);completeMission()})}}));break;
+    for(const it in PARTY){const bad=Math.random()<.6;[0,1].forEach(k=>mkPt('seller',rsp(150),PARTY[it][0]+(k?' (B)':''),{item:it,mishap:(k===0&&bad)}))}
+    mkPt('house',rsp(400),"Birthday house");break;
+  case'repair':d.parts=0;['Washing-machine drum','Soviet motor','Rubber belt'].forEach(n=>mkPt('part',rsp(200),n));break;
   }
   sfxBoard();toast(_t("MISSION: {0}",MD[id].title),'good');
 }
@@ -2112,7 +2134,7 @@ function updateMissions(dt){
     if(dist<46&&sp<30){d.dl=Math.min(2000,d.dl+62*dt);if(d.dl>=2000)completeMission(Math.floor(d.tl*.3))}}
   if(M.id==='party'&&d.items.ice){d.iceT-=dt;if(d.iceT<=0){d.items.ice=false;toast(_t("¡El hielo se derritió! Get more ice."),'warn')}}
   if(M.id==='chicken'&&d.chicken&&!d.caught){const c=d.chicken;if(Math.hypot(ACT().x-c.x,ACT().y-c.y)<24&&(S.foot||sp<70)){d.caught=true;animals.splice(animals.indexOf(c),1);M.stage=4;toast(_t("¡Te agarré, Fifí! Take her back to Doña Marta."),'good');sfxBoard();
-      addPt(giverNPC('chicken'),'Return Fifí to Doña Marta',o=>{rmPt(o);completeMission()})}}
+      mkPt('chickret',giverNPC('chicken'),'Return Fifí to Doña Marta')}}
 }
 function missionLines(){const M=S.mission;if(!M)return S.date?dateLines():null;const d=M.d,def=MD[M.id];let l=[];
   switch(M.id){
@@ -2392,11 +2414,10 @@ function rideArrived(m){const d=S.date||{mood:50};S.date=null;const sc=d.mood>80
 function missionCrashDate(imp){if(S.date)S.date.mood-=imp*.6}
 /* romance missions */
 function startRomMission(m){if(S.mission){toast(_t("Finish your current mission first."),'warn');return}
-  MD.rom={title:_t("Romance: {0}",m.name),rew:0};const d={m,kind:m.quest,tl:200};S.mission={id:'rom',stage:0,t:0,d};S.mpts=[];const M=S.mission;
-  const deliver=label=>{const p=mamaPos(m)||VEN.cafe;addPt(p,label,o2=>{if(!mamaPos(m)){toast(_t("{0} left. Find her again!",m.name),'warn');return}rmPt(o2);finishRom(m)},{follow:m,r:46})};
-  if(m.quest==='flowers'){addPt(NPCS.find(n=>n.type==='florist'),'Florist: buy roses ($12)',o=>{if(S.money<12){toast(_t("You need $12."),'warn');return}S.money-=12;rmPt(o);M.stage=1;sfxCash();toast(_t("Roses bought! Find {0} (pink heart).",m.name),'good');deliver(_t("Give roses to {0}",m.name))})}
-  else if(m.quest==='serenade'){[0,1].forEach(k=>addPt(rsp(150),_t("Cassette seller{0}",(k?' (B)':'')),o=>{if(k===0&&!o.tried&&Math.random()<.6){o.tried=true;toast(_t("\"El casete se enredó, hermano.\""),'warn');return}S.mpts.filter(x=>x.label.startsWith('Cassette')).forEach(rmPt);M.stage=1;toast(_t("Bolero cassette found! Find {0}",m.name),'good');sfxBoard();deliver(_t("Give the cassette to {0}",m.name))}))}
-  else{addPt(rsp(200),'Jeweller: buy a gift ($40)',o=>{if(S.money<40){toast(_t("You need $40."),'warn');return}S.money-=40;rmPt(o);M.stage=1;sfxCash();toast(_t("Gift bought! Find {0}",m.name),'good');deliver(_t("Give the gift to {0}",m.name))})}
+  MD.rom={title:_t("Romance: {0}",m.name),rew:0};const d={m,kind:m.quest,tl:200};S.mission={id:'rom',stage:0,t:0,d};S.mpts=[];
+  if(m.quest==='flowers')mkPt('florist',NPCS.find(n=>n.type==='florist'),'Florist: buy roses ($12)');
+  else if(m.quest==='serenade')[0,1].forEach(k=>mkPt('cassette',rsp(150),_t("Cassette seller{0}",(k?' (B)':'')),{k}));
+  else mkPt('jeweller',rsp(200),'Jeweller: buy a gift ($40)');
   toast(_t("ROMANCE MISSION: {0}",m.name),'good')}
 function finishRom(m){S.mission=null;S.mpts=[];m.qdone=1;S.aff[m.id]=clamp((S.aff[m.id]||0)+25,0,100);addRep(5);S.money+=20;sfxCash();showTalk(m.name,_t("\"¡Ay, qué detalle más lindo!\" She hugs you. (+25 affection, +5 rep, +$20)"),[{label:'Continue',fn:()=>{mamaMenu({mama:m});return'keep'}}])}
 /* shouts, rent, per-frame */
@@ -2447,6 +2468,7 @@ const sInt=(v,lo,hi,def)=>Math.round(sNum(v,lo,hi,def));
 const sObj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:null;
 const sKey=k=>/^[A-Za-z0-9_-]{1,32}$/.test(k);
 const sText=(v,n)=>String(v==null?'':v).replace(/[<>&"'`\u0000-\u001f]/g,'').slice(0,n);
+const sLabel=(v,n)=>String(v==null?'':v).replace(/[<>&"`\u0000-\u001f]/g,'').slice(0,n);   /* like sText but keeps apostrophes */
 function sMap(o,lo,hi,allowed){const r={},src=sObj(o);if(!src)return r;
   for(const k of Object.keys(src)){if(!sKey(k)||(allowed&&!allowed.includes(k)))continue;const n=Number(src[k]);if(Number.isFinite(n))r[k]=Math.min(hi,Math.max(lo,n))}return r}
 function sanitizeSave(d){
@@ -2486,17 +2508,56 @@ function sanitizeSave(d){
   /* fleet */
   if(Array.isArray(d.fleet))for(const f of d.fleet.slice(0,8)){const q=sObj(f);if(!q)continue;
     o.fleet.push({name:sText(q.name,24)||'Chofer',trips:sInt(q.trips,0,big,0),earn:sNum(q.earn,0,big,0),top:sNum(q.top,0,big,0),t:sNum(q.t,0,big,0),cost:sNum(q.cost,0,big,0)})}
+  /* passengers and mission in progress */
+  if(Array.isArray(d.pax))o.pax=d.pax.slice(0,10).map(sObj).filter(Boolean).map(q=>({dest:sInt(q.dest,0,paradas.length-1,-1),fare:sNum(q.fare,0,1e4,0),est:sNum(q.est,1,1e4,60),t:sNum(q.t,0,1e5,0),col:/^#[0-9a-fA-F]{6}$/.test(q.col)?q.col:'#ffd166',bail:sNum(q.bail,0,1e4,0),pig:!!q.pig})).filter(q=>q.dest>=0);
+  const sm=sObj(d.mission);
+  if(sm&&(MD[sm.id]||sm.id==='rom')){
+    const sd=sObj(sm.d)||{},r={id:sm.id,stage:sInt(sm.stage,0,6,0),t:sNum(sm.t,0,1e6,0),d:{},chick:null,pts:[]};
+    const nn=(k,lo,hi,def)=>{r.d[k]=sNum(sd[k],lo,hi,def)};
+    switch(sm.id){case'gas':nn('cans',0,3,0);break;case'pig':nn('anx',0,100,0);break;case'blackout':nn('tl',0,1e3,60);break;case'chicken':r.d.caught=!!sd.caught;break;
+      case'wifi':{const sp=Array.isArray(sd.spots)?sd.spots.slice(0,4).map(sObj).filter(Boolean).map(q=>({x:sNum(q.x,0,gx,0),y:sNum(q.y,0,gy,0)})):[];if(sp.length<4)r.bad=1;r.d.spots=sp;r.d.live=sInt(sd.live,0,3,0);nn('next',0,100,20);nn('dl',0,2000,0);nn('tl',0,1e3,100);break}
+      case'party':r.d.items=sMap(sd.items,0,1,['rum','ice','music','food']);for(const k in r.d.items)r.d.items[k]=true;nn('iceT',0,200,0);break;
+      case'repair':nn('parts',0,3,0);break;
+      case'rom':if(!MAMAS.some(m=>m.id===sd.mid))r.bad=1;r.d.mid=String(sd.mid);r.d.kind=['flowers','serenade','gift'].includes(sd.kind)?sd.kind:'gift';nn('tl',0,1e3,100);break}
+    const ck=sObj(sm.chick);if(ck)r.chick={x:sNum(ck.x,0,gx,0),y:sNum(ck.y,0,gy,0)};
+    if(Array.isArray(sm.pts))for(const q of sm.pts.slice(0,14)){const p=sObj(q);if(!p||!PT_KINDS.includes(p.kind))continue;
+      const e={kind:p.kind,x:sNum(p.x,0,gx,0),y:sNum(p.y,0,gy,0),label:sLabel(p.label,60),r:sNum(p.r,10,100,34)};
+      if(p.price!=null)e.price=sNum(p.price,1,999,50);if(p.hag!=null)e.hag=!!p.hag;if(p.item!=null&&['rum','ice','music','food'].includes(p.item))e.item=p.item;
+      if(p.mishap!=null)e.mishap=!!p.mishap;if(p.tried!=null)e.tried=!!p.tried;if(p.i!=null)e.i=sInt(p.i,0,3,0);if(p.k!=null)e.k=sInt(p.k,0,1,0);
+      if(typeof p.mid==='string'&&MAMAS.some(m=>m.id===p.mid))e.mid=p.mid;r.pts.push(e)}
+    if(!r.bad)o.mission=r}
   const ft=sObj(d.foot);if(ft)o.foot={x:sNum(ft.x,0,gx,GARAGE_Z.x),y:sNum(ft.y,0,gy,GARAGE_Z.y)};
   if(d.zoom!=null)o.zoom=sNum(d.zoom,.8,2.2,1.3);
   if(Array.isArray(d.wps))for(const w of d.wps.slice(0,20)){const q=sObj(w);if(q)o.wps.push({x:sNum(q.x,0,gx,0),y:sNum(q.y,0,gy,0),label:sText(q.label,40)})}
   return o}
 const prepareSave=d=>{try{return sanitizeSave(migrateSave(d))}catch(e){return null}};
+/* ----- mission and passengers in the save ----- */
+const PT_KINDS=['gas','pigyard','pkg','deliver','clue','seller','house','part','orestes','chickret','florist','cassette','jeweller','romgive'];
+function missionSnap(){const M=S.mission;if(!M)return null;const d=M.d,sd={};
+  switch(M.id){case'gas':sd.cans=d.cans;break;case'pig':sd.anx=d.anx||0;break;case'blackout':sd.tl=d.tl;break;case'chicken':sd.caught=!!d.caught;break;
+    case'wifi':sd.spots=d.spots.map(q=>({x:q.x,y:q.y}));sd.live=d.live;sd.next=d.next;sd.dl=d.dl;sd.tl=d.tl;break;
+    case'party':sd.items=d.items;sd.iceT=d.iceT;break;case'repair':sd.parts=d.parts;break;case'rom':sd.mid=d.m.id;sd.kind=d.kind;sd.tl=d.tl;break}
+  return{id:M.id,stage:M.stage,t:M.t,d:sd,chick:(M.id==='chicken'&&d.chicken&&!d.caught)?{x:d.chicken.x,y:d.chicken.y}:null,
+    pts:S.mpts.map(o=>({kind:o.kind,x:o.x,y:o.y,label:o.label,r:o.r,price:o.price,hag:o.hag,item:o.item,mishap:o.mishap,tried:o.tried,i:o.i,k:o.k,mid:o.follow?o.follow.id:undefined}))}}
+function paxSnap(){return me.pax.filter(p=>!p.date).map(p=>({dest:paradas.indexOf(p.dest),fare:p.fare,est:p.est,t:p.t,col:p.col,bail:p.bail,pig:!!p.pig})).filter(p=>p.dest>=0)}
+function restoreMission(sm){
+  if(!sm)return;const id=sm.id;let d;
+  if(id==='rom'){const m=MAMAS.find(x=>x.id===sm.d.mid);if(!m)return;MD.rom={title:_t("Romance: {0}",m.name),rew:0};d={m,kind:sm.d.kind,tl:sm.d.tl}}
+  else d=Object.assign({},sm.d);
+  S.mission={id,stage:sm.stage,t:sm.t,d};S.mpts=[];
+  if(id==='blackout')S.blackout=true;
+  if(id==='chicken'){d.names=CHICKEN.names;d.lines=CHICKEN.lines;if(sm.chick)spawnChicken(sm.chick.x,sm.chick.y)}
+  if(id==='wifi')d.spots=d.spots.map(q=>Object.assign({},q));
+  if(id==='party')d.sellers=[];
+  for(const q of sm.pts){const ex={r:q.r};for(const k of ['price','hag','item','mishap','tried','i','k'])if(q[k]!==undefined)ex[k]=q[k];
+    if(q.mid)ex.follow=MAMAS.find(x=>x.id===q.mid);if(q.mid&&!ex.follow)continue;mkPt(q.kind,q,q.label,ex)}}
 function snapshot(){
   const S_KEYS=['money','permit','clock','delivered','earned','lost','fleetEarn','won','shortage','startHour','station','voice','done','rep','aff','inv','style','sown','cleanDates','dates','props','rentAcc','jails','achv','miniMode','hotT','chopKnown'];
   const o={v:SAVE_VER,t:Date.now(),ch:{name:CH.name,g:CH.g,sk:CH.sk,hc:CH.hc},S:{},me:{},mamas:{},fleet:[],zoom:Z,veh:me.stolen?{t:me.stolen.t,col:me.stolen.col,seed:me.stolen.seed,rust:me.stolen.rust||0}:null,myCar:S.myCar?{x:S.myCar.x,y:S.myCar.y,a:S.myCar.a,fuel:S.myCar.fuel,brk:S.myCar.brk}:null,wps:(S.wps||[]).map(w=>({x:w.x,y:w.y,label:w.label}))};
   S_KEYS.forEach(k=>{if(S[k]!==undefined)o.S[k]=S[k]});
   ['x','y','a','brk','fuel','engine','own','up','color','tape'].forEach(k=>o.me[k]=me[k]);
   if(S.foot){o.foot={x:S.foot.x,y:S.foot.y}}
+  o.mission=missionSnap();o.pax=paxSnap();
   MAMAS.forEach(m=>o.mamas[m.id]={fl:m.fl,dcd:m.dcd,story:m.story,qdone:m.qdone});
   cars.forEach(c=>{if(c.kind==='fleet'&&c.fs)o.fleet.push(Object.assign({},c.fs))});
   return JSON.parse(JSON.stringify(o));
@@ -2504,7 +2565,7 @@ function snapshot(){
 function readSave(k){try{const r=localStorage.getItem(k);if(!r)return null;return prepareSave(JSON.parse(r))}catch(e){return null}}
 function writeSave(k){try{localStorage.setItem(k,JSON.stringify(snapshot()));return true}catch(e){return false}}
 function newestSave(){const a=readSave(SAVEK),b=readSave(AUTOK);return a&&b?(a.t>=b.t?a:b):(a||b)}
-function saveGame(){if(S.mode!=='play'&&S.mode!=='paused')return;const ok=writeSave(SAVEK);toast(ok?'Game saved.':_t('Could not save (browser storage blocked or full). Use Export to file in the pause menu.'),ok?'good':'warn');if(ok){showSaved();if(S.mission||S.date||me.pax.length)setTimeout(()=>toast(_t('Note: passengers and the mission in progress are not saved. After loading, you start without them.'),'warn'),700)}refreshSaveUI()}
+function saveGame(){if(S.mode!=='play'&&S.mode!=='paused')return;const ok=writeSave(SAVEK);toast(ok?'Game saved.':_t('Could not save (browser storage blocked or full). Use Export to file in the pause menu.'),ok?'good':'warn');if(ok){showSaved();if(S.date)setTimeout(()=>toast(_t('Note: a date in progress is not saved. After loading, you start without it.'),'warn'),700)}refreshSaveUI()}
 function applySave(d){
   if(d.ch){CH.name=String(d.ch.name||'').slice(0,14);CH.g=d.ch.g==='f'?'f':'m';CH.sk=d.ch.sk|0;CH.hc=d.ch.hc|0;try{localStorage.setItem('gta_char',JSON.stringify(CH))}catch(e){}applyGender();retranslate()}
   Object.assign(S,d.S);S.heat=0;S.chasing=0;S.permitWas=S.permit;
@@ -2517,6 +2578,8 @@ function applySave(d){
   S.wps=d.wps||[];
   if(d.zoom)setZoom(d.zoom);setMini&&setMini();
   S.foot=d.foot?{x:d.foot.x,y:d.foot.y,ph:0,mv:0,stun:0,face:1}:null;
+  me.pax=(d.pax||[]).map(p=>({dest:paradas[p.dest],fare:p.fare,est:p.est,t:p.t,col:p.col,bail:p.bail,pig:p.pig||undefined}));
+  restoreMission(d.mission);
   S.cam.x=(S.foot||me).x;S.cam.y=(S.foot||me).y;
 }
 function loadGame(d){
@@ -2530,7 +2593,7 @@ function refreshSaveUI(){const a=readSave(SAVEK),n=newestSave();const lb=$('load
 let autoWarned=false;
 function showSaved(){const e=$('saveInd');e.textContent=_t('💾 Saved');e.classList.remove('hidden');e.style.animation='none';void e.offsetWidth;e.style.animation='';clearTimeout(showSaved.t);showSaved.t=setTimeout(()=>e.classList.add('hidden'),2100)}
 function autoSave(){const ok=writeSave(AUTOK);if(ok)showSaved();else if(!autoWarned){autoWarned=true;toast(_t('Autosave failed: browser storage is blocked or full. Use Export to file in the pause menu.'),'warn')}return ok}
-setInterval(()=>{if(S.mode==='play'&&!S.mission&&!S.date&&$('pull').classList.contains('hidden'))autoSave()},60000);
+setInterval(()=>{if(S.mode==='play'&&!S.date&&$('pull').classList.contains('hidden'))autoSave()},60000);
 
 /* ==================== on foot ==================== */
 const ACT=()=>S.foot||me;
@@ -2966,7 +3029,7 @@ function frame(now){
 }
 i18nInit();
 requestAnimationFrame(frame);
-window.__G={autoSave,GV,WPX,HPX,X:{startSink,sinkEnd,bust,jailEnd,addWp,walkOk,MAMAS,NPCS,MD,PROPS,npcTalk,propMenu,dateMenu,danceMenu,drama,openGarage,openRivals,openMap,openPull,startMission,startRomMission,missionLines,dateLines,shopRows,pauseStats,showTalk,toast,mapPOIs,failMission,gatherInteractables},hasPair:v=>I18N.m.has(v)||I18N_FULL[v.trim()]!==undefined,pairs:()=>[...I18N.m],full:()=>I18N_FULL,draft:s=>{const t=s.trim(),o=I18N_FULL[t];return o!==undefined?s.replace(t,o):s.replace(I18N.re,x=>I18N.m.get(x)||x)},STR_ES,_t,MW,crews,CHOP_Z,toggleFoot,stealCar,nearestParked,openChop,hitPed,stains,peds,prepareSave,sanitizeSave,migrateSave,snapshot,STATIONS,BEACHES,MCH,tileAt,T,checkSink,openGarage,openPull,PARKS,loadGame,newestSave,readSave,MAMAS,PROPS,VEN,mamaMenu,mamaPos,startDance,danceKey,runDate,startRide,buyProp,propMenu,boutique,charisma,addRep,startRomMission,drama,heckle,bust,openRivals,setZoom,setMini,renderRivals,startMission,MD,NPCS,animals,gatherInteractables,completeMission,showTalk,megas,world,tiles,S,me,cars,peds,paradas,cps,update,startGame,K,openGarage,buy,render,TS,hud};
+window.__G={missionSnap,paxSnap,autoSave,GV,WPX,HPX,X:{MPT,paradas,startSink,sinkEnd,bust,jailEnd,addWp,walkOk,MAMAS,NPCS,MD,PROPS,npcTalk,propMenu,dateMenu,danceMenu,drama,openGarage,openRivals,openMap,openPull,startMission,startRomMission,missionLines,dateLines,shopRows,pauseStats,showTalk,toast,mapPOIs,failMission,gatherInteractables},hasPair:v=>I18N.m.has(v)||I18N_FULL[v.trim()]!==undefined,pairs:()=>[...I18N.m],full:()=>I18N_FULL,draft:s=>{const t=s.trim(),o=I18N_FULL[t];return o!==undefined?s.replace(t,o):s.replace(I18N.re,x=>I18N.m.get(x)||x)},STR_ES,_t,MW,crews,CHOP_Z,toggleFoot,stealCar,nearestParked,openChop,hitPed,stains,peds,prepareSave,sanitizeSave,migrateSave,snapshot,STATIONS,BEACHES,MCH,tileAt,T,checkSink,openGarage,openPull,PARKS,loadGame,newestSave,readSave,MAMAS,PROPS,VEN,mamaMenu,mamaPos,startDance,danceKey,runDate,startRide,buyProp,propMenu,boutique,charisma,addRep,startRomMission,drama,heckle,bust,openRivals,setZoom,setMini,renderRivals,startMission,MD,NPCS,animals,gatherInteractables,completeMission,showTalk,megas,world,tiles,S,me,cars,peds,paradas,cps,update,startGame,K,openGarage,buy,render,TS,hud};
 })();
 </script>
 </body>
