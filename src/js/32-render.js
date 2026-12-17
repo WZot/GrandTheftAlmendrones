@@ -192,19 +192,18 @@ function hudMargins() {
     return {l: (r.left - sr.left) / k, r: (r.right - sr.left) / k, t: (r.top - sr.top) / k, b: (r.bottom - sr.top) / k};
   };
   const PAD = 18,
-    tl = box('tl'),
     mi = box('mini'),
-    bl = box('bl'),
-    br = box('br'),
+    dash = box('dash'),
+    wa = box('watch'),
     mp = box('mpanel'),
     zc = box('zoomctl');
   let t = 0,
     b = 0,
     r = PAD;
-  [tl, mi, zc].forEach(x => {
+  [wa, mi, zc].forEach(x => {
     if (x) t = Math.max(t, x.b + PAD);
   });
-  [bl, br].forEach(x => {
+  [dash].forEach(x => {
     if (x) b = Math.max(b, SH - x.t + PAD);
   });
   if (mp) r = Math.max(r, SW - mp.l + PAD);

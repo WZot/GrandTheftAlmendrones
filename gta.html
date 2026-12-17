@@ -169,29 +169,56 @@ h1,h2,h3,.card h2,#money,.logo2{font-family:var(--disp)!important;font-weight:40
 #sinkMsg.on{opacity:1}
 #sinkMsg small{display:block;font-family:"Quicksand",sans-serif;font-size:16px;color:#bfe9ff;text-shadow:1px 1px 0 #000;margin-top:6px}
 
-/* ---- one dashboard along the bottom: status on the left, round speedometer in the middle, gauges and radio on the right ---- */
-#dash{left:10px;right:10px;bottom:10px;display:grid;grid-template-columns:minmax(0,1fr) 112px minmax(0,1.15fr);align-items:stretch;padding:10px 14px 8px}
-#dash #tl,#dash #bl,#dash #br{position:static;min-width:0;width:auto}
-#dash #tl{padding-right:14px}
-#dash #bl{padding-left:14px;border-left:1px dashed rgba(255,209,102,.35)}
-#dash #tl{border-right:1px dashed rgba(255,209,102,.35)}
-#dash #money{font-size:22px!important;line-height:1.1}
-#dash #heat{margin-top:0;font-size:17px}
-#dash #radio{min-height:0}
-#dash #seats{margin:5px 0 2px}
-#dash #br{position:relative;width:104px;height:104px;margin:-34px 4px 0;align-self:end;border-radius:50%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-width:0;
- background:conic-gradient(from -135deg,var(--yel) calc(var(--p,0)*270deg),#3a2440 calc(var(--p,0)*270deg) 270deg,transparent 0);
- filter:drop-shadow(3px 3px 0 #000) drop-shadow(0 0 8px rgba(255,209,102,.25))}
-#dash #br::before{content:"";position:absolute;inset:8px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#4a2a50,#1a0e20);box-shadow:inset 0 0 0 2px #000,inset 0 0 0 3px rgba(94,196,182,.7)}
-#dash #br>*{position:relative}
-#dash #spd{font-size:28px;line-height:1}
-#dash #spd small{display:block;font-size:10px;margin-top:1px}
-#dash #engname{font-size:9px!important;max-width:70px;line-height:1.1;margin-top:3px}
-#dash #permit,#dash #fleet{display:inline}#dash #fleet{margin-left:8px}
-#dash .seat{width:25px;height:25px}
-#dash #seats{margin:4px 0 2px}
-#dash .bar{margin:2px 0}
+/* ---- one dashboard along the bottom: cash display and status chips on the left, three round gauges in the middle, seats and radio on the right ---- */
+#dash{left:10px;right:10px;bottom:8px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;padding:7px 12px 6px;gap:0 10px}
+#dash #tl,#dash #bl,#dash #mid{position:static;min-width:0;width:auto}
+#dash #tl{padding-right:4px}
+#dash .top{display:flex;align-items:center;gap:12px}
+#lcd{background:linear-gradient(#0b0510,#1b0d1f);border:2px solid #000;border-radius:4px;padding:1px 9px 0;box-shadow:inset 0 2px 4px rgba(0,0,0,.8),0 0 0 1px rgba(94,196,182,.55);position:relative;overflow:hidden}
+#lcd::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 1px,transparent 1px 3px)}
+#dash #money{font-size:21px!important;line-height:1.15;color:#ffb347;text-shadow:0 0 8px rgba(255,160,40,.7)}
+#dash #heat{margin:0;font-size:16px;letter-spacing:1px;white-space:nowrap}
+#dash #sub{font-size:11px;margin-top:3px}
+#chips{display:flex;flex-wrap:wrap;gap:3px 4px;margin-top:4px}
+#chips>span{font-size:10px;line-height:1;padding:3px 6px;border-radius:9px;background:rgba(0,0,0,.35);border:1px solid rgba(255,209,102,.35);color:#e9d8b4;white-space:nowrap}
+#chips>span:empty,#chips>span.hidden{display:none}
+#chips #permit.bad{color:#ff7a7a;border-color:#ff7a7a}
+#chips #hotline{margin:0;font-size:10px}#chips #hotline #hotBar{width:44px;display:inline-block;vertical-align:middle;margin:0 0 0 4px}
+#chips #wpinfo,#chips #romline{font-size:10px!important}
+#dash #mid{display:flex;align-items:flex-end;gap:6px;margin-top:-30px}
+#dash .dial,#dash #br{position:relative;border-radius:50%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+ filter:drop-shadow(2px 2px 0 #000)}
+#dash .dial{width:58px;height:58px;margin-bottom:2px;background:conic-gradient(from -135deg,var(--c,#7bd88f) calc(var(--p,0)*270deg),#3a2440 calc(var(--p,0)*270deg) 270deg,transparent 0)}
+#dash #gFuel{--c:var(--yel)}
+#dash .dial::before,#dash #br::after{content:"";position:absolute;border-radius:50%;background:radial-gradient(circle at 50% 30%,#4a2a50,#1a0e20);box-shadow:inset 0 0 0 2px #000,inset 0 0 0 3px rgba(94,196,182,.6)}
+#dash .dial::before{inset:6px}
+#dash .dial>*{position:relative;line-height:1}
+#dash .dial b{font-size:8px;letter-spacing:1px;color:var(--yel)}
+#dash .dial span{font-size:13px;font-weight:700;margin-top:3px;color:var(--cream)}
+#dash #br{width:98px;height:98px;margin:0;background:conic-gradient(from -135deg,var(--yel) calc(var(--p,0)*270deg),#3a2440 calc(var(--p,0)*270deg) 270deg,transparent 0);filter:drop-shadow(3px 3px 0 #000) drop-shadow(0 0 8px rgba(255,209,102,.3))}
+#dash #br::after{inset:8px}
+#dash #br::before{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:1;opacity:.8;
+ background:repeating-conic-gradient(from -135deg,#1a0e20 0 1.4deg,transparent 1.4deg 27deg);
+ -webkit-mask:radial-gradient(circle,transparent 0 33px,#000 33px 36px,transparent 36px),conic-gradient(from -135deg,#000 270.5deg,transparent 0);mask-composite:intersect;-webkit-mask-composite:source-in}
+#dash #br>*{position:relative;z-index:2}
+#dash #spd{font-size:27px;line-height:1}
+#dash #spd small{display:block;font-size:9px;margin-top:1px}
+#dash #engname{font-size:8px!important;max-width:60px;line-height:1.1;margin-top:2px}
+#dash #bl{padding-left:4px}
+#dash #seats{margin:0 0 3px;gap:3px}
+#dash .seat{width:22px;height:22px;font-size:8px;line-height:8px}
+#dash #tape{font-size:10px}
+#dash #radio{font-size:10px;line-height:1.25;margin-top:4px;padding:3px 7px;min-height:0;border:2px solid #000;border-radius:4px;background:linear-gradient(#08161a,#10262b);box-shadow:inset 0 2px 4px rgba(0,0,0,.8),0 0 0 1px rgba(94,196,182,.55);color:#9be3c4}
 #prompt{bottom:128px}
+/* wristwatch at the top left: hour and minute hands, twelve ticks and a small day window */
+#watch{position:absolute;left:12px;top:12px;width:72px;height:72px;border-radius:50%;padding:0;background:conic-gradient(#ffe29a,#c8963a,#ffe29a,#8a6420,#ffe29a);box-shadow:0 0 0 2px #000,3px 3px 0 2px #000,0 0 14px rgba(255,209,102,.3)}
+#watch .face{position:absolute;inset:5px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#4a2a50,#1a0e20);box-shadow:inset 0 0 0 2px #000,inset 0 3px 6px rgba(0,0,0,.7);overflow:hidden}
+#watch .face::before{content:"";position:absolute;inset:2px;border-radius:50%;background:repeating-conic-gradient(from -1.5deg,#ffd166 0 3deg,transparent 3deg 30deg);-webkit-mask:radial-gradient(circle,transparent 0 24px,#000 24px);mask:radial-gradient(circle,transparent 0 24px,#000 24px)}
+#watch #wday{position:absolute;left:50%;top:60%;transform:translateX(-50%);font-size:8px;line-height:1;padding:2px 3px;background:#f4ead0;color:#2a1b2d;border:1px solid #000;border-radius:2px;white-space:nowrap;letter-spacing:.5px}
+#watch .hand{position:absolute;left:50%;top:50%;width:3px;margin-left:-1.5px;border-radius:2px;transform-origin:50% 100%;background:var(--cream)}
+#watch .hand.h{height:15px;margin-top:-15px;background:var(--yel);box-shadow:0 0 0 1px #000}
+#watch .hand.m{width:2px;margin-left:-1px;height:22px;margin-top:-22px;background:#fff;box-shadow:0 0 0 1px #000}
+#watch u{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#ff4d6d;box-shadow:0 0 0 1px #000}
 </style>
 </head>
 <body>
@@ -200,16 +227,23 @@ h1,h2,h3,.card h2,#money,.logo2{font-family:var(--disp)!important;font-weight:40
   <div id="scan"></div><div id="vig"></div>
   <div id="hud" class="hidden">
     <canvas id="mini" width="116" height="83"></canvas>
+    <div id="watch" title="Day and time"><div class="face"><b id="wday"></b><i id="wh" class="hand h"></i><i id="wm" class="hand m"></i><u></u></div></div>
     <div id="dash" class="panel">
-    <div id="tl"><div id="money">$ 0</div><div id="sub"></div><div id="heat"><b>★</b><b>★</b><b>★</b><b>★</b><b>★</b></div><div id="permit"></div><div id="hotline" class="hidden"><span id="hotTxt"></span><div id="hotBar"><i></i></div></div><div id="fleet"></div><div id="wpinfo" style="color:#ff9ae8;font-size:12px"></div><div id="romline" style="color:#ff9ae8;font-size:11px"></div></div>
-    <div id="br"><div id="spd">0<small> km/h</small></div><div id="engname" style="font-size:11px;color:#e9d8b4"></div></div>
-    <div id="bl">
-      <div class="bar"><label>ENGINE</label><div class="track"><i id="brkBar"></i></div><span id="brkTxt" style="width:34px;text-align:right"></span></div>
-      <div class="bar"><label>FUEL</label><div class="track"><i id="fuelBar"></i></div><span id="fuelTxt" style="width:34px;text-align:right"></span></div>
-      <div id="seats"></div>
-      <div id="tape"></div>
-      <div id="radio"></div>
-    </div>
+      <div id="tl">
+        <div class="top"><div id="lcd"><div id="money">$ 0</div></div><div id="heat"><b>★</b><b>★</b><b>★</b><b>★</b><b>★</b></div></div>
+        <div id="sub"></div>
+        <div id="chips"><span id="permit"></span><span id="fleet"></span><span id="hotline" class="hidden"><span id="hotTxt"></span><div id="hotBar"><i></i></div></span><span id="wpinfo"></span><span id="romline"></span></div>
+      </div>
+      <div id="mid">
+        <div class="dial" id="gEng"><b>ENGINE</b><span id="brkTxt"></span></div>
+        <div id="br"><div id="spd">0<small> km/h</small></div><div id="engname"></div></div>
+        <div class="dial" id="gFuel"><b>FUEL</b><span id="fuelTxt"></span></div>
+      </div>
+      <div id="bl">
+        <div id="seats"></div>
+        <div id="tape"></div>
+        <div id="radio"></div>
+      </div>
     </div>
     <div id="mpanel" class="panel hidden" style="right:10px;top:206px;width:258px;font-size:12px"></div>
     <div id="toasts"></div>
@@ -16078,19 +16112,18 @@ function hudMargins() {
     return {l: (r.left - sr.left) / k, r: (r.right - sr.left) / k, t: (r.top - sr.top) / k, b: (r.bottom - sr.top) / k};
   };
   const PAD = 18,
-    tl = box('tl'),
     mi = box('mini'),
-    bl = box('bl'),
-    br = box('br'),
+    dash = box('dash'),
+    wa = box('watch'),
     mp = box('mpanel'),
     zc = box('zoomctl');
   let t = 0,
     b = 0,
     r = PAD;
-  [tl, mi, zc].forEach(x => {
+  [wa, mi, zc].forEach(x => {
     if (x) t = Math.max(t, x.b + PAD);
   });
-  [bl, br].forEach(x => {
+  [dash].forEach(x => {
     if (x) b = Math.max(b, SH - x.t + PAD);
   });
   if (mp) r = Math.max(r, SW - mp.l + PAD);
@@ -16727,9 +16760,9 @@ const el = {
   heat: $('heat'),
   permit: $('permit'),
   fleet: $('fleet'),
-  brk: $('brkBar'),
+  brk: $('gEng'),
   brkT: $('brkTxt'),
-  fuel: $('fuelBar'),
+  fuel: $('gFuel'),
   fuelT: $('fuelTxt'),
   seats: $('seats'),
   tape: $('tape'),
@@ -16770,15 +16803,16 @@ function hud() {
   el.money.textContent = '$ ' + Math.floor(S.money);
   // District name from the player's x position, with the Malecón (sea wall) taking priority near the south edge.
   const dist = me.x < (6 * P + 4) * TS ? 'Habana Vieja' : me.x < (9 * P + 4) * TS ? 'Centro Habana' : 'Vedado';
-  el.sub.textContent =
-    'Día ' +
-    day +
-    ' · ' +
-    String(hh).padStart(2, '0') +
-    ':' +
-    String(mm).padStart(2, '0') +
-    ' · ' +
-    (me.y > MCH * TS - 80 ? 'Malecón' : dist);
+  el.sub.textContent = me.y > MCH * TS - 80 ? 'Malecón' : dist;
+  // wristwatch: the hour hand turns 30 degrees an hour, the minute hand 6 degrees a minute; the day shows in a small window
+  const wt = day + ':' + hh + ':' + mm;
+  if (S.wtxt !== wt) {
+    S.wtxt = wt;
+    $('wh').style.transform = 'rotate(' + (((hh % 12) * 30 + mm * 0.5) | 0) + 'deg)';
+    $('wm').style.transform = 'rotate(' + mm * 6 + 'deg)';
+    $('wday').textContent = 'DÍA ' + day;
+    $('watch').title = 'Día ' + day + ' · ' + String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+  }
   // Heat stars: S.heat is fractional, so round up (the 1e-6 avoids a star appearing from float noise).
   const hl = Math.ceil(S.heat - 1e-6);
   heatEls.forEach((b, i) => (b.className = i < hl ? 'on' : ''));
@@ -16846,12 +16880,12 @@ function hud() {
   el.fleet.textContent = _t('Fleet: {0}/5 · +${1} earned', fn + 1, Math.floor(S.fleetEarn));
   {
     const hp = clamp(100 - me.brk, 0, 100);
-    el.brk.style.width = hp + '%';
+    el.brk.style.setProperty('--p', (hp / 100).toFixed(3));
     // Hue 0..120 (red to green) follows remaining engine health.
-    el.brk.style.background = 'hsl(' + Math.round(hp * 1.2) + ',72%,52%)';
+    el.brk.style.setProperty('--c', 'hsl(' + Math.round(hp * 1.2) + ',72%,52%)');
     el.brkT.textContent = Math.ceil(hp) + '%';
   }
-  el.fuel.style.width = me.fuel + '%';
+  el.fuel.style.setProperty('--p', (clamp(me.fuel, 0, 100) / 100).toFixed(3));
   el.fuelT.textContent = Math.floor(me.fuel) + '%';
   let sh = '';
   const cap = capacity();

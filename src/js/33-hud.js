@@ -9,9 +9,9 @@ const el = {
   heat: $('heat'),
   permit: $('permit'),
   fleet: $('fleet'),
-  brk: $('brkBar'),
+  brk: $('gEng'),
   brkT: $('brkTxt'),
-  fuel: $('fuelBar'),
+  fuel: $('gFuel'),
   fuelT: $('fuelTxt'),
   seats: $('seats'),
   tape: $('tape'),
@@ -52,15 +52,16 @@ function hud() {
   el.money.textContent = '$ ' + Math.floor(S.money);
   // District name from the player's x position, with the Malecón (sea wall) taking priority near the south edge.
   const dist = me.x < (6 * P + 4) * TS ? 'Habana Vieja' : me.x < (9 * P + 4) * TS ? 'Centro Habana' : 'Vedado';
-  el.sub.textContent =
-    'Día ' +
-    day +
-    ' · ' +
-    String(hh).padStart(2, '0') +
-    ':' +
-    String(mm).padStart(2, '0') +
-    ' · ' +
-    (me.y > MCH * TS - 80 ? 'Malecón' : dist);
+  el.sub.textContent = me.y > MCH * TS - 80 ? 'Malecón' : dist;
+  // wristwatch: the hour hand turns 30 degrees an hour, the minute hand 6 degrees a minute; the day shows in a small window
+  const wt = day + ':' + hh + ':' + mm;
+  if (S.wtxt !== wt) {
+    S.wtxt = wt;
+    $('wh').style.transform = 'rotate(' + (((hh % 12) * 30 + mm * 0.5) | 0) + 'deg)';
+    $('wm').style.transform = 'rotate(' + mm * 6 + 'deg)';
+    $('wday').textContent = 'DÍA ' + day;
+    $('watch').title = 'Día ' + day + ' · ' + String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+  }
   // Heat stars: S.heat is fractional, so round up (the 1e-6 avoids a star appearing from float noise).
   const hl = Math.ceil(S.heat - 1e-6);
   heatEls.forEach((b, i) => (b.className = i < hl ? 'on' : ''));
@@ -128,12 +129,12 @@ function hud() {
   el.fleet.textContent = _t('Fleet: {0}/5 · +${1} earned', fn + 1, Math.floor(S.fleetEarn));
   {
     const hp = clamp(100 - me.brk, 0, 100);
-    el.brk.style.width = hp + '%';
+    el.brk.style.setProperty('--p', (hp / 100).toFixed(3));
     // Hue 0..120 (red to green) follows remaining engine health.
-    el.brk.style.background = 'hsl(' + Math.round(hp * 1.2) + ',72%,52%)';
+    el.brk.style.setProperty('--c', 'hsl(' + Math.round(hp * 1.2) + ',72%,52%)');
     el.brkT.textContent = Math.ceil(hp) + '%';
   }
-  el.fuel.style.width = me.fuel + '%';
+  el.fuel.style.setProperty('--p', (clamp(me.fuel, 0, 100) / 100).toFixed(3));
   el.fuelT.textContent = Math.floor(me.fuel) + '%';
   let sh = '';
   const cap = capacity();
