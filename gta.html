@@ -11280,22 +11280,32 @@ function spawnAnimalNear(k) {
 }
 /* ---- drawing ---- */
 /**
- * Draws a tiny person (shadow, shirt, head, hair) at a screen position.
+ * Draws a person in the same size and style as the player (see drawFolk) at a screen position.
  * @param {number} sx screen x in pixels.
  * @param {number} sy screen y in pixels.
  * @param {string} shirt shirt colour.
- * @param {string} [hair] hair colour; default dark.
+ * @param {string} [hair] hair colour; default dark. @param {boolean} [hat] true for a cap.
  * Uses/changes: draws on ctx.
  */
-function drawPerson(sx, sy, shirt, hair) {
-  ctx.fillStyle = 'rgba(20,10,30,.3)';
-  ctx.fillRect(sx - 1, sy + 1, 4, 2);
-  ctx.fillStyle = shirt;
-  ctx.fillRect(sx - 1, sy - 3, 3, 4);
-  ctx.fillStyle = '#e0b48c';
-  ctx.fillRect(sx - 1, sy - 5, 3, 2);
-  ctx.fillStyle = hair || '#2a1b2d';
-  ctx.fillRect(sx - 1, sy - 5, 3, 1);
+function drawPerson(sx, sy, shirt, hair, hat) {
+  // the same figure as the player and the pedestrians; gender and skin follow from the colours, so each NPC always looks the same
+  let h = 0;
+  for (const ch of shirt + (hair || '')) h = (h * 31 + ch.charCodeAt(0)) % 9973;
+  drawFolk(
+    sx,
+    sy,
+    {
+      g: h % 2 ? 'f' : 'm',
+      s: 1,
+      skin: SKINS[h % SKINS.length],
+      hair: hair || '#2a1b2d',
+      pants: ['#2a2a3a', '#3a4a6a', '#5a4a3a', '#2f4a3a'][h % 4],
+      hat: hat ? 1 : 0
+    },
+    shirt,
+    0,
+    0
+  );
 }
 /**
  * Draws every NPC on screen with its props (stall, table and so on), a bobbing marker (? for a free mission, check for done, ... for gossip)
@@ -11352,13 +11362,13 @@ function drawNPCs() {
       R(-8, -8, 14, 1, '#c33');
       drawPerson(sx + 9, sy, '#335', '#2a1b2d');
     } else {
-      drawPerson(sx, sy, n.col, n.type === 'fixer' ? '#caa' : '#2a1b2d');
+      drawPerson(sx, sy, n.col, n.type === 'fixer' ? '#caa' : '#2a1b2d', n.type === 'zoo');
       if (n.type === 'fixer') {
         R(3, -3, 1, 5, '#ff9f1c');
         R(2, -4, 3, 1, '#ff9f1c');
       }
     }
-    const by = sy - 12 - Math.round(Math.sin(S.anim * 4 + n.x));
+    const by = sy - 18 - Math.round(Math.sin(S.anim * 4 + n.x));
     if (n.type === 'giver' && !S.mission && !S.done[n.mid]) {
       ctx.fillStyle = '#000';
       ctx.fillRect(sx - 4, by - 1, 9, 10);
