@@ -444,5 +444,6 @@ Object.assign(STR_ES,{
  "Not here: a cop can see the car!":"Aquí no: ¡un policía ve el carro!",
  "A cop spotted the rocking car: -${0}. The freelancer jumps out and runs.":"Un policía vio el carro mecerse: -${0}. El jinetero se baja y sale corriendo.",
  "The freelancer straightens up, waves and strolls off with a big smile.":"El jinetero se arregla, saluda y se va tan contento.",
- "88 mph! The tyre tracks catch fire.":"¡88 mph! Las huellas de las llantas arden."
+ "88 mph! The tyre tracks catch fire.":"¡88 mph! Las huellas de las llantas arden.",
+ "Hold Shift to boost. At 88 mph the tyre tracks catch fire.":"Mantén Shift para acelerar. A 88 mph las huellas de las llantas arden."
 });

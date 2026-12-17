@@ -52,6 +52,9 @@ function flyStart() {
   me.stall = null;
   sfxStart();
   toast(_t('Great Scott! 1.21 gigawatts! Roads? Where we are going we do not need roads.'), 'good');
+  setTimeout(() => {
+    if (S.fly && S.mode === 'play') toast(_t('Hold Shift to boost. At 88 mph the tyre tracks catch fire.'));
+  }, 3500);
 }
 /**
  * Lands. If the car is over a building or the sea it is set down on the nearest road tile.
@@ -108,8 +111,11 @@ function flyStep(dt) {
     ca = Math.cos(me.a),
     sa = Math.sin(me.a);
   let vf = me.vx * ca + me.vy * sa;
-  // top speed about 520 px/s (166 km/h), so the 88 mph fire trails (FIRE_PX) are within reach after about 3 seconds
-  if (thr > 0) vf += 360 * thr * Math.max(0, 1 - vf / 520) * dt;
+  // Cruising tops out at 380 px/s (122 km/h), under the 88 mph fire speed (FIRE_PX): to reach it the player must hold Shift
+  // (K.run) for the boost, which allows up to 520 px/s (166 km/h). Letting go of Shift slows the car back to cruising speed.
+  const cap = K.run ? 520 : 380;
+  if (thr > 0) vf += 360 * thr * Math.max(0, 1 - vf / cap) * dt;
+  if (vf > cap) vf -= Math.min(vf - cap, 160 * dt);
   else if (thr < 0) vf -= 340 * -thr * Math.max(0, 1 + vf / 150) * dt;
   vf -= Math.sign(vf) * Math.min(Math.abs(vf), (thr === 0 ? 80 : 20) * dt + (K.space ? 260 * dt : 0));
   me.a += ((str * 3.4 * Math.min(1, Math.abs(vf) / 40)) / (1 + Math.abs(vf) / 300)) * (vf < 0 ? -1 : 1) * dt;
