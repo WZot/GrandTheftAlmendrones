@@ -81,6 +81,7 @@ window.__G = {
   WPX,
   HPX,
   X: {
+    GAS_Z,
     nextClue,
     rsp,
     mkPt,

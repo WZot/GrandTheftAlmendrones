@@ -95,6 +95,9 @@ function setup() {
 const fuelPrice = () => (S.shortage > 0 ? 2.5 : 1);
 /** Price per fuel unit at a street pump: 1.5 normally, and it rises with a fuel shortage like the garage price does. */
 const pumpPrice = () => 1.5 * fuelPrice();
+// True when less than half a fuel unit is missing: the pump neither offers nor charges for a refill (the price shown and the
+// price paid used to disagree for a tank between 98 and 100).
+const tankFull = () => 100 - me.fuel < 0.5;
 /**
  * Builds the list of shop rows (sections and items) from the current money, car and upgrades.
  * Each item row has id, name, description, price, button label and a disabled flag.

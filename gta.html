@@ -1605,7 +1605,8 @@ Object.assign(STR_ES,{
  "Secret found":"Secreto encontrado",
  "You were not supposed to find this. +${0}":"No debías encontrar esto. +${0}",
  "<b>\"NO DEBERÍAS HABER ENCONTRADO ESTO.\"</b><br>Under the sign someone buried a biscuit tin. Inside: <b style=\"color:var(--yel)\">${0}</b> in old pesos and dollars, and a note: <i>Thanks for playing. Greetings from a basement far to the north.</i>":"<b>\"NO DEBERÍAS HABER ENCONTRADO ESTO.\"</b><br>Bajo el cartel alguien enterró una lata de galletas. Dentro: <b style=\"color:var(--yel)\">${0}</b> en pesos y dólares viejos, y una nota: <i>Gracias por jugar. Saludos desde un sótano muy al norte.</i>",
- "Catch Fifí: search the yellow ring, go near, slow down!":"Atrapa a Fifí: busca en el círculo amarillo, acércate y baja la velocidad."
+ "Catch Fifí: search the yellow ring, go near, slow down!":"Atrapa a Fifí: busca en el círculo amarillo, acércate y baja la velocidad.",
+ "[E] The tank is full":"[E] El tanque está lleno"
 });
 /* ==================== English glosses for Spanish speech ==================== */
 // In English mode, lines that characters say in Spanish get an English translation next to them, so the dates and talks
@@ -14560,6 +14561,9 @@ function setup() {
 const fuelPrice = () => (S.shortage > 0 ? 2.5 : 1);
 /** Price per fuel unit at a street pump: 1.5 normally, and it rises with a fuel shortage like the garage price does. */
 const pumpPrice = () => 1.5 * fuelPrice();
+// True when less than half a fuel unit is missing: the pump neither offers nor charges for a refill (the price shown and the
+// price paid used to disagree for a tank between 98 and 100).
+const tankFull = () => 100 - me.fuel < 0.5;
 /**
  * Builds the list of shop rows (sections and items) from the current money, car and upgrades.
  * Each item row has id, name, description, price, button label and a disabled flag.
@@ -14987,7 +14991,9 @@ function update(dt) {
       S.zone =
         S.shortage > 0
           ? {k: 'gasx', t: 'SIN COMBUSTIBLE — shortage!'}
-          : {k: 'gas', t: _t('[E] Fill up at the pump (${0})', Math.ceil((100 - me.fuel) * pumpPrice()))};
+          : tankFull()
+            ? {k: 'gas', t: _t('[E] The tank is full')}
+            : {k: 'gas', t: _t('[E] Fill up at the pump (${0})', Math.ceil((100 - me.fuel) * pumpPrice()))};
   });
   if (S.zone && S.zone.k !== 'garage' && sp > 140) S.zone = null;
   if (S.foot && Math.hypot(me.x - S.foot.x, me.y - S.foot.y) < 30)
@@ -16260,7 +16266,7 @@ addEventListener('keydown', e => {
       } else if (S.zone && S.zone.k === 'gas') {
         // Refuel price: pumpPrice() pesos per missing fuel unit (tank is 0..100).
         const c = Math.ceil((100 - me.fuel) * pumpPrice());
-        if (me.fuel > 98) toast(_t('Tank is full.'));
+        if (tankFull()) toast(_t('Tank is full.'));
         else if (S.money < c) toast(_t('Not enough pesos for a full tank.'), 'warn');
         else {
           S.money -= c;
@@ -16936,6 +16942,7 @@ window.__G = {
   WPX,
   HPX,
   X: {
+    GAS_Z,
     nextClue,
     rsp,
     mkPt,
