@@ -161,7 +161,16 @@ function update(dt) {
           ? {k: 'gasx', t: 'SIN COMBUSTIBLE — shortage!'}
           : tankFull()
             ? {k: 'gas', t: _t('[E] The tank is full')}
-            : {k: 'gas', t: _t('[E] Fill up at the pump (${0})', Math.ceil((100 - me.fuel) * pumpPrice()))};
+            : {
+                k: 'gas',
+                t: S.pump
+                  ? _t('Refuelling… {0}% · -${1}', Math.round(me.fuel), S.pump.paid)
+                  : _t(
+                      '[E] Hold to refuel (tank {0}%, ${1} to fill up)',
+                      Math.round(me.fuel),
+                      Math.ceil((100 - me.fuel) * pumpPrice())
+                    )
+              };
   });
   if (S.zone && S.zone.k !== 'garage' && sp > 140) S.zone = null;
   if (S.foot && Math.hypot(me.x - S.foot.x, me.y - S.foot.y) < 30)
@@ -189,6 +198,7 @@ function update(dt) {
     }
     if (best) S.zone = {k: 'npc', ref: best.mama ? best : best.ref, t: '[E] ' + best.label};
   }
+  pumpStep(dt);
   // Camera leads the car by 0.38 s of velocity (no lead on foot) and eases toward the target; screen shake decays by 14 per second.
   // camera
   const AC = S.foot || me,

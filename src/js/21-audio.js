@@ -425,6 +425,15 @@ function sfxCash() {
   tone(1568, t + 0.07, 0.18, 'square', 0.06, 3000, AU.master);
 }
 /**
+ * A soft click-gurgle while the pump runs (called a few times a second).
+ */
+function sfxPumpTick() {
+  if (!A()) return;
+  const t = AU.ctx.currentTime;
+  tone(210 + Math.random() * 60, t, 0.06, 'triangle', 0.05, 900, AU.master);
+  nz(t, 0.05, 1400, 1, 0.03, 'bandpass', AU.master);
+}
+/**
  * Duct tape ripping noise.
  */
 function sfxTape() {

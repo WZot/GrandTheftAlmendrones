@@ -144,6 +144,7 @@ const KM = {
   ArrowRight: 'right',
   KeyD: 'right',
   Space: 'space',
+  KeyE: 'e',
   ShiftLeft: 'run',
   ShiftRight: 'run'
 };
@@ -246,16 +247,9 @@ addEventListener('keydown', e => {
         if (Math.hypot(me.vx, me.vy) > 110) toast(_t('Slow down first!'), 'warn');
         else openChop();
       } else if (S.zone && S.zone.k === 'gas') {
-        // Refuel price: pumpPrice() pesos per missing fuel unit (tank is 0..100).
-        const c = Math.ceil((100 - me.fuel) * pumpPrice());
+        // Refuelling happens while E is held: see pumpStep in 30-garage.js.
         if (tankFull()) toast(_t('Tank is full.'));
-        else if (S.money < c) toast(_t('Not enough pesos for a full tank.'), 'warn');
-        else {
-          S.money -= c;
-          me.fuel = 100;
-          sfxCash();
-          toast(_t('Tank full. -${0}', c), 'good');
-        }
+        else if (S.money < 1) toast(_t('Not enough pesos for a full tank.'), 'warn');
       }
       break;
     case 'KeyT':

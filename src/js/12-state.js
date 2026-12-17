@@ -90,7 +90,7 @@ const S = {
   chaseNear: 0
 };
 // Held keys: 1 while pressed, 0 otherwise. Set in 34-input.js.
-const K = {up: 0, down: 0, left: 0, right: 0, space: 0, run: 0};
+const K = {up: 0, down: 0, left: 0, right: 0, space: 0, run: 0, e: 0};
 // The player's vehicle. x, y in pixels, a = heading in radians, vx, vy = velocity in pixels per second, L and W = size in pixels,
 // pax = passengers on board, brk = damage 0..100, fuel 0..100, engine = key into ENG, own = engines owned,
 // up = upgrades (wheel, shocks, bench), stall = stall state or null, spr = current sprite (from carSprite).

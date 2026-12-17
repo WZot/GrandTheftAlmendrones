@@ -206,7 +206,7 @@ h1,h2,h3,.card h2,#money,.logo2{font-family:var(--disp)!important;font-weight:40
         <div><kbd>W A S D</kbd> / <kbd>←↑↓→</kbd></div><div data-i18n="drive">drive</div>
         <div data-i18n="<kbd>SPACE</kbd>"><kbd>SPACE</kbd></div><div data-i18n="handbrake (drift)">handbrake (drift)</div>
         <div><kbd>H</kbd></div><div data-i18n="honk · hails passengers">honk · hails passengers</div>
-        <div><kbd>E</kbd></div><div data-i18n="garage / gas pump">garage / gas pump</div>
+        <div><kbd>E</kbd></div><div data-i18n="garage / hold at a pump to refuel">garage / hold at a pump to refuel</div>
         <div><kbd>T</kbd></div><div data-i18n="duct-tape the engine">duct-tape the engine</div>
         <div><kbd>R</kbd></div><div data-i18n="radio station">radio station</div>
         <div><kbd>X</kbd></div><div data-i18n="mute / unmute all sound">mute / unmute all sound</div><div><kbd>V</kbd></div><div data-i18n="news voice on/off">news voice on/off</div>
@@ -240,7 +240,7 @@ h1,h2,h3,.card h2,#money,.logo2{font-family:var(--disp)!important;font-weight:40
 <div class="sec" style="border-bottom:1px dashed #5b4560;color:var(--teal);font-weight:bold" data-i18n="Controls">Controls</div>
 <div class="keys">
 <div><kbd>W A S D</kbd> / <kbd>←↑↓→</kbd></div><div data-i18n="drive">drive</div><div data-i18n="<kbd>SPACE</kbd>"><kbd>SPACE</kbd></div><div data-i18n="handbrake · mash when stalled">handbrake · mash when stalled</div>
-<div><kbd>H</kbd></div><div data-i18n="honk / hail passengers">honk / hail passengers</div><div><kbd>E</kbd></div><div data-i18n="garage / gas pump">garage / gas pump</div>
+<div><kbd>H</kbd></div><div data-i18n="honk / hail passengers">honk / hail passengers</div><div><kbd>E</kbd></div><div data-i18n="garage / hold at a pump to refuel">garage / hold at a pump to refuel</div>
 <div><kbd>T</kbd></div><div data-i18n="duct tape (+24% engine)">duct tape (+24% engine)</div><div><kbd>R</kbd></div><div data-i18n="radio station">radio station</div>
 <div><kbd>X</kbd></div><div data-i18n="mute / unmute all sound">mute / unmute all sound</div><div><kbd>V</kbd></div><div data-i18n="news voice on/off">news voice on/off</div><div><kbd>B</kbd> / <kbd>F</kbd></div><div data-i18n="bribe / floor it (pulled over)">bribe / floor it (pulled over)</div><div><kbd>G</kbd></div><div data-i18n="get out of / into the car (walk, talk, shop)">get out of / into the car (walk, talk, shop)</div><div><kbd>⇧</kbd></div><div data-i18n="run (on foot)">run (on foot)</div><div><kbd>N</kbd></div><div data-i18n="minimap: large / small / hidden">minimap: large / small / hidden</div><div><kbd>I</kbd> / <kbd>O</kbd></div><div data-i18n="competitors / my fleet stats">competitors / my fleet stats</div><div><kbd>+</kbd> / <kbd>−</kbd></div><div data-i18n="zoom (or mouse wheel)">zoom (or mouse wheel)</div><div><kbd>M</kbd></div><div data-i18n="map: set waypoints, find gas &amp;amp; garage">map: set waypoints, find gas &amp; garage</div><div><kbd>⇧R</kbd></div><div data-i18n="previous radio station">previous radio station</div>
 </div>
@@ -1606,7 +1606,11 @@ Object.assign(STR_ES,{
  "You were not supposed to find this. +${0}":"No debías encontrar esto. +${0}",
  "<b>\"NO DEBERÍAS HABER ENCONTRADO ESTO.\"</b><br>Under the sign someone buried a biscuit tin. Inside: <b style=\"color:var(--yel)\">${0}</b> in old pesos and dollars, and a note: <i>Thanks for playing. Greetings from a basement far to the north.</i>":"<b>\"NO DEBERÍAS HABER ENCONTRADO ESTO.\"</b><br>Bajo el cartel alguien enterró una lata de galletas. Dentro: <b style=\"color:var(--yel)\">${0}</b> en pesos y dólares viejos, y una nota: <i>Gracias por jugar. Saludos desde un sótano muy al norte.</i>",
  "Catch Fifí: search the yellow ring, go near, slow down!":"Atrapa a Fifí: busca en el círculo amarillo, acércate y baja la velocidad.",
- "[E] The tank is full":"[E] El tanque está lleno"
+ "[E] The tank is full":"[E] El tanque está lleno",
+ "garage / hold at a pump to refuel":"taller / mantén en la bomba para echar gasolina",
+ "Refuelling… {0}% · -${1}":"Echando gasolina… {0}% · -${1}",
+ "[E] Hold to refuel (tank {0}%, ${1} to fill up)":"[E] Mantén para echar gasolina (tanque {0}%, ${1} para llenar)",
+ "Refuelled to {0}%. -${1}":"Tanque al {0}%. -${1}"
 });
 /* ==================== English glosses for Spanish speech ==================== */
 // In English mode, lines that characters say in Spanish get an English translation next to them, so the dates and talks
@@ -4695,7 +4699,7 @@ const S = {
   chaseNear: 0
 };
 // Held keys: 1 while pressed, 0 otherwise. Set in 34-input.js.
-const K = {up: 0, down: 0, left: 0, right: 0, space: 0, run: 0};
+const K = {up: 0, down: 0, left: 0, right: 0, space: 0, run: 0, e: 0};
 // The player's vehicle. x, y in pixels, a = heading in radians, vx, vy = velocity in pixels per second, L and W = size in pixels,
 // pax = passengers on board, brk = damage 0..100, fuel 0..100, engine = key into ENG, own = engines owned,
 // up = upgrades (wheel, shocks, bench), stall = stall state or null, spr = current sprite (from carSprite).
@@ -8172,6 +8176,15 @@ function sfxCash() {
   const t = AU.ctx.currentTime;
   tone(1175, t, 0.08, 'square', 0.06, 3000, AU.master);
   tone(1568, t + 0.07, 0.18, 'square', 0.06, 3000, AU.master);
+}
+/**
+ * A soft click-gurgle while the pump runs (called a few times a second).
+ */
+function sfxPumpTick() {
+  if (!A()) return;
+  const t = AU.ctx.currentTime;
+  tone(210 + Math.random() * 60, t, 0.06, 'triangle', 0.05, 900, AU.master);
+  nz(t, 0.05, 1400, 1, 0.03, 'bandpass', AU.master);
 }
 /**
  * Duct tape ripping noise.
@@ -14564,6 +14577,48 @@ const pumpPrice = () => 1.5 * fuelPrice();
 // True when less than half a fuel unit is missing: the pump neither offers nor charges for a refill (the price shown and the
 // price paid used to disagree for a tank between 98 and 100).
 const tankFull = () => 100 - me.fuel < 0.5;
+// Litres per second that flow while E is held at a pump (the tank is 0..100, so a full refill from empty takes 4 s).
+const PUMP_RATE = 25;
+/**
+ * Refuels while E is held at a pump and the car is nearly stopped: fuel flows at PUMP_RATE per second and is paid for as it
+ * flows (whole pesos, rounded up, at pumpPrice() per unit). It stops when E is released, the tank is full, the money runs out
+ * or the car moves off; releasing early leaves a part-filled tank. A summary is shown when the session ends.
+ * @param {number} dt Seconds. Uses/changes: S.pump (session {add, paid}), S.money, me.fuel, S.zone, K.e.
+ */
+function pumpStep(dt) {
+  const at = S.mode === 'play' && S.zone && S.zone.k === 'gas' && Math.hypot(me.vx, me.vy) < 40;
+  const want = at && K.e && !tankFull() && S.money >= 1;
+  if (want) {
+    const s = S.pump || (S.pump = {add: 0, paid: 0, t: 0});
+    const price = pumpPrice();
+    let a = Math.min(PUMP_RATE * dt, 100 - me.fuel);
+    // never spend more than the player has: limit the fuel to what the money still buys
+    const afford = (S.money + s.paid) / price - s.add;
+    a = Math.max(0, Math.min(a, afford));
+    me.fuel = Math.min(100, me.fuel + a);
+    s.add += a;
+    s.t += dt;
+    const need = Math.ceil(s.add * price - 1e-9);
+    if (need > s.paid) {
+      S.money -= need - s.paid;
+      s.paid = need;
+    }
+    if (s.t > 0.12) {
+      s.t = 0;
+      sfxPumpTick();
+    }
+    return;
+  }
+  const s = S.pump;
+  if (!s) return;
+  S.pump = null;
+  if (s.add < 0.05) return;
+  sfxCash();
+  toast(
+    tankFull() ? _t('Tank full. -${0}', s.paid) : _t('Refuelled to {0}%. -${1}', Math.round(me.fuel), s.paid),
+    'good'
+  );
+}
 /**
  * Builds the list of shop rows (sections and items) from the current money, car and upgrades.
  * Each item row has id, name, description, price, button label and a disabled flag.
@@ -14993,7 +15048,16 @@ function update(dt) {
           ? {k: 'gasx', t: 'SIN COMBUSTIBLE — shortage!'}
           : tankFull()
             ? {k: 'gas', t: _t('[E] The tank is full')}
-            : {k: 'gas', t: _t('[E] Fill up at the pump (${0})', Math.ceil((100 - me.fuel) * pumpPrice()))};
+            : {
+                k: 'gas',
+                t: S.pump
+                  ? _t('Refuelling… {0}% · -${1}', Math.round(me.fuel), S.pump.paid)
+                  : _t(
+                      '[E] Hold to refuel (tank {0}%, ${1} to fill up)',
+                      Math.round(me.fuel),
+                      Math.ceil((100 - me.fuel) * pumpPrice())
+                    )
+              };
   });
   if (S.zone && S.zone.k !== 'garage' && sp > 140) S.zone = null;
   if (S.foot && Math.hypot(me.x - S.foot.x, me.y - S.foot.y) < 30)
@@ -15021,6 +15085,7 @@ function update(dt) {
     }
     if (best) S.zone = {k: 'npc', ref: best.mama ? best : best.ref, t: '[E] ' + best.label};
   }
+  pumpStep(dt);
   // Camera leads the car by 0.38 s of velocity (no lead on foot) and eases toward the target; screen shake decays by 14 per second.
   // camera
   const AC = S.foot || me,
@@ -16162,6 +16227,7 @@ const KM = {
   ArrowRight: 'right',
   KeyD: 'right',
   Space: 'space',
+  KeyE: 'e',
   ShiftLeft: 'run',
   ShiftRight: 'run'
 };
@@ -16264,16 +16330,9 @@ addEventListener('keydown', e => {
         if (Math.hypot(me.vx, me.vy) > 110) toast(_t('Slow down first!'), 'warn');
         else openChop();
       } else if (S.zone && S.zone.k === 'gas') {
-        // Refuel price: pumpPrice() pesos per missing fuel unit (tank is 0..100).
-        const c = Math.ceil((100 - me.fuel) * pumpPrice());
+        // Refuelling happens while E is held: see pumpStep in 30-garage.js.
         if (tankFull()) toast(_t('Tank is full.'));
-        else if (S.money < c) toast(_t('Not enough pesos for a full tank.'), 'warn');
-        else {
-          S.money -= c;
-          me.fuel = 100;
-          sfxCash();
-          toast(_t('Tank full. -${0}', c), 'good');
-        }
+        else if (S.money < 1) toast(_t('Not enough pesos for a full tank.'), 'warn');
       }
       break;
     case 'KeyT':

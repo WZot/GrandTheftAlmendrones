@@ -98,6 +98,48 @@ const pumpPrice = () => 1.5 * fuelPrice();
 // True when less than half a fuel unit is missing: the pump neither offers nor charges for a refill (the price shown and the
 // price paid used to disagree for a tank between 98 and 100).
 const tankFull = () => 100 - me.fuel < 0.5;
+// Litres per second that flow while E is held at a pump (the tank is 0..100, so a full refill from empty takes 4 s).
+const PUMP_RATE = 25;
+/**
+ * Refuels while E is held at a pump and the car is nearly stopped: fuel flows at PUMP_RATE per second and is paid for as it
+ * flows (whole pesos, rounded up, at pumpPrice() per unit). It stops when E is released, the tank is full, the money runs out
+ * or the car moves off; releasing early leaves a part-filled tank. A summary is shown when the session ends.
+ * @param {number} dt Seconds. Uses/changes: S.pump (session {add, paid}), S.money, me.fuel, S.zone, K.e.
+ */
+function pumpStep(dt) {
+  const at = S.mode === 'play' && S.zone && S.zone.k === 'gas' && Math.hypot(me.vx, me.vy) < 40;
+  const want = at && K.e && !tankFull() && S.money >= 1;
+  if (want) {
+    const s = S.pump || (S.pump = {add: 0, paid: 0, t: 0});
+    const price = pumpPrice();
+    let a = Math.min(PUMP_RATE * dt, 100 - me.fuel);
+    // never spend more than the player has: limit the fuel to what the money still buys
+    const afford = (S.money + s.paid) / price - s.add;
+    a = Math.max(0, Math.min(a, afford));
+    me.fuel = Math.min(100, me.fuel + a);
+    s.add += a;
+    s.t += dt;
+    const need = Math.ceil(s.add * price - 1e-9);
+    if (need > s.paid) {
+      S.money -= need - s.paid;
+      s.paid = need;
+    }
+    if (s.t > 0.12) {
+      s.t = 0;
+      sfxPumpTick();
+    }
+    return;
+  }
+  const s = S.pump;
+  if (!s) return;
+  S.pump = null;
+  if (s.add < 0.05) return;
+  sfxCash();
+  toast(
+    tankFull() ? _t('Tank full. -${0}', s.paid) : _t('Refuelled to {0}%. -${1}', Math.round(me.fuel), s.paid),
+    'good'
+  );
+}
 /**
  * Builds the list of shop rows (sections and items) from the current money, car and upgrades.
  * Each item row has id, name, description, price, button label and a disabled flag.
