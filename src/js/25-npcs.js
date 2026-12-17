@@ -154,6 +154,56 @@ function npcTalk(n) {
   else if (n.type === 'florist') floristMenu(n);
   else if (n.type === 'realtor') realtorMenu();
   else if (n.type === 'tailor') boutique();
+  else if (n.type === 'zoo') zooMenu();
+}
+// Things that happen when you feed the animals at the zoo (one is chosen at random).
+const ZOO_FEED = [
+  'The elephant takes the peanuts and sneezes on you.',
+  'A monkey steals the whole bag. Respect.',
+  'The flamingos ignore you completely.',
+  'The giraffe bends down and licks your hair. You feel blessed.'
+];
+/**
+ * Dialog of the zoo keeper (inside the gate of Parque Zoológico): buy peanuts to feed the animals ($3, only a joke text as
+ * the result) or hear a story.
+ * Uses/changes: S.money (peanuts), toast, sfxCash.
+ */
+function zooMenu() {
+  const price = 3;
+  showTalk(
+    'Guardián del Zoológico',
+    _t(
+      '"¡Bienvenido al Zoológico! El elefante se llama Pancho. La jirafa no tiene nombre: está muy alta para oírnos."<br><i>(Peanuts: $3 a bag. The animals love them.)</i>'
+    ),
+    [
+      {
+        label: _t('Buy peanuts (${0})', price),
+        dis: S.money < price,
+        fn: () => {
+          S.money -= price;
+          sfxCash();
+          toast(_t(pick(ZOO_FEED)), 'good');
+        }
+      },
+      {
+        label: _t('Ask about the animals'),
+        fn: () => {
+          setTimeout(
+            () =>
+              showTalk(
+                'Guardián del Zoológico',
+                _t(
+                  '"Pancho llegó en el 61 y nunca se fue. Los monos se escapan cada mes y siempre vuelven a la hora de comer."<br><i>(Pancho arrived in 1961 and never left. The monkeys escape every month and always come back for lunch.)</i>'
+                ),
+                [{label: _t('Thanks'), pink: 1}]
+              ),
+            50
+          );
+        }
+      },
+      {label: _t('Leave'), pink: 1}
+    ]
+  );
 }
 /**
  * Dialog for the neighbour who sells hints for $5. The hint depends on the active mission (wifi, gas, chicken), else a checkpoint,

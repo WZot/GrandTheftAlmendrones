@@ -19,6 +19,7 @@ module.exports=async function run(test){
   const send=(method,params={})=>new Promise(r=>{const i=++id;pend[i]=r;ws.send(JSON.stringify({id:i,method,params}))});
   await send('Runtime.enable');await send('Page.enable');
   const page={errors,sleep,
+    async shot(file){const r=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(file,Buffer.from(r.result.data,'base64'))},   /* save a screenshot (png) */
     async goto(u){await send('Page.navigate',{url:u});await sleep(1200)},
     async eval(e){const r=await send('Runtime.evaluate',{expression:e,awaitPromise:true,returnByValue:true});
       if(r.result.exceptionDetails)throw new Error((r.result.exceptionDetails.exception||{}).description||r.result.exceptionDetails.text);return r.result.result.value},

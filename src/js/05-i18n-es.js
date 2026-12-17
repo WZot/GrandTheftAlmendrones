@@ -380,5 +380,15 @@ Object.assign(STR_ES,{
  "You have a roof of your own: {0}.":"Tienes un techo propio: {0}.",
  "Your home is still the front seat.":"Tu casa sigue siendo el asiento delantero.",
  "You carried {0} fares and earned ${1} in all.":"Llevaste {0} pasajeros y ganaste ${1} en total.",
- "The city will change. The almendrones will not. Not yet.":"La ciudad va a cambiar. Los almendrones no. Todavía no."
+ "The city will change. The almendrones will not. Not yet.":"La ciudad va a cambiar. Los almendrones no. Todavía no.",
+ "\"¡Bienvenido al Zoológico! El elefante se llama Pancho. La jirafa no tiene nombre: está muy alta para oírnos.\"<br><i>(Peanuts: $3 a bag. The animals love them.)</i>":"\"¡Bienvenido al Zoológico! El elefante se llama Pancho. La jirafa no tiene nombre: está muy alta para oírnos.\"<br><i>(Maní: $3 la bolsa. A los animales les encanta.)</i>",
+ "Buy peanuts (${0})":"Comprar maní (${0})",
+ "Ask about the animals":"Preguntar por los animales",
+ "Thanks":"Gracias",
+ "Leave":"Salir",
+ "\"Pancho llegó en el 61 y nunca se fue. Los monos se escapan cada mes y siempre vuelven a la hora de comer.\"<br><i>(Pancho arrived in 1961 and never left. The monkeys escape every month and always come back for lunch.)</i>":"\"Pancho llegó en el 61 y nunca se fue. Los monos se escapan cada mes y siempre vuelven a la hora de comer.\"<br><i>(Pancho llegó en 1961 y nunca se fue. Los monos se escapan cada mes y siempre vuelven a la hora del almuerzo.)</i>",
+ "The elephant takes the peanuts and sneezes on you.":"El elefante agarra el maní y te estornuda encima.",
+ "A monkey steals the whole bag. Respect.":"Un mono se roba la bolsa entera. Respeto.",
+ "The flamingos ignore you completely.":"Los flamencos te ignoran por completo.",
+ "The giraffe bends down and licks your hair. You feel blessed.":"La jirafa se agacha y te lame el pelo. Te sientes bendecido."
 });

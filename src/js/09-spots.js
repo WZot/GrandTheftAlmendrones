@@ -74,6 +74,18 @@ GIVERS.forEach(([mid, name]) => {
   const p = takeSpot(260);
   NPCS.push({type: 'giver', mid, name, x: p.x, y: p.y, col: NCOL[Math.floor(spr0() * NCOL.length)]});
 });
+// The zoo keeper stands on the main path inside the zoo gate (the zoo is the park of kind 'zoo', if the map has one).
+{
+  const zoo = PARKS.find(p => p.kind === 'zoo');
+  if (zoo)
+    NPCS.push({
+      type: 'zoo',
+      name: 'Guardián del Zoológico',
+      x: (zoo.xm + 1) * TS,
+      y: (zoo.y1 - 5) * TS,
+      col: '#3f8f4a'
+    });
+}
 for (let i = 0; i < 5; i++) {
   const p = takeSpot(170);
   NPCS.push({

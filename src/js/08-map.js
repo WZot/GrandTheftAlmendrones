@@ -249,7 +249,7 @@ function genMap() {
       const j = Math.floor(pr() * (i + 1));
       [order2[i], order2[j]] = [order2[j], order2[i]];
     }
-    // PS = park sizes in blocks [width, height]; PN = park names. Blocks are visited in a shuffled order and at most 7 parks are made.
+    // PS = park sizes in blocks [width, height]; PN = park names. Blocks are visited in a shuffled order and at most 8 parks are made. The eighth (np = 7) is always the zoo: it takes the first free 3 x 2 block area.
     const PS = [
         [2, 2],
         [3, 2],
@@ -271,9 +271,11 @@ function genMap() {
         'Parque Zoológico'
       ];
     let np = 0;
-    for (const [bx, by] of order2) {
-      if (np >= 7) break;
-      const [w, h] = PS[Math.floor(pr() * PS.length)];
+    // The zoo (np = 7) may need a second pass over all blocks, because the blocks left after the seventh park may not fit it.
+    let seen = 0;
+    for (const [bx, by] of order2.concat(order2)) {
+      if (np >= 8 || (seen++ >= order2.length && np < 7)) break;
+      const [w, h] = np === 7 ? [3, 2] : PS[Math.floor(pr() * PS.length)];
       if (bx + w > BX || by + h > BY) continue;
       let ok = true;
       for (let y = by; y < by + h && ok; y++)
@@ -292,8 +294,8 @@ function genMap() {
         W = x1 - x0 + 1,
         H = y1 - y0 + 1;
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) tiles[idx(x, y)] = T.GRASS;
-      // Park style, one of seven in rotation. Each style sets xm, ym (a centre point, in tiles), water, paths and palmD (palm chance per grass tile).
-      const K = ['plaza', 'forest', 'lake', 'botanic', 'river', 'lovers', 'sports'][np % 7];
+      // Park style, one per park in order (the eighth is the zoo). Each style sets xm, ym (a centre point, in tiles), water, paths and palmD (palm chance per grass tile).
+      const K = ['plaza', 'forest', 'lake', 'botanic', 'river', 'lovers', 'sports', 'zoo'][np];
       let xm = x0 + Math.floor(W * 0.68),
         ym = y0 + Math.floor(H * 0.68),
         yb = y0 + Math.floor(H * 0.32),
@@ -431,6 +433,38 @@ function genMap() {
         vpath(x1 - 3);
         hpath(y0 + Math.floor(H * 0.84));
         hpath(y0 + 1);
+      } else if (K === 'zoo') {
+        // Parque Zoológico: a cross of paths (central vertical and horizontal), four fenced pens in the quadrants (a ring of
+        // WALL tiles around grass; G.pens lists them with their animal) and a plaza at each end of the vertical path.
+        palmD = 0.012;
+        xm = x0 + Math.floor(W / 2) - 1;
+        ym = y0 + Math.floor(H / 2) - 1;
+        vpath(xm);
+        hpath(ym);
+        for (let dy = 0; dy <= 3; dy++)
+          for (let dx = -3; dx <= 4; dx++) {
+            set(xm + dx, y1 - dy, T.PLAZA);
+            set(xm + dx, y0 + dy, T.PLAZA);
+          }
+        const quad = [
+          [x0 + 2, y0 + 2, xm - 3, ym - 3, 'elephant'],
+          [xm + 5, y0 + 2, x1 - 2, ym - 3, 'giraffe'],
+          [x0 + 2, ym + 4, xm - 3, y1 - 4, 'flamingo'],
+          [xm + 5, ym + 4, x1 - 2, y1 - 4, 'monkey']
+        ];
+        G.pens = [];
+        for (const [ax, ay, bx, by, animal] of quad) {
+          if (bx - ax < 4 || by - ay < 3) continue;
+          for (let x = ax; x <= bx; x++) {
+            set(x, ay, T.WALL);
+            set(x, by, T.WALL);
+          }
+          for (let y = ay; y <= by; y++) {
+            set(ax, y, T.WALL);
+            set(bx, y, T.WALL);
+          }
+          G.pens.push({x0: ax, y0: ay, x1: bx, y1: by, animal});
+        }
       } else {
         palmD = 0.03;
         const cx = x0 + W / 2,
