@@ -373,7 +373,7 @@ function render() {
     if (sx < -20 || sx > VW + 20 || sy < -20 || sy > VH + 20) return;
     ctx.fillStyle = '#444';
     ctx.fillRect(sx + 4, sy - 8, 1, 9);
-    ctx.fillStyle = p.q.length ? '#ffd166' : '#cfcfc4';
+    ctx.fillStyle = p.q.length ? (p.q.some(q => q.trait === 'free') ? '#ff4fa3' : '#ffd166') : '#cfcfc4';
     ctx.fillRect(sx + 2, sy - 12, 5, 4);
     ctx.fillStyle = '#2a1b2d';
     ctx.fillRect(sx + 4, sy - 11, 1, 2);
@@ -523,7 +523,7 @@ function render() {
         ctx.fillRect(sx - 1, sy - 5, 3, 1);
       }
       if (q.state === 'wait') {
-        ctx.fillStyle = '#ffd166';
+        ctx.fillStyle = q.trait === 'free' ? '#ff4fa3' : '#ffd166';
         ctx.fillRect(sx, sy - 12 - Math.round(Math.sin(S.anim * 5 + q.ph)), 1, 3);
         ctx.fillRect(sx, sy - 8 - Math.round(Math.sin(S.anim * 5 + q.ph)), 1, 1);
       }
@@ -762,7 +762,7 @@ function render() {
         }
       })
     );
-    if (b) arrows.push([b.x, b.y, '#ffd166']);
+    if (b) arrows.push([b.x, b.y, b.trait === 'free' ? '#ff4fa3' : '#ffd166']);
   }
   for (const [x, y, c] of arrows) {
     const sx = x - CX,

@@ -512,6 +512,7 @@ const I18N_PAIRS=[
   [" Gas  ", " Gasolina  "],
   [" Landmark  ", " Lugar  "],
   [" Waiting fare  ", " Pasajero esperando  "],
+  [" Freelancer  ", " Jinetero  "],
   [" Drop-off  ", " Destino  "],
   [" Checkpoint  ", " Control  "],
   [" Waypoint  ", " Punto de ruta  "],

@@ -195,7 +195,7 @@ function hud() {
     my = y => y / TS;
   paradas.forEach(p => {
     if (p.q.length) {
-      mg.fillStyle = '#ffd166';
+      mg.fillStyle = p.q.some(q => q.trait === 'free') ? '#ff4fa3' : '#ffd166';
       mg.fillRect(Math.floor(mx(p.x)) - 1, Math.floor(my(p.y)) - 1, 3, 3);
     }
   });
