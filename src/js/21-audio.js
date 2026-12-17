@@ -219,44 +219,40 @@ function auInit() {
     o2.start();
     lfo.start();
     AU.eng = {o1, o2, ef, eg, lfo, lg};
-    // The flying DeLorean has no engine note: a swoosh (band-passed noise whose pitch and loudness follow the speed, with a
-    // slow flutter) over a soft rising hum from a sine and a triangle. Silent unless S.fly (see engAudio).
+    // The flying DeLorean sounds like a hovercraft, not a helicopter: no chopping rhythm at all, just a steady airy fan roar
+    // (low-passed noise whose brightness follows the speed), a low turbine drone and a thin whine. Silent unless S.fly.
     const fn = c.createBufferSource();
     fn.buffer = nb;
     fn.loop = true;
     const ff = c.createBiquadFilter();
-    ff.type = 'bandpass';
-    ff.frequency.value = 700;
-    ff.Q.value = 0.5;
+    ff.type = 'lowpass';
+    ff.frequency.value = 600;
+    ff.Q.value = 0.4;
     const fg = c.createGain();
     fg.gain.value = 0;
-    // the flutter sits in series (a gain stage of 0.85 +- 0.15 before the level gain), so a level of 0 means silence
-    const fw = c.createGain();
-    fw.gain.value = 0.85;
     fn.connect(ff);
-    ff.connect(fw);
-    fw.connect(fg);
+    ff.connect(fg);
     fg.connect(AU.master);
     const h1 = c.createOscillator(),
       h2 = c.createOscillator(),
-      hg = c.createGain();
-    h1.type = 'sine';
-    h2.type = 'triangle';
+      hg = c.createGain(),
+      wg = c.createGain();
+    h1.type = 'sawtooth';
+    h2.type = 'sine';
+    const hf = c.createBiquadFilter();
+    hf.type = 'lowpass';
+    hf.frequency.value = 260;
     hg.gain.value = 0;
-    h1.connect(hg);
-    h2.connect(hg);
+    wg.gain.value = 0;
+    h1.connect(hf);
+    hf.connect(hg);
     hg.connect(AU.master);
-    const fl = c.createOscillator(),
-      flg = c.createGain();
-    fl.frequency.value = 5;
-    flg.gain.value = 0.15;
-    fl.connect(flg);
-    flg.connect(fw.gain);
+    h2.connect(wg);
+    wg.connect(AU.master);
     fn.start();
     h1.start();
     h2.start();
-    fl.start();
-    AU.flyS = {ff, fg, h1, h2, hg};
+    AU.flyS = {ff, fg, h1, h2, hg, wg};
     // skid
     const sk = c.createBufferSource();
     sk.buffer = nb;
@@ -735,16 +731,17 @@ function engAudio() {
   e.lg.gain.setTargetAtTime(dep, t, 0.1);
   const vol = run && S.mode === 'play' ? 0.05 + 0.07 * rpm : run && S.mode !== 'title' ? 0.025 : 0;
   e.eg.gain.setTargetAtTime(S.fly ? 0 : me.cough > 0 ? vol * 0.2 : vol, t, 0.08);
-  // flying: the swoosh and the hum take over from the engine
+  // flying: the fan roar, drone and whine take over from the engine
   {
     const fs = AU.flyS,
       on = S.fly && S.mode === 'play',
       v = clamp(sp / 400, 0, 1);
-    fs.fg.gain.setTargetAtTime(on ? 0.1 + 0.22 * v : 0, t, 0.15);
-    fs.ff.frequency.setTargetAtTime(600 + v * 2400, t, 0.1);
-    fs.h1.frequency.setTargetAtTime(220 + v * 330, t, 0.1);
-    fs.h2.frequency.setTargetAtTime(331 + v * 495, t, 0.1);
-    fs.hg.gain.setTargetAtTime(on ? 0.025 + 0.03 * v : 0, t, 0.2);
+    fs.fg.gain.setTargetAtTime(on ? 0.1 + 0.15 * v : 0, t, 0.3);
+    fs.ff.frequency.setTargetAtTime(350 + v * 1100, t, 0.25);
+    fs.h1.frequency.setTargetAtTime(58 + v * 32, t, 0.3);
+    fs.hg.gain.setTargetAtTime(on ? 0.05 + 0.04 * v : 0, t, 0.3);
+    fs.h2.frequency.setTargetAtTime(1100 + v * 700, t, 0.3);
+    fs.wg.gain.setTargetAtTime(on ? 0.004 + 0.01 * v : 0, t, 0.3);
   }
   // sideways speed component; skid noise starts above 65 and reaches full at 185
   const slip = Math.abs(-me.vx * Math.sin(me.a) + me.vy * Math.cos(me.a));
