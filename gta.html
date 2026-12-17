@@ -59,6 +59,7 @@ html,body{margin:0;height:100%;background:#120c14;overflow:hidden;font-family:"Q
 #br{right:10px;bottom:10px;text-align:right;min-width:120px}
 #spd{font-size:26px;font-weight:bold;color:var(--cream)}
 #spd small{font-size:11px;color:#e9d8b4}
+#saveInd{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(38,21,42,.9);border:2px solid var(--teal);padding:3px 10px;font-size:12px;pointer-events:none;animation:tout .6s 1.4s forwards;box-shadow:2px 2px 0 #000}#saveInd.hidden{display:none}
 #toasts{position:absolute;left:50%;top:70px;transform:translateX(-50%);display:flex;flex-direction:column;gap:4px;align-items:center;pointer-events:none;width:560px}
 .toast{background:rgba(38,21,42,.9);border:2px solid var(--teal);padding:4px 10px;font-size:14px;animation:tin .2s,tout .5s 3.2s forwards;box-shadow:2px 2px 0 #000;text-align:center}
 .toast.warn{border-color:#ff4d6d}.toast.good{border-color:var(--yel)}
@@ -180,6 +181,7 @@ h1,h2,h3,.card h2,#money,.logo2{font-family:var(--disp)!important;font-weight:40
     <div id="br" class="panel"><div id="spd">0<small> km/h</small></div><div id="engname" style="font-size:11px;color:#e9d8b4"></div></div>
     <div id="mpanel" class="panel hidden" style="right:10px;top:206px;width:258px;font-size:12px"></div>
     <div id="toasts"></div>
+    <div id="saveInd" class="hidden"></div>
     <div id="achv" class="hidden"></div>
     <div id="zoomctl"><button class="btn muteBtn" id="muteBtn">🔊</button><button class="btn" id="zOut">−</button><span id="zTxt">zoom</span><button class="btn" id="zIn">+</button></div>
     <div id="prompt" class="hidden"></div>
@@ -450,6 +452,11 @@ let LANG='en';try{LANG=localStorage.getItem('gta_lang')==='es'?'es':'en'}catch(e
    (missing entries fall back to the English template, which the old layer below still translates by pieces). */
 const STR_ES={};
 function _t(k,...a){let s=(LANG==='es'&&STR_ES[k])||k;if(FEM()){const g=GV.get(s);if(g!==undefined)s=g}return a.length?s.replace(/\{(\d+)\}/g,(m,i)=>+i<a.length?a[+i]:m):s}
+Object.assign(STR_ES,{
+ "💾 Saved":"💾 Guardado",
+ "Autosave failed: browser storage is blocked or full. Use Export to file in the pause menu.":"Falló el autoguardado: el almacenamiento del navegador está bloqueado o lleno. Usa Exportar a archivo en el menú de pausa.",
+ "Could not save (browser storage blocked or full). Use Export to file in the pause menu.":"No se pudo guardar (almacenamiento del navegador bloqueado o lleno). Usa Exportar a archivo en el menú de pausa.",
+});
 Object.assign(STR_ES,{
  "Romance: papacitos hang out at the café, beach and club ♥":"Romance: los papacitos se juntan en el café, la playa y el club ♥",
  "Romance: mamacitas hang out at the café, beach and club ♥":"Romance: las mamacitas se juntan en el café, la playa y el club ♥",
@@ -2494,7 +2501,7 @@ function snapshot(){
 function readSave(k){try{const r=localStorage.getItem(k);if(!r)return null;return prepareSave(JSON.parse(r))}catch(e){return null}}
 function writeSave(k){try{localStorage.setItem(k,JSON.stringify(snapshot()));return true}catch(e){return false}}
 function newestSave(){const a=readSave(SAVEK),b=readSave(AUTOK);return a&&b?(a.t>=b.t?a:b):(a||b)}
-function saveGame(){if(S.mode!=='play'&&S.mode!=='paused')return;const ok=writeSave(SAVEK);toast(ok?'Game saved.':'Could not save (browser storage blocked or full).',ok?'good':'warn');refreshSaveUI()}
+function saveGame(){if(S.mode!=='play'&&S.mode!=='paused')return;const ok=writeSave(SAVEK);toast(ok?'Game saved.':_t('Could not save (browser storage blocked or full). Use Export to file in the pause menu.'),ok?'good':'warn');if(ok)showSaved();refreshSaveUI()}
 function applySave(d){
   if(d.ch){CH.name=String(d.ch.name||'').slice(0,14);CH.g=d.ch.g==='f'?'f':'m';CH.sk=d.ch.sk|0;CH.hc=d.ch.hc|0;try{localStorage.setItem('gta_char',JSON.stringify(CH))}catch(e){}applyGender();retranslate()}
   Object.assign(S,d.S);S.heat=0;S.chasing=0;S.permitWas=S.permit;
@@ -2517,7 +2524,10 @@ function loadGame(d){
 function refreshSaveUI(){const a=readSave(SAVEK),n=newestSave();const lb=$('loadBtn'),cb=$('loadSaveBtn');
   if(lb){lb.disabled=!a;lb.title=a?_t("Saved {0}",new Date(a.t).toLocaleString()):'No manual save yet'}
   if(cb){cb.classList.toggle('hidden',!n);if(n)cb.title=_t("Saved {0}",new Date(n.t).toLocaleString())}}
-setInterval(()=>{if(S.mode==='play'&&!S.mission&&!S.date&&$('pull').classList.contains('hidden'))writeSave(AUTOK)},60000);
+let autoWarned=false;
+function showSaved(){const e=$('saveInd');e.textContent=_t('💾 Saved');e.classList.remove('hidden');e.style.animation='none';void e.offsetWidth;e.style.animation='';clearTimeout(showSaved.t);showSaved.t=setTimeout(()=>e.classList.add('hidden'),2100)}
+function autoSave(){const ok=writeSave(AUTOK);if(ok)showSaved();else if(!autoWarned){autoWarned=true;toast(_t('Autosave failed: browser storage is blocked or full. Use Export to file in the pause menu.'),'warn')}return ok}
+setInterval(()=>{if(S.mode==='play'&&!S.mission&&!S.date&&$('pull').classList.contains('hidden'))autoSave()},60000);
 
 /* ==================== on foot ==================== */
 const ACT=()=>S.foot||me;
@@ -2953,7 +2963,7 @@ function frame(now){
 }
 i18nInit();
 requestAnimationFrame(frame);
-window.__G={GV,WPX,HPX,X:{startSink,sinkEnd,bust,jailEnd,addWp,walkOk,MAMAS,NPCS,MD,PROPS,npcTalk,propMenu,dateMenu,danceMenu,drama,openGarage,openRivals,openMap,openPull,startMission,startRomMission,missionLines,dateLines,shopRows,pauseStats,showTalk,toast,mapPOIs,failMission,gatherInteractables},hasPair:v=>I18N.m.has(v)||I18N_FULL[v.trim()]!==undefined,pairs:()=>[...I18N.m],full:()=>I18N_FULL,draft:s=>{const t=s.trim(),o=I18N_FULL[t];return o!==undefined?s.replace(t,o):s.replace(I18N.re,x=>I18N.m.get(x)||x)},STR_ES,_t,MW,crews,CHOP_Z,toggleFoot,stealCar,nearestParked,openChop,hitPed,stains,peds,prepareSave,sanitizeSave,migrateSave,snapshot,STATIONS,BEACHES,MCH,tileAt,T,checkSink,openGarage,openPull,PARKS,loadGame,newestSave,readSave,MAMAS,PROPS,VEN,mamaMenu,mamaPos,startDance,danceKey,runDate,startRide,buyProp,propMenu,boutique,charisma,addRep,startRomMission,drama,heckle,bust,openRivals,setZoom,setMini,renderRivals,startMission,MD,NPCS,animals,gatherInteractables,completeMission,showTalk,megas,world,tiles,S,me,cars,peds,paradas,cps,update,startGame,K,openGarage,buy,render,TS,hud};
+window.__G={autoSave,GV,WPX,HPX,X:{startSink,sinkEnd,bust,jailEnd,addWp,walkOk,MAMAS,NPCS,MD,PROPS,npcTalk,propMenu,dateMenu,danceMenu,drama,openGarage,openRivals,openMap,openPull,startMission,startRomMission,missionLines,dateLines,shopRows,pauseStats,showTalk,toast,mapPOIs,failMission,gatherInteractables},hasPair:v=>I18N.m.has(v)||I18N_FULL[v.trim()]!==undefined,pairs:()=>[...I18N.m],full:()=>I18N_FULL,draft:s=>{const t=s.trim(),o=I18N_FULL[t];return o!==undefined?s.replace(t,o):s.replace(I18N.re,x=>I18N.m.get(x)||x)},STR_ES,_t,MW,crews,CHOP_Z,toggleFoot,stealCar,nearestParked,openChop,hitPed,stains,peds,prepareSave,sanitizeSave,migrateSave,snapshot,STATIONS,BEACHES,MCH,tileAt,T,checkSink,openGarage,openPull,PARKS,loadGame,newestSave,readSave,MAMAS,PROPS,VEN,mamaMenu,mamaPos,startDance,danceKey,runDate,startRide,buyProp,propMenu,boutique,charisma,addRep,startRomMission,drama,heckle,bust,openRivals,setZoom,setMini,renderRivals,startMission,MD,NPCS,animals,gatherInteractables,completeMission,showTalk,megas,world,tiles,S,me,cars,peds,paradas,cps,update,startGame,K,openGarage,buy,render,TS,hud};
 })();
 </script>
 </body>
