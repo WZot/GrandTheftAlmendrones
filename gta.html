@@ -194,11 +194,11 @@ h1,h2,h3,.card h2,#money,.logo2{font-family:var(--disp)!important;font-weight:40
 #dash #mid{display:flex;align-items:flex-end;gap:2px;margin-top:-34px;padding:4px 12px 5px;border-radius:70px 70px 14px 14px/62px 62px 14px 14px;background:linear-gradient(#0a0510,#1a0e20);box-shadow:inset 0 3px 8px #000,0 0 0 2px #000,0 0 0 4px #6d5f73,0 0 0 5px #000,0 4px 0 5px #000}
 #dash .dial,#dash #br{position:relative;border-radius:50%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
  background:radial-gradient(circle at 50% 30%,#3d2842,#120a18 75%);box-shadow:inset 0 0 0 2px #000,0 0 0 2px #c9c0cd,0 0 0 4px #000,0 3px 6px rgba(0,0,0,.7)}
-#dash .dial{width:60px;height:60px;margin:0 6px 2px}
-#dash #br{width:106px;height:106px;margin:0 6px}
-#dash svg{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);pointer-events:none}
-#dash .dial b{font-size:7px;letter-spacing:1px;color:var(--yel);position:absolute;top:36%;z-index:2}
-#dash .dial span{font-size:10px;font-weight:700;color:var(--cream);position:absolute;bottom:20%;z-index:2;text-shadow:1px 1px 0 #000}
+#dash .dial{width:68px;height:68px;flex:none;margin:0 6px 2px}
+#dash #br{width:106px;height:106px;min-width:0;flex:none;margin:0 6px}
+#dash svg text{fill:#f4ead0;font:700 7px "Quicksand",sans-serif;text-anchor:middle;dominant-baseline:central;opacity:.9}#dash .dial svg text{font-size:7px;fill:#cdbfd2}#dash svg{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);pointer-events:none}
+#dash .dial b{font-size:7px;letter-spacing:1px;color:var(--yel);position:absolute;top:28%;z-index:2;text-shadow:1px 1px 0 #000}
+#dash .dial span{font-size:11px;font-weight:700;color:var(--cream);position:absolute;bottom:13%;z-index:2;text-shadow:1px 1px 0 #000}
 #dash .needle{position:absolute;left:50%;top:50%;width:3px;margin-left:-1.5px;height:44%;margin-top:-44%;border-radius:2px 2px 0 0;background:linear-gradient(#ff6a4d,#c21f2f);box-shadow:0 0 0 1px #000;transform-origin:50% 100%;transform:rotate(calc(-135deg + var(--p,0)*270deg));transition:transform .18s ease-out;z-index:3}
 #dash #br .needle{height:40%;margin-top:-40%;width:4px;margin-left:-2px}
 #dash .hub{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#8a7a90 60%,#2a1b2d);box-shadow:0 0 0 1px #000;z-index:4}
@@ -243,9 +243,9 @@ body.calm #dash .dial.low b{animation:none}
         <div id="chips"><span id="permit"></span><span id="fleet"></span><span id="hotline" class="hidden"><span id="hotTxt"></span><div id="hotBar"><i></i></div></span><span id="wpinfo"></span><span id="romline"></span></div>
       </div>
       <div id="mid">
-        <div class="dial" id="gFuel"><svg viewBox="0 0 100 100" aria-hidden="true"><line x1="17.5" y1="82.5" x2="23.8" y2="76.2" stroke="#ff4d6d" stroke-width="2.2"/><line x1="4.9" y1="59.0" x2="8.8" y2="58.2" stroke="#ff4d6d" stroke-width="1.2"/><line x1="7.5" y1="32.4" x2="11.2" y2="33.9" stroke="#a58cae" stroke-width="1.2"/><line x1="24.4" y1="11.8" x2="26.7" y2="15.1" stroke="#a58cae" stroke-width="1.2"/><line x1="50.0" y1="4.0" x2="50.0" y2="13.0" stroke="#f4ead0" stroke-width="2.2"/><line x1="75.6" y1="11.8" x2="73.3" y2="15.1" stroke="#a58cae" stroke-width="1.2"/><line x1="92.5" y1="32.4" x2="88.8" y2="33.9" stroke="#a58cae" stroke-width="1.2"/><line x1="95.1" y1="59.0" x2="91.2" y2="58.2" stroke="#a58cae" stroke-width="1.2"/><line x1="82.5" y1="82.5" x2="76.2" y2="76.2" stroke="#f4ead0" stroke-width="2.2"/></svg><b id="gFuelL">FUEL</b><span id="fuelTxt"></span><i class="needle"></i><u class="hub"></u></div>
-        <div id="br"><svg viewBox="0 0 100 100" aria-hidden="true"><line x1="17.5" y1="82.5" x2="25.3" y2="74.7" stroke="#f4ead0" stroke-width="2.2"/><line x1="10.8" y1="74.0" x2="15.0" y2="71.4" stroke="#a58cae" stroke-width="1.2"/><line x1="6.3" y1="64.2" x2="11.0" y2="62.7" stroke="#a58cae" stroke-width="1.2"/><line x1="4.1" y1="53.6" x2="9.1" y2="53.2" stroke="#a58cae" stroke-width="1.2"/><line x1="4.6" y1="42.8" x2="9.5" y2="43.6" stroke="#a58cae" stroke-width="1.2"/><line x1="7.5" y1="32.4" x2="17.7" y2="36.6" stroke="#f4ead0" stroke-width="2.2"/><line x1="12.8" y1="23.0" x2="16.8" y2="25.9" stroke="#a58cae" stroke-width="1.2"/><line x1="20.1" y1="15.0" x2="23.4" y2="18.8" stroke="#a58cae" stroke-width="1.2"/><line x1="29.1" y1="9.0" x2="31.4" y2="13.5" stroke="#a58cae" stroke-width="1.2"/><line x1="39.3" y1="5.3" x2="40.4" y2="10.1" stroke="#a58cae" stroke-width="1.2"/><line x1="50.0" y1="4.0" x2="50.0" y2="15.0" stroke="#f4ead0" stroke-width="2.2"/><line x1="60.7" y1="5.3" x2="59.6" y2="10.1" stroke="#a58cae" stroke-width="1.2"/><line x1="70.9" y1="9.0" x2="68.6" y2="13.5" stroke="#a58cae" stroke-width="1.2"/><line x1="79.9" y1="15.0" x2="76.6" y2="18.8" stroke="#a58cae" stroke-width="1.2"/><line x1="87.2" y1="23.0" x2="83.2" y2="25.9" stroke="#a58cae" stroke-width="1.2"/><line x1="92.5" y1="32.4" x2="82.3" y2="36.6" stroke="#f4ead0" stroke-width="2.2"/><line x1="95.4" y1="42.8" x2="90.5" y2="43.6" stroke="#a58cae" stroke-width="1.2"/><line x1="95.9" y1="53.6" x2="90.9" y2="53.2" stroke="#ff4d6d" stroke-width="1.2"/><line x1="93.7" y1="64.2" x2="89.0" y2="62.7" stroke="#ff4d6d" stroke-width="1.2"/><line x1="89.2" y1="74.0" x2="85.0" y2="71.4" stroke="#ff4d6d" stroke-width="1.2"/><line x1="82.5" y1="82.5" x2="74.7" y2="74.7" stroke="#ff4d6d" stroke-width="2.2"/></svg><div id="spd">0<small> km/h</small></div><i class="needle"></i><u class="hub"></u></div>
-        <div class="dial" id="gEng"><svg viewBox="0 0 100 100" aria-hidden="true"><line x1="17.5" y1="82.5" x2="23.8" y2="76.2" stroke="#ff4d6d" stroke-width="2.2"/><line x1="4.9" y1="59.0" x2="8.8" y2="58.2" stroke="#ff4d6d" stroke-width="1.2"/><line x1="7.5" y1="32.4" x2="11.2" y2="33.9" stroke="#a58cae" stroke-width="1.2"/><line x1="24.4" y1="11.8" x2="26.7" y2="15.1" stroke="#a58cae" stroke-width="1.2"/><line x1="50.0" y1="4.0" x2="50.0" y2="13.0" stroke="#f4ead0" stroke-width="2.2"/><line x1="75.6" y1="11.8" x2="73.3" y2="15.1" stroke="#a58cae" stroke-width="1.2"/><line x1="92.5" y1="32.4" x2="88.8" y2="33.9" stroke="#a58cae" stroke-width="1.2"/><line x1="95.1" y1="59.0" x2="91.2" y2="58.2" stroke="#a58cae" stroke-width="1.2"/><line x1="82.5" y1="82.5" x2="76.2" y2="76.2" stroke="#f4ead0" stroke-width="2.2"/></svg><b id="gEngL">ENGINE</b><span id="brkTxt"></span><i class="needle"></i><u class="hub"></u></div>
+        <div class="dial" id="gFuel"><svg viewBox="0 0 100 100" aria-hidden="true"><line x1="17.5" y1="82.5" x2="23.8" y2="76.2" stroke="#ff4d6d" stroke-width="2.2"/><line x1="4.9" y1="59.0" x2="8.8" y2="58.2" stroke="#ff4d6d" stroke-width="1.2"/><line x1="7.5" y1="32.4" x2="11.2" y2="33.9" stroke="#a58cae" stroke-width="1.2"/><line x1="24.4" y1="11.8" x2="26.7" y2="15.1" stroke="#a58cae" stroke-width="1.2"/><line x1="50.0" y1="4.0" x2="50.0" y2="13.0" stroke="#f4ead0" stroke-width="2.2"/><line x1="75.6" y1="11.8" x2="73.3" y2="15.1" stroke="#a58cae" stroke-width="1.2"/><line x1="92.5" y1="32.4" x2="88.8" y2="33.9" stroke="#a58cae" stroke-width="1.2"/><line x1="95.1" y1="59.0" x2="91.2" y2="58.2" stroke="#a58cae" stroke-width="1.2"/><line x1="82.5" y1="82.5" x2="76.2" y2="76.2" stroke="#f4ead0" stroke-width="2.2"/><text x="28.8" y="71.2">E</text><text x="71.2" y="71.2">F</text></svg><b id="gFuelL">FUEL</b><span id="fuelTxt"></span><i class="needle"></i><u class="hub"></u></div>
+        <div id="br"><svg viewBox="0 0 100 100" aria-hidden="true"><line x1="17.5" y1="82.5" x2="25.3" y2="74.7" stroke="#f4ead0" stroke-width="2.2"/><line x1="10.8" y1="74.0" x2="15.0" y2="71.4" stroke="#a58cae" stroke-width="1.2"/><line x1="6.3" y1="64.2" x2="11.0" y2="62.7" stroke="#a58cae" stroke-width="1.2"/><line x1="4.1" y1="53.6" x2="9.1" y2="53.2" stroke="#a58cae" stroke-width="1.2"/><line x1="4.6" y1="42.8" x2="9.5" y2="43.6" stroke="#a58cae" stroke-width="1.2"/><line x1="7.5" y1="32.4" x2="17.7" y2="36.6" stroke="#f4ead0" stroke-width="2.2"/><line x1="12.8" y1="23.0" x2="16.8" y2="25.9" stroke="#a58cae" stroke-width="1.2"/><line x1="20.1" y1="15.0" x2="23.4" y2="18.8" stroke="#a58cae" stroke-width="1.2"/><line x1="29.1" y1="9.0" x2="31.4" y2="13.5" stroke="#a58cae" stroke-width="1.2"/><line x1="39.3" y1="5.3" x2="40.4" y2="10.1" stroke="#a58cae" stroke-width="1.2"/><line x1="50.0" y1="4.0" x2="50.0" y2="15.0" stroke="#f4ead0" stroke-width="2.2"/><line x1="60.7" y1="5.3" x2="59.6" y2="10.1" stroke="#a58cae" stroke-width="1.2"/><line x1="70.9" y1="9.0" x2="68.6" y2="13.5" stroke="#a58cae" stroke-width="1.2"/><line x1="79.9" y1="15.0" x2="76.6" y2="18.8" stroke="#a58cae" stroke-width="1.2"/><line x1="87.2" y1="23.0" x2="83.2" y2="25.9" stroke="#a58cae" stroke-width="1.2"/><line x1="92.5" y1="32.4" x2="82.3" y2="36.6" stroke="#f4ead0" stroke-width="2.2"/><line x1="95.4" y1="42.8" x2="90.5" y2="43.6" stroke="#a58cae" stroke-width="1.2"/><line x1="95.9" y1="53.6" x2="90.9" y2="53.2" stroke="#ff4d6d" stroke-width="1.2"/><line x1="93.7" y1="64.2" x2="89.0" y2="62.7" stroke="#ff4d6d" stroke-width="1.2"/><line x1="89.2" y1="74.0" x2="85.0" y2="71.4" stroke="#ff4d6d" stroke-width="1.2"/><line x1="82.5" y1="82.5" x2="74.7" y2="74.7" stroke="#ff4d6d" stroke-width="2.2"/><text x="29.5" y="70.5" id="sn0">0</text><text x="23.2" y="38.9" id="sn1">0</text><text x="50.0" y="21.0" id="sn2">0</text><text x="76.8" y="38.9" id="sn3">0</text><text x="70.5" y="70.5" id="sn4">0</text></svg><div id="spd">0<small> km/h</small></div><i class="needle"></i><u class="hub"></u></div>
+        <div class="dial" id="gEng"><svg viewBox="0 0 100 100" aria-hidden="true"><line x1="17.5" y1="82.5" x2="23.8" y2="76.2" stroke="#ff4d6d" stroke-width="2.2"/><line x1="4.9" y1="59.0" x2="8.8" y2="58.2" stroke="#ff4d6d" stroke-width="1.2"/><line x1="7.5" y1="32.4" x2="11.2" y2="33.9" stroke="#a58cae" stroke-width="1.2"/><line x1="24.4" y1="11.8" x2="26.7" y2="15.1" stroke="#a58cae" stroke-width="1.2"/><line x1="50.0" y1="4.0" x2="50.0" y2="13.0" stroke="#f4ead0" stroke-width="2.2"/><line x1="75.6" y1="11.8" x2="73.3" y2="15.1" stroke="#a58cae" stroke-width="1.2"/><line x1="92.5" y1="32.4" x2="88.8" y2="33.9" stroke="#a58cae" stroke-width="1.2"/><line x1="95.1" y1="59.0" x2="91.2" y2="58.2" stroke="#a58cae" stroke-width="1.2"/><line x1="82.5" y1="82.5" x2="76.2" y2="76.2" stroke="#f4ead0" stroke-width="2.2"/><text x="28.8" y="71.2">!</text><text x="71.2" y="71.2">OK</text></svg><b id="gEngL">ENGINE</b><span id="brkTxt"></span><i class="needle"></i><u class="hub"></u></div>
       </div>
       <div id="bl">
         <div id="seats"></div>
@@ -5650,7 +5650,7 @@ function rivalAI(c, dt) {
     c.hold = 14;
     if (Math.hypot(c.x - me.x, c.y - me.y) < 260) {
       ftxt(tgt.x, tgt.y - 12, _t('¡Se lo llevó!'), '#ff7a7a');
-      sfxHonk(0.6, c.x);
+      sfxHonk(0.6, c.x, c.t);
     }
     tgt = null;
   }
@@ -5890,7 +5890,7 @@ function copMinor(c, why) {
   const lvl = Math.ceil(S.strikes - 1e-6);
   if (lvl <= 1) {
     toast(_t('¡Oye, compadre! The police noticed: {0}. This is a warning.', why), 'warn');
-    sfxHonk(0.5, c.x);
+    sfxHonk(0.5, c.x, c.t);
   } else if (lvl === 2) {
     const amt = Math.min(Math.floor(S.money), 12 + me.pax.length * 3);
     S.money -= amt;
@@ -9286,16 +9286,60 @@ function hornBlast(t, d, vol, pair) {
   nz(t, 0.05, 900, 1, vol * 0.8, 'bandpass', AU.master);
 }
 /**
+ * A horse's whinny, the "horn" of a carriage: a buzzy voice that jumps up, wavers with a fast vibrato while it falls away,
+ * shaped by a vowel-like band-pass filter, with a little breath noise on top.
+ * @param {number} t Start time on the audio clock. @param {number} vol Peak volume. Uses: AU, nz.
+ */
+function sfxNeigh(t, vol) {
+  const c = AU.ctx,
+    o = c.createOscillator(),
+    lfo = c.createOscillator(),
+    lg = c.createGain(),
+    f = c.createBiquadFilter(),
+    g = c.createGain();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(420, t);
+  o.frequency.exponentialRampToValueAtTime(980, t + 0.14);
+  o.frequency.setValueAtTime(940, t + 0.2);
+  o.frequency.exponentialRampToValueAtTime(330, t + 0.85);
+  lfo.frequency.value = 17;
+  lg.gain.setValueAtTime(0, t);
+  lg.gain.linearRampToValueAtTime(55, t + 0.3);
+  lfo.connect(lg);
+  lg.connect(o.frequency);
+  f.type = 'bandpass';
+  f.Q.value = 2.2;
+  f.frequency.setValueAtTime(900, t);
+  f.frequency.exponentialRampToValueAtTime(1500, t + 0.15);
+  f.frequency.exponentialRampToValueAtTime(700, t + 0.85);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol * 2.2, t + 0.06);
+  g.gain.setValueAtTime(vol * 2, t + 0.5);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+  o.connect(f);
+  f.connect(g);
+  g.connect(AU.master);
+  o.start(t);
+  lfo.start(t);
+  o.stop(t + 0.95);
+  lfo.stop(t + 0.95);
+  nz(t, 0.25, 2400, 1.2, vol * 0.9, 'bandpass', AU.master);
+}
+/**
  * The car horn. A car gets a two-tone honk (a different pair per car), a motorcycle a higher "meep", and the volume fades with
  * distance when the source position is given.
  * @param {number} [v] Volume factor, default 1. @param {number} [x] Source world x; the volume falls off over 500 px.
- * @param {string} [t] Model code of the honking vehicle (for the motorcycle's higher horn). Uses: AU, me.
+ * @param {string} [t] Model code of the honking vehicle (the motorcycle's higher horn; a horse carriage whinnies instead). Uses: AU, me.
  */
 function sfxHonk(v, x, t) {
   if (!A()) return;
   const now = AU.ctx.currentTime;
   let vol = 0.075 * (v || 1);
   if (x !== undefined) vol *= clamp(1 - Math.abs(x - me.x) / 500, 0.1, 1);
+  if (t === 'cart') {
+    sfxNeigh(now, vol * 1.6);
+    return;
+  }
   const moto = t === 'moto' || t === 'ural';
   hornBlast(
     now,
@@ -15865,7 +15909,7 @@ function update(dt) {
           S.shake = Math.min(6, S.shake + imp * 0.05);
           sfxCrash(imp);
           spark((a.x + b.x) / 2, (a.y + b.y) / 2, 5);
-          if (o.kind === 'civ' || o.kind === 'rival' || o.kind === 'bus') sfxHonk(0.7, o.x);
+          if (o.kind === 'civ' || o.kind === 'rival' || o.kind === 'bus') sfxHonk(0.7, o.x, o.t);
         }
         if (o.kind === 'cop' && me.hitCD <= 0 && imp > 40) {
           me.hitCD = 2;
@@ -16981,6 +17025,14 @@ function hud() {
   el.spd.innerHTML = Math.round(Math.hypot(me.vx, me.vy) * 0.32) + '<small> km/h</small>';
   // the ring round the speedometer fills with the speed, up to the engine's top speed
   $('br').style.setProperty('--p', clamp(Math.hypot(me.vx, me.vy) / ENG[me.engine].maxV, 0, 1).toFixed(3));
+  // the speedometer's numerals follow the engine's top speed (km/h), rounded to 5
+  {
+    const mx = Math.round((ENG[me.engine].maxV * 0.32) / 5) * 5;
+    if (S.hudMax !== mx) {
+      S.hudMax = mx;
+      for (let i = 0; i < 5; i++) $('sn' + i).textContent = Math.round((mx * i) / 4 / 5) * 5;
+    }
+  }
   el.eng.textContent = isHorse() ? modelName('cart') : ENG[me.engine].n + (me.up.bench ? ' · 8 seats' : '');
   let pr = S.zone && S.mode === 'play' ? S.zone.t : '';
   if (

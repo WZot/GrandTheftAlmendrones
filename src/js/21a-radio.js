@@ -181,16 +181,60 @@ function hornBlast(t, d, vol, pair) {
   nz(t, 0.05, 900, 1, vol * 0.8, 'bandpass', AU.master);
 }
 /**
+ * A horse's whinny, the "horn" of a carriage: a buzzy voice that jumps up, wavers with a fast vibrato while it falls away,
+ * shaped by a vowel-like band-pass filter, with a little breath noise on top.
+ * @param {number} t Start time on the audio clock. @param {number} vol Peak volume. Uses: AU, nz.
+ */
+function sfxNeigh(t, vol) {
+  const c = AU.ctx,
+    o = c.createOscillator(),
+    lfo = c.createOscillator(),
+    lg = c.createGain(),
+    f = c.createBiquadFilter(),
+    g = c.createGain();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(420, t);
+  o.frequency.exponentialRampToValueAtTime(980, t + 0.14);
+  o.frequency.setValueAtTime(940, t + 0.2);
+  o.frequency.exponentialRampToValueAtTime(330, t + 0.85);
+  lfo.frequency.value = 17;
+  lg.gain.setValueAtTime(0, t);
+  lg.gain.linearRampToValueAtTime(55, t + 0.3);
+  lfo.connect(lg);
+  lg.connect(o.frequency);
+  f.type = 'bandpass';
+  f.Q.value = 2.2;
+  f.frequency.setValueAtTime(900, t);
+  f.frequency.exponentialRampToValueAtTime(1500, t + 0.15);
+  f.frequency.exponentialRampToValueAtTime(700, t + 0.85);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol * 2.2, t + 0.06);
+  g.gain.setValueAtTime(vol * 2, t + 0.5);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+  o.connect(f);
+  f.connect(g);
+  g.connect(AU.master);
+  o.start(t);
+  lfo.start(t);
+  o.stop(t + 0.95);
+  lfo.stop(t + 0.95);
+  nz(t, 0.25, 2400, 1.2, vol * 0.9, 'bandpass', AU.master);
+}
+/**
  * The car horn. A car gets a two-tone honk (a different pair per car), a motorcycle a higher "meep", and the volume fades with
  * distance when the source position is given.
  * @param {number} [v] Volume factor, default 1. @param {number} [x] Source world x; the volume falls off over 500 px.
- * @param {string} [t] Model code of the honking vehicle (for the motorcycle's higher horn). Uses: AU, me.
+ * @param {string} [t] Model code of the honking vehicle (the motorcycle's higher horn; a horse carriage whinnies instead). Uses: AU, me.
  */
 function sfxHonk(v, x, t) {
   if (!A()) return;
   const now = AU.ctx.currentTime;
   let vol = 0.075 * (v || 1);
   if (x !== undefined) vol *= clamp(1 - Math.abs(x - me.x) / 500, 0.1, 1);
+  if (t === 'cart') {
+    sfxNeigh(now, vol * 1.6);
+    return;
+  }
   const moto = t === 'moto' || t === 'ural';
   hornBlast(
     now,

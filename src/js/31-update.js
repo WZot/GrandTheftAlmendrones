@@ -131,7 +131,7 @@ function update(dt) {
           S.shake = Math.min(6, S.shake + imp * 0.05);
           sfxCrash(imp);
           spark((a.x + b.x) / 2, (a.y + b.y) / 2, 5);
-          if (o.kind === 'civ' || o.kind === 'rival' || o.kind === 'bus') sfxHonk(0.7, o.x);
+          if (o.kind === 'civ' || o.kind === 'rival' || o.kind === 'bus') sfxHonk(0.7, o.x, o.t);
         }
         if (o.kind === 'cop' && me.hitCD <= 0 && imp > 40) {
           me.hitCD = 2;

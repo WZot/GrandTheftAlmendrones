@@ -533,7 +533,7 @@ function rivalAI(c, dt) {
     c.hold = 14;
     if (Math.hypot(c.x - me.x, c.y - me.y) < 260) {
       ftxt(tgt.x, tgt.y - 12, _t('¡Se lo llevó!'), '#ff7a7a');
-      sfxHonk(0.6, c.x);
+      sfxHonk(0.6, c.x, c.t);
     }
     tgt = null;
   }
@@ -773,7 +773,7 @@ function copMinor(c, why) {
   const lvl = Math.ceil(S.strikes - 1e-6);
   if (lvl <= 1) {
     toast(_t('¡Oye, compadre! The police noticed: {0}. This is a warning.', why), 'warn');
-    sfxHonk(0.5, c.x);
+    sfxHonk(0.5, c.x, c.t);
   } else if (lvl === 2) {
     const amt = Math.min(Math.floor(S.money), 12 + me.pax.length * 3);
     S.money -= amt;

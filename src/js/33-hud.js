@@ -186,6 +186,14 @@ function hud() {
   el.spd.innerHTML = Math.round(Math.hypot(me.vx, me.vy) * 0.32) + '<small> km/h</small>';
   // the ring round the speedometer fills with the speed, up to the engine's top speed
   $('br').style.setProperty('--p', clamp(Math.hypot(me.vx, me.vy) / ENG[me.engine].maxV, 0, 1).toFixed(3));
+  // the speedometer's numerals follow the engine's top speed (km/h), rounded to 5
+  {
+    const mx = Math.round((ENG[me.engine].maxV * 0.32) / 5) * 5;
+    if (S.hudMax !== mx) {
+      S.hudMax = mx;
+      for (let i = 0; i < 5; i++) $('sn' + i).textContent = Math.round((mx * i) / 4 / 5) * 5;
+    }
+  }
   el.eng.textContent = isHorse() ? modelName('cart') : ENG[me.engine].n + (me.up.bench ? ' · 8 seats' : '');
   let pr = S.zone && S.mode === 'play' ? S.zone.t : '';
   if (
