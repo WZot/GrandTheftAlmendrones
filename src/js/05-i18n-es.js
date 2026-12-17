@@ -394,5 +394,20 @@ Object.assign(STR_ES,{
  "Sound and content":"Sonido y contenido",
  "Display":"Pantalla",
  "Game":"Juego",
- "Language":"Idioma"
+ "Language":"Idioma",
+ "🚨 Stolen car: hot for {0}s":"🚨 Carro robado: caliente {0}s",
+ "🚗 Stolen car: cold":"🚗 Carro robado: frío",
+ "Stolen car":"Carro robado",
+ "hot {0}s":"caliente {0}s",
+ "cold":"frío",
+ "Soviet truck":"camión soviético",
+ "motorcycle":"moto",
+ "Ural with a sidecar":"Ural con sidecar",
+ "horse carriage":"coche de caballos",
+ "love wagon":"carro del amor",
+ "car":"carro",
+ "Taken: {0} · seats: {1}":"Robado: {0} · asientos: {1}",
+ "Get back in the car first.":"Primero vuelve al carro.",
+ "Great Scott! 1.21 gigawatts! Roads? Where we are going we do not need roads.":"¡Por Dios! ¡1,21 gigavatios! ¿Calles? A donde vamos no necesitamos calles.",
+ "Touchdown. Back to boring old roads.":"Aterrizaje. De vuelta a las calles aburridas de siempre."
 });

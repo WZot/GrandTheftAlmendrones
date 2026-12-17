@@ -5,7 +5,7 @@
 // 31-update.js (copSeesAt, HOT_MAX), 26-animals.js (makeParked), 28-save.js (parkedEntry),
 // 34-input.js (openChop), 32-render.js (drawChop), 19-heat.js (dropStolen).
 // VK: top-speed factor per car model (applied to max speed in 15-player.js). HOT_MAX: seconds a stolen car stays "hot".
-const VK = {alm: 1, mosk: 0.9, lada: 0.92},
+const VK = {alm: 1, mosk: 0.9, lada: 0.92, truck: 0.78, moto: 1.1, ural: 1, cart: 0.42, love: 0.95},
   HOT_MAX = 45; /* speed factor of each model; seconds a stolen car stays "hot" */
 /**
  * Builds the record for a static parked car (kind "parked", or "mine" for the player's own car) from a sprite.
@@ -68,9 +68,9 @@ function makeParked() {
     used.push(p);
     n++;
     const r = Math.random(),
-      ty = r < 0.5 ? 'alm' : r < 0.78 ? 'mosk' : 'lada',
+      ty = rollModel(),
       seed = ri(1, 9999),
-      col = ty === 'lada' ? pick(LADAC) : pick(ALMC),
+      col = modelColour(ty),
       rust = ri(0, 8);
     cars.push(
       parkedEntry(p.x, p.y, a, carSprite({t: ty, col, seed, rust}), {
@@ -180,6 +180,7 @@ function stealCar(c) {
   S.zone = null;
   refreshSprite();
   sfxBoard();
+  if (VCAP[c.t]) toast(_t('Taken: {0} · seats: {1}', modelName(c.t), capacity()), 'good');
   S.hotT = HOT_MAX;
   if (seen) {
     S.heat = Math.max(S.heat, 2);
@@ -254,7 +255,8 @@ function dropStolen() {
  * Uses/changes: reads me, S.hotT
  */
 const chopValue = () => {
-  const base = {alm: 260, mosk: 190, lada: 170}[me.stolen.t] || 180;
+  const base =
+    {alm: 260, mosk: 190, lada: 170, truck: 340, moto: 90, ural: 140, cart: 70, love: 520}[me.stolen.t] || 180;
   return Math.round(base * (1 - me.brk / 160) * (S.hotT > 0 ? 0.7 : 1));
 };
 /**

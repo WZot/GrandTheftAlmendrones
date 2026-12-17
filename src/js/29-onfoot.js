@@ -33,6 +33,7 @@ function walkOk(x, y) {
  */
 function toggleFoot() {
   if (S.mode !== 'play') return;
+  flyEnd(true); // getting out of the car lands the DeLorean first
   if (S.foot) {
     if (Math.hypot(me.x - S.foot.x, me.y - S.foot.y) <= 32) {
       S.foot = null;

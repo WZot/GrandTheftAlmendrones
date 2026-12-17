@@ -103,7 +103,7 @@ function update(dt) {
   }
   if (window.__romUpdate) window.__romUpdate(dt);
   // Pairwise car collisions. Pairs farther apart than 0.55 times the sum of their lengths are skipped before the exact carVsCar test. Hits above impulse 22 hurt the player (buses 1.4 times more); a hard cop hit (above 40) adds 0.5 heat at most every 2 s.
-  const all = [me, ...cars];
+  const all = S.fly ? cars.slice() : [me, ...cars]; // a flying car passes over traffic
   for (let i = 0; i < all.length; i++) {
     const a = all[i];
     for (let j = i + 1; j < all.length; j++) {

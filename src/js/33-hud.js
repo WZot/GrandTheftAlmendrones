@@ -80,10 +80,16 @@ function hud() {
     el.permit.className = 'bad';
     el.permit.textContent += _t(' · 👮 watching: {0}', S.copWatch);
   }
-  if (me.stolen) {
-    el.permit.className = S.hotT > 0 ? 'bad' : '';
-    el.permit.textContent +=
-      S.hotT > 0 ? _t(' · 🚨 stolen car, cools in {0}s', Math.ceil(S.hotT)) : ' · stolen car (cold)';
+  {
+    // Stolen car: its own line with the seconds left until it is no longer hot, and a bar that drains.
+    const hl = $('hotline'),
+      hot = S.hotT > 0;
+    hl.classList.toggle('hidden', !me.stolen);
+    if (me.stolen) {
+      hl.classList.toggle('hot', hot);
+      $('hotTxt').textContent = hot ? _t('🚨 Stolen car: hot for {0}s', Math.ceil(S.hotT)) : _t('🚗 Stolen car: cold');
+      $('hotBar').firstChild.style.width = (hot ? clamp(S.hotT / HOT_MAX, 0, 1) * 100 : 0) + '%';
+    }
   }
   $('wpinfo').textContent = S.wps[0]
     ? '📍 ' + S.wps[0].label + ' · ' + Math.round(Math.hypot(S.wps[0].x - me.x, S.wps[0].y - me.y) / 6) + ' m'

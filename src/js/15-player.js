@@ -20,7 +20,7 @@ function mySpec() {
   };
 }
 // Maximum passengers the player can carry normally: 6, or 8 with the bench upgrade.
-const capacity = () => 6 + (me.up.bench ? 2 : 0);
+const capacity = () => (me.stolen && VCAP[me.stolen.t]) || 6 + (me.up.bench ? 2 : 0);
 /**
  * Draws the sprite of the player's own almendrón from its colour and engine (diesel gets a smokestack).
  * @returns {object} Sprite from carSprite. Uses: me.color, me.engine.
@@ -177,11 +177,15 @@ function drawSink() {
  * Uses/changes: me (brk, fuel, stall, cough, pax, thr), S (shake, lost), peds via spawnPed, the wear layer wg; reads K.
  */
 function updatePlayer(dt) {
+  if (S.fly) {
+    flyStep(dt);
+    return;
+  }
   checkSink();
   const n = me.pax.length,
     e = ENG[me.engine],
     spec = mySpec();
-  me.mass = 1 + 0.1 * n;
+  me.mass = (1 + 0.1 * n) * ((me.stolen && MODEL_MASS[me.stolen.t]) || 1);
   let thr = 0,
     str = 0,
     hand = false;

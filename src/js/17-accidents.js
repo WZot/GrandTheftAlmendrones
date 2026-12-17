@@ -188,7 +188,7 @@ function updatePedHits(dt) {
         break;
       }
     }
-    if (!hit) continue;
+    if (!hit || S.fly) continue;
     if (sp < 22) {
       if (!(p.bump > 0)) {
         p.bump = 1.5;

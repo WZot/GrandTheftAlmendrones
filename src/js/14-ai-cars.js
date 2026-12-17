@@ -42,9 +42,11 @@ function newCar(kind) {
   };
   const r = Math.random();
   if (kind === 'civ') {
-    c.t = r < 0.5 ? 'alm' : r < 0.78 ? 'mosk' : 'lada';
-    c.col = c.t === 'lada' ? pick(LADAC) : pick(ALMC);
-    c.cruise = rand(50, 85);
+    c.t = rollModel();
+    c.col = modelColour(c.t);
+    c.cruise = MODEL_CRUISE[c.t] ? rand(MODEL_CRUISE[c.t][0], MODEL_CRUISE[c.t][1]) : rand(50, 85);
+    if (MODEL_MASS[c.t]) c.mass = MODEL_MASS[c.t];
+    if (c.t === 'cart') c.roof = '#f2e8c8';
   } else if (kind === 'bus') {
     c.t = 'bus';
     c.col = pick(['#d98a3a', '#7aa0c0', '#b9a35a']);

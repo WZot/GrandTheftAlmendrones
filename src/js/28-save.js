@@ -171,7 +171,7 @@ function sanitizeSave(d) {
   m.up = {wheel: iu.wheel ? 1 : 0, shocks: iu.shocks ? 1 : 0, bench: iu.bench ? 1 : 0};
   if (typeof iM.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(iM.color)) m.color = iM.color;
   if ('tape' in iM) m.tape = sInt(iM.tape, 0, 99, 1);
-  if (sObj(d.veh) && ['alm', 'mosk', 'lada'].includes(d.veh.t)) {
+  if (sObj(d.veh) && ['alm', 'mosk', 'lada', 'truck', 'moto', 'ural', 'cart', 'love'].includes(d.veh.t)) {
     const v = d.veh;
     o.veh = {
       t: v.t,

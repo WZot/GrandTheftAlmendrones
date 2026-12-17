@@ -77,6 +77,7 @@ function pauseStats() {
     ['Heat', Math.ceil(S.heat - 1e-6) + '/5'],
     ['Permit', S.permit > 0 ? Math.ceil(S.permit) + 's' : 'NONE'],
     ['Engine', _t('{0}% health', Math.ceil(100 - me.brk))],
+    ['Stolen car', me.stolen ? (S.hotT > 0 ? _t('hot {0}s', Math.ceil(S.hotT)) : _t('cold')) : '–'],
     ['Perks', perkText() || '–', 3]
   ];
   $('pStats').innerHTML = st
@@ -113,6 +114,7 @@ document.querySelectorAll('.ptb').forEach(b => (b.onclick = () => pTab(b.dataset
  */
 function pause(on) {
   if (on && S.mode === 'play') {
+    flyEnd(true);
     S.mode = 'paused';
     pauseStats();
     pTab(S.pTab || 'stats');
@@ -204,6 +206,7 @@ addEventListener('keydown', e => {
     return;
   }
   if (S.mode !== 'play') return;
+  if (konami(e.code)) return;
   // Stalled engine: each Space/Enter press adds 20% of the jump-start bar; at 99% or more the engine restarts with brk (damage) set to 42.
   if (me.stall && (e.code === 'Space' || e.code === 'Enter')) {
     me.stall.prog = Math.min(1, me.stall.prog + 0.2);

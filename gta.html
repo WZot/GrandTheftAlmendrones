@@ -39,6 +39,7 @@ html,body{margin:0;height:100%;background:#120c14;overflow:hidden;font-family:"Q
 #sub{color:#e9d8b4;font-size:12px}
 #heat{font-size:18px;letter-spacing:2px;color:#5b4560;margin-top:2px}
 #heat b{font-weight:normal}
+#hotline{font-size:12px;margin-top:3px;color:#9be3c4}#hotline.hot{color:#ff7a7a;font-weight:bold}#hotBar{height:5px;margin-top:2px;background:#1a0f1c;border:1px solid #000}#hotBar i{display:block;height:100%;width:0;background:#9be3c4}#hotline.hot #hotBar i{background:linear-gradient(90deg,#ff4d6d,#ffb347)}
 #heat b.on{color:#ff4d6d;text-shadow:0 0 6px #ff4d6d}
 #heat.chase{animation:blink .5s steps(2) infinite}
 body.calm #heat.chase{animation:none;outline:2px solid #ff4d6d;outline-offset:1px}
@@ -174,7 +175,7 @@ h1,h2,h3,.card h2,#money,.logo2{font-family:var(--disp)!important;font-weight:40
   <canvas id="cv" width="480" height="300"></canvas>
   <div id="scan"></div><div id="vig"></div>
   <div id="hud" class="hidden">
-    <div id="tl" class="panel"><div id="money">$ 0</div><div id="sub"></div><div id="heat"><b>★</b><b>★</b><b>★</b><b>★</b><b>★</b></div><div id="permit"></div><div id="fleet"></div><div id="wpinfo" style="color:#ff9ae8;font-size:12px"></div><div id="romline" style="color:#ff9ae8;font-size:11px"></div></div>
+    <div id="tl" class="panel"><div id="money">$ 0</div><div id="sub"></div><div id="heat"><b>★</b><b>★</b><b>★</b><b>★</b><b>★</b></div><div id="permit"></div><div id="hotline" class="hidden"><span id="hotTxt"></span><div id="hotBar"><i></i></div></div><div id="fleet"></div><div id="wpinfo" style="color:#ff9ae8;font-size:12px"></div><div id="romline" style="color:#ff9ae8;font-size:11px"></div></div>
     <canvas id="mini" width="116" height="83"></canvas>
     <div id="bl" class="panel">
       <div class="bar"><label>ENGINE</label><div class="track"><i id="brkBar"></i></div><span id="brkTxt" style="width:34px;text-align:right"></span></div>
@@ -1579,7 +1580,22 @@ Object.assign(STR_ES,{
  "Sound and content":"Sonido y contenido",
  "Display":"Pantalla",
  "Game":"Juego",
- "Language":"Idioma"
+ "Language":"Idioma",
+ "🚨 Stolen car: hot for {0}s":"🚨 Carro robado: caliente {0}s",
+ "🚗 Stolen car: cold":"🚗 Carro robado: frío",
+ "Stolen car":"Carro robado",
+ "hot {0}s":"caliente {0}s",
+ "cold":"frío",
+ "Soviet truck":"camión soviético",
+ "motorcycle":"moto",
+ "Ural with a sidecar":"Ural con sidecar",
+ "horse carriage":"coche de caballos",
+ "love wagon":"carro del amor",
+ "car":"carro",
+ "Taken: {0} · seats: {1}":"Robado: {0} · asientos: {1}",
+ "Get back in the car first.":"Primero vuelve al carro.",
+ "Great Scott! 1.21 gigawatts! Roads? Where we are going we do not need roads.":"¡Por Dios! ¡1,21 gigavatios! ¿Calles? A donde vamos no necesitamos calles.",
+ "Touchdown. Back to boring old roads.":"Aterrizaje. De vuelta a las calles aburridas de siempre."
 });
 /* ==================== English glosses for Spanish speech ==================== */
 // In English mode, lines that characters say in Spanish get an English translation next to them, so the dates and talks
@@ -4209,12 +4225,152 @@ miniBase.height = MH;
 /* ==================== sprites ==================== */
 // Cache of finished car sprites, keyed by the options that change how they look (see carSprite).
 const sprCache = {};
+// Models that are drawn by drawSpecial instead of the common car body: Soviet truck, motorcycle, Ural with sidecar,
+// horse carriage and the love wagon.
+const SPECIAL_T = ['truck', 'moto', 'ural', 'cart', 'love', 'delo'];
+/**
+ * Draws one of the special vehicles (see SPECIAL_T) into a sprite, facing right.
+ * @param {function(number,number,number,number,string):void} R Rectangle painter (x, y, w, h, colour) in car coordinates.
+ * @param {{t:string, col:string, roof?:string}} o Sprite options. @param {number} L Length. @param {number} W Width.
+ */
+function drawSpecial(R, o, L, W) {
+  const TY = '#17141a',
+    GL = '#35566e',
+    HL = '#fff4b0',
+    TL = '#d63030';
+  if (o.t === 'truck') {
+    /* Soviet flatbed lorry (ZIL style): canvas-covered bed behind a boxy cab, three axles */
+    [3, 11, 25].forEach(x => {
+      R(x, -1, 5, 2, TY);
+      R(x, W - 1, 5, 2, TY);
+    });
+    R(0, 1, 23, W - 2, shade(o.col, -22));
+    R(1, 2, 21, W - 4, o.roof || '#7d8c5c');
+    for (let x = 4; x < 21; x += 5) R(x, 2, 1, W - 4, shade(o.roof || '#7d8c5c', -24));
+    R(1, 2, 21, 1, shade(o.roof || '#7d8c5c', 18));
+    R(23, 0, 10, W, o.col);
+    R(24, 1, 5, W - 2, shade(o.col, 20));
+    R(29, 2, 3, W - 4, GL);
+    R(23, W - 1, 10, 1, shade(o.col, -38));
+    R(L - 2, 1, 2, 2, HL);
+    R(L - 2, W - 3, 2, 2, HL);
+    R(L - 1, 4, 1, W - 8, '#555');
+    R(0, 2, 1, 2, TL);
+    R(0, W - 4, 1, 2, TL);
+  } else if (o.t === 'moto') {
+    /* motorcycle with a rider in a red helmet */
+    R(0, 2, 3, 2, TY);
+    R(L - 3, 2, 3, 2, TY);
+    R(2, 2, 8, 2, o.col);
+    R(2, 2, 8, 1, shade(o.col, 26));
+    R(4, 0, 3, W, '#5a4a6a');
+    R(4, 0, 3, 1, shade('#5a4a6a', -20));
+    R(5, 2, 2, 2, '#d33a3a');
+    R(8, 0, 1, W, '#9a9a9a');
+    R(L - 1, 2, 1, 2, HL);
+    R(0, 2, 1, 2, TL);
+  } else if (o.t === 'ural') {
+    /* Soviet motorcycle with a sidecar on the right-hand side */
+    R(0, 2, 3, 2, TY);
+    R(L - 3, 2, 3, 2, TY);
+    R(7, W - 2, 3, 2, TY);
+    R(3, 5, 10, 4, o.col);
+    R(3, 5, 10, 1, shade(o.col, 26));
+    R(5, 6, 5, 2, shade(o.col, -34));
+    R(12, 6, 1, 2, GL);
+    R(5, 4, 2, 1, '#444');
+    R(2, 2, 9, 3, o.col);
+    R(6, 1, 3, 4, '#5a4a6a');
+    R(7, 2, 2, 2, '#7a8a50');
+    R(10, 1, 1, 5, '#9a9a9a');
+    R(L - 1, 2, 1, 2, HL);
+    R(0, 2, 1, 2, TL);
+  } else if (o.t === 'cart') {
+    /* horse-drawn coche: canopy carriage behind a brown horse, as taxis in the old town */
+    R(3, -1, 6, 2, '#3a2a1a');
+    R(3, W - 1, 6, 2, '#3a2a1a');
+    R(1, 1, 16, W - 2, o.col);
+    R(1, 1, 16, 1, shade(o.col, 26));
+    R(2, 2, 12, W - 4, o.roof || '#f2e8c8');
+    for (let x = 3; x < 14; x += 3) R(x, 2, 1, W - 4, shade(o.roof || '#f2e8c8', -22));
+    R(1, 2, 1, W - 4, '#e8b24a');
+    R(14, 3, 3, W - 6, shade(o.col, -34));
+    R(15, 5, 2, 2, '#e9d8a0');
+    R(17, 3, 6, 1, '#5a3a1a');
+    R(17, W - 4, 6, 1, '#5a3a1a');
+    R(19, 3, 9, W - 6, '#7a4a2a');
+    R(19, 3, 9, 1, '#8a5a3a');
+    R(27, 4, 3, 4, '#8a5a3a');
+    R(26, 3, 2, 1, '#2a1a10');
+    R(26, 8, 2, 1, '#2a1a10');
+    R(17, 5, 3, 2, '#2a1a10');
+    [20, 25].forEach(x => {
+      R(x, 2, 1, 1, '#4a2a14');
+      R(x, W - 3, 1, 1, '#4a2a14');
+    });
+  } else if (o.t === 'delo') {
+    /* stainless-steel DeLorean (easter egg): brushed body, black louvres over the rear window, glowing flux vents */
+    [3, L - 9].forEach(x => {
+      R(x, -1, 5, 2, TY);
+      R(x, W - 1, 5, 2, TY);
+    });
+    R(1, 0, L - 2, W, o.col);
+    R(0, 1, L, W - 2, o.col);
+    R(1, W - 1, L - 2, 1, shade(o.col, -38));
+    R(1, 0, L - 2, 1, shade(o.col, 26));
+    R(7, 1, 8, W - 2, '#aeb3bb');
+    R(8, 1, 6, 1, '#d8dce2');
+    R(7, Math.floor(W / 2), 8, 1, '#8b9099');
+    R(15, 2, 2, W - 4, GL);
+    R(5, 2, 2, W - 4, GL);
+    for (let k = 0; k < 3; k++) R(1 + k, 2, 1, W - 4, '#2a2a30');
+    R(0, 2, 1, W - 4, '#ff7a30');
+    R(L - 7, 1, 5, W - 2, shade(o.col, 14));
+    R(L - 2, 1, 2, 2, HL);
+    R(L - 2, W - 3, 2, 2, HL);
+    R(L - 1, 4, 1, W - 8, '#555');
+  } else if (o.t === 'love') {
+    /* the love wagon: a long pink convertible with red velvet seats and a heart on the boot */
+    [3, L - 9].forEach(x => {
+      R(x, -1, 5, 2, TY);
+      R(x, W - 1, 5, 2, TY);
+    });
+    R(1, 0, L - 2, W, o.col);
+    R(0, 1, L, W - 2, o.col);
+    R(1, W - 1, L - 2, 1, shade(o.col, -38));
+    R(1, 0, L - 2, 1, shade(o.col, 26));
+    R(6, 2, 19, W - 4, '#8a1f4a');
+    for (let k = 0; k < 3; k++) R(8 + k * 6, 3, 3, W - 6, '#f7d1e0');
+    R(25, 2, 2, W - 4, GL);
+    R(27, 1, 4, W - 2, shade(o.col, 22));
+    R(27, Math.floor(W / 2) - 1, 5, 2, '#ff5a8a');
+    [
+      [1, 0],
+      [3, 0],
+      [0, 1],
+      [1, 1],
+      [2, 1],
+      [3, 1],
+      [4, 1],
+      [1, 2],
+      [2, 2],
+      [3, 2],
+      [2, 3]
+    ].forEach(([x, y]) => R(1 + x, 4 + y, 1, 1, '#d62b3a'));
+    R(0, 0, 3, 1, shade(o.col, 40));
+    R(0, W - 1, 3, 1, shade(o.col, 40));
+    R(L - 2, 1, 2, 2, HL);
+    R(L - 2, W - 3, 2, 2, HL);
+    R(0, 1, 1, 2, TL);
+    R(0, W - 3, 1, 2, TL);
+  }
+}
 /**
  * Builds, or fetches from cache, the pixel-art sprite of a car seen from above, facing right (+x).
  * Draws body, cabin, windows, lights and bumpers, then the extras that are set in the options. Also makes a dark
  * "shadow" copy of the same shape. Rust spots use a generator seeded with o.seed, so the same car always looks the same.
  * @param {{t:string, col:string, roof?:string, seed?:number, rust?:number, tape?:*, door?:string, stack?:*, cop?:*, amb?:*}} o
- *   t = 'alm', 'mosk', 'lada' or 'bus' (sets the size); col = body colour; roof = roof colour (default a lighter body
+ *   t = 'alm', 'mosk', 'lada', 'bus', 'truck', 'moto', 'ural', 'cart' or 'love' (sets the size and the drawing); col = body colour; roof = roof colour (default a lighter body
  *   colour); rust = number of rust spots; tape = tape stripe; door = colour of a patched door; stack = smokestack;
  *   cop, amb = police and ambulance liveries (not drawn on buses).
  * @returns {{c:HTMLCanvasElement, sh:HTMLCanvasElement, L:number, W:number, ox:number, oy:number}} c = sprite,
@@ -4225,7 +4381,18 @@ function carSprite(o) {
   const key = [o.t, o.col, o.roof, o.seed, o.rust, o.tape, o.door, o.stack, o.cop, o.amb].join('|');
   if (sprCache[key]) return sprCache[key];
   // Car size [length, width] in pixels by type. The canvas is 2 px longer and 4 px wider so wheels can stick out.
-  const dims = {alm: [25, 12], mosk: [21, 10], lada: [20, 10], bus: [40, 14]}[o.t],
+  const dims = {
+      alm: [25, 12],
+      mosk: [21, 10],
+      lada: [20, 10],
+      bus: [40, 14],
+      truck: [34, 13],
+      moto: [12, 6],
+      ural: [16, 10],
+      cart: [30, 12],
+      love: [32, 12],
+      delo: [24, 11]
+    }[o.t],
     L = dims[0],
     W = dims[1];
   const c = document.createElement('canvas');
@@ -4239,17 +4406,21 @@ function carSprite(o) {
     g.fillRect(ox + x, oy + y, w, h);
   };
   const rnd = mulberry(o.seed || 1);
-  [
-    [3, -1],
-    [L - 8, -1],
-    [3, W - 1],
-    [L - 8, W - 1]
-  ].forEach(([x, y]) => R(x, y, 5, 2, '#17141a'));
-  R(1, 0, L - 2, W, o.col);
-  R(0, 1, L, W - 2, o.col);
-  R(1, W - 1, L - 2, 1, shade(o.col, -38));
-  R(1, 0, L - 2, 1, shade(o.col, 26));
-  if (o.t === 'bus') {
+  const special = SPECIAL_T.includes(o.t);
+  if (!special) {
+    [
+      [3, -1],
+      [L - 8, -1],
+      [3, W - 1],
+      [L - 8, W - 1]
+    ].forEach(([x, y]) => R(x, y, 5, 2, '#17141a'));
+    R(1, 0, L - 2, W, o.col);
+    R(0, 1, L, W - 2, o.col);
+    R(1, W - 1, L - 2, 1, shade(o.col, -38));
+    R(1, 0, L - 2, 1, shade(o.col, 26));
+  }
+  if (special) drawSpecial(R, o, L, W);
+  else if (o.t === 'bus') {
     R(26, 1, 1, W - 2, shade(o.col, -40));
     R(3, 2, 20, W - 4, shade(o.col, 16));
     R(29, 2, 8, W - 4, shade(o.col, 10));
@@ -4349,6 +4520,66 @@ const ALMC = [
   '#c9a0dc',
   '#ff9f68'
 ];
+/**
+ * Picks the model of an ordinary car on the road or at the curb: mostly almendrones, Moskvitches and Ladas, with the
+ * occasional Soviet truck, motorcycle, Ural with sidecar, horse carriage or love wagon.
+ * @returns {string} A model code for carSprite (alm, mosk, lada, truck, moto, ural, cart, love).
+ */
+function rollModel() {
+  const r = Math.random();
+  return r < 0.46
+    ? 'alm'
+    : r < 0.7
+      ? 'mosk'
+      : r < 0.86
+        ? 'lada'
+        : r < 0.9
+          ? 'truck'
+          : r < 0.93
+            ? 'moto'
+            : r < 0.95
+              ? 'ural'
+              : r < 0.98
+                ? 'cart'
+                : 'love';
+}
+/**
+ * Body colour for a model: Ladas, trucks, carriages and the love wagon have their own palettes.
+ * @param {string} t Model code. @returns {string} A colour as #rrggbb.
+ */
+function modelColour(t) {
+  return t === 'lada'
+    ? pick(LADAC)
+    : t === 'truck'
+      ? pick(['#5f7a4a', '#6a6a52', '#7a5a3a', '#4f6a7a'])
+      : t === 'ural'
+        ? pick(['#6a7a4a', '#5a6a7a', '#7a4a3a'])
+        : t === 'cart'
+          ? pick(['#8a3a3a', '#3a5a8a', '#2f7a5a', '#6a4a8a'])
+          : t === 'love'
+            ? '#f4a6c0'
+            : pick(ALMC);
+}
+// Model names for messages, plus seats (VCAP), top-speed factors (VK in 18-theft.js) and mass (MODEL_MASS) for the special models.
+const VCAP = {truck: 3, moto: 1, ural: 2, cart: 4, love: 8};
+const MODEL_MASS = {truck: 2.4, moto: 0.45, ural: 0.7, cart: 1.4, love: 1.4};
+const MODEL_CRUISE = {truck: [40, 60], moto: [70, 95], ural: [55, 75], cart: [26, 36], love: [50, 70]};
+/**
+ * Name of a vehicle model for messages. @param {string} t Model code. @returns {string} Translated name.
+ */
+function modelName(t) {
+  return t === 'truck'
+    ? _t('Soviet truck')
+    : t === 'moto'
+      ? _t('motorcycle')
+      : t === 'ural'
+        ? _t('Ural with a sidecar')
+        : t === 'cart'
+          ? _t('horse carriage')
+          : t === 'love'
+            ? _t('love wagon')
+            : _t('car');
+}
 const LADAC = ['#e8e4d8', '#b9bdc2', '#c9b28a', '#8aa0b4', '#a7b58a'];
 const SHIRTS = ['#e86a6a', '#f2c14e', '#5ec4b6', '#f4a6c0', '#8ecae6', '#fff', '#9b6bd0', '#ff9f68'];
 // Paint jobs for the player's car in the garage: n = name, c = colour, p = price in dollars (0 = the original).
@@ -4773,9 +5004,11 @@ function newCar(kind) {
   };
   const r = Math.random();
   if (kind === 'civ') {
-    c.t = r < 0.5 ? 'alm' : r < 0.78 ? 'mosk' : 'lada';
-    c.col = c.t === 'lada' ? pick(LADAC) : pick(ALMC);
-    c.cruise = rand(50, 85);
+    c.t = rollModel();
+    c.col = modelColour(c.t);
+    c.cruise = MODEL_CRUISE[c.t] ? rand(MODEL_CRUISE[c.t][0], MODEL_CRUISE[c.t][1]) : rand(50, 85);
+    if (MODEL_MASS[c.t]) c.mass = MODEL_MASS[c.t];
+    if (c.t === 'cart') c.roof = '#f2e8c8';
   } else if (kind === 'bus') {
     c.t = 'bus';
     c.col = pick(['#d98a3a', '#7aa0c0', '#b9a35a']);
@@ -5574,7 +5807,7 @@ function mySpec() {
   };
 }
 // Maximum passengers the player can carry normally: 6, or 8 with the bench upgrade.
-const capacity = () => 6 + (me.up.bench ? 2 : 0);
+const capacity = () => (me.stolen && VCAP[me.stolen.t]) || 6 + (me.up.bench ? 2 : 0);
 /**
  * Draws the sprite of the player's own almendrón from its colour and engine (diesel gets a smokestack).
  * @returns {object} Sprite from carSprite. Uses: me.color, me.engine.
@@ -5731,11 +5964,15 @@ function drawSink() {
  * Uses/changes: me (brk, fuel, stall, cough, pax, thr), S (shake, lost), peds via spawnPed, the wear layer wg; reads K.
  */
 function updatePlayer(dt) {
+  if (S.fly) {
+    flyStep(dt);
+    return;
+  }
   checkSink();
   const n = me.pax.length,
     e = ENG[me.engine],
     spec = mySpec();
-  me.mass = 1 + 0.1 * n;
+  me.mass = (1 + 0.1 * n) * ((me.stolen && MODEL_MASS[me.stolen.t]) || 1);
   let thr = 0,
     str = 0,
     hand = false;
@@ -6079,6 +6316,9 @@ function updatePax(dt) {
         }
         // reputation: a known driver gets better tips (see perks() in 27-romance.js)
         if (!(q.trait === 'drunk' && q.sick)) bonus += Math.round(q.fare * perks().tip);
+        // tourists love a horse carriage and a love wagon
+        if (me.stolen && (me.stolen.t === 'cart' || me.stolen.t === 'love'))
+          bonus += Math.round(q.fare * (me.stolen.t === 'cart' ? 0.4 : 0.25));
         const tot = fare + bonus;
         S.money += tot;
         S.earned += tot;
@@ -6409,7 +6649,7 @@ function updatePedHits(dt) {
         break;
       }
     }
-    if (!hit) continue;
+    if (!hit || S.fly) continue;
     if (sp < 22) {
       if (!(p.bump > 0)) {
         p.bump = 1.5;
@@ -6628,7 +6868,7 @@ function ambAI(c, dt) {
 // 31-update.js (copSeesAt, HOT_MAX), 26-animals.js (makeParked), 28-save.js (parkedEntry),
 // 34-input.js (openChop), 32-render.js (drawChop), 19-heat.js (dropStolen).
 // VK: top-speed factor per car model (applied to max speed in 15-player.js). HOT_MAX: seconds a stolen car stays "hot".
-const VK = {alm: 1, mosk: 0.9, lada: 0.92},
+const VK = {alm: 1, mosk: 0.9, lada: 0.92, truck: 0.78, moto: 1.1, ural: 1, cart: 0.42, love: 0.95},
   HOT_MAX = 45; /* speed factor of each model; seconds a stolen car stays "hot" */
 /**
  * Builds the record for a static parked car (kind "parked", or "mine" for the player's own car) from a sprite.
@@ -6691,9 +6931,9 @@ function makeParked() {
     used.push(p);
     n++;
     const r = Math.random(),
-      ty = r < 0.5 ? 'alm' : r < 0.78 ? 'mosk' : 'lada',
+      ty = rollModel(),
       seed = ri(1, 9999),
-      col = ty === 'lada' ? pick(LADAC) : pick(ALMC),
+      col = modelColour(ty),
       rust = ri(0, 8);
     cars.push(
       parkedEntry(p.x, p.y, a, carSprite({t: ty, col, seed, rust}), {
@@ -6803,6 +7043,7 @@ function stealCar(c) {
   S.zone = null;
   refreshSprite();
   sfxBoard();
+  if (VCAP[c.t]) toast(_t('Taken: {0} · seats: {1}', modelName(c.t), capacity()), 'good');
   S.hotT = HOT_MAX;
   if (seen) {
     S.heat = Math.max(S.heat, 2);
@@ -6877,7 +7118,8 @@ function dropStolen() {
  * Uses/changes: reads me, S.hotT
  */
 const chopValue = () => {
-  const base = {alm: 260, mosk: 190, lada: 170}[me.stolen.t] || 180;
+  const base =
+    {alm: 260, mosk: 190, lada: 170, truck: 340, moto: 90, ural: 140, cart: 70, love: 520}[me.stolen.t] || 180;
   return Math.round(base * (1 - me.brk / 160) * (S.hotT > 0 ? 0.7 : 1));
 };
 /**
@@ -12647,7 +12889,7 @@ function sanitizeSave(d) {
   m.up = {wheel: iu.wheel ? 1 : 0, shocks: iu.shocks ? 1 : 0, bench: iu.bench ? 1 : 0};
   if (typeof iM.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(iM.color)) m.color = iM.color;
   if ('tape' in iM) m.tape = sInt(iM.tape, 0, 99, 1);
-  if (sObj(d.veh) && ['alm', 'mosk', 'lada'].includes(d.veh.t)) {
+  if (sObj(d.veh) && ['alm', 'mosk', 'lada', 'truck', 'moto', 'ural', 'cart', 'love'].includes(d.veh.t)) {
     const v = d.veh;
     o.veh = {
       t: v.t,
@@ -13273,6 +13515,7 @@ function walkOk(x, y) {
  */
 function toggleFoot() {
   if (S.mode !== 'play') return;
+  flyEnd(true); // getting out of the car lands the DeLorean first
   if (S.foot) {
     if (Math.hypot(me.x - S.foot.x, me.y - S.foot.y) <= 32) {
       S.foot = null;
@@ -13434,6 +13677,7 @@ function drawFoot() {
  * Changes: cars, peds, fx, cps, paradas queues, S, me, S.cam, FLN, RIVN.
  */
 function setup() {
+  S.fly = false; // the flying DeLorean easter egg (34b-delorean.js) does not survive a new game or a load
   removeAurelio();
   cars.length = 0;
   peds.length = 0;
@@ -13889,7 +14133,7 @@ function update(dt) {
   }
   if (window.__romUpdate) window.__romUpdate(dt);
   // Pairwise car collisions. Pairs farther apart than 0.55 times the sum of their lengths are skipped before the exact carVsCar test. Hits above impulse 22 hurt the player (buses 1.4 times more); a hard cop hit (above 40) adds 0.5 heat at most every 2 s.
-  const all = [me, ...cars];
+  const all = S.fly ? cars.slice() : [me, ...cars]; // a flying car passes over traffic
   for (let i = 0; i < all.length; i++) {
     const a = all[i];
     for (let j = i + 1; j < all.length; j++) {
@@ -14010,17 +14254,21 @@ function drawCar(c) {
  * @param {Object} c A car entry (or me) with spr, x, y, a. Uses: CX, CY, S.anim, me.pax.
  */
 function drawCar0(c) {
-  const s = c.spr,
+  const fly = c === me && S.fly,
+    s = fly ? deloSprite() : c.spr,
     sx = Math.round(c.x - CX),
-    sy = Math.round(c.y - CY);
+    sy = Math.round(c.y - CY),
+    lift = fly ? Math.round(9 + Math.sin(S.flyT * 3) * 1.5) : 0;
   ctx.save();
   ctx.translate(sx + 2, sy + 3);
   ctx.rotate(c.a);
+  if (fly) ctx.globalAlpha = 0.7;
   ctx.drawImage(s.sh, -s.L / 2 - s.ox, -s.W / 2 - s.oy);
   ctx.restore();
   ctx.save();
-  ctx.translate(sx, sy);
+  ctx.translate(sx, sy - lift);
   ctx.rotate(c.a);
+  if (fly) drawFlyFx(s, Math.hypot(c.vx, c.vy));
   ctx.drawImage(s.c, -s.L / 2 - s.ox, -s.W / 2 - s.oy);
   if (c === me && me.pax.length) {
     const n = me.pax.length;
@@ -14773,10 +15021,16 @@ function hud() {
     el.permit.className = 'bad';
     el.permit.textContent += _t(' · 👮 watching: {0}', S.copWatch);
   }
-  if (me.stolen) {
-    el.permit.className = S.hotT > 0 ? 'bad' : '';
-    el.permit.textContent +=
-      S.hotT > 0 ? _t(' · 🚨 stolen car, cools in {0}s', Math.ceil(S.hotT)) : ' · stolen car (cold)';
+  {
+    // Stolen car: its own line with the seconds left until it is no longer hot, and a bar that drains.
+    const hl = $('hotline'),
+      hot = S.hotT > 0;
+    hl.classList.toggle('hidden', !me.stolen);
+    if (me.stolen) {
+      hl.classList.toggle('hot', hot);
+      $('hotTxt').textContent = hot ? _t('🚨 Stolen car: hot for {0}s', Math.ceil(S.hotT)) : _t('🚗 Stolen car: cold');
+      $('hotBar').firstChild.style.width = (hot ? clamp(S.hotT / HOT_MAX, 0, 1) * 100 : 0) + '%';
+    }
   }
   $('wpinfo').textContent = S.wps[0]
     ? '📍 ' + S.wps[0].label + ' · ' + Math.round(Math.hypot(S.wps[0].x - me.x, S.wps[0].y - me.y) / 6) + ' m'
@@ -15016,6 +15270,7 @@ function pauseStats() {
     ['Heat', Math.ceil(S.heat - 1e-6) + '/5'],
     ['Permit', S.permit > 0 ? Math.ceil(S.permit) + 's' : 'NONE'],
     ['Engine', _t('{0}% health', Math.ceil(100 - me.brk))],
+    ['Stolen car', me.stolen ? (S.hotT > 0 ? _t('hot {0}s', Math.ceil(S.hotT)) : _t('cold')) : '–'],
     ['Perks', perkText() || '–', 3]
   ];
   $('pStats').innerHTML = st
@@ -15052,6 +15307,7 @@ document.querySelectorAll('.ptb').forEach(b => (b.onclick = () => pTab(b.dataset
  */
 function pause(on) {
   if (on && S.mode === 'play') {
+    flyEnd(true);
     S.mode = 'paused';
     pauseStats();
     pTab(S.pTab || 'stats');
@@ -15143,6 +15399,7 @@ addEventListener('keydown', e => {
     return;
   }
   if (S.mode !== 'play') return;
+  if (konami(e.code)) return;
   // Stalled engine: each Space/Enter press adds 20% of the jump-start bar; at 99% or more the engine restarts with brk (damage) set to 42.
   if (me.stall && (e.code === 'Space' || e.code === 'Enter')) {
     me.stall.prog = Math.min(1, me.stall.prog + 0.2);
@@ -15309,6 +15566,149 @@ function toggleCalm() {
 $('uiBtn').onclick = cycleUI;
 $('fxBtn').onclick = toggleFX;
 $('calmBtn').onclick = toggleCalm;
+// Easter egg: the Konami code (up up down down left right left right B A) turns the player's car into a flying DeLorean.
+// Typing the code again, opening the pause menu, or getting out of the car lands it again.
+// Uses: S, me, K, WPX, HPX, tileAt, T, solidTile, toast, spark, sfxStart. Called from: 34-input.js (konami, flyEnd),
+// 15-player.js (flyStep), 31-update.js, 17-accidents.js (S.fly skips car and pedestrian collisions), 32-render.js (drawing).
+/* ==================== konami code and the flying DeLorean ==================== */
+const KONAMI = [
+  'ArrowUp',
+  'ArrowUp',
+  'ArrowDown',
+  'ArrowDown',
+  'ArrowLeft',
+  'ArrowRight',
+  'ArrowLeft',
+  'ArrowRight',
+  'KeyB',
+  'KeyA'
+];
+// How many keys of the code have been typed in a row.
+let konamiAt = 0;
+/**
+ * Feeds one key press to the Konami code detector. When the last key of the code arrives, flight is switched on or off.
+ * @param {string} code KeyboardEvent.code of the pressed key. @returns {boolean} True when the code was just completed.
+ * Uses/changes: konamiAt.
+ */
+function konami(code) {
+  if (code === KONAMI[konamiAt]) konamiAt++;
+  else konamiAt = code === KONAMI[0] ? 1 : 0;
+  if (konamiAt < KONAMI.length) return false;
+  konamiAt = 0;
+  toggleFly();
+  return true;
+}
+/**
+ * Switches flight on or off. On foot nothing happens except a hint. Uses/changes: S.fly (see flyStart, flyEnd).
+ */
+function toggleFly() {
+  if (S.mode !== 'play') return;
+  if (S.foot) {
+    toast(_t('Get back in the car first.'), 'warn');
+    return;
+  }
+  if (S.fly) flyEnd(false);
+  else flyStart();
+}
+/**
+ * Takes off: the car becomes a DeLorean that ignores traffic, walls and the sea.
+ * Uses/changes: S.fly, S.flyT, me.stall, S.hotT is left alone.
+ */
+function flyStart() {
+  S.fly = true;
+  S.flyT = 0;
+  me.stall = null;
+  sfxStart();
+  toast(_t('Great Scott! 1.21 gigawatts! Roads? Where we are going we do not need roads.'), 'good');
+}
+/**
+ * Lands. If the car is over a building or the sea it is set down on the nearest road tile.
+ * @param {boolean} quiet True to skip the message (used by the pause menu). Uses/changes: S.fly, me position and speed.
+ */
+function flyEnd(quiet) {
+  if (!S.fly) return;
+  S.fly = false;
+  me.vx *= 0.3;
+  me.vy *= 0.3;
+  const bad = (x, y) => {
+    const tx = Math.floor(x / TS),
+      ty = Math.floor(y / TS);
+    return solidTile(tx, ty) || tileAt(tx, ty) === T.SEA;
+  };
+  const r = Math.max(me.L, me.W) * 0.6;
+  if (
+    [
+      [0, 0],
+      [r, 0],
+      [-r, 0],
+      [0, r],
+      [0, -r]
+    ].some(([dx, dy]) => bad(me.x + dx, me.y + dy))
+  ) {
+    const cx = Math.floor(me.x / TS),
+      cy = Math.floor(me.y / TS);
+    let best = null,
+      bd = 1e9;
+    for (let ty = cy - 40; ty <= cy + 40; ty++)
+      for (let tx = cx - 40; tx <= cx + 40; tx++) {
+        if (tx < 1 || ty < 1 || tx >= MW - 1 || ty >= MH - 1 || tileAt(tx, ty) !== T.ROAD) continue;
+        const d = (tx - cx) * (tx - cx) + (ty - cy) * (ty - cy);
+        if (d < bd) {
+          bd = d;
+          best = [tx, ty];
+        }
+      }
+    if (best) {
+      me.x = best[0] * TS + TS / 2;
+      me.y = best[1] * TS + TS / 2;
+      me.vx = me.vy = 0;
+    }
+  }
+  if (!quiet) toast(_t('Touchdown. Back to boring old roads.'));
+}
+/**
+ * One step of flight: arcade steering with a high top speed, no collisions and no fuel use. At high speed the car trails fire.
+ * @param {number} dt Seconds. Uses/changes: me (position, angle, velocity, thr), S.flyT, K.
+ */
+function flyStep(dt) {
+  const thr = K.up - K.down,
+    str = K.right - K.left,
+    ca = Math.cos(me.a),
+    sa = Math.sin(me.a);
+  let vf = me.vx * ca + me.vy * sa;
+  if (thr > 0) vf += 300 * thr * Math.max(0, 1 - vf / 380) * dt;
+  else if (thr < 0) vf -= 340 * -thr * Math.max(0, 1 + vf / 150) * dt;
+  vf -= Math.sign(vf) * Math.min(Math.abs(vf), (thr === 0 ? 80 : 20) * dt + (K.space ? 260 * dt : 0));
+  me.a += ((str * 3.4 * Math.min(1, Math.abs(vf) / 40)) / (1 + Math.abs(vf) / 300)) * (vf < 0 ? -1 : 1) * dt;
+  me.vx = Math.cos(me.a) * vf;
+  me.vy = Math.sin(me.a) * vf;
+  me.x = clamp(me.x + me.vx * dt, 12, WPX - 12);
+  me.y = clamp(me.y + me.vy * dt, 12, HPX - 12);
+  me.thr = thr;
+  me.hitCD -= dt;
+  S.flyT += dt;
+  if (vf > 300 && Math.random() < dt * 40) spark(me.x - Math.cos(me.a) * 12, me.y - Math.sin(me.a) * 12, 2);
+}
+// The DeLorean sprite (cached by carSprite). Returns the sprite object used while S.fly is set.
+const deloSprite = () => carSprite({t: 'delo', col: '#c4c8d0', seed: 1});
+/**
+ * Draws the flying glow and the flame trail behind the DeLorean, in the car's rotated drawing space.
+ * @param {object} s The DeLorean sprite. @param {number} sp Speed in px/s. Uses: S.anim.
+ */
+function drawFlyFx(s, sp) {
+  const f = Math.floor(S.anim * 20) % 2;
+  ctx.fillStyle = f ? 'rgba(140,235,255,.95)' : 'rgba(80,190,240,.9)';
+  for (const sx of [-1, 1])
+    for (const sy of [-1, 1])
+      ctx.fillRect(Math.round(sx * (s.L / 2 - 6)) - 2, Math.round(sy * (s.W / 2 - 0.5)) - 1, 4, 2);
+  const len = Math.min(14, Math.max(2, sp / 22));
+  for (let k = 0; k < len; k++) {
+    ctx.fillStyle =
+      k < len * 0.4 ? 'rgba(255,245,200,.95)' : k < len * 0.75 ? 'rgba(255,150,40,.8)' : 'rgba(200,50,20,.5)';
+    ctx.fillRect(Math.round(-s.L / 2 - 1 - k * 1.6), -2 + (f && k % 3 === 0 ? 1 : 0), 2, 1);
+    ctx.fillRect(Math.round(-s.L / 2 - 1 - k * 1.6), 1 + (f && k % 2 === 0 ? 1 : 0), 2, 1);
+  }
+}
 // Character creator screen (name, gender, skin, hair), save export/import, and the click wiring for most buttons in the page.
 // Uses: S, CH (character settings), the DOM helper $, and helpers from other files (drawAvatar, applyGender, retranslate, snapshot, loadGame).
 // Called by: startGame and the keydown handler in 34-input.js (chCancel on Escape); the rest is bound to DOM events at load.
@@ -15706,6 +16106,15 @@ window.__G = {
   WPX,
   HPX,
   X: {
+    konami,
+    toggleFly,
+    flyEnd,
+    modelColour,
+    parkedEntry,
+    carSprite,
+    rollModel,
+    capacity,
+    VCAP,
     MPT,
     paradas,
     startSink,

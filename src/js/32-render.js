@@ -23,17 +23,21 @@ function drawCar(c) {
  * @param {Object} c A car entry (or me) with spr, x, y, a. Uses: CX, CY, S.anim, me.pax.
  */
 function drawCar0(c) {
-  const s = c.spr,
+  const fly = c === me && S.fly,
+    s = fly ? deloSprite() : c.spr,
     sx = Math.round(c.x - CX),
-    sy = Math.round(c.y - CY);
+    sy = Math.round(c.y - CY),
+    lift = fly ? Math.round(9 + Math.sin(S.flyT * 3) * 1.5) : 0;
   ctx.save();
   ctx.translate(sx + 2, sy + 3);
   ctx.rotate(c.a);
+  if (fly) ctx.globalAlpha = 0.7;
   ctx.drawImage(s.sh, -s.L / 2 - s.ox, -s.W / 2 - s.oy);
   ctx.restore();
   ctx.save();
-  ctx.translate(sx, sy);
+  ctx.translate(sx, sy - lift);
   ctx.rotate(c.a);
+  if (fly) drawFlyFx(s, Math.hypot(c.vx, c.vy));
   ctx.drawImage(s.c, -s.L / 2 - s.ox, -s.W / 2 - s.oy);
   if (c === me && me.pax.length) {
     const n = me.pax.length;

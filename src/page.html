@@ -38,6 +38,7 @@ html,body{margin:0;height:100%;background:#120c14;overflow:hidden;font-family:"Q
 #sub{color:#e9d8b4;font-size:12px}
 #heat{font-size:18px;letter-spacing:2px;color:#5b4560;margin-top:2px}
 #heat b{font-weight:normal}
+#hotline{font-size:12px;margin-top:3px;color:#9be3c4}#hotline.hot{color:#ff7a7a;font-weight:bold}#hotBar{height:5px;margin-top:2px;background:#1a0f1c;border:1px solid #000}#hotBar i{display:block;height:100%;width:0;background:#9be3c4}#hotline.hot #hotBar i{background:linear-gradient(90deg,#ff4d6d,#ffb347)}
 #heat b.on{color:#ff4d6d;text-shadow:0 0 6px #ff4d6d}
 #heat.chase{animation:blink .5s steps(2) infinite}
 body.calm #heat.chase{animation:none;outline:2px solid #ff4d6d;outline-offset:1px}
@@ -173,7 +174,7 @@ h1,h2,h3,.card h2,#money,.logo2{font-family:var(--disp)!important;font-weight:40
   <canvas id="cv" width="480" height="300"></canvas>
   <div id="scan"></div><div id="vig"></div>
   <div id="hud" class="hidden">
-    <div id="tl" class="panel"><div id="money">$ 0</div><div id="sub"></div><div id="heat"><b>★</b><b>★</b><b>★</b><b>★</b><b>★</b></div><div id="permit"></div><div id="fleet"></div><div id="wpinfo" style="color:#ff9ae8;font-size:12px"></div><div id="romline" style="color:#ff9ae8;font-size:11px"></div></div>
+    <div id="tl" class="panel"><div id="money">$ 0</div><div id="sub"></div><div id="heat"><b>★</b><b>★</b><b>★</b><b>★</b><b>★</b></div><div id="permit"></div><div id="hotline" class="hidden"><span id="hotTxt"></span><div id="hotBar"><i></i></div></div><div id="fleet"></div><div id="wpinfo" style="color:#ff9ae8;font-size:12px"></div><div id="romline" style="color:#ff9ae8;font-size:11px"></div></div>
     <canvas id="mini" width="116" height="83"></canvas>
     <div id="bl" class="panel">
       <div class="bar"><label>ENGINE</label><div class="track"><i id="brkBar"></i></div><span id="brkTxt" style="width:34px;text-align:right"></span></div>

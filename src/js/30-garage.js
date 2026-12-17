@@ -9,6 +9,7 @@
  * Changes: cars, peds, fx, cps, paradas queues, S, me, S.cam, FLN, RIVN.
  */
 function setup() {
+  S.fly = false; // the flying DeLorean easter egg (34b-delorean.js) does not survive a new game or a load
   removeAurelio();
   cars.length = 0;
   peds.length = 0;
