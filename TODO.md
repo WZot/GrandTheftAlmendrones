@@ -239,7 +239,7 @@ What the code does today, so the work below starts from the right place:
 
 - [x] **Split the single IIFE into source files (P1, L). Done, with a build step.** `src/page.html` plus 36 files in `src/js/` (named after the old section banners, i18n split into data and mechanism) are joined by `node tools/build.js` into the one-file `gta.html`. I chose a build step over ES modules because ES modules do not load from `file://` in Chrome, and the game should still open by double-click. Still open: real module boundaries (the files share one scope, so any file can touch any variable), and linting. Original item:  Suggested split following the existing section banners: `i18n`, `map`, `render`, `physics`, `ai-cars`, `player`, `passengers`, `heat`, `audio`, `missions`, `npcs`, `animals`, `romance`, `save`, `garage`, `hud`, `input`. Use ES modules, with a small build step (or a bundler script) if a single-file release is still wanted.
 - [ ] **Move data out of code (P2, M).** Missions, shop items, NPC dialogue, stations and achievements into plain data files.
-- [ ] **Break up the 2 lines longer than 1,000 characters** and the very dense lines in the i18n and save sections.
+- [x] **Long lines: done where it was safe.** The 38,000-character legacy pairs table is now one pair per line (same data, checked by comparing the loaded Spanish table before and after). Three help-text entries of 3,000 to 4,000 characters stay as single string literals, because the i18n checker matches keys literally. Original item: **Break up the 2 lines longer than 1,000 characters** and the very dense lines in the i18n and save sections.
 - [x] **Markup injection (done, partly).** The character name is now cleaned on every path (`cleanName`), saves were already sanitized, and `tools/test-xss.js` loads markup in every save text field and the name and checks nothing is injected. The `innerHTML` writes remain (they only receive game text and sanitized values). Original item: **Replace `innerHTML` writes (19 uses) (P2, M)** with a small helper, so text from saves, imports or the player's character name can never become markup. Check `CH.name` in particular.
 - [x] **Tests (P2, M).** Done (`tools/test-*.js`, see the README). Original item: A headless test (Node or Playwright) that loads the page, starts a game, runs a few seconds, and checks for console errors. Add the save round-trip and the i18n key check from sections 1 and 2.
 - [ ] **Lint and format** config (ESLint, Prettier) once the code is split.
@@ -263,3 +263,7 @@ What the code does today, so the work below starts from the right place:
 4. One full playthrough and a balance pass (section 3).
 5. Design gaps and the end goal (section 4), then the new features in 4b: police tiers first (smallest, and changes how everything else feels), then pedestrian collisions and the ambulance, then car theft with the chop shop. The visual items in 4a (police livery and HUD margins) are small and can be done at any point, so do them early for a quick improvement.
 6. Module split (section 6), then touch controls and accessibility (section 5).
+
+## Deferred on purpose
+
+- [ ] Remappable keys and gamepad support. Not now (decided with the project owner).

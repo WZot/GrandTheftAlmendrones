@@ -183,13 +183,13 @@ window.__G = {
   S,
   me,
   cars,
-  peds,
+
   paradas,
   cps,
   update,
   startGame,
   K,
-  openGarage,
+
   buy,
   render,
   TS,
