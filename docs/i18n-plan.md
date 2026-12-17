@@ -41,3 +41,11 @@ The conversion touches most of the 2,100 lines and would be hard to review as on
 - **Check:** `node tools/i18n-check.js` fails if a template has no Spanish entry, if placeholders or HTML tags differ, or if an entry is unused. Run it before committing.
 - **Not yet done:** static HTML (`data-i18n`), canvas text, gender variants (the 43 `GSW` rules still run over the finished text), plural helper, strings in data tables (mission and NPC definitions), the pause-menu stats list, then removing `I18N_PAIRS`, `GSW`, the observer and the `fillText` patch.
 - **New text rule:** write new player-facing text with `_t()` and add the Spanish to `STR_ES`. Do not add new pairs to `I18N_PAIRS`.
+
+### Update: static HTML done
+
+- 75 static texts carry `data-i18n="<English HTML>"`. `i18nStatic()` fills them from `STR_ES` at start and on each language change. The checker reads these keys too: 289 templates, 252 Spanish entries, 0 problems.
+- **What is left is data, not code paths.** About 300 English literals sit in data tables: mission and NPC definitions, wardrobe and gift items, property descriptions, romance scene lines, news items, shop rows and a few map labels. They cannot use `_t()` where they are defined, because the table is built once and the language can change later.
+- **Decision needed before the last step.** Two ways to finish:
+  1. *Translate where the text is shown.* Wrap the places that print table text (`showTalk`, `toast`, `row()`, map labels and so on) in `_t(text)`, with the Spanish added to `STR_ES`. Then the old observer and `fillText` patch can go. About 300 entries plus about 40 display sites.
+  2. *Keep the old layer for table text only.* Nothing else to change now; the pair table stays and the observer keeps running. Less work, but the hidden-bug risk (for example a pair matching inside a longer sentence) stays.
