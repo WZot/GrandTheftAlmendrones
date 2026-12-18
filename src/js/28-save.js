@@ -621,6 +621,7 @@ function snapshot() {
     if (c.kind === 'fleet' && c.fs) o.fleet.push(Object.assign({}, c.fs));
     if (c.kind === 'rival' && c.st) o.rivals.push(Object.assign({}, c.st));
   });
+  rivPend.forEach(p => o.rivals.push(Object.assign({}, p.st)));
   // Round trip through JSON to detach the result from live objects.
   return JSON.parse(JSON.stringify(o));
 }

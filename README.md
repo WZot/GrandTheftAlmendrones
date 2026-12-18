@@ -1,4 +1,4 @@
-# 🚖 Grand Theft Almendrones
+<p align="center"><img src="src/images/almendrones.webp" alt="Grand Theft Almendrones" width="560"></p>
 
 **Havana, 1994. One rusting 1955 Chevy. A city that has run out of everything except music.**
 
@@ -55,6 +55,7 @@ Keyboard only. There are no touch controls yet.
 | `game_concept.md` | Design notes: pitch, mechanics, world, and what is unverified |
 | `TODO.md` | Done work, planned work and the ideas list |
 | `TESTS.md` | Every test and how to run them |
+| `src/images/almendrones.webp` | The logo (embedded in `gta.html` by the build). `node tools/make-logo.js` makes it from the big original `almendrones.png`, which is not committed |
 | `tools/` | Build, checks and tests |
 | `docs/` | i18n report and plan |
 | `LICENSE`, `NOTICE` | GPL-3.0 text, copyright notice and attribution term |
@@ -75,4 +76,4 @@ Copyright (C) 2026 Espen Ottersen <espen@ottersen.ws>
 
 Licensed under the **GNU General Public License v3.0 or later**. See `LICENSE` for the full text and `NOTICE` for the copyright notice.
 
-In short: you may play, share and modify the game, but any version you distribute must also be released under the GPL with its source, so no closed versions. You must keep the copyright notice and the credit line "Created by Espen Ottersen" in the source and in the About screen of the game (an additional attribution term under GPL section 7(b), spelled out in `NOTICE`).
+In short: you may play, share and modify the game, but any version you distribute must also be released under the GPL with its source, so no closed versions. You must keep the copyright notice ("Copyright (C) 2026 Espen Ottersen") in the source and in the About screen of the game (an additional attribution term under GPL section 7(b), spelled out in `NOTICE`).

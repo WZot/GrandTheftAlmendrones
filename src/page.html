@@ -161,7 +161,6 @@ h1,h2,h3,.card h2,#money,.logo2{font-family:var(--disp)!important;font-weight:40
 .pfoot .slim:hover:not(:disabled){background:#ff86a8;color:#2a1b2d;border-style:solid;transform:none}
 #rivBtn::before{content:"👥"}#fleetBtn::before{content:"🚕"}#voiceBtn::before{content:"🎙"}#miniBtn::before{content:"🗺"}#loadBtn::before{content:"📂"}
 .ptb{border-radius:4px 4px 0 0}
-#pStats>div{border-radius:4px;background:linear-gradient(#241528,#150b19)!important;box-shadow:inset 0 0 0 1px rgba(94,196,182,.35)}
 
 #charc .card{max-height:none}
 .chrow{display:flex;gap:20px;align-items:flex-start;margin:8px 0}
@@ -264,6 +263,54 @@ body.calm #lamps u{transition:none}
 #navA i{position:absolute;left:50%;top:50%;width:10px;height:16px;margin:-8px 0 0 -5px;background:#ff4fd8;clip-path:polygon(50% 0,100% 100%,50% 75%,0 100%);transition:transform .12s;filter:drop-shadow(0 0 3px #ff4fd8)}
 #navA.off i{background:#3a4a4a;filter:none}
 #navT{line-height:1.05;white-space:nowrap}#navT b{font-size:12px;color:var(--cream);display:block}#navT span{font-size:9px}
+/* ---- title, pause and about in the dashboard's style: padded vinyl panel with a chrome rim, amber LCD readouts, dark switches, lit lamps ---- */
+.brand{background:url(__LOGO__) center/contain no-repeat;aspect-ratio:1000/472;width:100%;max-width:250px;margin:-6px auto 0;filter:drop-shadow(0 4px 6px rgba(0,0,0,.7))}
+.brand.sm{width:128px;margin:0;flex:none}
+#pStats{margin:4px 0 8px!important;gap:6px!important}
+.modal .card{position:relative;border:0;border-radius:30px 30px 12px 12px/20px 20px 12px 12px;padding:16px 26px 18px;
+ background:linear-gradient(180deg,rgba(255,255,255,.1),transparent 14px),repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 4px),linear-gradient(180deg,#352536,#1c1220 70%,#120a16);
+ box-shadow:inset 0 3px 0 #8a7a90,inset 0 5px 0 #0c0610,0 0 0 2px #000,0 0 0 4px #6d5f73,0 0 0 5px #000,0 12px 34px rgba(0,0,0,.65)}
+#title .tag{display:table;margin:0 auto 8px;padding:2px 14px;font-size:12px;letter-spacing:1px;color:#ffb347;background:linear-gradient(#0b0510,#1b0d1f);border:2px solid #000;border-radius:4px;box-shadow:inset 0 2px 4px rgba(0,0,0,.8),0 0 0 2px #6d5f73;text-shadow:0 0 8px rgba(255,160,40,.6)}
+#title .keys{margin:4px 0;gap:1px 12px;padding:6px 12px;border-radius:5px;background:linear-gradient(#0f0813,#190e1d);box-shadow:inset 0 2px 5px rgba(0,0,0,.8),0 0 0 1px #000,0 0 0 2px #4a3a52}
+.modal kbd{background:linear-gradient(#fff6dc,#e2d2a8);border-radius:3px;box-shadow:0 2px 0 #7a6a50,0 0 0 1px #000}
+.modal .btn,.modal .lbtn{background:linear-gradient(#4a3f50,#2a2030);color:#e9d8b4;border:0;border-radius:6px;opacity:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 2px #000,0 3px 0 2px #000}
+.modal .btn:hover:not(:disabled),.modal .lbtn:hover{background:linear-gradient(#6a5b72,#3a2d44);color:#fff;transform:translateY(-1px)}
+.modal .btn:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 2px 3px rgba(0,0,0,.6),0 0 0 2px #000,0 1px 0 2px #000}
+#title #startBtn,.modal .pri{background:linear-gradient(#ffd36e,#e8921f);color:#2a1b2d;font-weight:700;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 0 0 2px #000,0 3px 0 2px #000,0 0 16px rgba(255,160,40,.45)}
+#title #startBtn:hover:not(:disabled),.modal .pri:hover:not(:disabled){background:linear-gradient(#ffe6a0,#f4a42e);color:#2a1b2d}
+#title #loadSaveBtn{background:linear-gradient(#e9b858,#b8741a);color:#2a1b2d;font-weight:700;box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 0 0 2px #000,0 3px 0 2px #000,0 0 12px rgba(255,160,40,.25)}
+#title #loadSaveBtn:hover:not(:disabled){background:linear-gradient(#f5cd7a,#cf8620);color:#2a1b2d}
+#title .card>.center{margin-top:12px;display:flex;justify-content:center;align-items:center;gap:20px}
+#title .card>.center+.center{margin-top:12px;gap:16px}
+#title .center .btn{margin:0}
+.modal .lbtn.on{color:#ffb347;background:linear-gradient(#0b0510,#1b0d1f);box-shadow:inset 0 2px 4px rgba(0,0,0,.8),0 0 0 2px #000,0 0 0 3px #ffb347,0 0 10px rgba(255,160,40,.4)}
+#pause .pgrid .btn{margin:0 3px}
+#impTitle,#aboutTitle{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:32px;line-height:1;vertical-align:top;box-sizing:border-box}
+.phead{display:flex;align-items:center;gap:14px;margin:-2px 0 6px}
+#pause h2{margin:0;color:#ffb347;font-size:26px;text-shadow:0 0 10px rgba(255,160,40,.55),2px 2px 0 #000}
+#pause #pName{margin:2px 0 0!important;color:#bda9c4!important}
+#pause .center:first-of-type{margin-top:2px}
+.ptb{position:relative;padding-left:22px!important;border-radius:6px 6px 0 0!important}
+.ptb::before{content:"";position:absolute;left:8px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#3a2d44;box-shadow:inset 0 0 0 1px #000}
+.ptb.on{color:#ffb347!important}.ptb.on::before{background:#ffb347;box-shadow:0 0 6px #ffb347,0 0 0 1px #000}
+#pStats>div{position:relative;overflow:hidden;border-radius:5px;background:linear-gradient(#0b0510,#1b0d1f)!important;border:2px solid #000!important;box-shadow:inset 0 2px 5px rgba(0,0,0,.85),0 0 0 2px #6d5f73!important}
+#pStats>div{padding:6px 4px!important}
+#pStats>div::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.3) 0 1px,transparent 1px 3px)}
+#pStats>div>div{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--yel)!important}
+#pStats>div>b{color:#ffb347!important;text-shadow:0 0 8px rgba(255,160,40,.65);font-variant-numeric:tabular-nums}
+#pause .card>.center{background:linear-gradient(#1c1220,#120a16);border-top:1px solid #4a3a52}
+#pause .psec,#pause .sec,#pause .card .sec{color:#ffb347;border-bottom:1px solid #4a3a52}
+#rivals h2.rtabs{display:flex;gap:14px;margin:2px 0 12px}
+#rivals .rtabs .btn{position:relative;padding-left:24px!important;border-radius:6px 6px 0 0!important}
+#rivals .rtabs .btn::before{content:"";position:absolute;left:9px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#3a2d44;box-shadow:inset 0 0 0 1px #000}
+#rivals .rtabs .btn.on{color:#ffb347}#rivals .rtabs .btn.on::before{background:#ffb347;box-shadow:0 0 6px #ffb347,0 0 0 1px #000}
+#rivals .card>.center{margin-top:12px}
+.modal .btn.pink{color:#ff9ab8}.modal .btn.pink:hover:not(:disabled){color:#ffd0dd}
+.modal .card h2{color:#ffb347;text-shadow:0 0 10px rgba(255,160,40,.45),2px 2px 0 #000}
+.modal .center .btn{margin:3px 4px}
+.modal .sec,.modal .psec{color:#ffb347;border-bottom:1px solid #4a3a52}
+#jump .card{box-shadow:inset 0 3px 0 #8a7a90,inset 0 5px 0 #0c0610,0 0 0 2px #000,0 0 0 4px #ff4d6d,0 0 0 5px #000,0 0 30px rgba(255,60,90,.4)}
+#bigmap .card{border-radius:22px 22px 10px 10px/16px 16px 10px 10px}
 </style>
 </head>
 <body>
@@ -306,8 +353,7 @@ body.calm #lamps u{transition:none}
   <div id="title" class="modal">
     <div class="card" style="width:680px;position:relative">
       <div class="langsw" style="position:absolute;top:10px;right:12px"></div>
-      <div class="logo">GRAND THEFT</div>
-      <div class="logo2">ALMENDRONES</div>
+      <div class="brand" role="img" aria-label="Grand Theft Almendrones"></div>
       <div class="tag" data-i18n="La Habana · 1994 · duct tape, diesel and destiny">La Habana · 1994 · duct tape, diesel and destiny</div>
       <div style="font-size:13px;line-height:1.4" data-i18n="You're a broke mechanic with one rusting 1955 almendrón. Honk for passengers, cram them in, dodge the inspectors, keep the engine alive, and build a fleet of <b style=&quot;color:var(--yel)&quot;>5 cars</b>.">You're a broke mechanic with one rusting 1955 almendrón. Honk for passengers, cram them in, dodge the inspectors, keep the engine alive, and build a fleet of <b style="color:var(--yel)">5 cars</b>.</div>
       <div class="keys">
@@ -323,17 +369,16 @@ body.calm #lamps u{transition:none}
         <div data-i18n="<kbd>ESC</kbd>"><kbd>ESC</kbd></div><div data-i18n="pause menu">pause menu</div>
       </div>
       <div style="font-size:12px;color:#bda9c4" data-i18n="Stalled? Mash <kbd>SPACE</kbd> to jump-start. Pulled over? <kbd>B</kbd> bribe or <kbd>F</kbd> floor it. Drive into the garage on the Malecón to buy a permit, parts and more cars.">Stalled? Mash <kbd>SPACE</kbd> to jump-start. Pulled over? <kbd>B</kbd> bribe or <kbd>F</kbd> floor it. Drive into the garage on the Malecón to buy a permit, parts and more cars.</div>
-      <div class="center"><button class="btn" id="startBtn" data-i18n="▶ START (Enter)">▶ START (Enter)</button> <button class="btn hidden" id="loadSaveBtn" data-i18n="⏩ CONTINUE">⏩ CONTINUE</button></div>
-      <div class="center" style="margin-top:6px"><button class="btn" id="impTitle" style="font-size:12px;padding:4px 10px" data-i18n="📁 Load save from file">📁 Load save from file</button> <button class="btn" id="aboutTitle" style="font-size:12px;padding:4px 10px" data-i18n="ℹ About">ℹ About</button></div><input type="file" id="fileIn" accept=".json,application/json" style="display:none">
+      <div class="center"><button class="btn" id="startBtn" data-i18n="▶ START (Enter)">▶ START (Enter)</button> <button class="btn hidden" id="loadSaveBtn" data-i18n="▶▶ CONTINUE">▶▶ CONTINUE</button></div>
+      <div class="center"><button class="btn" id="impTitle" style="font-size:12px;padding:4px 10px" data-i18n="📁 Load save from file">📁 Load save from file</button> <button class="btn" id="aboutTitle" style="font-size:12px;padding:4px 10px" data-i18n="ℹ About">ℹ About</button></div><input type="file" id="fileIn" accept=".json,application/json" style="display:none">
     </div>
   </div>
   <div id="about" class="modal hidden" style="z-index:40"><div class="card" style="width:560px">
 <h2 data-i18n="ℹ ABOUT">ℹ ABOUT</h2>
 <div style="font-size:13px;line-height:1.55">
 <div style="font-size:16px;color:var(--yel)"><b>Grand Theft Almendrones</b></div>
-<div data-i18n="Created by Espen Ottersen">Created by Espen Ottersen</div>
 <div style="color:#bda9c4">Copyright © 2026 Espen Ottersen</div>
-<div style="margin-top:8px" data-i18n="License: GNU General Public License, version 3 or later (GPL-3.0-or-later). You may play, share and modify the game, but any version you distribute must also be released under the GPL with its source, keep this credit, and be marked as modified.">License: GNU General Public License, version 3 or later (GPL-3.0-or-later). You may play, share and modify the game, but any version you distribute must also be released under the GPL with its source, keep this credit, and be marked as modified.</div>
+<div style="margin-top:8px" data-i18n="License: GNU General Public License, version 3 or later (GPL-3.0-or-later). You may play, share and modify the game, but any version you distribute must also be released under the GPL with its source, keep this copyright notice, and be marked as modified.">License: GNU General Public License, version 3 or later (GPL-3.0-or-later). You may play, share and modify the game, but any version you distribute must also be released under the GPL with its source, keep this copyright notice, and be marked as modified.</div>
 <div style="margin-top:8px" data-i18n="There is no warranty, to the extent the law allows.">There is no warranty, to the extent the law allows.</div>
 <div style="margin-top:8px;color:#bda9c4" data-i18n="Fonts: Lobster (Impallari Type) and Quicksand (Andrew Paglinawan and the Quicksand Project Authors), under the SIL Open Font License 1.1.">Fonts: Lobster (Impallari Type) and Quicksand (Andrew Paglinawan and the Quicksand Project Authors), under the SIL Open Font License 1.1.</div>
 </div>
@@ -349,9 +394,9 @@ body.calm #lamps u{transition:none}
 <div id="dance" class="modal hidden"><canvas id="dcv" width="480" height="270" style="width:864px;max-width:96vw;image-rendering:pixelated;border:3px solid var(--yel);background:#120818"></canvas></div>
 <div id="talk" class="modal hidden"><div class="card" style="width:580px"><h2 id="tkName"></h2><div id="tkText" style="font-size:14px;line-height:1.5;margin:6px 0 12px"></div><div class="center" id="tkBtns" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center"></div></div></div>
 <div id="jail" class="modal hidden" style="background:#000"><canvas id="jcv" width="320" height="180" style="width:864px;max-width:96vw;image-rendering:pixelated;border:3px solid var(--yel)"></canvas></div>
-<div id="rivals" class="modal hidden"><div class="card" style="width:780px;max-width:780px"><h2><button class="btn" id="tabRiv" data-i18n="🚖 Competitors">🚖 Competitors</button> <button class="btn" id="tabFleet" data-i18n="🚕 My fleet">🚕 My fleet</button></h2><div id="rivBody" style="font-size:12px"></div><div class="center" style="margin-top:8px"><button class="btn" id="rivClose" data-i18n="Close (I)">Close (I)</button></div></div></div>
+<div id="rivals" class="modal hidden"><div class="card" style="width:780px;max-width:780px"><h2 class="rtabs"><button class="btn" id="tabRiv" data-i18n="🚖 Competitors">🚖 Competitors</button> <button class="btn" id="tabFleet" data-i18n="🚕 My fleet">🚕 My fleet</button></h2><div id="rivBody" style="font-size:12px"></div><div class="center" style="margin-top:8px"><button class="btn pri" id="rivClose" data-i18n="Close (I)">Close (I)</button></div></div></div>
 <div id="pause" class="modal hidden"><div class="card" style="width:680px">
-<h2 data-i18n="⏸ PAUSED">⏸ PAUSED</h2><div id="pName" style="font-size:12px;color:#e9d8b4;margin:-2px 0 4px"></div>
+<div class="phead"><div class="brand sm" role="img" aria-label="Grand Theft Almendrones"></div><div><h2 data-i18n="⏸ PAUSED">⏸ PAUSED</h2><div id="pName" style="font-size:12px;color:#e9d8b4"></div></div></div>
 <div class="center" style="margin:4px 0 6px"><button class="btn ptb" data-t="stats" data-i18n="1 · Stats">1 · Stats</button> <button class="btn ptb" data-t="keys" data-i18n="2 · Controls">2 · Controls</button> <button class="btn ptb" data-t="tips" data-i18n="3 · How to hustle">3 · How to hustle</button> <button class="btn ptb" data-t="set" data-i18n="4 · Settings">4 · Settings</button> <button class="btn ptb" data-t="about" data-i18n="5 · About">5 · About</button></div>
 <div class="ptab" id="pt-stats">
 <div id="pStats" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 14px;text-align:center;font-size:12px"></div>

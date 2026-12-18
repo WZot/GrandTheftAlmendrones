@@ -90,6 +90,8 @@ function setup() {
   resetWorldLife();
   FLN = 0;
   RIVN = 0;
+  rivRoster.length = 0;
+  rivPend.length = 0;
   S.cam.x = me.x;
   S.cam.y = me.y;
 }

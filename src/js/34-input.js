@@ -124,7 +124,10 @@ function pauseStats() {
 function pTab(t) {
   S.pTab = t;
   document.querySelectorAll('.ptab').forEach(e => e.classList.toggle('hidden', e.id !== 'pt-' + t));
-  document.querySelectorAll('.ptb').forEach(b => (b.style.opacity = b.dataset.t === t ? 1 : 0.55));
+  document.querySelectorAll('.ptb').forEach(b => {
+    b.style.opacity = b.dataset.t === t ? 1 : 0.7;
+    b.classList.toggle('on', b.dataset.t === t);
+  });
   const c = document.querySelector('#pause .card');
   if (c) c.scrollTop = 0;
 }

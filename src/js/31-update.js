@@ -103,6 +103,7 @@ function update(dt) {
     if (!c.static) updateAI(c, dt);
   }
   for (let i = cars.length - 1; i >= 0; i--) if (cars[i].dead) cars.splice(i, 1);
+  rivalRespawn(dt);
   updateMissions(dt);
   updateAnimals(dt);
   updateWrecks(dt);

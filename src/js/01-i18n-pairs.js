@@ -506,7 +506,7 @@ const I18N_PAIRS=[
   [" bribe or ", " arreglar o "],
   [" floor it. Drive into the garage on the Malecón to buy a permit, parts and more cars.", " huir. Entra al taller del Malecón para comprar licencia, piezas y más carros."],
   ["▶ START (Enter)", "▶ EMPEZAR (Enter)"],
-  ["⏩ CONTINUE", "⏩ CONTINUAR"],
+  ["▶▶ CONTINUE", "▶▶ CONTINUAR"],
   ["click = waypoint · click pin = remove · ", "clic = punto de ruta · clic en el pin = quitar · "],
   [" clear · ", " borrar · "],
   [" close", " cerrar"],

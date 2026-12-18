@@ -534,6 +534,30 @@ function initRival(c) {
   ];
   c.st = {name: nm[RIVN % nm.length], fares: 0, earn: 0, stolen: 0, top: 0, t: 0};
   RIVN++;
+  rivRoster.push(c.st);
+}
+// Every rival driver's stats record, and the drivers whose car is gone (crashed and towed, or stolen) waiting for a new one.
+const rivRoster = [],
+  rivPend = [];
+/**
+ * Keeps the rival drivers alive: when a rival's car has been removed (tow truck, crash clean-up, theft) the driver
+ * keeps their fares and earnings and gets a replacement car on a road 25 s later.
+ * @param {number} dt Seconds. Uses/changes: rivRoster, rivPend, cars.
+ */
+function rivalRespawn(dt) {
+  const live = new Set(cars.filter(c => c.kind === 'rival' && c.st).map(c => c.st));
+  for (const st of rivRoster) if (!live.has(st) && !rivPend.some(p => p.st === st)) rivPend.push({st, t: 25});
+  for (let i = rivPend.length - 1; i >= 0; i--) {
+    const p = rivPend[i];
+    p.t -= dt;
+    if (p.t > 0) continue;
+    const c = newCar('rival');
+    c.st = p.st;
+    if (placeOnRoad(c, 300)) {
+      cars.push(c);
+      rivPend.splice(i, 1);
+    } else p.t = 5;
+  }
 }
 /**
  * Rival taxi driver: looks for waiting passengers within 300 px at the taxi stops, skips ones the player is clearly closer to,
@@ -702,8 +726,10 @@ function renderFleet() {
     Math.round((tot / Math.max(1, tot + S.earned)) * 100)
   );
   $('rivBody').innerHTML = h;
-  $('tabRiv').style.opacity = 0.6;
+  $('tabRiv').style.opacity = 0.7;
   $('tabFleet').style.opacity = 1;
+  $('tabRiv').classList.remove('on');
+  $('tabFleet').classList.add('on');
 }
 /**
  * Builds the Rivals tab HTML (drivers sorted by earnings, with the player on top). Delegates to renderFleet when the fleet tab is active.
@@ -715,7 +741,9 @@ function renderRivals() {
     return;
   }
   $('tabRiv').style.opacity = 1;
-  $('tabFleet').style.opacity = 0.6;
+  $('tabFleet').style.opacity = 0.7;
+  $('tabRiv').classList.add('on');
+  $('tabFleet').classList.remove('on');
   const rv = cars.filter(c => c.kind === 'rival');
   rv.forEach(c => {
     if (!c.st) initRival(c);
