@@ -43,6 +43,10 @@ function setup() {
     hotT: 0,
     favor: 0,
     limoGiven: 0,
+    horn: 'std',
+    horns: {std: 1},
+    exh: 'std',
+    exhs: {std: 1},
     cigar: 0,
     paperD: 0,
     dayLast: 1,
@@ -296,6 +300,7 @@ function shopRows() {
       me.up.bench || S.money < 220
     );
   }
+  garageSoundRows(row, rows);
   rows.push({sec: 'Paint (clears your wanted level)'});
   const curCol = me.stolen ? me.stolen.col : me.color;
   PAINTS.forEach((p, i) => {
@@ -407,6 +412,8 @@ function buy(id) {
       me.engine = k;
       refreshSprite();
     }
+  } else if (garageSoundBuy(id)) {
+    // horn or exhaust: handled in 21b-horns.js
   } else if (id === 'wheel' && m >= 140) {
     S.money -= 140;
     me.up.wheel = 1;

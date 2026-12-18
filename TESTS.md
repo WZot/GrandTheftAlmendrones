@@ -25,6 +25,7 @@ Need Node 22 or newer and Chrome (set `CHROME` if it is not in the usual place).
 - `node tools/test-heckle.js`: what passers-by shout, by the car's shape, the outfit, a blackout and a full car.
 - `node tools/test-missions2.js`: the missions El Balsero (a searchlight on the beach), Radio Pirata (antennas and an informer) and El Fotógrafo (six framed shots).
 - `node tools/test-paper.js`: the street vendors (peanuts, guarapo, cigars, newspaper) and the newspaper: daily and weekend editions, bulletins as news, HTML safety, buying, the cigar halving a bribe, and saving.
+- `node tools/test-horns.js`: the horns, exhaust pipes and engines in the garage (buying, equipping, what passers-by shout) and saving them.
 - `node tools/test-homegarage.js`: parking stolen cars in the yard of an owned home.
 - `node tools/test-crash.js`: crashes between traffic cars, onlookers and the tow truck.
 - `node tools/test-perks.js`: tip, bribe and fine perks from reputation, love interests and homes.

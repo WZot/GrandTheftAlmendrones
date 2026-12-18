@@ -303,6 +303,7 @@ What the code does today, so the work below starts from the right place:
 - [x] **Three more missions.** El Balsero (after dark, a family to a beach cove past a coast guard searchlight; hide behind the wall and buildings, dash when the beam is away), Radio Pirata (three antennas, 5 s still at each, a CDR informer patrols), El Fotógrafo (six scenes, park slowly pointing the way of the arrow for three stars, a bump costs a star). They are not saved mid-mission: a loaded game starts them again. `src/js/24b-missions2.js`, `tools/test-missions2.js`.
 - [x] **Park lights and bonfires.** Lamps along the paths, cobbles and bridges of every park (never on grass or the sports court); in a blackout they go out and about six parks in ten get a bonfire with flames and an orange glow.
 - [x] **More street vendors and a newspaper.** Peanut sellers (a tip about a waiting fare on your map), guarapo presses (less engine wear, tips +10%), cigar rollers (a cigar halves the next bribe), newspaper boys. **El Mensajero de La Habana**: a small daily (1 peso) with yesterday's radio news, your own taxi figures, weather, prices, ads and a horoscope, and a bigger weekend edition (3 pesos, Saturday and Sunday) with the drivers' ranking, baseball, editorial, letters, recipe and classifieds. The last paper you bought can be reread from the pause menu. `src/js/26d-vendors.js`, `26e-paper.js`, `tools/test-paper.js`.
+- [x] **Horns, exhaust pipes and engines.** Six special horns (La Cucaracha, ship, rooster, cow, truck air horn, jazz trumpet) with their own sound, text over the car and what passers-by shout; five exhaust pipes (stock, rusty can, sport pipe with crackles, chrome burble, whisper) that change the engine sound; three more engines (GAZ Volga, ZIL truck V8, Peugeot diesel) with their own sound. All in Chicho's garage, saved. `src/js/21b-horns.js`, `tools/test-horns.js`.
 - [x] **Comparsa.** An evening conga line with a float, twelve dancers and drums; follow it slowly for tips and reputation. `tools/test-carnival.js`.
 
 ### Ideas worth considering (collected, not planned)
@@ -351,3 +352,11 @@ What the code does today, so the work below starts from the right place:
   - **Lottery tickets:** buy from a vendor, check the number in the news next day, sometimes win big.
   - **Weather forecast on the radio:** the announcer warns of a storm hours ahead.
   - **Day-of-the-week rhythm:** Sundays church crowds and quiet roads, Fridays parties, Mondays commuter traffic and checkpoints.
+- More ideas (suggested after the paper, not chosen):
+  - **Bonfires on paths:** in a blackout the park bonfires can still stand on grass; move them onto paths like the lamps.
+  - **Rivals earn faster:** a bigger pickup range and better pay, maybe fares with a destination, so the drivers' ranking in the paper is a real race.
+  - **More news for the paper:** missions done, a big tip, a date, a crash you caused, a chase; each becomes a line.
+  - **Lottery tickets:** buy one from a vendor, the weekend paper prints the winning number, sometimes you win.
+  - **Salsa from open windows:** music gets louder near a bar or party, each place with its own tune.
+  - **Horn and exhaust extras:** a horn that plays the radio station's jingle; an exhaust that shoots flames at night; passers-by who dance to La Cucaracha.
+  - **Dashboard charms:** fuzzy dice, a saint's medal, a flag on the antenna; small perks and a visible detail on the car.

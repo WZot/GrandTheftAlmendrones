@@ -761,12 +761,36 @@ function engAudio() {
     lp = 260 + rpm * 360;
     lf = f0 * 0.5;
     dep = 0.9;
+  } else if (en.snd === 'volga') {
+    // a smooth four-cylinder: a steady purr
+    f0 = 46 + rpm * 78;
+    lp = 520 + rpm * 700;
+    lf = f0 * 0.5;
+    dep = 0.12;
+  } else if (en.snd === 'zil') {
+    // a lorry V8: a slow, heavy lope
+    f0 = 26 + rpm * 46;
+    lp = 300 + rpm * 520;
+    lf = f0 * 0.38;
+    dep = 0.75;
+  } else if (en.snd === 'pdiesel') {
+    // a modern diesel: lighter than the tractor, with a soft clatter
+    f0 = 31 + rpm * 52;
+    lp = 560 + rpm * 780;
+    lf = f0 * 0.72;
+    dep = 0.55;
   } else {
     f0 = 52 + rpm * 88;
     lp = 650 + rpm * 900;
     lf = f0 * 0.5;
     dep = 0.3;
   }
+  // the exhaust pipe changes the brightness, depth, speed and loudness of the rumble
+  const ex = EXHAUST[S.exh] || EXHAUST.std;
+  lp *= ex.lp;
+  lf *= ex.lf;
+  dep *= ex.dep;
+  if (run && S.mode === 'play') exhaustPops(rpm, me.thr, t);
   e.o1.frequency.setTargetAtTime(f0, t, 0.05);
   e.o2.frequency.setTargetAtTime(en.snd === 'diesel' ? f0 * 1.5 : f0 * 0.5, t, 0.05);
   e.ef.frequency.setTargetAtTime(lp, t, 0.05);
@@ -774,7 +798,7 @@ function engAudio() {
   e.lg.gain.setTargetAtTime(dep, t, 0.1);
   // silent while paused (and on the title); a quiet hum under the other screens (talk, map, garage...)
   const vol =
-    run && S.mode === 'play' ? 0.05 + 0.07 * rpm : run && S.mode !== 'title' && S.mode !== 'paused' ? 0.025 : 0;
+    (run && S.mode === 'play' ? 0.05 + 0.07 * rpm : run && S.mode !== 'title' && S.mode !== 'paused' ? 0.025 : 0) * ex.vol;
   // a stolen horse carriage has no engine: the hum is muted and hoofbeats (clip-clop) follow the speed instead
   const horse = !!me.stolen && me.stolen.t === 'cart';
   e.eg.gain.setTargetAtTime(S.fly || horse ? 0 : me.cough > 0 ? vol * 0.2 : vol, t, 0.08);

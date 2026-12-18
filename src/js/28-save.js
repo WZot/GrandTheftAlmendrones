@@ -178,6 +178,12 @@ function sanitizeSave(d) {
       .slice(-40)
       .map(r => (Array.isArray(r) ? [sNum(r[0], 0, 1e6, 0), sText(r[1], 200), sText(r[2], 200)] : null))
       .filter(Boolean);
+  if (typeof iS.horn === 'string' && HORN_DEFS[iS.horn]) o.S.horn = iS.horn;
+  if (typeof iS.exh === 'string' && EXHAUST[iS.exh]) o.S.exh = iS.exh;
+  if ('horns' in iS) o.S.horns = sMap(iS.horns, 0, 1, Object.keys(HORN_DEFS));
+  if ('exhs' in iS) o.S.exhs = sMap(iS.exhs, 0, 1, Object.keys(EXHAUST));
+  if (o.S.horns) o.S.horns[o.S.horn || 'std'] = 1;
+  if (o.S.exhs) o.S.exhs[o.S.exh || 'std'] = 1;
   if ('chopKnown' in iS) o.S.chopKnown = !!iS.chopKnown;
   if ('duck' in iS) o.S.duck = iS.duck ? 1 : 0;
   if ('won' in iS) o.S.won = !!iS.won;
@@ -600,6 +606,10 @@ function snapshot() {
     'hotT',
     'favor',
     'limoGiven',
+    'horn',
+    'horns',
+    'exh',
+    'exhs',
     'cigar',
     'paperD',
     'dayLast',

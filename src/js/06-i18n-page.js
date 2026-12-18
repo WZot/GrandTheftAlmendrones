@@ -190,6 +190,7 @@ const FLAG_CU =
  */
 function buildLang() {
   document.querySelectorAll('.langsw').forEach(el => {
+    el.dataset.l = LANG;
     el.innerHTML = _t(
       '<button class="lbtn{0}" data-l="en" title="English">{1}<span>English</span></button><button class="lbtn{2}" data-l="es" title="Español (Cuba)">{3}<span>Español</span></button>',
       LANG === 'en' ? ' on' : '',

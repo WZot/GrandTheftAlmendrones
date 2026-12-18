@@ -42,6 +42,42 @@ const ENG = {
     wear: 0.6,
     snd: 'diesel',
     price: 420
+  },
+  volga: {
+    n: 'GAZ Volga four',
+    d: 'Smooth and balanced, a government favourite. Purrs.',
+    accel: 225,
+    maxV: 178,
+    loadPen: 0.09,
+    torque: 0.5,
+    fuel: 0.95,
+    wear: 0.8,
+    snd: 'volga',
+    price: 320
+  },
+  zil: {
+    n: 'ZIL truck V8',
+    d: 'A lorry engine in a taxi. Huge pull, huge thirst. Lopes like a bear.',
+    accel: 235,
+    maxV: 170,
+    loadPen: 0.02,
+    torque: 0.95,
+    fuel: 1.6,
+    wear: 1.0,
+    snd: 'zil',
+    price: 560
+  },
+  peugeot: {
+    n: 'Peugeot diesel (imported)',
+    d: 'The quiet, thrifty diesel the lucky ones found. Clatters softly.',
+    accel: 215,
+    maxV: 172,
+    loadPen: 0.06,
+    torque: 0.7,
+    fuel: 0.55,
+    wear: 0.5,
+    snd: 'pdiesel',
+    price: 780
   }
 };
 // Prices in dollars for the fleet cars you can buy (index 0..3, see 30-garage.js).
@@ -74,6 +110,11 @@ const S = {
   // favor = official rides done for the Palacio de la Unidad (see palace in 25-npcs.js); limoGiven = 1 once the limousine was handed over
   favor: 0,
   limoGiven: 0,
+  // horn / exhaust = the equipped ones (keys of HORN_DEFS / EXHAUST in 21b-horns.js); horns / exhs = the ones bought
+  horn: 'std',
+  horns: {std: 1},
+  exh: 'std',
+  exhs: {std: 1},
   // cigar = 1 while the player carries a cigar for the next bribe; paperD = the day of the newspaper last bought (0 = none); dayLast = the last day seen by paperTick; dl = end-of-day totals; plog = this week's bulletins
   cigar: 0,
   paperD: 0,

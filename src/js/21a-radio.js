@@ -260,6 +260,7 @@ function sfxHonk(v, x, t) {
     sfxNeigh(now, vol * 1.6);
     return;
   }
+  if (x === undefined && !t && specialHorn(now, vol)) return;
   const moto = t === 'moto' || t === 'ural';
   hornBlast(
     now,
