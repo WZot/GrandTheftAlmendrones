@@ -263,6 +263,7 @@ addEventListener('keydown', e => {
       }
       sfxHonk(1, undefined, me.stolen && me.stolen.t);
       honkStreak();
+      loveHonk();
       fx.push({k: 'text', x: me.x, y: me.y - 14, vy: -12, life: 0, max: 0.9, txt: '¡PIII PIII!', col: '#ffd166'});
       break;
     case 'KeyE':

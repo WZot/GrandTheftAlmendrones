@@ -11,7 +11,12 @@ const VK = {alm: 1, mosk: 0.9, lada: 0.92, truck: 0.78, moto: 1.1, ural: 1, cart
  * How long the car the player drives stays hot after a theft is seen: three times longer for a government limousine.
  * @returns {number} Seconds. Uses: me.stolen.
  */
-const hotMax = () => (me.stolen && me.stolen.t === 'limo' ? HOT_MAX * 3 : HOT_MAX);
+const hotMax = () =>
+  me.stolen && me.stolen.t === 'limo'
+    ? HOT_MAX * 3
+    : me.stolen && me.stolen.t === 'love' && !me.stolen.owned
+      ? HOT_MAX * 1.6
+      : HOT_MAX;
 /**
  * Builds the record for a static parked car (kind "parked", or "mine" for the player's own car) from a sprite.
  * Used so that parked, left-behind and saved cars share one shape.
@@ -240,6 +245,8 @@ function stealCar(c) {
     S.heat = Math.max(S.heat, 3);
     toast(_t('Government plates! The army will come for this one.'), 'warn');
   }
+  if (c.t === 'love' && !c.mine)
+    toast(_t("The love wagon turns every head, the cops' too. Honk [H] for the fans, and look for newlyweds."), 'good');
   if (c.jack) {
     // the carjack message is shown by carjack()
   } else if (c.mine) {

@@ -121,7 +121,8 @@ function spawnPax() {
     if (dist < 420) continue;
     // A tourist at a landmark wants a tour: two sightseeing stops at other landmarks, then the drop-off (see the tour code in updatePax).
     const lms = paradas.filter(x => x.lm && x !== p && x !== d),
-      tour = p.lm && lms.length >= 2 && Math.random() < 0.35;
+      honey = loveOn() && lms.length >= 2 && Math.random() < 0.5,
+      tour = honey || (p.lm && lms.length >= 2 && Math.random() < 0.35);
     const trait = tour ? undefined : rollTrait();
     let route = null,
       len = dist;
@@ -138,14 +139,15 @@ function spawnPax() {
       home: p,
       dest: d,
       fare: Math.round(
-        (8 + len / 14) * (tour ? 2.2 : 1) * (trait === 'drunk' ? 1.3 : 1) * (trait === 'free' ? 1.6 : 1)
+        (8 + len / 14) * (tour ? (honey ? 2.8 : 2.2) : 1) * (trait === 'drunk' ? 1.3 : 1) * (trait === 'free' ? 1.6 : 1)
       ),
       est: len / 85 + 9 + (tour ? 14 : 0),
       route,
       pat: rand(32, 46) * (tour ? 0.75 : 1) * (trait === 'free' ? 1.5 : 1),
       mx: 0,
-      col: tour ? '#ffd700' : trait === 'free' ? '#b6ff3d' : pick(SHIRTS),
+      col: honey ? '#ff7aa8' : tour ? '#ffd700' : trait === 'free' ? '#b6ff3d' : pick(SHIRTS),
       tour,
+      honey,
       trait,
       state: 'wait',
       cool: 0,
@@ -217,11 +219,22 @@ function updatePax(dt) {
               trait: q.trait,
               rough: 0,
               route: q.route || undefined,
+              honey: q.honey,
               leg: 0,
               sights: 0,
               paid: 0
             });
-            if (q.route)
+            if (q.honey)
+              toast(
+                _t(
+                  'Newlyweds! A romantic tour: {0}, {1}, then {2}. A photo at each sight, and they tip well.',
+                  q.route[0].name,
+                  q.route[1].name,
+                  q.route[2].name
+                ),
+                'good'
+              );
+            else if (q.route)
               toast(
                 _t(
                   'A tourist wants the tour: {0}, {1}, then {2}. Stop a moment at each sight for a photo.',
@@ -291,7 +304,7 @@ function updatePax(dt) {
           note = '';
         // a finished tour: a tip for each photo stop
         if (q.route) {
-          const x = Math.round(q.fare * 0.08 * (q.sights || 0));
+          const x = Math.round(q.fare * (q.honey ? 0.12 : 0.08) * (q.sights || 0));
           bonus += x;
           note = _t(' (tour {0})', x);
         }
@@ -483,5 +496,64 @@ function updatePeds(dt) {
         p.dy *= -1;
       }
     }
+  }
+}
+
+/**
+ * True while the player drives a love wagon on the road (not walking).
+ * Uses: me.stolen, S.mode, S.foot.
+ */
+const loveOn = () => !!(me.stolen && me.stolen.t === 'love') && S.mode === 'play' && !S.foot;
+/**
+ * A trail of hearts behind the love wagon while it moves.
+ * @param {number} dt Seconds. Uses/changes: S.heartT, fx.
+ */
+function loveTrail(dt) {
+  if (!loveOn() || Math.hypot(me.vx, me.vy) < 25) return;
+  S.heartT = (S.heartT || 0) - dt;
+  if (S.heartT > 0) return;
+  S.heartT = 0.28;
+  fx.push({
+    k: 'text',
+    x: me.x - Math.cos(me.a) * 16 + rand(-4, 4),
+    y: me.y - Math.sin(me.a) * 16 + rand(-4, 4),
+    vy: -14,
+    life: 0,
+    max: 1.1,
+    txt: '♥',
+    col: '#ff6aa0'
+  });
+}
+/**
+ * The love wagon's honk: a burst of hearts, and up to four people nearby swoon and throw a few pesos (each person only once every
+ * two minutes).
+ * Uses/changes: fx, peds (p.fan), S.money.
+ */
+function loveHonk() {
+  if (!loveOn()) return;
+  for (let k = 0; k < 6; k++)
+    fx.push({
+      k: 'text',
+      x: me.x + rand(-14, 14),
+      y: me.y - 8,
+      vy: rand(-30, -14),
+      life: 0,
+      max: 1.3,
+      txt: '♥',
+      col: pick(['#ff6aa0', '#ff9ecb', '#ff4d6d'])
+    });
+  let n = 0;
+  for (const p of peds) {
+    if (n >= 4 || (p.fan || 0) > S.clock || Math.hypot(p.x - me.x, p.y - me.y) > 110) continue;
+    p.fan = S.clock + 120;
+    n++;
+    const t = ri(2, 6);
+    S.money += t;
+    ftxt(
+      p.x,
+      p.y - 12,
+      pick(['¡Ay, qué lindo!', '¡Viva el amor!', '¡Qué carro!', '¡Mira eso!']) + ' +$' + t,
+      '#ff9ecb'
+    );
   }
 }

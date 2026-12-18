@@ -169,7 +169,7 @@ What the code does today, so the work below starts from the right place:
 - [ ] **Setting.** Consider a difficulty option, since "forgiving" is a matter of taste.
 
 ### Stealing cars (P1, L)
-- [ ] **Parked cars with nobody in them.** Place driveable parked cars along the kerb (extend or reuse the `wreck` mechanism, but with `static:false` when entered). Variety of models, colours and condition (fuel, engine wear).
+- [x] **Parked cars with nobody in them.** Done in the first version (see "Stealing cars" above: 14 parked cars, press G). What is left is the wrecks (`kind:'wreck'`), which are still scenery only. Original text: Place driveable parked cars along the kerb (extend or reuse the `wreck` mechanism, but with `static:false` when entered). Variety of models, colours and condition (fuel, engine wear).
 - [ ] **Enter a car.** Walk up and press `G` (as for your own car). Short animation. A locked or alarmed car sometimes.
 - [ ] **Consequences:**
   - A witness (pedestrian, cop, the owner) can raise heat or shout. The owner may come running.

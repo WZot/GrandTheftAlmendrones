@@ -221,6 +221,27 @@ function sfxNeigh(t, vol) {
   nz(t, 0.25, 2400, 1.2, vol * 0.9, 'bandpass', AU.master);
 }
 /**
+ * The love wagon's horn: a little music-box run of five notes.
+ * @param {number} t Start time on the audio clock. @param {number} vol Peak volume. Uses: AU.
+ */
+function sfxChime(t, vol) {
+  const c = AU.ctx;
+  [784, 988, 1175, 1319, 1568].forEach((f, i) => {
+    const o = c.createOscillator(),
+      g = c.createGain(),
+      s = t + i * 0.09;
+    o.type = 'triangle';
+    o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, s);
+    g.gain.exponentialRampToValueAtTime(vol * 2.2, s + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, s + 0.45);
+    o.connect(g);
+    g.connect(AU.master);
+    o.start(s);
+    o.stop(s + 0.5);
+  });
+}
+/**
  * The car horn. A car gets a two-tone honk (a different pair per car), a motorcycle a higher "meep", and the volume fades with
  * distance when the source position is given.
  * @param {number} [v] Volume factor, default 1. @param {number} [x] Source world x; the volume falls off over 500 px.
@@ -231,6 +252,10 @@ function sfxHonk(v, x, t) {
   const now = AU.ctx.currentTime;
   let vol = 0.075 * (v || 1);
   if (x !== undefined) vol *= clamp(1 - Math.abs(x - me.x) / 500, 0.1, 1);
+  if (t === 'love') {
+    sfxChime(now, vol);
+    return;
+  }
   if (t === 'cart') {
     sfxNeigh(now, vol * 1.6);
     return;

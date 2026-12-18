@@ -220,6 +220,7 @@ window.__G = {
   hitPed,
   stains,
   peds,
+  fx,
   prepareSave,
   sanitizeSave,
   migrateSave,

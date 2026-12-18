@@ -573,3 +573,7 @@ Object.assign(STR_ES,{
  "TAXI PERMIT EXPIRED! The police fine you for every passenger, a freelancer too, and chase you if you go on. Renew it at the garage.":"¡PERMISO DE TAXI VENCIDO! La policía te multa por cada pasajero, también por una jinetera, y te persigue si sigues. Renuévalo en el taller.",
  "Taxi permit expired. Fine while you are empty, but any passenger, a freelancer too, gets you fined. Renew it at the garage.":"Permiso de taxi vencido. Vacío no pasa nada, pero cualquier pasajero, también una jinetera, te acarrea multa. Renuévalo en el taller.",
 });
+Object.assign(STR_ES,{
+ "Newlyweds! A romantic tour: {0}, {1}, then {2}. A photo at each sight, and they tip well.":"¡Recién casados! Un paseo romántico: {0}, {1} y luego {2}. Una foto en cada sitio, y propinan bien.",
+ "The love wagon turns every head, the cops' too. Honk [H] for the fans, and look for newlyweds.":"El carro del amor atrae todas las miradas, también las de la policía. Toca la bocina [H] para los fans y busca recién casados.",
+});

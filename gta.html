@@ -1884,6 +1884,10 @@ Object.assign(STR_ES,{
  "TAXI PERMIT EXPIRED! The police fine you for every passenger, a freelancer too, and chase you if you go on. Renew it at the garage.":"¡PERMISO DE TAXI VENCIDO! La policía te multa por cada pasajero, también por una jinetera, y te persigue si sigues. Renuévalo en el taller.",
  "Taxi permit expired. Fine while you are empty, but any passenger, a freelancer too, gets you fined. Renew it at the garage.":"Permiso de taxi vencido. Vacío no pasa nada, pero cualquier pasajero, también una jinetera, te acarrea multa. Renuévalo en el taller.",
 });
+Object.assign(STR_ES,{
+ "Newlyweds! A romantic tour: {0}, {1}, then {2}. A photo at each sight, and they tip well.":"¡Recién casados! Un paseo romántico: {0}, {1} y luego {2}. Una foto en cada sitio, y propinan bien.",
+ "The love wagon turns every head, the cops' too. Honk [H] for the fans, and look for newlyweds.":"El carro del amor atrae todas las miradas, también las de la policía. Toca la bocina [H] para los fans y busca recién casados.",
+});
 /* ==================== English glosses for Spanish speech ==================== */
 // In English mode, lines that characters say in Spanish get an English translation next to them, so the dates and talks
 // stay playable without Spanish. In Spanish mode nothing is added. Keys are the exact Spanish lines (also the female-player
@@ -6937,7 +6941,8 @@ function spawnPax() {
     if (dist < 420) continue;
     // A tourist at a landmark wants a tour: two sightseeing stops at other landmarks, then the drop-off (see the tour code in updatePax).
     const lms = paradas.filter(x => x.lm && x !== p && x !== d),
-      tour = p.lm && lms.length >= 2 && Math.random() < 0.35;
+      honey = loveOn() && lms.length >= 2 && Math.random() < 0.5,
+      tour = honey || (p.lm && lms.length >= 2 && Math.random() < 0.35);
     const trait = tour ? undefined : rollTrait();
     let route = null,
       len = dist;
@@ -6954,14 +6959,15 @@ function spawnPax() {
       home: p,
       dest: d,
       fare: Math.round(
-        (8 + len / 14) * (tour ? 2.2 : 1) * (trait === 'drunk' ? 1.3 : 1) * (trait === 'free' ? 1.6 : 1)
+        (8 + len / 14) * (tour ? (honey ? 2.8 : 2.2) : 1) * (trait === 'drunk' ? 1.3 : 1) * (trait === 'free' ? 1.6 : 1)
       ),
       est: len / 85 + 9 + (tour ? 14 : 0),
       route,
       pat: rand(32, 46) * (tour ? 0.75 : 1) * (trait === 'free' ? 1.5 : 1),
       mx: 0,
-      col: tour ? '#ffd700' : trait === 'free' ? '#b6ff3d' : pick(SHIRTS),
+      col: honey ? '#ff7aa8' : tour ? '#ffd700' : trait === 'free' ? '#b6ff3d' : pick(SHIRTS),
       tour,
+      honey,
       trait,
       state: 'wait',
       cool: 0,
@@ -7033,11 +7039,22 @@ function updatePax(dt) {
               trait: q.trait,
               rough: 0,
               route: q.route || undefined,
+              honey: q.honey,
               leg: 0,
               sights: 0,
               paid: 0
             });
-            if (q.route)
+            if (q.honey)
+              toast(
+                _t(
+                  'Newlyweds! A romantic tour: {0}, {1}, then {2}. A photo at each sight, and they tip well.',
+                  q.route[0].name,
+                  q.route[1].name,
+                  q.route[2].name
+                ),
+                'good'
+              );
+            else if (q.route)
               toast(
                 _t(
                   'A tourist wants the tour: {0}, {1}, then {2}. Stop a moment at each sight for a photo.',
@@ -7107,7 +7124,7 @@ function updatePax(dt) {
           note = '';
         // a finished tour: a tip for each photo stop
         if (q.route) {
-          const x = Math.round(q.fare * 0.08 * (q.sights || 0));
+          const x = Math.round(q.fare * (q.honey ? 0.12 : 0.08) * (q.sights || 0));
           bonus += x;
           note = _t(' (tour {0})', x);
         }
@@ -7299,6 +7316,65 @@ function updatePeds(dt) {
         p.dy *= -1;
       }
     }
+  }
+}
+
+/**
+ * True while the player drives a love wagon on the road (not walking).
+ * Uses: me.stolen, S.mode, S.foot.
+ */
+const loveOn = () => !!(me.stolen && me.stolen.t === 'love') && S.mode === 'play' && !S.foot;
+/**
+ * A trail of hearts behind the love wagon while it moves.
+ * @param {number} dt Seconds. Uses/changes: S.heartT, fx.
+ */
+function loveTrail(dt) {
+  if (!loveOn() || Math.hypot(me.vx, me.vy) < 25) return;
+  S.heartT = (S.heartT || 0) - dt;
+  if (S.heartT > 0) return;
+  S.heartT = 0.28;
+  fx.push({
+    k: 'text',
+    x: me.x - Math.cos(me.a) * 16 + rand(-4, 4),
+    y: me.y - Math.sin(me.a) * 16 + rand(-4, 4),
+    vy: -14,
+    life: 0,
+    max: 1.1,
+    txt: '♥',
+    col: '#ff6aa0'
+  });
+}
+/**
+ * The love wagon's honk: a burst of hearts, and up to four people nearby swoon and throw a few pesos (each person only once every
+ * two minutes).
+ * Uses/changes: fx, peds (p.fan), S.money.
+ */
+function loveHonk() {
+  if (!loveOn()) return;
+  for (let k = 0; k < 6; k++)
+    fx.push({
+      k: 'text',
+      x: me.x + rand(-14, 14),
+      y: me.y - 8,
+      vy: rand(-30, -14),
+      life: 0,
+      max: 1.3,
+      txt: '♥',
+      col: pick(['#ff6aa0', '#ff9ecb', '#ff4d6d'])
+    });
+  let n = 0;
+  for (const p of peds) {
+    if (n >= 4 || (p.fan || 0) > S.clock || Math.hypot(p.x - me.x, p.y - me.y) > 110) continue;
+    p.fan = S.clock + 120;
+    n++;
+    const t = ri(2, 6);
+    S.money += t;
+    ftxt(
+      p.x,
+      p.y - 12,
+      pick(['¡Ay, qué lindo!', '¡Viva el amor!', '¡Qué carro!', '¡Mira eso!']) + ' +$' + t,
+      '#ff9ecb'
+    );
   }
 }
 /* ==================== the freelancer's offer: "rock the car" ==================== */
@@ -7830,7 +7906,12 @@ const VK = {alm: 1, mosk: 0.9, lada: 0.92, truck: 0.78, moto: 1.1, ural: 1, cart
  * How long the car the player drives stays hot after a theft is seen: three times longer for a government limousine.
  * @returns {number} Seconds. Uses: me.stolen.
  */
-const hotMax = () => (me.stolen && me.stolen.t === 'limo' ? HOT_MAX * 3 : HOT_MAX);
+const hotMax = () =>
+  me.stolen && me.stolen.t === 'limo'
+    ? HOT_MAX * 3
+    : me.stolen && me.stolen.t === 'love' && !me.stolen.owned
+      ? HOT_MAX * 1.6
+      : HOT_MAX;
 /**
  * Builds the record for a static parked car (kind "parked", or "mine" for the player's own car) from a sprite.
  * Used so that parked, left-behind and saved cars share one shape.
@@ -8059,6 +8140,8 @@ function stealCar(c) {
     S.heat = Math.max(S.heat, 3);
     toast(_t('Government plates! The army will come for this one.'), 'warn');
   }
+  if (c.t === 'love' && !c.mine)
+    toast(_t("The love wagon turns every head, the cops' too. Honk [H] for the fans, and look for newlyweds."), 'good');
   if (c.jack) {
     // the carjack message is shown by carjack()
   } else if (c.mine) {
@@ -9985,6 +10068,27 @@ function sfxNeigh(t, vol) {
   nz(t, 0.25, 2400, 1.2, vol * 0.9, 'bandpass', AU.master);
 }
 /**
+ * The love wagon's horn: a little music-box run of five notes.
+ * @param {number} t Start time on the audio clock. @param {number} vol Peak volume. Uses: AU.
+ */
+function sfxChime(t, vol) {
+  const c = AU.ctx;
+  [784, 988, 1175, 1319, 1568].forEach((f, i) => {
+    const o = c.createOscillator(),
+      g = c.createGain(),
+      s = t + i * 0.09;
+    o.type = 'triangle';
+    o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, s);
+    g.gain.exponentialRampToValueAtTime(vol * 2.2, s + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, s + 0.45);
+    o.connect(g);
+    g.connect(AU.master);
+    o.start(s);
+    o.stop(s + 0.5);
+  });
+}
+/**
  * The car horn. A car gets a two-tone honk (a different pair per car), a motorcycle a higher "meep", and the volume fades with
  * distance when the source position is given.
  * @param {number} [v] Volume factor, default 1. @param {number} [x] Source world x; the volume falls off over 500 px.
@@ -9995,6 +10099,10 @@ function sfxHonk(v, x, t) {
   const now = AU.ctx.currentTime;
   let vol = 0.075 * (v || 1);
   if (x !== undefined) vol *= clamp(1 - Math.abs(x - me.x) / 500, 0.1, 1);
+  if (t === 'love') {
+    sfxChime(now, vol);
+    return;
+  }
   if (t === 'cart') {
     sfxNeigh(now, vol * 1.6);
     return;
@@ -17956,6 +18064,7 @@ const hourNow = () => (((S.startHour + S.clock / 15) % 24) + 24) % 24;
  */
 function update(dt) {
   S.clock += dt;
+  loveTrail(dt);
   S.pullImmune = Math.max(0, (S.pullImmune || 0) - dt);
   S.permit = Math.max(0, S.permit - dt);
   S.bribeCd = Math.max(0, S.bribeCd - dt);
@@ -19654,6 +19763,7 @@ addEventListener('keydown', e => {
       }
       sfxHonk(1, undefined, me.stolen && me.stolen.t);
       honkStreak();
+      loveHonk();
       fx.push({k: 'text', x: me.x, y: me.y - 14, vy: -12, life: 0, max: 0.9, txt: '¡PIII PIII!', col: '#ffd166'});
       break;
     case 'KeyE':
@@ -20714,6 +20824,7 @@ window.__G = {
   hitPed,
   stains,
   peds,
+  fx,
   prepareSave,
   sanitizeSave,
   migrateSave,
