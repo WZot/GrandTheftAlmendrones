@@ -281,6 +281,7 @@ function updateHeat(dt) {
     }
   });
   S.chasing = chasing;
+  if (S.heliSees) near = true; // the helicopter keeps the trail: no cooling, no lying low
   if (!near && S.heat > 0) S.heat = Math.max(0, S.heat - 0.1 * dt);
   {
     // "lying low": nearly stopped (speed < 16), no passengers, no cop chasing within 380 px
@@ -302,6 +303,7 @@ function updateHeat(dt) {
   // army trucks join the chase. They leave when it has cooled.
   const milOn = (me.stolen && me.stolen.t === 'limo' && S.hotT > 0 && !S.foot) || S.heat >= 4;
   if (me.stolen && me.stolen.t === 'limo' && S.hotT > 0 && !S.foot) S.heat = Math.max(S.heat, 3);
+  S.milOn = milOn;
   if (milOn) {
     S.milCD = (S.milCD || 0) - dt;
     if (S.milCD <= 0 && cars.filter(c => c.mil).length < 2) {

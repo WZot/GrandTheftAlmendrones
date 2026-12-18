@@ -410,11 +410,11 @@ function ambAI(c, dt) {
  * Uses/changes: a.crash, b.crash, S.crashCd, S.towT, peds (onlookers), the radio ticker.
  */
 function maybeCrash(a, b, imp) {
-  if (imp < 22 || S.crashCd > 0 || S.mode !== 'play') return;
+  if (imp < (S.apagonT > 0 ? 14 : 22) || S.crashCd > 0 || S.mode !== 'play') return;
   const ok = k => (k.kind === 'civ' || k.kind === 'rival' || k.kind === 'bus') && !k.crash && !k.static;
   if (!ok(a) || !ok(b) || Math.hypot(a.x - me.x, a.y - me.y) > 650) return;
   if (cars.filter(c => c.crash).length >= 2) return;
-  S.crashCd = rand(40, 80);
+  S.crashCd = rand(40, 80) * (S.apagonT > 0 ? 0.5 : 1);
   a.crash = {t: 0};
   b.crash = {t: 0};
   S.towT = 14;

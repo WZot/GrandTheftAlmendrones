@@ -237,7 +237,7 @@ What the code does today, so the work below starts from the right place:
 
 ## 6. Code structure (P1/P2)
 
-- [x] **Split the single IIFE into source files (P1, L). Done, with a build step.** `src/page.html` plus 47 files in `src/js/` (named after the old section banners, i18n split into data and mechanism) are joined by `node tools/build.js` into the one-file `gta.html`. I chose a build step over ES modules because ES modules do not load from `file://` in Chrome, and the game should still open by double-click. Still open: real module boundaries (the files share one scope, so any file can touch any variable), and linting. Original item:  Suggested split following the existing section banners: `i18n`, `map`, `render`, `physics`, `ai-cars`, `player`, `passengers`, `heat`, `audio`, `missions`, `npcs`, `animals`, `romance`, `save`, `garage`, `hud`, `input`. Use ES modules, with a small build step (or a bundler script) if a single-file release is still wanted.
+- [x] **Split the single IIFE into source files (P1, L). Done, with a build step.** `src/page.html` plus 50 files in `src/js/` (named after the old section banners, i18n split into data and mechanism) are joined by `node tools/build.js` into the one-file `gta.html`. I chose a build step over ES modules because ES modules do not load from `file://` in Chrome, and the game should still open by double-click. Still open: real module boundaries (the files share one scope, so any file can touch any variable), and linting. Original item:  Suggested split following the existing section banners: `i18n`, `map`, `render`, `physics`, `ai-cars`, `player`, `passengers`, `heat`, `audio`, `missions`, `npcs`, `animals`, `romance`, `save`, `garage`, `hud`, `input`. Use ES modules, with a small build step (or a bundler script) if a single-file release is still wanted.
 - [ ] **Move data out of code (P2, M).** Missions, shop items, NPC dialogue, stations and achievements into plain data files.
 - [x] **Long lines: done where it was safe.** The 38,000-character legacy pairs table is now one pair per line (same data, checked by comparing the loaded Spanish table before and after). Three help-text entries of 3,000 to 4,000 characters stay as single string literals, because the i18n checker matches keys literally. Original item: **Break up the 2 lines longer than 1,000 characters** and the very dense lines in the i18n and save sections.
 - [x] **Markup injection (done, partly).** The character name is now cleaned on every path (`cleanName`), saves were already sanitized, and `tools/test-xss.js` loads markup in every save text field and the name and checks nothing is injected. The `innerHTML` writes remain (they only receive game text and sanitized values). Original item: **Replace `innerHTML` writes (19 uses) (P2, M)** with a small helper, so text from saves, imports or the player's character name can never become markup. Check `CH.name` in particular.
@@ -295,3 +295,23 @@ What the code does today, so the work below starts from the right place:
   - Not done: corrupt inspectors at checkpoints with their own look (the checkpoint code has no separate inspector car).
 - [x] **Crashes and a tow truck.** A hard hit between two traffic cars near the player stops both with hazard lights, people gather, and after about 14 s a yellow tow truck hauls them away. At most two crashed cars at a time, and a new crash waits 40 to 80 s. `tools/test-crash.js`.
   - Ideas for later: drivers who get out and argue, the player can help or claim a tip, a tow truck that takes the player's illegally parked car, police attending a crash.
+
+- [x] **Lit city at night.** Street lamps, lit windows with candles, generators at the garages and the palace gate. `src/js/32a-citylights.js`.
+- [x] **Apagón.** A night power cut (70-110 s): darkness, slower traffic, more crashes, police see less, fares +30%. `tools/test-apagon.js`.
+- [x] **Army Mi-8.** Comes with heat 4 or a hot limousine, searchlight at night, keeps the cops on the trail, cannot see into garages or home yards, leaves after about 70 s. `tools/test-heli.js`.
+- [x] **Comparsa.** An evening conga line with a float, twelve dancers and drums; follow it slowly for tips and reputation. `tools/test-carnival.js`.
+
+### Ideas worth considering (collected, not planned)
+- **A lit city at night.** Street lamps with pools of light, lit windows, neon signs, the garage glowing. (Being built with the apagón.)
+- **A tropical storm.** Rain, darker sky, wet roads with reflections, wipers, thunder and lightning, less grip.
+- **Waves over the Malecón.** In a storm, big waves wash over the sea wall and push cars sideways; a timed run earns a "Valiente" bonus. Needs the storm first.
+- **Stunt jumps.** Hidden ramps launch the car, the game slows down, the camera pulls back, and you score height and spin. Reuses the flying car code.
+- **Neighbourhood watch (a CDR).** People on a block remember a stolen car or a crash and report you; heat grows faster on blocks that know you, and fades if you stay away.
+- **Police helicopter with a searchlight.** Dropped as it does not fit early 1990s Havana; the army's Mi-8 replaces it (see below).
+- **Corrupt inspectors at checkpoints** with their own look (olive car, a light on the roof).
+- **More palace jobs** (VIP convoys, an escort, a night guard shift).
+- **Street races for pink slips** against rivals.
+- **Photo mode or a replay of the last chase.**
+- **Carnival extras:** a daily carnival schedule, floats that block side streets, a dance contest at the end.
+- CDR neighbourhood watch (neighbours who report a stolen car or a loud taxi at night).
+- Carnival extras: costumes, a second float, confetti.

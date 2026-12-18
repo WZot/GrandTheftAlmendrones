@@ -590,3 +590,18 @@ Object.assign(STR_ES,{
  "¡Policía! That plain Lada was undercover: it flips on a light and comes after you.":"¡Policía! Ese Lada sin marcas era de civil: enciende una luz y va tras de ti.",
  "¡Oye, compadre! That plain Lada was a cop and noticed: {0}. This is a warning.":"¡Oye, compadre! Ese Lada sin marcas era un policía y se fijó en: {0}. Esto es un aviso.",
 });
+Object.assign(STR_ES,{
+ "The lights are back.":"Volvió la luz.",
+ "¡Apagón! The whole city goes dark. Traffic crawls, people need rides, and the police see less.":"¡Apagón! Toda la ciudad se queda a oscuras. El tráfico va despacio, la gente necesita viajes y la policía ve menos.",
+});
+Object.assign(STR_ES,{
+ "¡Un helicóptero del ejército! A Mi-8 is coming. Hide in a garage or a yard.":"¡Un helicóptero del ejército! Viene un Mi-8. Escóndete en un garaje o en un patio.",
+ "The helicopter has to go home: out of fuel.":"El helicóptero tiene que volver: se queda sin combustible.",
+ "The helicopter has you in its light! Get under cover: a garage or a yard.":"¡El helicóptero te tiene en su luz! Busca techo: un garaje o un patio.",
+ "Under cover. The helicopter circles, looking for you.":"A cubierto. El helicóptero da vueltas buscándote.",
+ "The helicopter lost you.":"El helicóptero te perdió.",
+});
+Object.assign(STR_ES,{
+ "¡Comparsa! A carnival conga line comes down the street. Follow the float slowly and the crowd will tip you.":"¡Comparsa! Una conga de carnaval baja por la calle. Sigue la carroza despacio y la gente te dará propina.",
+ "¡Te uniste a la comparsa! The street knows your name: +1 reputation.":"¡Te uniste a la comparsa! La calle sabe tu nombre: +1 de reputación.",
+});

@@ -139,7 +139,11 @@ function spawnPax() {
       home: p,
       dest: d,
       fare: Math.round(
-        (8 + len / 14) * (tour ? (honey ? 2.8 : 2.2) : 1) * (trait === 'drunk' ? 1.3 : 1) * (trait === 'free' ? 1.6 : 1)
+        (8 + len / 14) *
+          (tour ? (honey ? 2.8 : 2.2) : 1) *
+          (trait === 'drunk' ? 1.3 : 1) *
+          (trait === 'free' ? 1.6 : 1) *
+          (S.apagonT > 0 ? 1.3 : 1)
       ),
       est: len / 85 + 9 + (tour ? 14 : 0),
       route,
@@ -167,7 +171,7 @@ function spawnPax() {
 function updatePax(dt) {
   S.spawnT -= dt;
   if (S.spawnT <= 0) {
-    S.spawnT = rand(1.4, 3);
+    S.spawnT = rand(1.4, 3) * (S.apagonT > 0 ? 0.6 : 1);
     spawnPax();
   }
   if (S.hail > 0) S.hail -= dt;
@@ -432,6 +436,7 @@ function updatePeds(dt) {
   }
   for (let i = peds.length - 1; i >= 0; i--) {
     const p = peds[i];
+    if (p.par && !p.st) continue; // dancers of the comparsa are moved by carnivalStep
     if (Math.hypot(p.x - me.x, p.y - me.y) > (p.st ? 1100 : 700)) {
       peds.splice(i, 1);
       continue;

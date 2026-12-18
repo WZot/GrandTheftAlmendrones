@@ -913,6 +913,13 @@ function romReset() {
   S.dates = 0;
   S.props = {};
   setPropBays();
+  S.apagonT = 0;
+  if (S.carn) endCarnival();
+  S.carnCd = undefined;
+  S.apagonCd = undefined;
+  S.heli = null;
+  S.heliSees = false;
+  S.heliCd = 0;
   S.rentAcc = 0;
   S.jails = 0;
   S.date = null;

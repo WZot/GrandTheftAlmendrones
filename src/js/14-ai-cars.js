@@ -475,6 +475,7 @@ function offscreen(c, m) {
  * Uses/changes: S.money and S.fleetEarn (fleet cars), c.fs stats, c.ctrl, car position; reads me.
  */
 function updateAI(c, dt) {
+  if (c.float) return; // the comparsa's float is moved by carnivalStep
   if (c.crash) {
     crashAI(c, dt);
     return;
@@ -485,7 +486,7 @@ function updateAI(c, dt) {
   else if (c.kind === 'tow') towAI(c, dt);
   else {
     const t = navTarget(c, undefined, undefined, 0);
-    driveTo(c, dt, t.x, t.y, c.cruise);
+    driveTo(c, dt, t.x, t.y, c.cruise * (S.apagonT > 0 ? 0.7 : 1));
     if (c.kind === 'fleet') {
       if (!c.fs) initFleet(c, 0);
       c.fs.t += dt;
@@ -861,7 +862,11 @@ function copAI(c, dt) {
   if (c.state === 'patrol') {
     const minor = NOPERM() || me.pax.length > 6,
       why = NOPERM() ? 'no taxi permit' : 'overloaded';
-    const inView = S.bribeCd <= 0 && S.mode === 'play' && dist < 240 && (dist < 90 || clearLine(c.x, c.y, A.x, A.y));
+    const inView =
+      S.bribeCd <= 0 &&
+      S.mode === 'play' &&
+      ((S.heliSees && S.heat > 0 && dist < 520) || dist < (S.apagonT > 0 ? 140 : 240)) &&
+      ((S.heliSees && S.heat > 0) || dist < 90 || clearLine(c.x, c.y, A.x, A.y));
     // hot: driving a stolen car while the theft is still recent (S.hotT).
     const hot = me.stolen && S.hotT > 0;
     if (inView && (S.heat > 0 || hot)) startChase(c, hot && S.heat <= 0 ? 'stolen car' : null);
@@ -883,7 +888,7 @@ function copAI(c, dt) {
   // otherwise it follows the roads toward the player. It gives up after 6 s out of sight or beyond 480 px.
   // chase
   const los = clearLine(c.x, c.y, A.x, A.y);
-  if (los) c.lost = Math.max(0, c.lost - dt * 2);
+  if (los || S.heliSees) c.lost = Math.max(0, c.lost - dt * 2);
   else c.lost += dt;
   if ((c.lost > 6 || dist > 480) && S.mode === 'play') {
     c.state = 'patrol';

@@ -858,3 +858,61 @@ function nextStation(d) {
     } catch (e) {}
   }
 }
+
+/** The grid fails: a falling hum and a thump. */
+function sfxPowerDown() {
+  if (!A()) return;
+  const c = AU.ctx,
+    t = c.currentTime,
+    o = c.createOscillator(),
+    g = c.createGain();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(220, t);
+  o.frequency.exponentialRampToValueAtTime(40, t + 1.4);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.1, t + 0.05);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
+  const fl = c.createBiquadFilter();
+  fl.type = 'lowpass';
+  fl.frequency.value = 500;
+  o.connect(fl);
+  fl.connect(g);
+  g.connect(AU.master);
+  o.start(t);
+  o.stop(t + 1.6);
+  tone(60, t + 1.4, 0.3, 'sine', 0.25, 200, AU.master);
+}
+/** The grid is back: a rising hum and a click. */
+function sfxPowerUp() {
+  if (!A()) return;
+  const c = AU.ctx,
+    t = c.currentTime,
+    o = c.createOscillator(),
+    g = c.createGain();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(50, t);
+  o.frequency.exponentialRampToValueAtTime(260, t + 0.9);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.08, t + 0.1);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 1);
+  const fl = c.createBiquadFilter();
+  fl.type = 'lowpass';
+  fl.frequency.value = 700;
+  o.connect(fl);
+  fl.connect(g);
+  g.connect(AU.master);
+  o.start(t);
+  o.stop(t + 1.05);
+  nz(t + 0.95, 0.05, 3000, 1, 0.12, 'highpass', AU.master);
+}
+
+/**
+ * One beat of a helicopter rotor: a low thump with a little air. Called about ten times a second while a helicopter is near.
+ * @param {number} v Loudness 0..1 (from the distance).
+ */
+function sfxRotor(v) {
+  if (!A()) return;
+  const t = AU.ctx.currentTime;
+  tone(58, t, 0.09, 'sine', 0.16 * v, 220, AU.master);
+  nz(t, 0.07, 500, 0.7, 0.07 * v, 'lowpass', AU.master);
+}

@@ -1901,6 +1901,21 @@ Object.assign(STR_ES,{
  "¡Policía! That plain Lada was undercover: it flips on a light and comes after you.":"¡Policía! Ese Lada sin marcas era de civil: enciende una luz y va tras de ti.",
  "¡Oye, compadre! That plain Lada was a cop and noticed: {0}. This is a warning.":"¡Oye, compadre! Ese Lada sin marcas era un policía y se fijó en: {0}. Esto es un aviso.",
 });
+Object.assign(STR_ES,{
+ "The lights are back.":"Volvió la luz.",
+ "¡Apagón! The whole city goes dark. Traffic crawls, people need rides, and the police see less.":"¡Apagón! Toda la ciudad se queda a oscuras. El tráfico va despacio, la gente necesita viajes y la policía ve menos.",
+});
+Object.assign(STR_ES,{
+ "¡Un helicóptero del ejército! A Mi-8 is coming. Hide in a garage or a yard.":"¡Un helicóptero del ejército! Viene un Mi-8. Escóndete en un garaje o en un patio.",
+ "The helicopter has to go home: out of fuel.":"El helicóptero tiene que volver: se queda sin combustible.",
+ "The helicopter has you in its light! Get under cover: a garage or a yard.":"¡El helicóptero te tiene en su luz! Busca techo: un garaje o un patio.",
+ "Under cover. The helicopter circles, looking for you.":"A cubierto. El helicóptero da vueltas buscándote.",
+ "The helicopter lost you.":"El helicóptero te perdió.",
+});
+Object.assign(STR_ES,{
+ "¡Comparsa! A carnival conga line comes down the street. Follow the float slowly and the crowd will tip you.":"¡Comparsa! Una conga de carnaval baja por la calle. Sigue la carroza despacio y la gente te dará propina.",
+ "¡Te uniste a la comparsa! The street knows your name: +1 reputation.":"¡Te uniste a la comparsa! La calle sabe tu nombre: +1 de reputación.",
+});
 /* ==================== English glosses for Spanish speech ==================== */
 // In English mode, lines that characters say in Spanish get an English translation next to them, so the dates and talks
 // stay playable without Spanish. In Spanish mode nothing is added. Keys are the exact Spanish lines (also the female-player
@@ -6080,6 +6095,7 @@ function offscreen(c, m) {
  * Uses/changes: S.money and S.fleetEarn (fleet cars), c.fs stats, c.ctrl, car position; reads me.
  */
 function updateAI(c, dt) {
+  if (c.float) return; // the comparsa's float is moved by carnivalStep
   if (c.crash) {
     crashAI(c, dt);
     return;
@@ -6090,7 +6106,7 @@ function updateAI(c, dt) {
   else if (c.kind === 'tow') towAI(c, dt);
   else {
     const t = navTarget(c, undefined, undefined, 0);
-    driveTo(c, dt, t.x, t.y, c.cruise);
+    driveTo(c, dt, t.x, t.y, c.cruise * (S.apagonT > 0 ? 0.7 : 1));
     if (c.kind === 'fleet') {
       if (!c.fs) initFleet(c, 0);
       c.fs.t += dt;
@@ -6466,7 +6482,11 @@ function copAI(c, dt) {
   if (c.state === 'patrol') {
     const minor = NOPERM() || me.pax.length > 6,
       why = NOPERM() ? 'no taxi permit' : 'overloaded';
-    const inView = S.bribeCd <= 0 && S.mode === 'play' && dist < 240 && (dist < 90 || clearLine(c.x, c.y, A.x, A.y));
+    const inView =
+      S.bribeCd <= 0 &&
+      S.mode === 'play' &&
+      ((S.heliSees && S.heat > 0 && dist < 520) || dist < (S.apagonT > 0 ? 140 : 240)) &&
+      ((S.heliSees && S.heat > 0) || dist < 90 || clearLine(c.x, c.y, A.x, A.y));
     // hot: driving a stolen car while the theft is still recent (S.hotT).
     const hot = me.stolen && S.hotT > 0;
     if (inView && (S.heat > 0 || hot)) startChase(c, hot && S.heat <= 0 ? 'stolen car' : null);
@@ -6488,7 +6508,7 @@ function copAI(c, dt) {
   // otherwise it follows the roads toward the player. It gives up after 6 s out of sight or beyond 480 px.
   // chase
   const los = clearLine(c.x, c.y, A.x, A.y);
-  if (los) c.lost = Math.max(0, c.lost - dt * 2);
+  if (los || S.heliSees) c.lost = Math.max(0, c.lost - dt * 2);
   else c.lost += dt;
   if ((c.lost > 6 || dist > 480) && S.mode === 'play') {
     c.state = 'patrol';
@@ -7011,7 +7031,11 @@ function spawnPax() {
       home: p,
       dest: d,
       fare: Math.round(
-        (8 + len / 14) * (tour ? (honey ? 2.8 : 2.2) : 1) * (trait === 'drunk' ? 1.3 : 1) * (trait === 'free' ? 1.6 : 1)
+        (8 + len / 14) *
+          (tour ? (honey ? 2.8 : 2.2) : 1) *
+          (trait === 'drunk' ? 1.3 : 1) *
+          (trait === 'free' ? 1.6 : 1) *
+          (S.apagonT > 0 ? 1.3 : 1)
       ),
       est: len / 85 + 9 + (tour ? 14 : 0),
       route,
@@ -7039,7 +7063,7 @@ function spawnPax() {
 function updatePax(dt) {
   S.spawnT -= dt;
   if (S.spawnT <= 0) {
-    S.spawnT = rand(1.4, 3);
+    S.spawnT = rand(1.4, 3) * (S.apagonT > 0 ? 0.6 : 1);
     spawnPax();
   }
   if (S.hail > 0) S.hail -= dt;
@@ -7304,6 +7328,7 @@ function updatePeds(dt) {
   }
   for (let i = peds.length - 1; i >= 0; i--) {
     const p = peds[i];
+    if (p.par && !p.st) continue; // dancers of the comparsa are moved by carnivalStep
     if (Math.hypot(p.x - me.x, p.y - me.y) > (p.st ? 1100 : 700)) {
       peds.splice(i, 1);
       continue;
@@ -7957,11 +7982,11 @@ function ambAI(c, dt) {
  * Uses/changes: a.crash, b.crash, S.crashCd, S.towT, peds (onlookers), the radio ticker.
  */
 function maybeCrash(a, b, imp) {
-  if (imp < 22 || S.crashCd > 0 || S.mode !== 'play') return;
+  if (imp < (S.apagonT > 0 ? 14 : 22) || S.crashCd > 0 || S.mode !== 'play') return;
   const ok = k => (k.kind === 'civ' || k.kind === 'rival' || k.kind === 'bus') && !k.crash && !k.static;
   if (!ok(a) || !ok(b) || Math.hypot(a.x - me.x, a.y - me.y) > 650) return;
   if (cars.filter(c => c.crash).length >= 2) return;
-  S.crashCd = rand(40, 80);
+  S.crashCd = rand(40, 80) * (S.apagonT > 0 ? 0.5 : 1);
   a.crash = {t: 0};
   b.crash = {t: 0};
   S.towT = 14;
@@ -8892,6 +8917,7 @@ function updateHeat(dt) {
     }
   });
   S.chasing = chasing;
+  if (S.heliSees) near = true; // the helicopter keeps the trail: no cooling, no lying low
   if (!near && S.heat > 0) S.heat = Math.max(0, S.heat - 0.1 * dt);
   {
     // "lying low": nearly stopped (speed < 16), no passengers, no cop chasing within 380 px
@@ -8913,6 +8939,7 @@ function updateHeat(dt) {
   // army trucks join the chase. They leave when it has cooled.
   const milOn = (me.stolen && me.stolen.t === 'limo' && S.hotT > 0 && !S.foot) || S.heat >= 4;
   if (me.stolen && me.stolen.t === 'limo' && S.hotT > 0 && !S.foot) S.heat = Math.max(S.heat, 3);
+  S.milOn = milOn;
   if (milOn) {
     S.milCD = (S.milCD || 0) - dt;
     if (S.milCD <= 0 && cars.filter(c => c.mil).length < 2) {
@@ -9094,6 +9121,193 @@ function speak(t) {
     u.volume = 0.7;
     speechSynthesis.speak(u);
   } catch (e) {}
+}
+/* ==================== the army's Mi-8 ==================== */
+/*
+ * A Soviet Mi-8 of the Revolutionary Army, painted olive. The police have no helicopters, but the army has a few, and when the army
+ * is called out (a stolen government limousine, or heat 4 and more: S.milOn from updateHeat) one comes to look for the player.
+ * Fuel is short in the Special Period, so it stays for about 70 seconds and then goes home, and it will not come back for two minutes.
+ * While it sees the player it tells every cop where they are (the cops do not lose the trail, the heat does not cool). It cannot see
+ * under cover: in a garage, the chop shop yard or the yard of an owned home (tiles T.GARAGE). At night it has a searchlight.
+ * Depends on: S, me, ACT, cars, tileAt, T, TS, toast, bulletin, sfx helpers. Used by 31-update.js, 14-ai-cars.js, 19-heat.js and 32-render.js.
+ */
+/**
+ * Flies the helicopter: arrives, hovers over the player, tells the cops what it sees, and leaves when its fuel is out or the army
+ * is called off. Called every frame from update(). Uses/changes: S.heli, S.heliSees, S.heliCd.
+ * @param {number} dt Seconds.
+ */
+function updateHeli(dt) {
+  S.heliCd = Math.max(0, (S.heliCd || 0) - dt);
+  let h = S.heli;
+  if (!h) {
+    S.heliSees = false;
+    if (!S.milOn || S.heliCd > 0 || S.mode !== 'play') return;
+    const a = Math.random() * 6.28,
+      A = ACT();
+    h = S.heli = {
+      x: A.x + Math.cos(a) * 900,
+      y: A.y + Math.sin(a) * 900,
+      vx: 0,
+      vy: 0,
+      a: a + Math.PI,
+      rot: 0,
+      t: 0,
+      life: 70,
+      th: 0,
+      lost: 0,
+      leaving: false,
+      spot: {x: A.x, y: A.y},
+      told: false
+    };
+    toast(_t('¡Un helicóptero del ejército! A Mi-8 is coming. Hide in a garage or a yard.'), 'warn');
+    bulletin(
+      'El ejército envía un helicóptero. Se pide a la población mantener la calma.',
+      'The army sends a helicopter. The public is asked to stay calm.',
+      false
+    );
+    return;
+  }
+  const A = ACT(),
+    dx = A.x - h.x,
+    dy = A.y - h.y,
+    d = Math.hypot(dx, dy);
+  h.t += dt;
+  h.rot += dt * 38;
+  h.life -= dt;
+  if (!S.milOn) h.lost += dt;
+  if (!h.leaving && (h.life <= 0 || (h.lost > 8 && !S.heliSees) || S.mode === 'title')) {
+    h.leaving = true;
+    S.heliCd = 120;
+    if (S.heliSees) toast(_t('The helicopter has to go home: out of fuel.'), 'good');
+  }
+  // fly: toward a point above the player, or away when leaving
+  let wx, wy, top;
+  if (h.leaving) {
+    wx = h.x - dx;
+    wy = h.y - dy;
+    top = 170;
+  } else {
+    wx = A.x + (S.foot ? 0 : me.vx * 0.5);
+    wy = A.y + (S.foot ? 0 : me.vy * 0.5);
+    top = clamp((d - 30) * 1.4, 0, 150);
+  }
+  const ang = Math.atan2(wy - h.y, wx - h.x),
+    k = Math.min(1, dt * 1.3);
+  h.vx += (Math.cos(ang) * top - h.vx) * k;
+  h.vy += (Math.sin(ang) * top - h.vy) * k;
+  h.x += h.vx * dt;
+  h.y += h.vy * dt;
+  const sp = Math.hypot(h.vx, h.vy);
+  h.a += wrapA((sp > 20 ? Math.atan2(h.vy, h.vx) : Math.atan2(dy, dx)) - h.a) * Math.min(1, dt * 2.5);
+  // does it see the player? Not from far away, not in the first seconds, and never under cover.
+  const covered = tileAt(Math.floor(A.x / TS), Math.floor(A.y / TS)) === T.GARAGE,
+    sees = !h.leaving && h.t > 2.5 && d < 360 && !covered && S.mode === 'play';
+  if (sees && !S.heliSees) {
+    if (!h.told) toast(_t('The helicopter has you in its light! Get under cover: a garage or a yard.'), 'warn');
+    h.told = true;
+  } else if (!sees && S.heliSees && !h.leaving)
+    toast(
+      covered ? _t('Under cover. The helicopter circles, looking for you.') : _t('The helicopter lost you.'),
+      'good'
+    );
+  S.heliSees = sees;
+  // the searchlight lags behind the player and, when it sees nothing, wanders around the last place
+  const sx = sees ? A.x : h.spot.x + Math.cos(h.t * 0.7) * 30,
+    sy = sees ? A.y : h.spot.y + Math.sin(h.t * 0.9) * 30,
+    sd = Math.hypot(sx - h.spot.x, sy - h.spot.y),
+    sv = Math.min(sd, 130 * dt);
+  if (sd > 0.5) {
+    h.spot.x += ((sx - h.spot.x) / sd) * sv;
+    h.spot.y += ((sy - h.spot.y) / sd) * sv;
+  }
+  // the thump of the rotor, louder when near
+  h.th -= dt;
+  if (h.th <= 0) {
+    h.th = 0.1;
+    if (d < 800) sfxRotor(clamp(1 - d / 800, 0.05, 1));
+  }
+  if (h.leaving && d > 1100) S.heli = null;
+}
+/**
+ * The helicopter and its shadow, drawn above the cars and the palms but under the night lighting.
+ * Uses: S.heli, ctx, CX, CY, VW, VH, S.heliSees.
+ */
+function drawHeli() {
+  const h = S.heli;
+  if (!h) return;
+  const sx = Math.round(h.x - CX),
+    sy = Math.round(h.y - CY);
+  if (sx < -90 || sx > VW + 90 || sy < -90 || sy > VH + 90) return;
+  const part = (cx, cy, w, ht, c) => {
+    ctx.fillStyle = c;
+    ctx.fillRect(Math.round(cx), Math.round(cy), w, ht);
+  };
+  // the hull is drawn in local pixels facing right: x forward, y to the side
+  const hull = (ox, oy, shadow) => {
+    ctx.save();
+    ctx.translate(sx + ox, sy + oy);
+    ctx.rotate(h.a);
+    const col = c => (shadow ? 'rgba(10,6,16,.34)' : c);
+    part(-8, -5, 22, 10, col('#566341')); /* cabin */
+    part(-8, -5, 22, 2, col('#6b7a52'));
+    part(14, -4, 5, 8, col('#4a5636')); /* nose */
+    part(16, -3, 3, 6, col('#8fb6c8')); /* cockpit glass */
+    part(-30, -1, 22, 3, col('#566341')); /* tail boom */
+    part(-32, -5, 2, 9, col('#3f4a2e')); /* tail rotor */
+    part(-4, -8, 2, 3, col('#3f4a2e')); /* engine exhausts */
+    part(-4, 5, 2, 3, col('#3f4a2e'));
+    part(-1, -6, 6, 1, col('#cfd6c0')); /* a red star would be here */
+    ctx.restore();
+  };
+  hull(14, 22, true);
+  hull(0, 0, false);
+  // the rotor: a faint disc and two spinning blades
+  ctx.save();
+  ctx.translate(sx, sy - 2);
+  ctx.fillStyle = 'rgba(30,34,24,.14)';
+  ctx.beginPath();
+  ctx.arc(0, 0, 25, 0, 6.3);
+  ctx.fill();
+  ctx.rotate(h.rot);
+  ctx.fillStyle = 'rgba(24,28,20,.7)';
+  ctx.fillRect(-25, -1, 50, 2);
+  ctx.rotate(Math.PI / 2);
+  ctx.fillStyle = 'rgba(24,28,20,.5)';
+  ctx.fillRect(-25, -1, 50, 2);
+  ctx.restore();
+  // by day a pale ring shows where the light falls
+  if (S.heliSees && lightAt(hourNow()).n < 0.3) {
+    ctx.strokeStyle = 'rgba(255,255,255,.35)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(h.spot.x - CX, h.spot.y - CY, 22, 15, 0, 0, 6.3);
+    ctx.stroke();
+  }
+}
+/**
+ * Adds the searchlight (a cone from the helicopter and a bright pool where it lands) to the night light map.
+ * @param {CanvasRenderingContext2D} g The light map context. @param {number} a Night strength 0..1.
+ * Uses: S.heli, headCone, lightSprites, CX, CY.
+ */
+function heliLightMap(g, a) {
+  const h = S.heli;
+  if (!h) return;
+  const hx = h.x - CX,
+    hy = h.y - CY,
+    px = h.spot.x - CX,
+    py = h.spot.y - CY,
+    d = Math.hypot(px - hx, py - hy),
+    cone = headCone();
+  g.globalCompositeOperation = 'lighter';
+  g.globalAlpha = a * 0.55;
+  g.save();
+  g.translate(Math.round(hx), Math.round(hy));
+  g.rotate(Math.atan2(py - hy, px - hx));
+  g.drawImage(cone, 0, -22, Math.max(20, d), 44);
+  g.restore();
+  g.globalAlpha = a * 0.95;
+  g.drawImage(lightSprites().gen, Math.round(px - 42), Math.round(py - 42), 84, 84);
+  g.globalAlpha = 1;
 }
 /* ==================== fx ==================== */
 // Short-lived visual effects (smoke, sparks, floating text) kept in the global fx array.
@@ -10007,6 +10221,64 @@ function nextStation(d) {
       speechSynthesis.cancel();
     } catch (e) {}
   }
+}
+
+/** The grid fails: a falling hum and a thump. */
+function sfxPowerDown() {
+  if (!A()) return;
+  const c = AU.ctx,
+    t = c.currentTime,
+    o = c.createOscillator(),
+    g = c.createGain();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(220, t);
+  o.frequency.exponentialRampToValueAtTime(40, t + 1.4);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.1, t + 0.05);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
+  const fl = c.createBiquadFilter();
+  fl.type = 'lowpass';
+  fl.frequency.value = 500;
+  o.connect(fl);
+  fl.connect(g);
+  g.connect(AU.master);
+  o.start(t);
+  o.stop(t + 1.6);
+  tone(60, t + 1.4, 0.3, 'sine', 0.25, 200, AU.master);
+}
+/** The grid is back: a rising hum and a click. */
+function sfxPowerUp() {
+  if (!A()) return;
+  const c = AU.ctx,
+    t = c.currentTime,
+    o = c.createOscillator(),
+    g = c.createGain();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(50, t);
+  o.frequency.exponentialRampToValueAtTime(260, t + 0.9);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.08, t + 0.1);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 1);
+  const fl = c.createBiquadFilter();
+  fl.type = 'lowpass';
+  fl.frequency.value = 700;
+  o.connect(fl);
+  fl.connect(g);
+  g.connect(AU.master);
+  o.start(t);
+  o.stop(t + 1.05);
+  nz(t + 0.95, 0.05, 3000, 1, 0.12, 'highpass', AU.master);
+}
+
+/**
+ * One beat of a helicopter rotor: a low thump with a little air. Called about ten times a second while a helicopter is near.
+ * @param {number} v Loudness 0..1 (from the distance).
+ */
+function sfxRotor(v) {
+  if (!A()) return;
+  const t = AU.ctx.currentTime;
+  tone(58, t, 0.09, 'sine', 0.16 * v, 220, AU.master);
+  nz(t, 0.07, 500, 0.7, 0.07 * v, 'lowpass', AU.master);
 }
 // More radio: the music of the extra stations (latin jazz, rock, cha-cha-chá, a Soviet march), Radio Macuto's gossip bulletins,
 // the car horn and the rubber duck's squeak. The station list itself is STATIONS in 21-audio.js; playStep there hands the
@@ -14101,6 +14373,190 @@ function drawSecret() {
     ctx.fillRect(sx - 2, sy, 1, 1);
   }
 }
+/* ==================== the comparsa: a carnival conga line ==================== */
+/*
+ * On some evenings a comparsa comes down a street: a float with drums and a speaker, and a conga line of dancers behind it, all
+ * moving slowly (22 px/s) along a road band for about 80 seconds. It blocks the road (traffic queues up behind it, like in any
+ * Havana carnival), the drums play louder as you get closer, and a taxi that tags along slowly near the float joins the party:
+ * the crowd tosses pesos, passengers tip, and after a while the street gives you reputation. Do not run over the dancers.
+ * Depends on: S, me, cars, peds, newCar, spawnPed, placeOnRoad, toast, bulletin, ftxt, fx, tone, nz, A(). Used by 31-update.js
+ * (carnivalStep), 16-passengers.js (updatePeds skips p.par), 14-ai-cars.js (updateAI skips the float) and 32-render.js.
+ */
+const CARN_SPEED = 22,
+  CARN_LEN = 1700,
+  CARN_COLS = ['#ff4fa8', '#ffd166', '#2ec4b6', '#ff7a3a', '#8a5ac8', '#4aa3ff', '#7ae582', '#ff4d6d'];
+/**
+ * One drum beat of the comparsa: a pattern of low and high conga hits, a slap and a clave click, repeating every 8 steps.
+ * @param {number} i Step number. @param {number} v Loudness 0..1 (from the distance). Uses: tone, nz, A, AU.
+ */
+function sfxConga(i, v) {
+  if (!A()) return;
+  const t = AU.ctx.currentTime,
+    s = i % 8;
+  if (s === 0 || s === 5) tone(150, t, 0.16, 'sine', 0.2 * v, 400, AU.master);
+  if (s === 1 || s === 2 || s === 6) tone(330, t, 0.09, 'triangle', 0.13 * v, 1500, AU.master);
+  if (s === 3 || s === 7) nz(t, 0.05, 2200, 1.2, 0.12 * v, 'bandpass', AU.master);
+  if (s === 0 || s === 3 || s === 6) tone(1900, t, 0.03, 'square', 0.04 * v, 4000, AU.master);
+  if (i % 16 === 8) {
+    tone(494, t, 0.12, 'sawtooth', 0.05 * v, 1800, AU.master);
+    tone(587, t + 0.12, 0.2, 'sawtooth', 0.05 * v, 1800, AU.master);
+  }
+}
+/**
+ * Starts a comparsa on the road band nearest to the player: the float appears 650 px west of the player (clamped to the map) and
+ * the dancers line up behind it. Uses/changes: S.carn, cars (the float), peds (the dancers), toast, bulletin.
+ */
+function startCarnival() {
+  const A0 = ACT(),
+    k = clamp(Math.round((A0.y / TS - 2) / P), 0, BY),
+    y = (k * P + 2) * TS,
+    x0 = clamp(A0.x - 650, 120, WPX - CARN_LEN - 120);
+  const fl = newCar('civ');
+  fl.kind = 'float';
+  fl.t = 'truck';
+  fl.col = '#ff4fa8';
+  fl.roof = '#ffd166';
+  fl.float = 1;
+  fl.x = x0;
+  fl.y = y;
+  fl.a = 0;
+  fl.vx = CARN_SPEED;
+  fl.vy = 0;
+  fl.mass = 4;
+  fl.spr = carSprite({t: 'truck', col: fl.col, roof: fl.roof, seed: 5, rust: 0});
+  fl.L = fl.spr.L;
+  fl.W = fl.spr.W;
+  cars.push(fl);
+  const dancers = [];
+  for (let i = 0; i < 12; i++) {
+    const p = spawnPed(x0 - 30 - i * 13, y + (i % 2 ? 8 : -8));
+    p.par = 1;
+    p.col = pick(CARN_COLS);
+    p.sp = 0;
+    p.dx = 1;
+    p.dy = 0;
+    dancers.push(p);
+  }
+  S.carn = {fl, dancers, x0, y, bt: 0, step: 0, join: 0, tip: 4, said: false, honkCd: 0};
+  S.carnCd = rand(300, 500);
+  toast(
+    _t('¡Comparsa! A carnival conga line comes down the street. Follow the float slowly and the crowd will tip you.'),
+    'good'
+  );
+  bulletin(
+    '¡Comparsa en la calle! Hay música, baile y tráfico.',
+    'Carnival! Music, dancing and traffic in the street.',
+    false
+  );
+}
+/** Ends the comparsa: the float and the dancers leave the world. Uses/changes: S.carn, cars, peds. */
+function endCarnival() {
+  const c = S.carn;
+  if (!c) return;
+  c.fl.dead = 1;
+  for (const p of c.dancers) {
+    const i = peds.indexOf(p);
+    if (i >= 0) peds.splice(i, 1);
+  }
+  S.carn = null;
+}
+/**
+ * The comparsa every frame: starts one on some evenings, moves the float and the dancers, plays the drums, and pays the player who
+ * follows the float. Called from update(). Uses/changes: S.carn, S.carnCd, S.money, fx, peds.
+ * @param {number} dt Seconds.
+ */
+function carnivalStep(dt) {
+  if (S.mode !== 'play') return;
+  const c = S.carn;
+  if (!c) {
+    S.carnCd = (S.carnCd === undefined ? 90 : S.carnCd) - dt;
+    const h = hourNow();
+    if (S.carnCd <= 0 && h >= 17 && h < 22) {
+      S.carnCd = rand(60, 120);
+      if (Math.random() < 0.6) startCarnival();
+    }
+    return;
+  }
+  const fl = c.fl;
+  // the float is moved by the script (it cannot be pushed away)
+  fl.x += CARN_SPEED * dt;
+  fl.y = c.y;
+  fl.vx = CARN_SPEED;
+  fl.vy = 0;
+  fl.a = 0;
+  const A0 = ACT(),
+    d = Math.hypot(fl.x - A0.x, fl.y - A0.y);
+  c.dancers.forEach((p, i) => {
+    p.x = fl.x - 34 - i * 13 + Math.sin(S.anim * 5 + i) * 3;
+    p.y = c.y + (i % 2 ? 9 : -9) + Math.cos(S.anim * 4 + i * 2) * 2;
+    p.dx = 1;
+    p.ph += dt * 7;
+    p.jump = (S.anim * 3 + i * 0.37) % 0.25;
+    p.flee = 0;
+  });
+  // the drums: eighth notes at 130 beats a minute, louder near the float
+  c.bt -= dt;
+  while (c.bt <= 0) {
+    c.bt += 0.23;
+    const v = clamp(1 - d / 750, 0, 1);
+    if (v > 0.03) sfxConga(c.step, v);
+    c.step++;
+  }
+  if (Math.random() < dt * 2) ftxt(fl.x + rand(-12, 12), fl.y - 12, pick(['♪', '♫', '♪']), pick(CARN_COLS));
+  // tagging along: near the float and slow (the player's car, or on foot)
+  const slow = actSpeed() < 45;
+  if (d < 90 && slow) {
+    c.join += dt;
+    c.tip -= dt;
+    if (c.tip <= 0) {
+      c.tip = rand(3.5, 5.5);
+      const t = ri(4, 12) + me.pax.length * 3;
+      S.money += t;
+      S.earned += me.pax.length ? t : 0;
+      sfxCash();
+      ftxt(A0.x, A0.y - 14, '+$' + t + ' ' + pick(['¡Dale!', '¡Asere!', '¡Qué rico!']), '#ffd166');
+    }
+    if (c.join > 20 && !c.said) {
+      c.said = true;
+      addRep(1);
+      toast(_t('¡Te uniste a la comparsa! The street knows your name: +1 reputation.'), 'good');
+    }
+  }
+  c.honkCd -= dt;
+  // the end of the street
+  if (fl.x > c.x0 + CARN_LEN || Math.hypot(fl.x - A0.x, fl.y - A0.y) > 1500) endCarnival();
+}
+/**
+ * A honk near the dancers: they cheer and toss a few pesos (once every three seconds). Called from the honk key in 34-input.js.
+ * Uses/changes: S.carn.honkCd, S.money.
+ */
+function carnivalHonk() {
+  const c = S.carn;
+  if (!c || c.honkCd > 0) return;
+  const A0 = ACT();
+  if (Math.hypot(c.fl.x - A0.x, c.fl.y - A0.y) > 110) return;
+  c.honkCd = 3;
+  const t = ri(2, 6);
+  S.money += t;
+  ftxt(A0.x, A0.y - 14, '¡Eeeh! +$' + t, '#ff9ecb');
+}
+/**
+ * Bunting, a speaker and flags on the float, drawn in the float's own coordinates (the context is already moved and turned).
+ * @param {object} c The float car. Uses: ctx, S.anim.
+ */
+function drawFloatDecor(c) {
+  const L = c.spr.L,
+    W = c.spr.W;
+  for (let i = 0; i < 7; i++) {
+    ctx.fillStyle = CARN_COLS[(i + Math.floor(S.anim * 2)) % CARN_COLS.length];
+    ctx.fillRect(-L / 2 + 3 + i * Math.floor((L - 8) / 6), -W / 2 + 1 + (i % 2), 2, 2);
+    ctx.fillRect(-L / 2 + 3 + i * Math.floor((L - 8) / 6), W / 2 - 3 - (i % 2), 2, 2);
+  }
+  ctx.fillStyle = '#222';
+  ctx.fillRect(-3, -3, 7, 6);
+  ctx.fillStyle = Math.floor(S.anim * 8) % 2 ? '#555' : '#333';
+  ctx.fillRect(-2, -2, 5, 4);
+}
 /* ==================== romance, style, homes ==================== */
 /*
  * Romance layer: reputation and titles, wardrobe (style) and charisma, gifts, homes for sale,
@@ -15016,6 +15472,13 @@ function romReset() {
   S.dates = 0;
   S.props = {};
   setPropBays();
+  S.apagonT = 0;
+  if (S.carn) endCarnival();
+  S.carnCd = undefined;
+  S.apagonCd = undefined;
+  S.heli = null;
+  S.heliSees = false;
+  S.heliCd = 0;
   S.rentAcc = 0;
   S.jails = 0;
   S.date = null;
@@ -17397,6 +17860,10 @@ function applySave(d) {
   S.wps = d.wps || [];
   if (d.zoom) setZoom(d.zoom);
   setPropBays();
+  S.apagonT = 0;
+  if (S.carn) endCarnival();
+  S.heli = null;
+  S.heliSees = false;
   setMini && setMini();
   S.foot = d.foot ? {x: d.foot.x, y: d.foot.y, ph: 0, mv: 0, stun: 0, face: 1} : null;
   me.pax = (d.pax || []).map(p => ({
@@ -18319,6 +18786,9 @@ function update(dt) {
   S.crashCd = Math.max(0, (S.crashCd || 0) - dt);
   loveTrail(dt);
   towStep(dt);
+  apagonStep(dt);
+  updateHeli(dt);
+  carnivalStep(dt);
   S.pullImmune = Math.max(0, (S.pullImmune || 0) - dt);
   S.permit = Math.max(0, S.permit - dt);
   S.bribeCd = Math.max(0, S.bribeCd - dt);
@@ -18606,6 +19076,7 @@ function drawCar0(c) {
     ctx.fillRect(hx - 1, -hy - 1, 2, 2);
     ctx.fillRect(hx - 1, hy - 1, 2, 2);
   }
+  if (c.float) drawFloatDecor(c);
   if (c.tow) {
     /* a tow truck's amber beacon on the cab */
     ctx.fillStyle = Math.floor(S.anim * 5) % 2 ? '#ffd23a' : '#b87800';
@@ -19023,6 +19494,7 @@ function render() {
   });
   drawVenues();
   drawProps();
+  drawLamps();
   drawMamas();
   drawNPCs();
   drawZoo();
@@ -19135,12 +19607,14 @@ function render() {
       ctx.drawImage(palmSh, sx - 22 + 9, sy - 26 + 6);
       ctx.drawImage(palmSpr, sx - 22 + sw, sy - 26);
     }
+  drawHeli();
   if (S.fly) drawCar(me);
   // Lighting. Night strength n above 0.15 uses a light map: fill it with the darkness color, add headlight cones with "lighter", then multiply it over the frame so lamps reveal the scene. Lighter n just multiplies a flat color. Blackout forces full night.
   // day/night
   const h = hourNow();
   let L = lightAt(h);
   if (S.blackout) L = {c: [34, 40, 84], n: 1};
+  else if (S.apagonT > 0 && L.n > 0.3) L = {c: [24, 30, 66], n: 1}; // an apagón is darker than an ordinary night
   if (h > 10 && h < 15) {
     ctx.fillStyle = 'rgba(255,244,214,.10)';
     ctx.fillRect(0, 0, VW, VH);
@@ -19180,11 +19654,14 @@ function render() {
       if (!c.static) cut(c);
     });
     if (!me.stall) cut(me);
+    cityLightMap(lmg, clamp(L.n, 0, 1));
+    heliLightMap(lmg, clamp(L.n, 0, 1));
     lmg.globalAlpha = 1;
     lmg.globalCompositeOperation = 'source-over';
     ctx.globalCompositeOperation = 'multiply';
     ctx.drawImage(lmc, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
+    drawCityGlow(clamp(L.n, 0, 1));
   } else {
     ctx.globalCompositeOperation = 'multiply';
     ctx.fillStyle = dark;
@@ -19195,7 +19672,7 @@ function render() {
     ctx.globalCompositeOperation = 'lighter';
     const a = clamp(L.n, 0, 1);
     for (const s of signs) {
-      if (S.blackout) break;
+      if (blackoutOn()) break;
       const sx = s.x - CX,
         sy = s.y - CY;
       if (sx < -40 || sx > VW + 20 || sy < -20 || sy > VH + 20) continue;
@@ -19390,6 +19867,177 @@ function render() {
     ctx.fillRect(0, 0, VW, VH);
   }
   drawTimeFlash();
+}
+/* ==================== city lights and the apagón ==================== */
+/*
+ * At night the city has street lamps (pools of warm light on the sidewalks), lit windows on the facades, and generators at the
+ * garage, the chop shop, the gas stations and the palace. An apagón is a power cut at night (the grid in the early 1990s failed
+ * often): the lamps, the windows and the neon signs go out, only some windows show a candle, the generators keep running, traffic
+ * crawls, people are desperate for a ride and fares pay more, the police see less far, and crashes are more likely.
+ * Depends on: SPOTS, tiles, T, TS, MCH, MW, GARAGE_Z, CHOP_Z, GAS_Z, PARKS, S, hourNow, lightAt. Used by 32-render.js (drawing), 31-update.js
+ * (apagonStep), 14-ai-cars.js, 16-passengers.js and 17-accidents.js (the effects).
+ */
+// Lamps, windows and generator spots, built on first use: {lamps: [{x, y}], wins: [{x, y, r}], gens: [{x, y, r}]}.
+let CL = null,
+  CLS = null;
+/**
+ * Builds (once) the places that give light at night.
+ * @returns {{lamps:Object[], wins:Object[], gens:Object[]}} wins have r in 0..1: the share of people who still have a candle.
+ */
+function cityLights() {
+  if (CL) return CL;
+  const lamps = [],
+    wins = [],
+    gens = [GARAGE_Z, CHOP_Z, ...GAS_Z].map(z => ({x: z.x, y: z.y, r: z.r * 2.2}));
+  for (const s of SPOTS) if ((s.tx * 7 + s.ty * 3) % 6 === 0) lamps.push({x: s.x + s.d[0] * 5, y: s.y + s.d[1] * 5});
+  for (let ty = 1; ty < MCH; ty++)
+    for (let tx = 1; tx < MW - 1; tx++) {
+      if (tiles[idx(tx, ty)] !== T.BLDG || tileAt(tx, ty + 1) === T.BLDG) continue;
+      const h = ((tx * 73856093) ^ (ty * 19349663)) >>> 0;
+      for (let k = 0; k < 2; k++)
+        if (((h >>> (k * 5)) & 31) / 31 < 0.62)
+          wins.push({x: tx * TS + 3 + k * 7, y: ty * TS + 11, r: ((h >>> (k * 3 + 7)) & 15) / 15});
+    }
+  const pal = PARKS.find(p => p.kind === 'palace');
+  if (pal && pal.gate) gens.push({x: (pal.gate.tx + 0.5) * TS, y: (pal.gate.ty + 0.5) * TS, r: 120});
+  return (CL = {lamps, wins, gens});
+}
+/** The glow sprites: a lamp pool, a window glow and a big generator pool (soft radial gradients), built once. */
+function lightSprites() {
+  if (CLS) return CLS;
+  const mk = (n, rgb, a) => {
+    const c = document.createElement('canvas');
+    c.width = c.height = n;
+    const g = c.getContext('2d'),
+      gr = g.createRadialGradient(n / 2, n / 2, 1, n / 2, n / 2, n / 2);
+    gr.addColorStop(0, 'rgba(' + rgb + ',' + a + ')');
+    gr.addColorStop(0.45, 'rgba(' + rgb + ',' + a * 0.4 + ')');
+    gr.addColorStop(1, 'rgba(' + rgb + ',0)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, n, n);
+    return c;
+  };
+  return (CLS = {lamp: mk(76, '255,214,140', 0.95), win: mk(18, '255,205,120', 0.8), gen: mk(160, '255,226,170', 0.9)});
+}
+/** True while the city is dark: an apagón, or the blackout mission. */
+const blackoutOn = () => !!S.blackout || S.apagonT > 0;
+/** How much lamp posts and windows matter this frame: only at night. */
+const nightLit = () => lightAt(hourNow()).n > 0.15;
+/**
+ * Draws the lamp posts on the sidewalks (always: by day they are only poles).
+ * Uses: CL, CX, CY, VW, VH, ctx.
+ */
+function drawLamps() {
+  const cl = cityLights();
+  for (const l of cl.lamps) {
+    const sx = Math.round(l.x - CX),
+      sy = Math.round(l.y - CY);
+    if (sx < -6 || sx > VW + 6 || sy < -10 || sy > VH + 6) continue;
+    ctx.fillStyle = 'rgba(20,10,30,.3)';
+    ctx.fillRect(sx, sy, 3, 1);
+    ctx.fillStyle = '#4a4650';
+    ctx.fillRect(sx - 1, sy - 6, 1, 7);
+    ctx.fillStyle = '#6a6672';
+    ctx.fillRect(sx - 2, sy - 7, 3, 1);
+  }
+}
+/**
+ * Adds the lamp pools, window glows and generator pools to the night light map.
+ * @param {CanvasRenderingContext2D} g The light map context (composite mode "lighter" is set here).
+ * @param {number} a Night strength, 0..1. Uses: cityLights, lightSprites, blackoutOn, CX, CY, VW, VH.
+ */
+function cityLightMap(g, a) {
+  const cl = cityLights(),
+    sp = lightSprites(),
+    off = blackoutOn();
+  g.globalCompositeOperation = 'lighter';
+  if (!off) {
+    g.globalAlpha = a * 0.8;
+    for (const l of cl.lamps) {
+      const sx = l.x - CX,
+        sy = l.y - CY;
+      if (sx < -40 || sx > VW + 40 || sy < -40 || sy > VH + 40) continue;
+      g.drawImage(sp.lamp, Math.round(sx) - 38, Math.round(sy) - 38);
+    }
+    g.globalAlpha = a * 0.35;
+    for (const w of cl.wins) {
+      const sx = w.x - CX,
+        sy = w.y - CY;
+      if (sx < -10 || sx > VW + 10 || sy < -10 || sy > VH + 10) continue;
+      g.drawImage(sp.win, Math.round(sx) - 8, Math.round(sy) - 8);
+    }
+  }
+  g.globalAlpha = a * 0.9;
+  for (const w of cl.gens) {
+    const sx = w.x - CX,
+      sy = w.y - CY,
+      r = w.r;
+    if (sx < -r - 20 || sx > VW + r + 20 || sy < -r - 20 || sy > VH + r + 20) continue;
+    g.drawImage(sp.gen, Math.round(sx - r), Math.round(sy - r), r * 2, r * 2);
+  }
+  g.globalAlpha = 1;
+}
+/**
+ * Draws the lit window panes and the lamp heads on top of the darkened scene (so they glow). In an apagón only some windows
+ * show a flickering candle.
+ * @param {number} a Night strength, 0..1. Uses: ctx, cityLights, blackoutOn, S.anim.
+ */
+function drawCityGlow(a) {
+  const cl = cityLights(),
+    off = blackoutOn();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const w of cl.wins) {
+    if (off && w.r > 0.1) continue;
+    const sx = Math.round(w.x - CX),
+      sy = Math.round(w.y - CY);
+    if (sx < -6 || sx > VW + 6 || sy < -6 || sy > VH + 6) continue;
+    ctx.fillStyle = off ? '#ff9a3c' : '#ffd98a';
+    ctx.globalAlpha = off ? a * (0.45 + 0.4 * Math.abs(Math.sin(S.anim * 7 + w.x))) : a * 0.85;
+    ctx.fillRect(sx, sy, 3, 2);
+  }
+  if (!off) {
+    ctx.fillStyle = '#fff0b8';
+    ctx.globalAlpha = a;
+    for (const l of cl.lamps) {
+      const sx = Math.round(l.x - CX),
+        sy = Math.round(l.y - CY);
+      if (sx < -6 || sx > VW + 6 || sy < -10 || sy > VH + 6) continue;
+      ctx.fillRect(sx - 2, sy - 7, 3, 1);
+    }
+  }
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+}
+/**
+ * The power cut itself: at night, now and then, the grid fails for 70 to 110 seconds. Called every frame from update().
+ * Uses/changes: S.apagonT (seconds left, 0 when the power is on), S.apagonCd (seconds until the next one may start), toast, bulletin.
+ * @param {number} dt Seconds.
+ */
+function apagonStep(dt) {
+  if (S.mode !== 'play' && S.mode !== 'talk' && S.mode !== 'garage') return;
+  if (S.apagonT > 0) {
+    S.apagonT -= dt;
+    if (S.apagonT <= 0) {
+      S.apagonT = 0;
+      toast(_t('The lights are back.'), 'good');
+      sfxPowerUp();
+    }
+    return;
+  }
+  S.apagonCd = (S.apagonCd === undefined ? 45 : S.apagonCd) - dt;
+  if (S.apagonCd > 0) return;
+  const h = hourNow();
+  if (h < 21 && h >= 5) return; // only at night: keep the countdown at zero and start when the night comes
+  S.apagonCd = rand(150, 300);
+  if (Math.random() < 0.35) return;
+  startApagon();
+}
+/** Starts a power cut now (also used by the tests). Uses/changes: S.apagonT. */
+function startApagon() {
+  S.apagonT = rand(70, 110);
+  toast(_t('¡Apagón! The whole city goes dark. Traffic crawls, people need rides, and the police see less.'), 'warn');
+  bulletin('¡Apagón en la ciudad! Se ruega paciencia.', 'Blackout across the city! Please be patient.', false);
+  sfxPowerDown();
 }
 // Per-frame HUD: DOM text/bars for money, heat, permit, fuel, seats, radio, prompts, plus the minimap overlay.
 // Uses: S, me, cars, NPCS, PROPS and the DOM helper $ from earlier files.
@@ -20043,6 +20691,7 @@ addEventListener('keydown', e => {
       sfxHonk(1, undefined, me.stolen && me.stolen.t);
       honkStreak();
       loveHonk();
+      carnivalHonk();
       fx.push({k: 'text', x: me.x, y: me.y - 14, vy: -12, life: 0, max: 0.9, txt: '¡PIII PIII!', col: '#ffd166'});
       break;
     case 'KeyE':
@@ -21104,6 +21753,12 @@ window.__G = {
   stains,
   peds,
   fx,
+  startCarnival,
+  endCarnival,
+  updateHeli,
+  startApagon,
+  blackoutOn,
+  cityLights,
   maybeCrash,
   prepareSave,
   sanitizeSave,

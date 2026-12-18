@@ -47,6 +47,9 @@ function update(dt) {
   S.crashCd = Math.max(0, (S.crashCd || 0) - dt);
   loveTrail(dt);
   towStep(dt);
+  apagonStep(dt);
+  updateHeli(dt);
+  carnivalStep(dt);
   S.pullImmune = Math.max(0, (S.pullImmune || 0) - dt);
   S.permit = Math.max(0, S.permit - dt);
   S.bribeCd = Math.max(0, S.bribeCd - dt);

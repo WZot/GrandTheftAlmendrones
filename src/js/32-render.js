@@ -85,6 +85,7 @@ function drawCar0(c) {
     ctx.fillRect(hx - 1, -hy - 1, 2, 2);
     ctx.fillRect(hx - 1, hy - 1, 2, 2);
   }
+  if (c.float) drawFloatDecor(c);
   if (c.tow) {
     /* a tow truck's amber beacon on the cab */
     ctx.fillStyle = Math.floor(S.anim * 5) % 2 ? '#ffd23a' : '#b87800';
@@ -502,6 +503,7 @@ function render() {
   });
   drawVenues();
   drawProps();
+  drawLamps();
   drawMamas();
   drawNPCs();
   drawZoo();
@@ -614,12 +616,14 @@ function render() {
       ctx.drawImage(palmSh, sx - 22 + 9, sy - 26 + 6);
       ctx.drawImage(palmSpr, sx - 22 + sw, sy - 26);
     }
+  drawHeli();
   if (S.fly) drawCar(me);
   // Lighting. Night strength n above 0.15 uses a light map: fill it with the darkness color, add headlight cones with "lighter", then multiply it over the frame so lamps reveal the scene. Lighter n just multiplies a flat color. Blackout forces full night.
   // day/night
   const h = hourNow();
   let L = lightAt(h);
   if (S.blackout) L = {c: [34, 40, 84], n: 1};
+  else if (S.apagonT > 0 && L.n > 0.3) L = {c: [24, 30, 66], n: 1}; // an apagón is darker than an ordinary night
   if (h > 10 && h < 15) {
     ctx.fillStyle = 'rgba(255,244,214,.10)';
     ctx.fillRect(0, 0, VW, VH);
@@ -659,11 +663,14 @@ function render() {
       if (!c.static) cut(c);
     });
     if (!me.stall) cut(me);
+    cityLightMap(lmg, clamp(L.n, 0, 1));
+    heliLightMap(lmg, clamp(L.n, 0, 1));
     lmg.globalAlpha = 1;
     lmg.globalCompositeOperation = 'source-over';
     ctx.globalCompositeOperation = 'multiply';
     ctx.drawImage(lmc, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
+    drawCityGlow(clamp(L.n, 0, 1));
   } else {
     ctx.globalCompositeOperation = 'multiply';
     ctx.fillStyle = dark;
@@ -674,7 +681,7 @@ function render() {
     ctx.globalCompositeOperation = 'lighter';
     const a = clamp(L.n, 0, 1);
     for (const s of signs) {
-      if (S.blackout) break;
+      if (blackoutOn()) break;
       const sx = s.x - CX,
         sy = s.y - CY;
       if (sx < -40 || sx > VW + 20 || sy < -20 || sy > VH + 20) continue;
