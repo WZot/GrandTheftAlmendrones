@@ -5,8 +5,13 @@
 // 31-update.js (copSeesAt, HOT_MAX), 26-animals.js (makeParked), 28-save.js (parkedEntry),
 // 34-input.js (openChop), 32-render.js (drawChop), 19-heat.js (dropStolen).
 // VK: top-speed factor per car model (applied to max speed in 15-player.js). HOT_MAX: seconds a stolen car stays "hot".
-const VK = {alm: 1, mosk: 0.9, lada: 0.92, truck: 0.78, moto: 1.1, ural: 1, cart: 0.42, love: 0.95},
+const VK = {alm: 1, mosk: 0.9, lada: 0.92, truck: 0.78, moto: 1.1, ural: 1, cart: 0.42, love: 0.95, limo: 1.08},
   HOT_MAX = 30; /* speed factor of each model; seconds a stolen car stays "hot" */
+/**
+ * How long the car the player drives stays hot after a theft is seen: three times longer for a government limousine.
+ * @returns {number} Seconds. Uses: me.stolen.
+ */
+const hotMax = () => (me.stolen && me.stolen.t === 'limo' ? HOT_MAX * 3 : HOT_MAX);
 /**
  * Builds the record for a static parked car (kind "parked", or "mine" for the player's own car) from a sprite.
  * Used so that parked, left-behind and saved cars share one shape.
@@ -86,6 +91,40 @@ function makeParked() {
       })
     );
   }
+  makePalaceLimos();
+}
+/**
+ * Parks two government limousines on the forecourt of the Palacio de la Unidad (always locked, always with an alarm).
+ * Stealing one is the quick way to a limousine, and the army answers it (see updateHeat in 19-heat.js).
+ * Uses/changes: reads PARKS; pushes into cars.
+ */
+function makePalaceLimos() {
+  const pk = PARKS.find(p => p.kind === 'palace');
+  if (!pk) return;
+  [-6, 6].forEach((dx, k) => {
+    const seed = 40 + k,
+      col = '#1b1b24';
+    cars.push(
+      parkedEntry(
+        (pk.xc + dx + 0.5) * TS,
+        (pk.y0 + 10.5) * TS,
+        k ? Math.PI : 0,
+        carSprite({t: 'limo', col, seed, rust: 0}),
+        {
+          t: 'limo',
+          col,
+          seed,
+          rust: 0,
+          fuel: 90,
+          brk: 0,
+          locked: true,
+          alarm: true,
+          owner: false,
+          palace: true
+        }
+      )
+    );
+  });
 }
 /**
  * Finds the closest parked car to a point, so the player on foot can get in.
@@ -195,7 +234,11 @@ function stealCar(c) {
   refreshSprite();
   sfxBoard();
   if (VCAP[c.t]) toast(_t('Taken: {0} · seats: {1}', modelName(c.t), capacity()), 'good');
-  S.hotT = c.mine ? 0 : HOT_MAX;
+  S.hotT = c.mine ? 0 : hotMax();
+  if (c.t === 'limo' && !c.mine) {
+    S.heat = Math.max(S.heat, 3);
+    toast(_t('Government plates! The army will come for this one.'), 'warn');
+  }
   if (c.jack) {
     // the carjack message is shown by carjack()
   } else if (c.mine) {
@@ -278,7 +321,8 @@ function dropStolen() {
  */
 const chopValue = () => {
   const base =
-    {alm: 260, mosk: 190, lada: 170, truck: 340, moto: 90, ural: 140, cart: 70, love: 520}[me.stolen.t] || 180;
+    {alm: 260, mosk: 190, lada: 170, truck: 340, moto: 90, ural: 140, cart: 70, love: 520, limo: 900}[me.stolen.t] ||
+    180;
   return Math.round(base * (1 - me.brk / 160) * (S.hotT > 0 ? 0.7 : 1));
 };
 /**

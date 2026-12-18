@@ -153,6 +153,8 @@ function sanitizeSave(d) {
       shortage: [0, 1e6],
       rep: [0, 130],
       hotT: [0, 1e4],
+      favor: [0, 99],
+      limoGiven: [0, 1],
       cleanDates: [0, 1e6],
       dates: [0, 1e6],
       rentAcc: [0, 1e6],
@@ -196,7 +198,7 @@ function sanitizeSave(d) {
   m.up = {wheel: iu.wheel ? 1 : 0, shocks: iu.shocks ? 1 : 0, bench: iu.bench ? 1 : 0};
   if (typeof iM.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(iM.color)) m.color = iM.color;
   if ('tape' in iM) m.tape = sInt(iM.tape, 0, 99, 1);
-  if (sObj(d.veh) && ['alm', 'mosk', 'lada', 'truck', 'moto', 'ural', 'cart', 'love'].includes(d.veh.t)) {
+  if (sObj(d.veh) && ['alm', 'mosk', 'lada', 'truck', 'moto', 'ural', 'cart', 'love', 'limo'].includes(d.veh.t)) {
     const v = d.veh;
     o.veh = {
       t: v.t,
@@ -209,7 +211,7 @@ function sanitizeSave(d) {
   o.stash = (Array.isArray(d.stash) ? d.stash : [])
     .slice(0, STASH_MAX)
     .map(sObj)
-    .filter(q => q && ['alm', 'mosk', 'lada', 'truck', 'moto', 'ural', 'cart', 'love'].includes(q.t))
+    .filter(q => q && ['alm', 'mosk', 'lada', 'truck', 'moto', 'ural', 'cart', 'love', 'limo'].includes(q.t))
     .map(q => ({
       t: q.t,
       col: /^#[0-9a-fA-F]{6}$/.test(q.col) ? q.col : '#b9573c',
@@ -579,6 +581,8 @@ function snapshot() {
     'achv',
     'miniMode',
     'hotT',
+    'favor',
+    'limoGiven',
     'chopKnown',
     'duck'
   ];

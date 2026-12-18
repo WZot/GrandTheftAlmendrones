@@ -41,6 +41,8 @@ function setup() {
     copWarnCd: 0,
     copWatch: '',
     hotT: 0,
+    favor: 0,
+    limoGiven: 0,
     chopKnown: false,
     duck: 0,
     stash: [],

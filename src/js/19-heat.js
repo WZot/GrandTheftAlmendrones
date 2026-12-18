@@ -298,6 +298,24 @@ function updateHeat(dt) {
     }
     if (!still) S.lowW = 0;
   }
+  // The army: while a stolen government limousine is hot (or the heat is 4 or more) the heat stays at 3 or more and up to two
+  // army trucks join the chase. They leave when it has cooled.
+  const milOn = (me.stolen && me.stolen.t === 'limo' && S.hotT > 0 && !S.foot) || S.heat >= 4;
+  if (me.stolen && me.stolen.t === 'limo' && S.hotT > 0 && !S.foot) S.heat = Math.max(S.heat, 3);
+  if (milOn) {
+    S.milCD = (S.milCD || 0) - dt;
+    if (S.milCD <= 0 && cars.filter(c => c.mil).length < 2) {
+      S.milCD = 9;
+      const c = toMil(newCar('cop'));
+      if (placeOnRoad(c, 520)) {
+        c.state = 'chase';
+        cars.push(c);
+        toast(_t('¡El ejército! Army trucks are after you.'), 'warn');
+      }
+    }
+  } else
+    for (let i = cars.length - 1; i >= 0; i--)
+      if (cars[i].mil && Math.hypot(cars[i].x - ACT().x, cars[i].y - ACT().y) > 500) cars.splice(i, 1);
   // at heat 2+, keep 2 + floor(heat) cops chasing: promote a patrol cop within 700 px, else spawn one (cap 5 + floor(heat))
   // backup
   if (S.heat >= 2) {

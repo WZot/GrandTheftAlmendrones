@@ -529,7 +529,9 @@ function drawNPCs() {
       R(-8, -8, 14, 1, '#c33');
       drawPerson(sx + 9, sy, '#335', '#2a1b2d');
     } else {
-      drawPerson(sx, sy, n.col, n.type === 'fixer' ? '#caa' : '#2a1b2d', n.type === 'zoo');
+      drawPerson(sx, sy, n.col, n.type === 'fixer' ? '#caa' : '#2a1b2d', n.type === 'zoo' || n.type === 'guard');
+      if (n.type === 'palace') R(4, 0, 5, 4, '#6b4a2a');
+      if (n.type === 'guard') R(-5, -2, 1, 8, '#222');
       if (n.type === 'fixer') {
         R(3, -3, 1, 5, '#ff9f1c');
         R(2, -4, 3, 1, '#ff9f1c');

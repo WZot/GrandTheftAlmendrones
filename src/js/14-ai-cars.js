@@ -6,7 +6,8 @@ const SPEC = {
   cop: {accel: 235, maxV: 178, brake: 250, grip: 9, turn: 3.2},
   fleet: {accel: 150, maxV: 112, brake: 190, grip: 8, turn: 3.1},
   bus: {accel: 90, maxV: 72, brake: 130, grip: 7, turn: 2.3},
-  amb: {accel: 230, maxV: 150, brake: 240, grip: 9, turn: 3.1}
+  amb: {accel: 230, maxV: 150, brake: 240, grip: 9, turn: 3.1},
+  mil: {accel: 190, maxV: 160, brake: 230, grip: 8, turn: 2.7}
 };
 /**
  * Creates a car object of the given kind with its colours, mass, cruise speed and sprite. It is not placed or added to cars.
@@ -90,6 +91,25 @@ function newCar(kind) {
     cop: c.cop,
     amb: c.amb
   });
+  c.L = c.spr.L;
+  c.W = c.spr.W;
+  return c;
+}
+/**
+ * Turns a new police car (newCar('cop')) into an army truck: olive green, heavy, a little slower than a Lada but harder to stop.
+ * Army trucks are cops for every rule (they chase, box in and bust), only they come for a hot government limousine.
+ * @param {object} c A car from newCar('cop'). @returns {object} The same car.
+ */
+function toMil(c) {
+  c.t = 'truck';
+  c.col = '#5b6a3a';
+  c.roof = '#6f7d4a';
+  c.cop = 0;
+  c.mil = 1;
+  c.mass = 2.4;
+  c.cruise = 85;
+  c.spec = SPEC.mil;
+  c.spr = carSprite({t: 'truck', col: c.col, roof: c.roof, seed: c.seed, rust: 0});
   c.L = c.spr.L;
   c.W = c.spr.W;
   return c;

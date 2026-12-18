@@ -80,6 +80,7 @@ Need Node 22 or newer and Chrome (set `CHROME` if it is not in the usual place).
 - `node tools/test-traits.js`: passenger personalities (pay rules, sickness, tip-offs, saving).
 - `node tools/test-about.js`: the About dialog opens from the title and the pause menu, and Enter or Esc close it first.
 - `node tools/test-copfoot.js`: cops chase the walking player; F lets the walker run.
+- `node tools/test-palace.js`: the Palacio de la Unidad, its secretary and official rides, the limousine reward, the army after a stolen limousine.
 - `node tools/test-fuel.js`: gas station stock, the 60 ration, dry stations, the tanker and the fuel sellers.
 - `node tools/test-hudcover.js`: the HUD never covers the car or the walker (Chrome only).
 - `node tools/test-tour.js`: tourist tours with three sights, fee, tip and save.

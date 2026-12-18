@@ -838,6 +838,71 @@ function decor(g, R) {
           circ(X + 8 + k * 12, Y + 17, 2, '#5fb675');
         }
         R(X + 26, Y, 12, 6, '#cfeeee');
+      } else if (KD === 'palace') {
+        // Palacio de la Unidad: striped lawns, hedges along the avenue, a plastered wall, the palace with columns and a dome.
+        const xc = pk.xc,
+          B = pk.bld;
+        each((x, y, t) => {
+          const X = x * TS,
+            Y = y * TS;
+          if (t === T.GRASS) {
+            if ((x + y) % 2) R(X, Y, 16, 16, 'rgba(255,255,255,.07)');
+            if (y >= y0 + 12 && (x === xc - 4 || x === xc + 4)) {
+              R(X + 3, Y, 10, 16, '#2f6a3f');
+              R(X + 3, Y, 10, 2, '#4f9a5a');
+            }
+          } else if (t === T.WALL && !(x >= B.x0 && x <= B.x1 && y >= B.y0 && y <= B.y1)) {
+            R(X, Y, 16, 16, '#d8c9a0');
+            R(X, Y, 16, 5, '#f1e6c4');
+            R(X, Y + 11, 16, 5, '#b9a878');
+            if ((x + y) % 4 === 0) R(X + 6, Y + 5, 4, 6, '#c8b88a');
+          }
+        });
+        // gate pillars with gold caps
+        [xc - 4, xc + 4].forEach(x => {
+          R(x * TS, y1 * TS - 6, 16, 22, '#efe3c0');
+          R(x * TS + 2, y1 * TS - 8, 12, 4, '#e0b030');
+        });
+        const X0 = B.x0 * TS,
+          Y0 = B.y0 * TS,
+          BW = (B.x1 - B.x0 + 1) * TS,
+          BH = (B.y1 - B.y0 + 1) * TS;
+        R(X0 - 3, Y0 - 3, BW + 6, BH + 8, 'rgba(30,20,10,.28)');
+        R(X0 - 2, Y0 - 2, BW + 4, BH + 4, '#cfc7b0');
+        R(X0, Y0, BW, BH - 26, '#e9e2cf');
+        for (let k = 0; k < 9; k++) R(X0 + 4 + k * 34, Y0 + 4, 28, BH - 34, k % 2 ? '#e3dcc6' : '#efe9d8');
+        R(X0, Y0 + BH - 26, BW, 26, '#f6f1e2');
+        for (let x = X0 + 6; x < X0 + BW - 6; x += 14) {
+          R(x, Y0 + BH - 24, 5, 24, '#d9d1ba');
+          R(x + 5, Y0 + BH - 22, 1, 22, '#b5ad96');
+        }
+        for (let x = X0 + 14; x < X0 + BW - 14; x += 14) R(x, Y0 + BH - 18, 4, 7, '#35566e');
+        R(X0, Y0 + BH - 28, BW, 3, '#b5ad96');
+        const cx = X0 + BW / 2;
+        R(cx - 30, Y0 + BH - 44, 60, 20, '#fbf7ea');
+        R(cx - 30, Y0 + BH - 28, 60, 3, '#8a8470');
+        circ(cx, Y0 + 40, 26, '#cfc7b0');
+        circ(cx, Y0 + 40, 22, '#d9b45a');
+        circ(cx, Y0 + 40, 16, '#f0d27a');
+        circ(cx, Y0 + 40, 5, '#fff4c0');
+        R(cx - 1, Y0 + 8, 2, 14, '#8a8470');
+        R(cx + 1, Y0 + 8, 12, 4, '#2ec4b6');
+        R(cx + 1, Y0 + 12, 12, 2, '#fff');
+        R(cx + 1, Y0 + 14, 12, 3, '#ffd166');
+        // coat of arms on the pediment: a gold disc on a teal band
+        R(cx - 24, Y0 + BH - 38, 48, 3, '#2ec4b6');
+        circ(cx, Y0 + BH - 34, 6, '#d9b45a');
+        circ(cx, Y0 + BH - 34, 3, '#fff4c0');
+        // flagpoles on the forecourt
+        [xc - 9, xc + 9].forEach(x => {
+          const fx = x * TS + 7,
+            fy = (y0 + 10) * TS;
+          R(fx, fy - 10, 2, 26, '#8a8470');
+          R(fx + 2, fy - 10, 14, 4, '#2ec4b6');
+          R(fx + 2, fy - 6, 14, 2, '#fff');
+          R(fx + 2, fy - 4, 14, 4, '#ffd166');
+        });
+        label('PALACIO DE LA UNIDAD', cx, (y0 + 8.4) * TS + 12, '#6a5a2a');
       } else if (KD === 'river') {
         each((x, y, t) => {
           if (t === T.GRASS && (tt(x - 1, y) === T.SEA || tt(x + 1, y) === T.SEA)) {
@@ -1054,7 +1119,7 @@ function decor(g, R) {
         }
       }
     if (KD === 'plaza') label(pk.name.toUpperCase(), px, py + 30, '#2f5a3a');
-    else
+    else if (KD !== 'palace')
       label(
         pk.name.toUpperCase(),
         ((pk.x0 + pk.x1 + 1) / 2) * TS,

@@ -4,6 +4,29 @@
 // variants); a key with {0} or {1} matches any text in that place. Looked up by gloss(), which showTalk() (23-talk.js) and
 // toast() (33-hud.js) call. tools/gloss-check.js lists quoted Spanish lines in the source that have no entry here.
 const GLOSS = {
+  'Alto ahí, compañero. El Palacio no es un parque. Bueno… hoy sí.':
+    'Halt, comrade. The Palace is not a park. Well… today it is.',
+  'Los carros oficiales no tienen gasolina, pero la guardia sigue en pie.':
+    'The official cars have no petrol, but the guard still stands.',
+  'Si quiere hablar con alguien, el secretario está en la plaza. Y no toque los carros.':
+    'If you want to talk to someone, the secretary is on the forecourt. And do not touch the cars.',
+  'El coche es suyo, compañero. Cuídelo; en estos tiempos nadie regala nada.':
+    'The car is yours, comrade. Look after it; in these times nobody gives anything away.',
+  'Por los servicios prestados… este coche queda a su disposición. Está en el taller de Chicho. Sin preguntas, compañero.':
+    "For services rendered… this car is at your disposal. It is at Chicho's garage. No questions, comrade.",
+  'El funcionario ya lo espera en la puerta, compañero. No lo haga esperar.':
+    'The official is already waiting for you at the gate, comrade. Do not keep him waiting.',
+  'Compañero, el Palacio necesita choferes de confianza. Los carros oficiales no tienen gasolina… ni repuestos. Lleve a un funcionario sin un solo golpe y hablamos.':
+    'Comrade, the Palace needs drivers it can trust. The official cars have no petrol… or spare parts. Take an official without a single bump and we will talk.',
+  'El compañero quedó satisfecho. Tengo otro para usted.': 'The comrade was satisfied. I have another one for you.',
+  'Una más, y el coche oficial es suyo. Aunque sea prestado.':
+    'One more, and the official car is yours. Even if only on loan.',
+  'Con ese carro robado no. Aquí no entra nadie sospechoso.':
+    'Not with that stolen car. Nobody suspicious comes in here.',
+  'Sin permiso en regla no hay Palacio.': 'No Palace without a proper permit.',
+  'Con la policía detrás, tampoco. Venga cuando se enfríe.':
+    'Not with the police behind you, either. Come back when it cools down.',
+  'Primero deje a sus pasajeros, compañero.': 'Drop your passengers first, comrade.',
   'NO DEBERÍAS HABER ENCONTRADO ESTO.': 'YOU WERE NOT SUPPOSED TO FIND THIS.',
   'Una lata de gasolina… <b>${0}</b>. Precio justo, compadre.': 'A can of gasoline… <b>${0}</b>. Fair price, friend.',
   '¡Bienvenido al Zoológico! El elefante se llama Pancho. La jirafa no tiene nombre: está muy alta para oírnos.':

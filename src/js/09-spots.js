@@ -87,10 +87,37 @@ GIVERS.forEach(([mid, name]) => {
       col: '#3f8f4a'
     });
 }
+// The Palacio de la Unidad: a secretary on the forecourt (the job hub) and two guards by the gate.
+{
+  const pal = PARKS.find(p => p.kind === 'palace');
+  if (pal) {
+    NPCS.push({
+      type: 'palace',
+      name: 'El Secretario del Palacio',
+      x: (pal.xc + 2.5) * TS,
+      y: (pal.y0 + 11) * TS,
+      col: '#2b2b3a'
+    });
+    [-5, 5].forEach(dx =>
+      NPCS.push({
+        type: 'guard',
+        name: 'Guardia del Palacio',
+        x: (pal.xc + dx + 0.5) * TS,
+        y: (pal.y1 - 1.2) * TS,
+        col: '#5b6a3a'
+      })
+    );
+  }
+}
 // Ice cream and food vendors in the parks: each park gets one stall on a paved path tile with open ground around it, the lakes
 // and the zoo get both. Their positions come from the seeded generator, so they are the same in every run.
 PARKS.forEach((pk, pi) => {
-  const kinds = pk.kind === 'zoo' || pk.kind === 'lake' ? ['icecream', 'food'] : [pi % 2 ? 'food' : 'icecream'];
+  const kinds =
+    pk.kind === 'palace'
+      ? []
+      : pk.kind === 'zoo' || pk.kind === 'lake'
+        ? ['icecream', 'food']
+        : [pi % 2 ? 'food' : 'icecream'];
   for (const type of kinds) {
     const cand = [];
     for (let ty = pk.y0 + 2; ty <= pk.y1 - 2; ty++)

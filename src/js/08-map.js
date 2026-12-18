@@ -292,16 +292,17 @@ function genMap() {
         'Parque Metropolitano',
         'Parque Zoológico',
         'Parque Quinta de los Molinos',
-        'Jardines de la Tropical'
+        'Jardines de la Tropical',
+        'Palacio de la Unidad'
       ];
     let np = 0;
     // The zoo (np = 7) may need a second pass over all blocks, because the blocks left after the seventh park may not fit it.
     let seen = 0;
     // Parks 0 to 7 go in the original rows, parks 8 and 9 (a lake and a botanic garden) in the northern rows (by < NB).
     for (const [bx, by] of order2.concat(order2, orderN, orderN)) {
-      if (np >= 10 || (seen++ >= order2.length && np < 7)) break;
+      if (np >= 11 || (seen++ >= order2.length && np < 7)) break;
       if (by < NB !== np >= 8) continue;
-      const [w, h] = np === 7 ? [3, 2] : PS[Math.floor(pr() * PS.length)];
+      const [w, h] = np === 7 || np === 10 ? [3, 2] : PS[Math.floor(pr() * PS.length)];
       if (bx + w > BX || by + h > (by < NB ? NB : BY)) continue;
       let ok = true;
       for (let y = by; y < by + h && ok; y++)
@@ -321,7 +322,9 @@ function genMap() {
         H = y1 - y0 + 1;
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) tiles[idx(x, y)] = T.GRASS;
       // Park style, one per park in order (the eighth is the zoo). Each style sets xm, ym (a centre point, in tiles), water, paths and palmD (palm chance per grass tile).
-      const K = ['plaza', 'forest', 'lake', 'botanic', 'river', 'lovers', 'sports', 'zoo', 'lake', 'botanic'][np];
+      const K = ['plaza', 'forest', 'lake', 'botanic', 'river', 'lovers', 'sports', 'zoo', 'lake', 'botanic', 'palace'][
+        np
+      ];
       let xm = x0 + Math.floor(W * 0.68),
         ym = y0 + Math.floor(H * 0.68),
         yb = y0 + Math.floor(H * 0.32),
@@ -428,6 +431,29 @@ function genMap() {
             for (let x = x0; x <= x1; x++)
               if (isG(x, y) && Math.pow((x - px) / 2.6, 2) + Math.pow((y - py) / 2, 2) < 1) set(x, y, T.SEA);
         });
+      } else if (K === 'palace') {
+        // The Palacio de la Unidad (fictional): a walled compound with a south gate, a forecourt, lawns and the palace itself.
+        palmD = 0.01;
+        const xc = x0 + (W >> 1);
+        xm = xc;
+        ym = y0 + 5;
+        yb = y0 + 3;
+        for (let x = x0; x <= x1; x++) {
+          set(x, y0, T.WALL);
+          if (x < xc - 3 || x > xc + 3) set(x, y1, T.WALL);
+        }
+        for (let y = y0; y <= y1; y++) {
+          set(x0, y, T.WALL);
+          set(x1, y, T.WALL);
+        }
+        for (let dy = 0; dy <= 6; dy++) for (let dx = -9; dx <= 9; dx++) set(xc + dx, y0 + 2 + dy, T.WALL);
+        for (let y = y0 + 9; y <= y1; y++) for (let dx = -3; dx <= 3; dx++) set(xc + dx, y, T.PLAZA);
+        for (let y = y0 + 9; y <= y0 + 11; y++) for (let dx = -11; dx <= 11; dx++) set(xc + dx, y, T.PLAZA);
+        G.xc = xc;
+        G.gate = {tx: xc, ty: y1 + 1};
+        G.bld = {x0: xc - 9, y0: y0 + 2, x1: xc + 9, y1: y0 + 8};
+        // palms line the avenue
+        for (let y = y0 + 13; y < y1; y += 3) for (const dx of [-5, 5]) addPalm((xc + dx + 0.5) * TS, (y + 0.5) * TS);
       } else if (K === 'river') {
         palmD = 0.09;
         xm = x0 + Math.floor(W * 0.5);
@@ -719,10 +745,11 @@ const parkStops = parks =>
     .map(pk => ({
       i: 0,
       j: 0,
-      tx: pk.x0 - 1,
-      ty: pk.y0 - 1,
-      x: (pk.x0 - 0.5) * TS,
-      y: (pk.y0 - 0.5) * TS,
+      // the palace has its stop at the gate, the other parks at their top left outer corner
+      tx: pk.gate ? pk.gate.tx : pk.x0 - 1,
+      ty: pk.gate ? pk.gate.ty : pk.y0 - 1,
+      x: ((pk.gate ? pk.gate.tx : pk.x0 - 1) + 0.5) * TS,
+      y: ((pk.gate ? pk.gate.ty : pk.y0 - 1) + 0.5) * TS,
       name: pk.name,
       lm: true,
       q: []

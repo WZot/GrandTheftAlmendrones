@@ -6,10 +6,18 @@
 //   free     (a "freelancer" of the opposite sex to the player, who pays 60% more; the police fine you if a cop sees the ride)
 //   informer (tips off the police if you are doing something illegal while they ride; a clean ride earns a +35% tip)
 // "Roughness" (p.rough) rises with crashes (paxJolt, called from damage() in 15-player.js) and sideways slides, and falls over time.
-const TRAITS = ['talker', 'drunk', 'informer', 'free'];
+//   vip      (an official from the Palacio de la Unidad, only through the palace secretary: a smooth ride pays +30% and counts as a
+//            favour towards the limousine; a rough one pays half and counts for nothing)
+const TRAITS = ['talker', 'drunk', 'informer', 'free', 'vip'];
 // Names shown when hovering a seat in the HUD, and the emoji shown on the seat.
-const TRAIT_NAME = {talker: 'Talker', drunk: 'Tipsy', informer: 'Man in sunglasses', free: 'Freelancer'};
-const TRAIT_ICON = {talker: '💬', drunk: '🍺', informer: '🕶', free: '💃'};
+const TRAIT_NAME = {
+  talker: 'Talker',
+  drunk: 'Tipsy',
+  informer: 'Man in sunglasses',
+  free: 'Freelancer',
+  vip: 'Official'
+};
+const TRAIT_ICON = {talker: '💬', drunk: '🍺', informer: '🕶', free: '💃', vip: '🎩'};
 // Roughness at which a drunk passenger is sick.
 const SICK_AT = 55;
 // Seconds of offence before an informer reports you.
@@ -30,7 +38,8 @@ function rollTrait() {
  * @param {number} imp Impact speed in px/s (only hits above 20 count). Uses/changes: me.pax[].rough.
  */
 function paxJolt(imp) {
-  for (const p of me.pax) if (p.trait === 'drunk' || p.trait === 'talker') p.rough = (p.rough || 0) + imp * 0.7;
+  for (const p of me.pax)
+    if (p.trait === 'drunk' || p.trait === 'talker' || p.trait === 'vip') p.rough = (p.rough || 0) + imp * 0.7;
 }
 // Things talkers say in a floating text above the car.
 const TALK_LINES = [
@@ -50,7 +59,7 @@ function updateTraits(dt) {
   for (let i = me.pax.length - 1; i >= 0; i--) {
     const p = me.pax[i];
     if (!p.trait) continue;
-    if (p.trait === 'talker' || p.trait === 'drunk')
+    if (p.trait === 'talker' || p.trait === 'drunk' || p.trait === 'vip')
       p.rough = Math.max(0, (p.rough || 0) - 3 * dt + (slip > 100 ? (slip - 100) * 0.06 * dt : 0));
     if (p.trait === 'talker') {
       p.say = (p.say === undefined ? 4 : p.say) - dt;
@@ -229,7 +238,9 @@ function updatePax(dt) {
                     ? _t('A tipsy passenger climbs in. Go easy on the corners!')
                     : q.trait === 'free'
                       ? _t('A freelancer climbs in and gives you a wink. Keep an eye out for the police!')
-                      : _t('A man in sunglasses climbs in. He is scribbling notes…')
+                      : q.trait === 'vip'
+                        ? _t('An official climbs in without a word. No bumps, no slides: he is counting.')
+                        : _t('A man in sunglasses climbs in. He is scribbling notes…')
               );
             ftxt(me.x, me.y - 14, '→ ' + q.dest.name, '#9be3c4');
             sfxBoard();
@@ -291,6 +302,24 @@ function updatePax(dt) {
           const x = Math.round(q.fare * 0.3);
           bonus += x;
           note = _t(' (conversation {0})', x);
+        } else if (q.trait === 'vip') {
+          if ((q.rough || 0) < 25) {
+            const x = Math.round(q.fare * 0.3);
+            bonus += x;
+            note = _t(' (the official is pleased {0})', x);
+            S.favor++;
+            toast(
+              S.favor >= PALACE_JOBS
+                ? _t('The Palace is pleased. Go and see the secretary at the gate.')
+                : _t('Favour {0} of {1} for the Palace.', S.favor, PALACE_JOBS),
+              'good'
+            );
+          } else {
+            fare = Math.round(fare / 2);
+            bonus = 0;
+            note = _t(' (the official is not pleased)');
+            toast(_t('The official is not pleased. That ride does not count.'), 'warn');
+          }
         } else if (q.trait === 'informer') {
           const x = Math.round(q.fare * 0.35);
           bonus += x;

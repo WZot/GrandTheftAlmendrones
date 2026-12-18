@@ -36,6 +36,105 @@ function gatherInteractables() {
   secretInteractables().forEach(s => a.push(s));
   return a;
 }
+// How many smooth official rides earn the limousine.
+const PALACE_JOBS = 3;
+/**
+ * The secretary of the Palacio de la Unidad, the hub for palace work. He offers up to PALACE_JOBS official rides (an official
+ * waits at the gate: carry him without a crash or a hard slide), and after the last one the limousine goes to the garage car park.
+ * He refuses while the player drives a stolen car, has no permit or has heat.
+ * Uses/changes: S.favor, S.limoGiven, S.stash, paradas (the gate stop queue), me.pax.
+ */
+function palaceTalk(n) {
+  const gate = paradas.find(p => p.name === 'Palacio de la Unidad');
+  const waiting = (gate && gate.q.some(q => q.trait === 'vip')) || me.pax.some(p => p.trait === 'vip');
+  const name = 'El Secretario';
+  if (S.limoGiven) {
+    showTalk(
+      name,
+      _t(
+        '"El coche es suyo, compañero. Cuídelo; en estos tiempos nadie regala nada."<br><i>(The limousine is yours: collect it at Chicho\'s garage.)</i>'
+      ),
+      [{label: 'Gracias', pink: 1}]
+    );
+  } else if (S.favor >= PALACE_JOBS) {
+    showTalk(
+      name,
+      _t(
+        '"Por los servicios prestados… este coche queda a su disposición. Está en el taller de Chicho. Sin preguntas, compañero."<br><i>(A government limousine goes to your garage car park. Heads up: stealing one would bring the army.)</i>'
+      ),
+      [
+        {
+          label: 'Accept the keys',
+          dis: S.stash.length >= STASH_MAX,
+          fn: () => {
+            S.stash.push({t: 'limo', col: '#1b1b24', seed: 7, rust: 0, fuel: 100, brk: 0});
+            S.limoGiven = 1;
+            sfxCash();
+            toast(_t('The government limousine is waiting in your garage car park.'), 'good');
+          }
+        },
+        {label: S.stash.length >= STASH_MAX ? 'Car park full' : 'Later', pink: 1}
+      ]
+    );
+  } else if (waiting) {
+    showTalk(
+      name,
+      _t(
+        '"El funcionario ya lo espera en la puerta, compañero. No lo haga esperar."<br><i>(An official is waiting at the gate, or already in your car. A smooth ride counts.)</i>'
+      ),
+      [{label: 'Voy', pink: 1}]
+    );
+  } else {
+    const why = me.stolen ? 0 : S.permit <= 0 ? 1 : S.heat >= 1 ? 2 : me.pax.length ? 3 : 4;
+    const intro = [
+      '"Compañero, el Palacio necesita choferes de confianza. Los carros oficiales no tienen gasolina… ni repuestos. Lleve a un funcionario sin un solo golpe y hablamos."<br><i>(Official rides: carry an official from the gate without a crash or a hard slide. Do three and the Palace lends you a limousine.)</i>',
+      '"El compañero quedó satisfecho. Tengo otro para usted."<br><i>(The official was pleased. One more ride.)</i>',
+      '"Una más, y el coche oficial es suyo. Aunque sea prestado."<br><i>(One more ride, and the limousine is yours.)</i>'
+    ][Math.min(S.favor, 2)];
+    const refuse = [
+      '"Con ese carro robado no. Aquí no entra nadie sospechoso."<br><i>(Not in a stolen car. Come back in your own.)</i>',
+      '"Sin permiso en regla no hay Palacio."<br><i>(You need a valid taxi permit.)</i>',
+      '"Con la policía detrás, tampoco. Venga cuando se enfríe."<br><i>(Come back when the heat is gone.)</i>',
+      '"Primero deje a sus pasajeros, compañero."<br><i>(Drop your passengers off first.)</i>'
+    ];
+    showTalk(
+      name,
+      _t(why < 4 ? refuse[why] : intro) + '<br><i>(' + _t('Favours: {0} of {1}', S.favor, PALACE_JOBS) + ')</i>',
+      [
+        {
+          label: 'Take the job',
+          dis: why < 4,
+          fn: () => {
+            if (!gate) return;
+            const dests = paradas.filter(p => p !== gate && Math.hypot(p.x - gate.x, p.y - gate.y) > 900),
+              d = pick(dests.length ? dests : paradas.filter(p => p !== gate)),
+              dist = Math.hypot(d.x - gate.x, d.y - gate.y);
+            gate.q.push({
+              x: gate.x + rand(-4, 4),
+              y: gate.y + rand(-4, 4),
+              home: gate,
+              dest: d,
+              fare: Math.round((10 + dist / 14) * 1.6),
+              est: dist / 70 + 12,
+              route: null,
+              pat: 150,
+              mx: 150,
+              col: '#1b1b24',
+              tour: false,
+              trait: 'vip',
+              state: 'wait',
+              cool: 0,
+              ph: Math.random() * 6
+            });
+            S.wps.push({x: gate.x, y: gate.y, label: 'Official at the gate'});
+            toast(_t('An official waits at the gate. Honk (H) next to him, then take him to {0}.', d.name), 'good');
+          }
+        },
+        {label: 'Not now', pink: 1}
+      ]
+    );
+  }
+}
 /**
  * Runs the action for the chosen interactable: romance menu, NPC dialog, or the ref's fn (mission point or prop).
  * @param {Object} ref the ref field of an entry from gatherInteractables.
@@ -120,6 +219,19 @@ function npcTalk(n) {
         },
         {label: 'No, gracias', pink: 1}
       ]
+    );
+  else if (n.type === 'palace') palaceTalk(n);
+  else if (n.type === 'guard')
+    showTalk(
+      'Guardia del Palacio',
+      _t(
+        pick([
+          '"Alto ahí, compañero. El Palacio no es un parque. Bueno… hoy sí."<br><i>(The guard waves you through the gate. He looks tired.)</i>',
+          '"Los carros oficiales no tienen gasolina, pero la guardia sigue en pie."<br><i>(The official cars have no fuel, but the guard stands.)</i>',
+          '"Si quiere hablar con alguien, el secretario está en la plaza. Y no toque los carros."<br><i>(The secretary is on the forecourt. Do not touch the cars.)</i>'
+        ])
+      ),
+      [{label: 'Buenas', pink: 1}]
     );
   else if (n.type === 'fuel') {
     const price = S.shortage > 0 ? 80 : 45;

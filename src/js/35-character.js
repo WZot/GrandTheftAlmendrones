@@ -197,7 +197,9 @@ $('startBtn').onclick = startGame;
 // The About dialog (credit and licence), from the title screen and the pause menu. While it is open it takes Esc and Enter before any other key handler.
 const openAbout = () => $('about').classList.remove('hidden'),
   closeAbout = () => $('about').classList.add('hidden');
-$('aboutTitle').onclick = $('aboutBtn').onclick = openAbout;
+$('aboutTitle').onclick = openAbout;
+// The pause menu shows the same text as a tab (a copy of the dialog's text).
+$('pt-about').appendChild($('about').querySelector('.card > div').cloneNode(true));
 $('aboutClose').onclick = closeAbout;
 addEventListener(
   'keydown',

@@ -13,7 +13,7 @@ run(async page=>{
     const lm=G.X.paradas.find(p=>p.name==='Parque Zoológico'&&p.lm);
     const keeper=G.X.NPCS.find(n=>n.type==='zoo');
     return {n:G.PARKS.length,zi:G.PARKS.indexOf(z),north:G.PARKS.slice(8).every(p=>p.y1<3*14),name:z.name,pens:z.pens.map(p=>p.animal),fence,inner,pathOpen,lm:!!lm,lmSide:lm&&G.tileAt(lm.tx,lm.ty)===G.T.SIDE,keeper:!!keeper,kt:keeper&&G.tileAt(Math.floor(keeper.x/16),Math.floor(keeper.y/16))}})()`);
-  ok(z&&z.n===10&&z.name==='Parque Zoológico'&&z.zi===7&&z.north,'the map has ten parks: the zoo is the eighth, and two more lie in the north');
+  ok(z&&z.n===11&&z.name==='Parque Zoológico'&&z.zi===7&&z.north,'the map has eleven parks: the zoo is the eighth, and three more lie in the north (two parks and the palace)');
   ok(z&&z.pens.join()==='elephant,giraffe,flamingo,monkey','four pens: '+(z&&z.pens.join(', ')));
   ok(z&&z.fence&&z.inner,'each pen has a solid fence ring around grass');
   ok(z&&z.pathOpen,'the main paths are open plaza');

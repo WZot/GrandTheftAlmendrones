@@ -89,7 +89,7 @@ function hud() {
     if (me.stolen) {
       hl.classList.toggle('hot', hot);
       $('hotTxt').textContent = hot ? _t('🚨 Stolen car: hot for {0}s', Math.ceil(S.hotT)) : _t('🚗 Stolen car: cold');
-      $('hotBar').firstChild.style.width = (hot ? clamp(S.hotT / HOT_MAX, 0, 1) * 100 : 0) + '%';
+      $('hotBar').firstChild.style.width = (hot ? clamp(S.hotT / hotMax(), 0, 1) * 100 : 0) + '%';
     }
   }
   $('wpinfo').textContent = S.wps[0]

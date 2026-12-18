@@ -108,7 +108,7 @@ function pauseStats() {
 }
 /**
  * Shows one tab of the pause menu and dims the other tab buttons.
- * @param {string} t Tab id: 'stats', 'keys' or 'tips'.
+ * @param {string} t Tab id: 'stats', 'keys', 'tips', 'set' or 'about'.
  * Uses/changes: S.pTab.
  */
 function pTab(t) {
@@ -199,12 +199,12 @@ addEventListener('keydown', e => {
   if (S.mode === 'paused') {
     if (e.code === 'Escape' || e.code === 'KeyP') pause(false);
     else {
-      const T = ['stats', 'keys', 'tips', 'set'];
-      if (/^Digit[1-4]$/.test(e.code)) pTab(T[+e.code.slice(5) - 1]);
+      const T = ['stats', 'keys', 'tips', 'set', 'about'];
+      if (/^Digit[1-5]$/.test(e.code)) pTab(T[+e.code.slice(5) - 1]);
       else if (e.code === 'ArrowRight' || e.code === 'ArrowLeft') {
         const i = T.indexOf(S.pTab || 'stats');
-        // +1 steps right; +3 modulo 4 is the same as one step left.
-        pTab(T[(i + (e.code === 'ArrowRight' ? 1 : 3)) % 4]);
+        // +1 steps right; +4 modulo 5 is the same as one step left.
+        pTab(T[(i + (e.code === 'ArrowRight' ? 1 : 4)) % 5]);
       }
     }
     return;

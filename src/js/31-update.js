@@ -77,7 +77,7 @@ function update(dt) {
   // second) while a patrolling cop can see it, normally when it is hidden, twice as fast when the car stands still, and three
   // times as fast when it is parked in a park or on a plaza. A hot car can always be cooled by hiding it.
   if (me.stolen && S.hotT > 0) {
-    if (copSeesAt(me.x, me.y, 300, true)) S.hotT = HOT_MAX;
+    if (copSeesAt(me.x, me.y, 300, true)) S.hotT = hotMax();
     else {
       const still = Math.hypot(me.vx, me.vy) < 15,
         tt = tileAt(Math.floor(me.x / TS), Math.floor(me.y / TS)),

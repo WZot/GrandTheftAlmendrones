@@ -7,7 +7,7 @@
 const sprCache = {};
 // Models that are drawn by drawSpecial instead of the common car body: Soviet truck, motorcycle, Ural with sidecar,
 // horse carriage and the love wagon.
-const SPECIAL_T = ['truck', 'moto', 'ural', 'cart', 'love', 'delo'];
+const SPECIAL_T = ['truck', 'moto', 'ural', 'cart', 'love', 'delo', 'limo'];
 /**
  * Draws one of the special vehicles (see SPECIAL_T) into a sprite, facing right.
  * @param {function(number,number,number,number,string):void} R Rectangle painter (x, y, w, h, colour) in car coordinates.
@@ -109,6 +109,32 @@ function drawSpecial(R, o, L, W) {
     R(L - 2, 1, 2, 2, HL);
     R(L - 2, W - 3, 2, 2, HL);
     R(L - 1, 4, 1, W - 8, '#555');
+  } else if (o.t === 'limo') {
+    /* the government limousine: a long black saloon with tinted glass, a hood ornament and a pennant */
+    [3, 12, L - 9].forEach(x => {
+      R(x, -1, 5, 2, TY);
+      R(x, W - 1, 5, 2, TY);
+    });
+    R(1, 0, L - 2, W, o.col);
+    R(0, 1, L, W - 2, o.col);
+    R(1, W - 1, L - 2, 1, shade(o.col, -22));
+    R(1, 0, L - 2, 1, shade(o.col, 34));
+    R(7, 2, 18, W - 4, shade(o.col, 12));
+    R(7, 2, 18, 1, '#222c36');
+    R(7, W - 3, 18, 1, '#222c36');
+    R(25, 2, 3, W - 4, GL);
+    R(5, 2, 2, W - 4, GL);
+    R(12, 1, 1, W - 2, shade(o.col, -26));
+    R(18, 1, 1, W - 2, shade(o.col, -26));
+    R(L - 6, 3, 3, W - 6, shade(o.col, 22));
+    R(L - 5, Math.floor(W / 2), 2, 1, '#e0e0e0');
+    R(L - 2, 1, 2, 2, HL);
+    R(L - 2, W - 3, 2, 2, HL);
+    R(L - 1, 4, 1, W - 8, '#9a9a9a');
+    R(0, 1, 1, 2, TL);
+    R(0, W - 3, 1, 2, TL);
+    R(L - 8, 0, 3, 1, '#2ec4b6');
+    R(L - 8, W - 1, 3, 1, '#2ec4b6');
   } else if (o.t === 'love') {
     /* the love wagon: a long pink convertible with red velvet seats and a heart on the boot */
     [3, L - 9].forEach(x => {
@@ -171,7 +197,8 @@ function carSprite(o) {
       ural: [16, 10],
       cart: [30, 12],
       love: [32, 12],
-      delo: [24, 11]
+      delo: [24, 11],
+      limo: [34, 11]
     }[o.t],
     L = dims[0],
     W = dims[1];
@@ -338,12 +365,14 @@ function modelColour(t) {
           ? pick(['#8a3a3a', '#3a5a8a', '#2f7a5a', '#6a4a8a'])
           : t === 'love'
             ? '#f4a6c0'
-            : pick(ALMC);
+            : t === 'limo'
+              ? '#1b1b24'
+              : pick(ALMC);
 }
 // Model names for messages, plus seats (VCAP), top-speed factors (VK in 18-theft.js) and mass (MODEL_MASS) for the special models.
-const VCAP = {truck: 3, moto: 1, ural: 2, cart: 4, love: 8};
-const MODEL_MASS = {truck: 2.4, moto: 0.45, ural: 0.7, cart: 1.4, love: 1.4};
-const MODEL_CRUISE = {truck: [40, 60], moto: [70, 95], ural: [55, 75], cart: [26, 36], love: [50, 70]};
+const VCAP = {truck: 3, moto: 1, ural: 2, cart: 4, love: 8, limo: 4};
+const MODEL_MASS = {truck: 2.4, moto: 0.45, ural: 0.7, cart: 1.4, love: 1.4, limo: 1.9};
+const MODEL_CRUISE = {truck: [40, 60], moto: [70, 95], ural: [55, 75], cart: [26, 36], love: [50, 70], limo: [60, 80]};
 /**
  * Name of a vehicle model for messages. @param {string} t Model code. @returns {string} Translated name.
  */
@@ -358,7 +387,9 @@ function modelName(t) {
           ? _t('horse carriage')
           : t === 'love'
             ? _t('love wagon')
-            : _t('car');
+            : t === 'limo'
+              ? _t('government limousine')
+              : _t('car');
 }
 const LADAC = ['#e8e4d8', '#b9bdc2', '#c9b28a', '#8aa0b4', '#a7b58a'];
 const SHIRTS = ['#e86a6a', '#f2c14e', '#5ec4b6', '#f4a6c0', '#8ecae6', '#fff', '#9b6bd0', '#ff9f68'];

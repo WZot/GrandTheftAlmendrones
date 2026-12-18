@@ -71,7 +71,9 @@ const S = {
   heat: 0,
   permit: 150,
   bribeCd: 0,
-  shortage: 0,
+  // favor = official rides done for the Palacio de la Unidad (see palace in 25-npcs.js); limoGiven = 1 once the limousine was handed over
+  favor: 0,
+  limoGiven: 0,
   // fuel in each gas station, 0 to 100 (keys s0, s1, ...): customers and the other drivers use it up, a tanker slowly refills it
   gasStock: {s0: 100, s1: 100, s2: 100},
   station: 1,

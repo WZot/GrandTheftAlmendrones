@@ -325,7 +325,7 @@ body.calm #lamps u{transition:none}
 <div id="rivals" class="modal hidden"><div class="card" style="width:780px;max-width:780px"><h2><button class="btn" id="tabRiv" data-i18n="🚖 Competitors">🚖 Competitors</button> <button class="btn" id="tabFleet" data-i18n="🚕 My fleet">🚕 My fleet</button></h2><div id="rivBody" style="font-size:12px"></div><div class="center" style="margin-top:8px"><button class="btn" id="rivClose" data-i18n="Close (I)">Close (I)</button></div></div></div>
 <div id="pause" class="modal hidden"><div class="card" style="width:680px">
 <h2 data-i18n="⏸ PAUSED">⏸ PAUSED</h2><div id="pName" style="font-size:12px;color:#e9d8b4;margin:-2px 0 4px"></div>
-<div class="center" style="margin:4px 0 6px"><button class="btn ptb" data-t="stats" data-i18n="1 · Stats">1 · Stats</button> <button class="btn ptb" data-t="keys" data-i18n="2 · Controls">2 · Controls</button> <button class="btn ptb" data-t="tips" data-i18n="3 · How to hustle">3 · How to hustle</button> <button class="btn ptb" data-t="set" data-i18n="4 · Settings">4 · Settings</button></div>
+<div class="center" style="margin:4px 0 6px"><button class="btn ptb" data-t="stats" data-i18n="1 · Stats">1 · Stats</button> <button class="btn ptb" data-t="keys" data-i18n="2 · Controls">2 · Controls</button> <button class="btn ptb" data-t="tips" data-i18n="3 · How to hustle">3 · How to hustle</button> <button class="btn ptb" data-t="set" data-i18n="4 · Settings">4 · Settings</button> <button class="btn ptb" data-t="about" data-i18n="5 · About">5 · About</button></div>
 <div class="ptab" id="pt-stats">
 <div id="pStats" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 14px;text-align:center;font-size:12px"></div>
 </div>
@@ -364,6 +364,7 @@ body.calm #lamps u{transition:none}
 • <b>Romance:</b> mamacitas hang out at the café, beach, club and neighbourhood parties (pink ♥ on the map). Compliment, dance, give gifts and go on dates. Dress well at the boutique (S) and buy a home from the realtor (H).<br>
 • Goal: own <b>5 almendrones</b>. Buy fleet cars at Chicho's garage (yellow marker on the minimap).</div>
 </div>
+<div class="ptab hidden" id="pt-about"></div>
 <div class="ptab hidden" id="pt-set">
 <div class="psec" data-i18n="Sound and content">Sound and content</div>
 <div class="pgrid g3"><button class="btn" id="muteP">🔊 Sound: ON</button><button class="btn" id="voiceBtn">News voice</button><button class="btn" id="bloodBtn">🩸 Blood: ON</button></div>
@@ -374,7 +375,7 @@ body.calm #lamps u{transition:none}
 <div class="psec" data-i18n="Language">Language</div>
 <div class="langsw"></div>
 </div>
-<div class="center pfoot"><button class="btn pri" id="resumeBtn" data-i18n="▶ Resume (Esc)">▶ Resume (Esc)</button><button class="btn" id="saveBtn" data-i18n="💾 Save game">💾 Save game</button><button class="btn" id="aboutBtn" data-i18n="ℹ About">ℹ About</button><button class="btn" id="loadBtn" data-i18n="Load game">Load game</button><button class="btn" id="rivBtn" data-i18n="Competitors">Competitors</button><button class="btn" id="fleetBtn" data-i18n="My fleet">My fleet</button></div></div></div>
+<div class="center pfoot"><button class="btn pri" id="resumeBtn" data-i18n="▶ Resume (Esc)">▶ Resume (Esc)</button><button class="btn" id="saveBtn" data-i18n="💾 Save game">💾 Save game</button><button class="btn" id="loadBtn" data-i18n="Load game">Load game</button><button class="btn" id="rivBtn" data-i18n="Competitors">Competitors</button><button class="btn" id="fleetBtn" data-i18n="My fleet">My fleet</button></div></div></div>
   <div id="charc" class="modal hidden"><div class="card" style="width:580px">
     <h2 id="chTitle">CREATE YOUR CHARACTER</h2>
     <div class="chrow"><canvas id="chPrev" width="60" height="70"></canvas>
@@ -1780,12 +1781,74 @@ Object.assign(STR_ES,{
  " — OUT OF FUEL":" — SIN COMBUSTIBLE",
  " — fuel {0}%":" — combustible {0}%",
 });
+Object.assign(STR_ES,{
+ "5 · About":"5 · Acerca de",
+});
+Object.assign(STR_ES,{
+ "government limousine":"limusina del gobierno",
+ "Government plates! The army will come for this one.":"¡Placas del gobierno! El ejército vendrá por este.",
+ "¡El ejército! Army trucks are after you.":"¡El ejército! Camiones militares te persiguen.",
+ "An official climbs in without a word. No bumps, no slides: he is counting.":"Un funcionario sube sin decir palabra. Sin golpes ni derrapes: está contando.",
+ " (the official is pleased {0})":" (el funcionario está contento {0})",
+ " (the official is not pleased)":" (el funcionario no está contento)",
+ "The Palace is pleased. Go and see the secretary at the gate.":"El Palacio está contento. Ve a ver al secretario.",
+ "Favour {0} of {1} for the Palace.":"Favor {0} de {1} para el Palacio.",
+ "The official is not pleased. That ride does not count.":"El funcionario no está contento. Ese viaje no cuenta.",
+ "Official":"Funcionario",
+ "Favours: {0} of {1}":"Favores: {0} de {1}",
+ "The government limousine is waiting in your garage car park.":"La limusina del gobierno te espera en el parqueo del taller.",
+ "An official waits at the gate. Honk (H) next to him, then take him to {0}.":"Un funcionario espera en la puerta. Toca el claxon (H) a su lado y llévalo a {0}.",
+ "Accept the keys":"Aceptar las llaves",
+ "Later":"Más tarde",
+ "Car park full":"Parqueo lleno",
+ "Take the job":"Aceptar el trabajo",
+ "Not now":"Ahora no",
+ "Gracias":"Gracias",
+ "Voy":"Voy",
+ "Buenas":"Buenas",
+ "\"Alto ahí, compañero. El Palacio no es un parque. Bueno… hoy sí.\"<br><i>(The guard waves you through the gate. He looks tired.)</i>":"\"Alto ahí, compañero. El Palacio no es un parque. Bueno… hoy sí.\"<br><i>(El guardia te deja pasar. Se le ve cansado.)</i>",
+ "\"Los carros oficiales no tienen gasolina, pero la guardia sigue en pie.\"<br><i>(The official cars have no fuel, but the guard stands.)</i>":"\"Los carros oficiales no tienen gasolina, pero la guardia sigue en pie.\"<br><i>(Los carros oficiales no tienen gasolina, pero la guardia sigue en pie.)</i>",
+ "\"Si quiere hablar con alguien, el secretario está en la plaza. Y no toque los carros.\"<br><i>(The secretary is on the forecourt. Do not touch the cars.)</i>":"\"Si quiere hablar con alguien, el secretario está en la plaza. Y no toque los carros.\"<br><i>(El secretario está en la plaza. No toques los carros.)</i>",
+ "\"El coche es suyo, compañero. Cuídelo; en estos tiempos nadie regala nada.\"<br><i>(The limousine is yours: collect it at Chicho's garage.)</i>":"\"El coche es suyo, compañero. Cuídelo; en estos tiempos nadie regala nada.\"<br><i>(La limusina es tuya: recógela en el taller de Chicho.)</i>",
+ "\"Por los servicios prestados… este coche queda a su disposición. Está en el taller de Chicho. Sin preguntas, compañero.\"<br><i>(A government limousine goes to your garage car park. Heads up: stealing one would bring the army.)</i>":"\"Por los servicios prestados… este coche queda a su disposición. Está en el taller de Chicho. Sin preguntas, compañero.\"<br><i>(Una limusina del gobierno va a tu parqueo. Ojo: robar una traería al ejército.)</i>",
+ "\"El funcionario ya lo espera en la puerta, compañero. No lo haga esperar.\"<br><i>(An official is waiting at the gate, or already in your car. A smooth ride counts.)</i>":"\"El funcionario ya lo espera en la puerta, compañero. No lo haga esperar.\"<br><i>(Un funcionario espera en la puerta, o ya va en tu carro. Un viaje suave cuenta.)</i>",
+ "\"Compañero, el Palacio necesita choferes de confianza. Los carros oficiales no tienen gasolina… ni repuestos. Lleve a un funcionario sin un solo golpe y hablamos.\"<br><i>(Official rides: carry an official from the gate without a crash or a hard slide. Do three and the Palace lends you a limousine.)</i>":"\"Compañero, el Palacio necesita choferes de confianza. Los carros oficiales no tienen gasolina… ni repuestos. Lleve a un funcionario sin un solo golpe y hablamos.\"<br><i>(Viajes oficiales: lleva a un funcionario desde la puerta sin un golpe ni un derrape fuerte. Haz tres y el Palacio te presta una limusina.)</i>",
+ "\"El compañero quedó satisfecho. Tengo otro para usted.\"<br><i>(The official was pleased. One more ride.)</i>":"\"El compañero quedó satisfecho. Tengo otro para usted.\"<br><i>(El funcionario quedó contento. Un viaje más.)</i>",
+ "\"Una más, y el coche oficial es suyo. Aunque sea prestado.\"<br><i>(One more ride, and the limousine is yours.)</i>":"\"Una más, y el coche oficial es suyo. Aunque sea prestado.\"<br><i>(Un viaje más y la limusina es tuya.)</i>",
+ "\"Con ese carro robado no. Aquí no entra nadie sospechoso.\"<br><i>(Not in a stolen car. Come back in your own.)</i>":"\"Con ese carro robado no. Aquí no entra nadie sospechoso.\"<br><i>(No en un carro robado. Vuelve en el tuyo.)</i>",
+ "\"Sin permiso en regla no hay Palacio.\"<br><i>(You need a valid taxi permit.)</i>":"\"Sin permiso en regla no hay Palacio.\"<br><i>(Necesitas un permiso de taxi válido.)</i>",
+ "\"Con la policía detrás, tampoco. Venga cuando se enfríe.\"<br><i>(Come back when the heat is gone.)</i>":"\"Con la policía detrás, tampoco. Venga cuando se enfríe.\"<br><i>(Vuelve cuando se enfríe el asunto.)</i>",
+ "\"Primero deje a sus pasajeros, compañero.\"<br><i>(Drop your passengers off first.)</i>":"\"Primero deje a sus pasajeros, compañero.\"<br><i>(Deja primero a tus pasajeros.)</i>",
+});
 /* ==================== English glosses for Spanish speech ==================== */
 // In English mode, lines that characters say in Spanish get an English translation next to them, so the dates and talks
 // stay playable without Spanish. In Spanish mode nothing is added. Keys are the exact Spanish lines (also the female-player
 // variants); a key with {0} or {1} matches any text in that place. Looked up by gloss(), which showTalk() (23-talk.js) and
 // toast() (33-hud.js) call. tools/gloss-check.js lists quoted Spanish lines in the source that have no entry here.
 const GLOSS = {
+  'Alto ahí, compañero. El Palacio no es un parque. Bueno… hoy sí.':
+    'Halt, comrade. The Palace is not a park. Well… today it is.',
+  'Los carros oficiales no tienen gasolina, pero la guardia sigue en pie.':
+    'The official cars have no petrol, but the guard still stands.',
+  'Si quiere hablar con alguien, el secretario está en la plaza. Y no toque los carros.':
+    'If you want to talk to someone, the secretary is on the forecourt. And do not touch the cars.',
+  'El coche es suyo, compañero. Cuídelo; en estos tiempos nadie regala nada.':
+    'The car is yours, comrade. Look after it; in these times nobody gives anything away.',
+  'Por los servicios prestados… este coche queda a su disposición. Está en el taller de Chicho. Sin preguntas, compañero.':
+    "For services rendered… this car is at your disposal. It is at Chicho's garage. No questions, comrade.",
+  'El funcionario ya lo espera en la puerta, compañero. No lo haga esperar.':
+    'The official is already waiting for you at the gate, comrade. Do not keep him waiting.',
+  'Compañero, el Palacio necesita choferes de confianza. Los carros oficiales no tienen gasolina… ni repuestos. Lleve a un funcionario sin un solo golpe y hablamos.':
+    'Comrade, the Palace needs drivers it can trust. The official cars have no petrol… or spare parts. Take an official without a single bump and we will talk.',
+  'El compañero quedó satisfecho. Tengo otro para usted.': 'The comrade was satisfied. I have another one for you.',
+  'Una más, y el coche oficial es suyo. Aunque sea prestado.':
+    'One more, and the official car is yours. Even if only on loan.',
+  'Con ese carro robado no. Aquí no entra nadie sospechoso.':
+    'Not with that stolen car. Nobody suspicious comes in here.',
+  'Sin permiso en regla no hay Palacio.': 'No Palace without a proper permit.',
+  'Con la policía detrás, tampoco. Venga cuando se enfríe.':
+    'Not with the police behind you, either. Come back when it cools down.',
+  'Primero deje a sus pasajeros, compañero.': 'Drop your passengers first, comrade.',
   'NO DEBERÍAS HABER ENCONTRADO ESTO.': 'YOU WERE NOT SUPPOSED TO FIND THIS.',
   'Una lata de gasolina… <b>${0}</b>. Precio justo, compadre.': 'A can of gasoline… <b>${0}</b>. Fair price, friend.',
   '¡Bienvenido al Zoológico! El elefante se llama Pancho. La jirafa no tiene nombre: está muy alta para oírnos.':
@@ -2742,16 +2805,17 @@ function genMap() {
         'Parque Metropolitano',
         'Parque Zoológico',
         'Parque Quinta de los Molinos',
-        'Jardines de la Tropical'
+        'Jardines de la Tropical',
+        'Palacio de la Unidad'
       ];
     let np = 0;
     // The zoo (np = 7) may need a second pass over all blocks, because the blocks left after the seventh park may not fit it.
     let seen = 0;
     // Parks 0 to 7 go in the original rows, parks 8 and 9 (a lake and a botanic garden) in the northern rows (by < NB).
     for (const [bx, by] of order2.concat(order2, orderN, orderN)) {
-      if (np >= 10 || (seen++ >= order2.length && np < 7)) break;
+      if (np >= 11 || (seen++ >= order2.length && np < 7)) break;
       if (by < NB !== np >= 8) continue;
-      const [w, h] = np === 7 ? [3, 2] : PS[Math.floor(pr() * PS.length)];
+      const [w, h] = np === 7 || np === 10 ? [3, 2] : PS[Math.floor(pr() * PS.length)];
       if (bx + w > BX || by + h > (by < NB ? NB : BY)) continue;
       let ok = true;
       for (let y = by; y < by + h && ok; y++)
@@ -2771,7 +2835,9 @@ function genMap() {
         H = y1 - y0 + 1;
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) tiles[idx(x, y)] = T.GRASS;
       // Park style, one per park in order (the eighth is the zoo). Each style sets xm, ym (a centre point, in tiles), water, paths and palmD (palm chance per grass tile).
-      const K = ['plaza', 'forest', 'lake', 'botanic', 'river', 'lovers', 'sports', 'zoo', 'lake', 'botanic'][np];
+      const K = ['plaza', 'forest', 'lake', 'botanic', 'river', 'lovers', 'sports', 'zoo', 'lake', 'botanic', 'palace'][
+        np
+      ];
       let xm = x0 + Math.floor(W * 0.68),
         ym = y0 + Math.floor(H * 0.68),
         yb = y0 + Math.floor(H * 0.32),
@@ -2878,6 +2944,29 @@ function genMap() {
             for (let x = x0; x <= x1; x++)
               if (isG(x, y) && Math.pow((x - px) / 2.6, 2) + Math.pow((y - py) / 2, 2) < 1) set(x, y, T.SEA);
         });
+      } else if (K === 'palace') {
+        // The Palacio de la Unidad (fictional): a walled compound with a south gate, a forecourt, lawns and the palace itself.
+        palmD = 0.01;
+        const xc = x0 + (W >> 1);
+        xm = xc;
+        ym = y0 + 5;
+        yb = y0 + 3;
+        for (let x = x0; x <= x1; x++) {
+          set(x, y0, T.WALL);
+          if (x < xc - 3 || x > xc + 3) set(x, y1, T.WALL);
+        }
+        for (let y = y0; y <= y1; y++) {
+          set(x0, y, T.WALL);
+          set(x1, y, T.WALL);
+        }
+        for (let dy = 0; dy <= 6; dy++) for (let dx = -9; dx <= 9; dx++) set(xc + dx, y0 + 2 + dy, T.WALL);
+        for (let y = y0 + 9; y <= y1; y++) for (let dx = -3; dx <= 3; dx++) set(xc + dx, y, T.PLAZA);
+        for (let y = y0 + 9; y <= y0 + 11; y++) for (let dx = -11; dx <= 11; dx++) set(xc + dx, y, T.PLAZA);
+        G.xc = xc;
+        G.gate = {tx: xc, ty: y1 + 1};
+        G.bld = {x0: xc - 9, y0: y0 + 2, x1: xc + 9, y1: y0 + 8};
+        // palms line the avenue
+        for (let y = y0 + 13; y < y1; y += 3) for (const dx of [-5, 5]) addPalm((xc + dx + 0.5) * TS, (y + 0.5) * TS);
       } else if (K === 'river') {
         palmD = 0.09;
         xm = x0 + Math.floor(W * 0.5);
@@ -3169,10 +3258,11 @@ const parkStops = parks =>
     .map(pk => ({
       i: 0,
       j: 0,
-      tx: pk.x0 - 1,
-      ty: pk.y0 - 1,
-      x: (pk.x0 - 0.5) * TS,
-      y: (pk.y0 - 0.5) * TS,
+      // the palace has its stop at the gate, the other parks at their top left outer corner
+      tx: pk.gate ? pk.gate.tx : pk.x0 - 1,
+      ty: pk.gate ? pk.gate.ty : pk.y0 - 1,
+      x: ((pk.gate ? pk.gate.tx : pk.x0 - 1) + 0.5) * TS,
+      y: ((pk.gate ? pk.gate.ty : pk.y0 - 1) + 0.5) * TS,
       name: pk.name,
       lm: true,
       q: []
@@ -3270,10 +3360,37 @@ GIVERS.forEach(([mid, name]) => {
       col: '#3f8f4a'
     });
 }
+// The Palacio de la Unidad: a secretary on the forecourt (the job hub) and two guards by the gate.
+{
+  const pal = PARKS.find(p => p.kind === 'palace');
+  if (pal) {
+    NPCS.push({
+      type: 'palace',
+      name: 'El Secretario del Palacio',
+      x: (pal.xc + 2.5) * TS,
+      y: (pal.y0 + 11) * TS,
+      col: '#2b2b3a'
+    });
+    [-5, 5].forEach(dx =>
+      NPCS.push({
+        type: 'guard',
+        name: 'Guardia del Palacio',
+        x: (pal.xc + dx + 0.5) * TS,
+        y: (pal.y1 - 1.2) * TS,
+        col: '#5b6a3a'
+      })
+    );
+  }
+}
 // Ice cream and food vendors in the parks: each park gets one stall on a paved path tile with open ground around it, the lakes
 // and the zoo get both. Their positions come from the seeded generator, so they are the same in every run.
 PARKS.forEach((pk, pi) => {
-  const kinds = pk.kind === 'zoo' || pk.kind === 'lake' ? ['icecream', 'food'] : [pi % 2 ? 'food' : 'icecream'];
+  const kinds =
+    pk.kind === 'palace'
+      ? []
+      : pk.kind === 'zoo' || pk.kind === 'lake'
+        ? ['icecream', 'food']
+        : [pi % 2 ? 'food' : 'icecream'];
   for (const type of kinds) {
     const cand = [];
     for (let ty = pk.y0 + 2; ty <= pk.y1 - 2; ty++)
@@ -4170,6 +4287,71 @@ function decor(g, R) {
           circ(X + 8 + k * 12, Y + 17, 2, '#5fb675');
         }
         R(X + 26, Y, 12, 6, '#cfeeee');
+      } else if (KD === 'palace') {
+        // Palacio de la Unidad: striped lawns, hedges along the avenue, a plastered wall, the palace with columns and a dome.
+        const xc = pk.xc,
+          B = pk.bld;
+        each((x, y, t) => {
+          const X = x * TS,
+            Y = y * TS;
+          if (t === T.GRASS) {
+            if ((x + y) % 2) R(X, Y, 16, 16, 'rgba(255,255,255,.07)');
+            if (y >= y0 + 12 && (x === xc - 4 || x === xc + 4)) {
+              R(X + 3, Y, 10, 16, '#2f6a3f');
+              R(X + 3, Y, 10, 2, '#4f9a5a');
+            }
+          } else if (t === T.WALL && !(x >= B.x0 && x <= B.x1 && y >= B.y0 && y <= B.y1)) {
+            R(X, Y, 16, 16, '#d8c9a0');
+            R(X, Y, 16, 5, '#f1e6c4');
+            R(X, Y + 11, 16, 5, '#b9a878');
+            if ((x + y) % 4 === 0) R(X + 6, Y + 5, 4, 6, '#c8b88a');
+          }
+        });
+        // gate pillars with gold caps
+        [xc - 4, xc + 4].forEach(x => {
+          R(x * TS, y1 * TS - 6, 16, 22, '#efe3c0');
+          R(x * TS + 2, y1 * TS - 8, 12, 4, '#e0b030');
+        });
+        const X0 = B.x0 * TS,
+          Y0 = B.y0 * TS,
+          BW = (B.x1 - B.x0 + 1) * TS,
+          BH = (B.y1 - B.y0 + 1) * TS;
+        R(X0 - 3, Y0 - 3, BW + 6, BH + 8, 'rgba(30,20,10,.28)');
+        R(X0 - 2, Y0 - 2, BW + 4, BH + 4, '#cfc7b0');
+        R(X0, Y0, BW, BH - 26, '#e9e2cf');
+        for (let k = 0; k < 9; k++) R(X0 + 4 + k * 34, Y0 + 4, 28, BH - 34, k % 2 ? '#e3dcc6' : '#efe9d8');
+        R(X0, Y0 + BH - 26, BW, 26, '#f6f1e2');
+        for (let x = X0 + 6; x < X0 + BW - 6; x += 14) {
+          R(x, Y0 + BH - 24, 5, 24, '#d9d1ba');
+          R(x + 5, Y0 + BH - 22, 1, 22, '#b5ad96');
+        }
+        for (let x = X0 + 14; x < X0 + BW - 14; x += 14) R(x, Y0 + BH - 18, 4, 7, '#35566e');
+        R(X0, Y0 + BH - 28, BW, 3, '#b5ad96');
+        const cx = X0 + BW / 2;
+        R(cx - 30, Y0 + BH - 44, 60, 20, '#fbf7ea');
+        R(cx - 30, Y0 + BH - 28, 60, 3, '#8a8470');
+        circ(cx, Y0 + 40, 26, '#cfc7b0');
+        circ(cx, Y0 + 40, 22, '#d9b45a');
+        circ(cx, Y0 + 40, 16, '#f0d27a');
+        circ(cx, Y0 + 40, 5, '#fff4c0');
+        R(cx - 1, Y0 + 8, 2, 14, '#8a8470');
+        R(cx + 1, Y0 + 8, 12, 4, '#2ec4b6');
+        R(cx + 1, Y0 + 12, 12, 2, '#fff');
+        R(cx + 1, Y0 + 14, 12, 3, '#ffd166');
+        // coat of arms on the pediment: a gold disc on a teal band
+        R(cx - 24, Y0 + BH - 38, 48, 3, '#2ec4b6');
+        circ(cx, Y0 + BH - 34, 6, '#d9b45a');
+        circ(cx, Y0 + BH - 34, 3, '#fff4c0');
+        // flagpoles on the forecourt
+        [xc - 9, xc + 9].forEach(x => {
+          const fx = x * TS + 7,
+            fy = (y0 + 10) * TS;
+          R(fx, fy - 10, 2, 26, '#8a8470');
+          R(fx + 2, fy - 10, 14, 4, '#2ec4b6');
+          R(fx + 2, fy - 6, 14, 2, '#fff');
+          R(fx + 2, fy - 4, 14, 4, '#ffd166');
+        });
+        label('PALACIO DE LA UNIDAD', cx, (y0 + 8.4) * TS + 12, '#6a5a2a');
       } else if (KD === 'river') {
         each((x, y, t) => {
           if (t === T.GRASS && (tt(x - 1, y) === T.SEA || tt(x + 1, y) === T.SEA)) {
@@ -4386,7 +4568,7 @@ function decor(g, R) {
         }
       }
     if (KD === 'plaza') label(pk.name.toUpperCase(), px, py + 30, '#2f5a3a');
-    else
+    else if (KD !== 'palace')
       label(
         pk.name.toUpperCase(),
         ((pk.x0 + pk.x1 + 1) / 2) * TS,
@@ -4567,7 +4749,7 @@ miniBase.height = MH;
 const sprCache = {};
 // Models that are drawn by drawSpecial instead of the common car body: Soviet truck, motorcycle, Ural with sidecar,
 // horse carriage and the love wagon.
-const SPECIAL_T = ['truck', 'moto', 'ural', 'cart', 'love', 'delo'];
+const SPECIAL_T = ['truck', 'moto', 'ural', 'cart', 'love', 'delo', 'limo'];
 /**
  * Draws one of the special vehicles (see SPECIAL_T) into a sprite, facing right.
  * @param {function(number,number,number,number,string):void} R Rectangle painter (x, y, w, h, colour) in car coordinates.
@@ -4669,6 +4851,32 @@ function drawSpecial(R, o, L, W) {
     R(L - 2, 1, 2, 2, HL);
     R(L - 2, W - 3, 2, 2, HL);
     R(L - 1, 4, 1, W - 8, '#555');
+  } else if (o.t === 'limo') {
+    /* the government limousine: a long black saloon with tinted glass, a hood ornament and a pennant */
+    [3, 12, L - 9].forEach(x => {
+      R(x, -1, 5, 2, TY);
+      R(x, W - 1, 5, 2, TY);
+    });
+    R(1, 0, L - 2, W, o.col);
+    R(0, 1, L, W - 2, o.col);
+    R(1, W - 1, L - 2, 1, shade(o.col, -22));
+    R(1, 0, L - 2, 1, shade(o.col, 34));
+    R(7, 2, 18, W - 4, shade(o.col, 12));
+    R(7, 2, 18, 1, '#222c36');
+    R(7, W - 3, 18, 1, '#222c36');
+    R(25, 2, 3, W - 4, GL);
+    R(5, 2, 2, W - 4, GL);
+    R(12, 1, 1, W - 2, shade(o.col, -26));
+    R(18, 1, 1, W - 2, shade(o.col, -26));
+    R(L - 6, 3, 3, W - 6, shade(o.col, 22));
+    R(L - 5, Math.floor(W / 2), 2, 1, '#e0e0e0');
+    R(L - 2, 1, 2, 2, HL);
+    R(L - 2, W - 3, 2, 2, HL);
+    R(L - 1, 4, 1, W - 8, '#9a9a9a');
+    R(0, 1, 1, 2, TL);
+    R(0, W - 3, 1, 2, TL);
+    R(L - 8, 0, 3, 1, '#2ec4b6');
+    R(L - 8, W - 1, 3, 1, '#2ec4b6');
   } else if (o.t === 'love') {
     /* the love wagon: a long pink convertible with red velvet seats and a heart on the boot */
     [3, L - 9].forEach(x => {
@@ -4731,7 +4939,8 @@ function carSprite(o) {
       ural: [16, 10],
       cart: [30, 12],
       love: [32, 12],
-      delo: [24, 11]
+      delo: [24, 11],
+      limo: [34, 11]
     }[o.t],
     L = dims[0],
     W = dims[1];
@@ -4898,12 +5107,14 @@ function modelColour(t) {
           ? pick(['#8a3a3a', '#3a5a8a', '#2f7a5a', '#6a4a8a'])
           : t === 'love'
             ? '#f4a6c0'
-            : pick(ALMC);
+            : t === 'limo'
+              ? '#1b1b24'
+              : pick(ALMC);
 }
 // Model names for messages, plus seats (VCAP), top-speed factors (VK in 18-theft.js) and mass (MODEL_MASS) for the special models.
-const VCAP = {truck: 3, moto: 1, ural: 2, cart: 4, love: 8};
-const MODEL_MASS = {truck: 2.4, moto: 0.45, ural: 0.7, cart: 1.4, love: 1.4};
-const MODEL_CRUISE = {truck: [40, 60], moto: [70, 95], ural: [55, 75], cart: [26, 36], love: [50, 70]};
+const VCAP = {truck: 3, moto: 1, ural: 2, cart: 4, love: 8, limo: 4};
+const MODEL_MASS = {truck: 2.4, moto: 0.45, ural: 0.7, cart: 1.4, love: 1.4, limo: 1.9};
+const MODEL_CRUISE = {truck: [40, 60], moto: [70, 95], ural: [55, 75], cart: [26, 36], love: [50, 70], limo: [60, 80]};
 /**
  * Name of a vehicle model for messages. @param {string} t Model code. @returns {string} Translated name.
  */
@@ -4918,7 +5129,9 @@ function modelName(t) {
           ? _t('horse carriage')
           : t === 'love'
             ? _t('love wagon')
-            : _t('car');
+            : t === 'limo'
+              ? _t('government limousine')
+              : _t('car');
 }
 const LADAC = ['#e8e4d8', '#b9bdc2', '#c9b28a', '#8aa0b4', '#a7b58a'];
 const SHIRTS = ['#e86a6a', '#f2c14e', '#5ec4b6', '#f4a6c0', '#8ecae6', '#fff', '#9b6bd0', '#ff9f68'];
@@ -5004,7 +5217,9 @@ const S = {
   heat: 0,
   permit: 150,
   bribeCd: 0,
-  shortage: 0,
+  // favor = official rides done for the Palacio de la Unidad (see palace in 25-npcs.js); limoGiven = 1 once the limousine was handed over
+  favor: 0,
+  limoGiven: 0,
   // fuel in each gas station, 0 to 100 (keys s0, s1, ...): customers and the other drivers use it up, a tanker slowly refills it
   gasStock: {s0: 100, s1: 100, s2: 100},
   station: 1,
@@ -5310,7 +5525,8 @@ const SPEC = {
   cop: {accel: 235, maxV: 178, brake: 250, grip: 9, turn: 3.2},
   fleet: {accel: 150, maxV: 112, brake: 190, grip: 8, turn: 3.1},
   bus: {accel: 90, maxV: 72, brake: 130, grip: 7, turn: 2.3},
-  amb: {accel: 230, maxV: 150, brake: 240, grip: 9, turn: 3.1}
+  amb: {accel: 230, maxV: 150, brake: 240, grip: 9, turn: 3.1},
+  mil: {accel: 190, maxV: 160, brake: 230, grip: 8, turn: 2.7}
 };
 /**
  * Creates a car object of the given kind with its colours, mass, cruise speed and sprite. It is not placed or added to cars.
@@ -5394,6 +5610,25 @@ function newCar(kind) {
     cop: c.cop,
     amb: c.amb
   });
+  c.L = c.spr.L;
+  c.W = c.spr.W;
+  return c;
+}
+/**
+ * Turns a new police car (newCar('cop')) into an army truck: olive green, heavy, a little slower than a Lada but harder to stop.
+ * Army trucks are cops for every rule (they chase, box in and bust), only they come for a hot government limousine.
+ * @param {object} c A car from newCar('cop'). @returns {object} The same car.
+ */
+function toMil(c) {
+  c.t = 'truck';
+  c.col = '#5b6a3a';
+  c.roof = '#6f7d4a';
+  c.cop = 0;
+  c.mil = 1;
+  c.mass = 2.4;
+  c.cruise = 85;
+  c.spec = SPEC.mil;
+  c.spr = carSprite({t: 'truck', col: c.col, roof: c.roof, seed: c.seed, rust: 0});
   c.L = c.spr.L;
   c.W = c.spr.W;
   return c;
@@ -6523,10 +6758,18 @@ function useTape() {
 //   free     (a "freelancer" of the opposite sex to the player, who pays 60% more; the police fine you if a cop sees the ride)
 //   informer (tips off the police if you are doing something illegal while they ride; a clean ride earns a +35% tip)
 // "Roughness" (p.rough) rises with crashes (paxJolt, called from damage() in 15-player.js) and sideways slides, and falls over time.
-const TRAITS = ['talker', 'drunk', 'informer', 'free'];
+//   vip      (an official from the Palacio de la Unidad, only through the palace secretary: a smooth ride pays +30% and counts as a
+//            favour towards the limousine; a rough one pays half and counts for nothing)
+const TRAITS = ['talker', 'drunk', 'informer', 'free', 'vip'];
 // Names shown when hovering a seat in the HUD, and the emoji shown on the seat.
-const TRAIT_NAME = {talker: 'Talker', drunk: 'Tipsy', informer: 'Man in sunglasses', free: 'Freelancer'};
-const TRAIT_ICON = {talker: '💬', drunk: '🍺', informer: '🕶', free: '💃'};
+const TRAIT_NAME = {
+  talker: 'Talker',
+  drunk: 'Tipsy',
+  informer: 'Man in sunglasses',
+  free: 'Freelancer',
+  vip: 'Official'
+};
+const TRAIT_ICON = {talker: '💬', drunk: '🍺', informer: '🕶', free: '💃', vip: '🎩'};
 // Roughness at which a drunk passenger is sick.
 const SICK_AT = 55;
 // Seconds of offence before an informer reports you.
@@ -6547,7 +6790,8 @@ function rollTrait() {
  * @param {number} imp Impact speed in px/s (only hits above 20 count). Uses/changes: me.pax[].rough.
  */
 function paxJolt(imp) {
-  for (const p of me.pax) if (p.trait === 'drunk' || p.trait === 'talker') p.rough = (p.rough || 0) + imp * 0.7;
+  for (const p of me.pax)
+    if (p.trait === 'drunk' || p.trait === 'talker' || p.trait === 'vip') p.rough = (p.rough || 0) + imp * 0.7;
 }
 // Things talkers say in a floating text above the car.
 const TALK_LINES = [
@@ -6567,7 +6811,7 @@ function updateTraits(dt) {
   for (let i = me.pax.length - 1; i >= 0; i--) {
     const p = me.pax[i];
     if (!p.trait) continue;
-    if (p.trait === 'talker' || p.trait === 'drunk')
+    if (p.trait === 'talker' || p.trait === 'drunk' || p.trait === 'vip')
       p.rough = Math.max(0, (p.rough || 0) - 3 * dt + (slip > 100 ? (slip - 100) * 0.06 * dt : 0));
     if (p.trait === 'talker') {
       p.say = (p.say === undefined ? 4 : p.say) - dt;
@@ -6746,7 +6990,9 @@ function updatePax(dt) {
                     ? _t('A tipsy passenger climbs in. Go easy on the corners!')
                     : q.trait === 'free'
                       ? _t('A freelancer climbs in and gives you a wink. Keep an eye out for the police!')
-                      : _t('A man in sunglasses climbs in. He is scribbling notes…')
+                      : q.trait === 'vip'
+                        ? _t('An official climbs in without a word. No bumps, no slides: he is counting.')
+                        : _t('A man in sunglasses climbs in. He is scribbling notes…')
               );
             ftxt(me.x, me.y - 14, '→ ' + q.dest.name, '#9be3c4');
             sfxBoard();
@@ -6808,6 +7054,24 @@ function updatePax(dt) {
           const x = Math.round(q.fare * 0.3);
           bonus += x;
           note = _t(' (conversation {0})', x);
+        } else if (q.trait === 'vip') {
+          if ((q.rough || 0) < 25) {
+            const x = Math.round(q.fare * 0.3);
+            bonus += x;
+            note = _t(' (the official is pleased {0})', x);
+            S.favor++;
+            toast(
+              S.favor >= PALACE_JOBS
+                ? _t('The Palace is pleased. Go and see the secretary at the gate.')
+                : _t('Favour {0} of {1} for the Palace.', S.favor, PALACE_JOBS),
+              'good'
+            );
+          } else {
+            fare = Math.round(fare / 2);
+            bonus = 0;
+            note = _t(' (the official is not pleased)');
+            toast(_t('The official is not pleased. That ride does not count.'), 'warn');
+          }
         } else if (q.trait === 'informer') {
           const x = Math.round(q.fare * 0.35);
           bonus += x;
@@ -7496,8 +7760,13 @@ function ambAI(c, dt) {
 // 31-update.js (copSeesAt, HOT_MAX), 26-animals.js (makeParked), 28-save.js (parkedEntry),
 // 34-input.js (openChop), 32-render.js (drawChop), 19-heat.js (dropStolen).
 // VK: top-speed factor per car model (applied to max speed in 15-player.js). HOT_MAX: seconds a stolen car stays "hot".
-const VK = {alm: 1, mosk: 0.9, lada: 0.92, truck: 0.78, moto: 1.1, ural: 1, cart: 0.42, love: 0.95},
+const VK = {alm: 1, mosk: 0.9, lada: 0.92, truck: 0.78, moto: 1.1, ural: 1, cart: 0.42, love: 0.95, limo: 1.08},
   HOT_MAX = 30; /* speed factor of each model; seconds a stolen car stays "hot" */
+/**
+ * How long the car the player drives stays hot after a theft is seen: three times longer for a government limousine.
+ * @returns {number} Seconds. Uses: me.stolen.
+ */
+const hotMax = () => (me.stolen && me.stolen.t === 'limo' ? HOT_MAX * 3 : HOT_MAX);
 /**
  * Builds the record for a static parked car (kind "parked", or "mine" for the player's own car) from a sprite.
  * Used so that parked, left-behind and saved cars share one shape.
@@ -7577,6 +7846,40 @@ function makeParked() {
       })
     );
   }
+  makePalaceLimos();
+}
+/**
+ * Parks two government limousines on the forecourt of the Palacio de la Unidad (always locked, always with an alarm).
+ * Stealing one is the quick way to a limousine, and the army answers it (see updateHeat in 19-heat.js).
+ * Uses/changes: reads PARKS; pushes into cars.
+ */
+function makePalaceLimos() {
+  const pk = PARKS.find(p => p.kind === 'palace');
+  if (!pk) return;
+  [-6, 6].forEach((dx, k) => {
+    const seed = 40 + k,
+      col = '#1b1b24';
+    cars.push(
+      parkedEntry(
+        (pk.xc + dx + 0.5) * TS,
+        (pk.y0 + 10.5) * TS,
+        k ? Math.PI : 0,
+        carSprite({t: 'limo', col, seed, rust: 0}),
+        {
+          t: 'limo',
+          col,
+          seed,
+          rust: 0,
+          fuel: 90,
+          brk: 0,
+          locked: true,
+          alarm: true,
+          owner: false,
+          palace: true
+        }
+      )
+    );
+  });
 }
 /**
  * Finds the closest parked car to a point, so the player on foot can get in.
@@ -7686,7 +7989,11 @@ function stealCar(c) {
   refreshSprite();
   sfxBoard();
   if (VCAP[c.t]) toast(_t('Taken: {0} · seats: {1}', modelName(c.t), capacity()), 'good');
-  S.hotT = c.mine ? 0 : HOT_MAX;
+  S.hotT = c.mine ? 0 : hotMax();
+  if (c.t === 'limo' && !c.mine) {
+    S.heat = Math.max(S.heat, 3);
+    toast(_t('Government plates! The army will come for this one.'), 'warn');
+  }
   if (c.jack) {
     // the carjack message is shown by carjack()
   } else if (c.mine) {
@@ -7769,7 +8076,8 @@ function dropStolen() {
  */
 const chopValue = () => {
   const base =
-    {alm: 260, mosk: 190, lada: 170, truck: 340, moto: 90, ural: 140, cart: 70, love: 520}[me.stolen.t] || 180;
+    {alm: 260, mosk: 190, lada: 170, truck: 340, moto: 90, ural: 140, cart: 70, love: 520, limo: 900}[me.stolen.t] ||
+    180;
   return Math.round(base * (1 - me.brk / 160) * (S.hotT > 0 ? 0.7 : 1));
 };
 /**
@@ -8290,6 +8598,24 @@ function updateHeat(dt) {
     }
     if (!still) S.lowW = 0;
   }
+  // The army: while a stolen government limousine is hot (or the heat is 4 or more) the heat stays at 3 or more and up to two
+  // army trucks join the chase. They leave when it has cooled.
+  const milOn = (me.stolen && me.stolen.t === 'limo' && S.hotT > 0 && !S.foot) || S.heat >= 4;
+  if (me.stolen && me.stolen.t === 'limo' && S.hotT > 0 && !S.foot) S.heat = Math.max(S.heat, 3);
+  if (milOn) {
+    S.milCD = (S.milCD || 0) - dt;
+    if (S.milCD <= 0 && cars.filter(c => c.mil).length < 2) {
+      S.milCD = 9;
+      const c = toMil(newCar('cop'));
+      if (placeOnRoad(c, 520)) {
+        c.state = 'chase';
+        cars.push(c);
+        toast(_t('¡El ejército! Army trucks are after you.'), 'warn');
+      }
+    }
+  } else
+    for (let i = cars.length - 1; i >= 0; i--)
+      if (cars[i].mil && Math.hypot(cars[i].x - ACT().x, cars[i].y - ACT().y) > 500) cars.splice(i, 1);
   // at heat 2+, keep 2 + floor(heat) cops chasing: promote a patrol cop within 700 px, else spawn one (cap 5 + floor(heat))
   // backup
   if (S.heat >= 2) {
@@ -11080,6 +11406,105 @@ function gatherInteractables() {
   secretInteractables().forEach(s => a.push(s));
   return a;
 }
+// How many smooth official rides earn the limousine.
+const PALACE_JOBS = 3;
+/**
+ * The secretary of the Palacio de la Unidad, the hub for palace work. He offers up to PALACE_JOBS official rides (an official
+ * waits at the gate: carry him without a crash or a hard slide), and after the last one the limousine goes to the garage car park.
+ * He refuses while the player drives a stolen car, has no permit or has heat.
+ * Uses/changes: S.favor, S.limoGiven, S.stash, paradas (the gate stop queue), me.pax.
+ */
+function palaceTalk(n) {
+  const gate = paradas.find(p => p.name === 'Palacio de la Unidad');
+  const waiting = (gate && gate.q.some(q => q.trait === 'vip')) || me.pax.some(p => p.trait === 'vip');
+  const name = 'El Secretario';
+  if (S.limoGiven) {
+    showTalk(
+      name,
+      _t(
+        '"El coche es suyo, compañero. Cuídelo; en estos tiempos nadie regala nada."<br><i>(The limousine is yours: collect it at Chicho\'s garage.)</i>'
+      ),
+      [{label: 'Gracias', pink: 1}]
+    );
+  } else if (S.favor >= PALACE_JOBS) {
+    showTalk(
+      name,
+      _t(
+        '"Por los servicios prestados… este coche queda a su disposición. Está en el taller de Chicho. Sin preguntas, compañero."<br><i>(A government limousine goes to your garage car park. Heads up: stealing one would bring the army.)</i>'
+      ),
+      [
+        {
+          label: 'Accept the keys',
+          dis: S.stash.length >= STASH_MAX,
+          fn: () => {
+            S.stash.push({t: 'limo', col: '#1b1b24', seed: 7, rust: 0, fuel: 100, brk: 0});
+            S.limoGiven = 1;
+            sfxCash();
+            toast(_t('The government limousine is waiting in your garage car park.'), 'good');
+          }
+        },
+        {label: S.stash.length >= STASH_MAX ? 'Car park full' : 'Later', pink: 1}
+      ]
+    );
+  } else if (waiting) {
+    showTalk(
+      name,
+      _t(
+        '"El funcionario ya lo espera en la puerta, compañero. No lo haga esperar."<br><i>(An official is waiting at the gate, or already in your car. A smooth ride counts.)</i>'
+      ),
+      [{label: 'Voy', pink: 1}]
+    );
+  } else {
+    const why = me.stolen ? 0 : S.permit <= 0 ? 1 : S.heat >= 1 ? 2 : me.pax.length ? 3 : 4;
+    const intro = [
+      '"Compañero, el Palacio necesita choferes de confianza. Los carros oficiales no tienen gasolina… ni repuestos. Lleve a un funcionario sin un solo golpe y hablamos."<br><i>(Official rides: carry an official from the gate without a crash or a hard slide. Do three and the Palace lends you a limousine.)</i>',
+      '"El compañero quedó satisfecho. Tengo otro para usted."<br><i>(The official was pleased. One more ride.)</i>',
+      '"Una más, y el coche oficial es suyo. Aunque sea prestado."<br><i>(One more ride, and the limousine is yours.)</i>'
+    ][Math.min(S.favor, 2)];
+    const refuse = [
+      '"Con ese carro robado no. Aquí no entra nadie sospechoso."<br><i>(Not in a stolen car. Come back in your own.)</i>',
+      '"Sin permiso en regla no hay Palacio."<br><i>(You need a valid taxi permit.)</i>',
+      '"Con la policía detrás, tampoco. Venga cuando se enfríe."<br><i>(Come back when the heat is gone.)</i>',
+      '"Primero deje a sus pasajeros, compañero."<br><i>(Drop your passengers off first.)</i>'
+    ];
+    showTalk(
+      name,
+      _t(why < 4 ? refuse[why] : intro) + '<br><i>(' + _t('Favours: {0} of {1}', S.favor, PALACE_JOBS) + ')</i>',
+      [
+        {
+          label: 'Take the job',
+          dis: why < 4,
+          fn: () => {
+            if (!gate) return;
+            const dests = paradas.filter(p => p !== gate && Math.hypot(p.x - gate.x, p.y - gate.y) > 900),
+              d = pick(dests.length ? dests : paradas.filter(p => p !== gate)),
+              dist = Math.hypot(d.x - gate.x, d.y - gate.y);
+            gate.q.push({
+              x: gate.x + rand(-4, 4),
+              y: gate.y + rand(-4, 4),
+              home: gate,
+              dest: d,
+              fare: Math.round((10 + dist / 14) * 1.6),
+              est: dist / 70 + 12,
+              route: null,
+              pat: 150,
+              mx: 150,
+              col: '#1b1b24',
+              tour: false,
+              trait: 'vip',
+              state: 'wait',
+              cool: 0,
+              ph: Math.random() * 6
+            });
+            S.wps.push({x: gate.x, y: gate.y, label: 'Official at the gate'});
+            toast(_t('An official waits at the gate. Honk (H) next to him, then take him to {0}.', d.name), 'good');
+          }
+        },
+        {label: 'Not now', pink: 1}
+      ]
+    );
+  }
+}
 /**
  * Runs the action for the chosen interactable: romance menu, NPC dialog, or the ref's fn (mission point or prop).
  * @param {Object} ref the ref field of an entry from gatherInteractables.
@@ -11164,6 +11589,19 @@ function npcTalk(n) {
         },
         {label: 'No, gracias', pink: 1}
       ]
+    );
+  else if (n.type === 'palace') palaceTalk(n);
+  else if (n.type === 'guard')
+    showTalk(
+      'Guardia del Palacio',
+      _t(
+        pick([
+          '"Alto ahí, compañero. El Palacio no es un parque. Bueno… hoy sí."<br><i>(The guard waves you through the gate. He looks tired.)</i>',
+          '"Los carros oficiales no tienen gasolina, pero la guardia sigue en pie."<br><i>(The official cars have no fuel, but the guard stands.)</i>',
+          '"Si quiere hablar con alguien, el secretario está en la plaza. Y no toque los carros."<br><i>(The secretary is on the forecourt. Do not touch the cars.)</i>'
+        ])
+      ),
+      [{label: 'Buenas', pink: 1}]
     );
   else if (n.type === 'fuel') {
     const price = S.shortage > 0 ? 80 : 45;
@@ -11915,7 +12353,9 @@ function drawNPCs() {
       R(-8, -8, 14, 1, '#c33');
       drawPerson(sx + 9, sy, '#335', '#2a1b2d');
     } else {
-      drawPerson(sx, sy, n.col, n.type === 'fixer' ? '#caa' : '#2a1b2d', n.type === 'zoo');
+      drawPerson(sx, sy, n.col, n.type === 'fixer' ? '#caa' : '#2a1b2d', n.type === 'zoo' || n.type === 'guard');
+      if (n.type === 'palace') R(4, 0, 5, 4, '#6b4a2a');
+      if (n.type === 'guard') R(-5, -2, 1, 8, '#222');
       if (n.type === 'fixer') {
         R(3, -3, 1, 5, '#ff9f1c');
         R(2, -4, 3, 1, '#ff9f1c');
@@ -15573,6 +16013,8 @@ function sanitizeSave(d) {
       shortage: [0, 1e6],
       rep: [0, 130],
       hotT: [0, 1e4],
+      favor: [0, 99],
+      limoGiven: [0, 1],
       cleanDates: [0, 1e6],
       dates: [0, 1e6],
       rentAcc: [0, 1e6],
@@ -15616,7 +16058,7 @@ function sanitizeSave(d) {
   m.up = {wheel: iu.wheel ? 1 : 0, shocks: iu.shocks ? 1 : 0, bench: iu.bench ? 1 : 0};
   if (typeof iM.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(iM.color)) m.color = iM.color;
   if ('tape' in iM) m.tape = sInt(iM.tape, 0, 99, 1);
-  if (sObj(d.veh) && ['alm', 'mosk', 'lada', 'truck', 'moto', 'ural', 'cart', 'love'].includes(d.veh.t)) {
+  if (sObj(d.veh) && ['alm', 'mosk', 'lada', 'truck', 'moto', 'ural', 'cart', 'love', 'limo'].includes(d.veh.t)) {
     const v = d.veh;
     o.veh = {
       t: v.t,
@@ -15629,7 +16071,7 @@ function sanitizeSave(d) {
   o.stash = (Array.isArray(d.stash) ? d.stash : [])
     .slice(0, STASH_MAX)
     .map(sObj)
-    .filter(q => q && ['alm', 'mosk', 'lada', 'truck', 'moto', 'ural', 'cart', 'love'].includes(q.t))
+    .filter(q => q && ['alm', 'mosk', 'lada', 'truck', 'moto', 'ural', 'cart', 'love', 'limo'].includes(q.t))
     .map(q => ({
       t: q.t,
       col: /^#[0-9a-fA-F]{6}$/.test(q.col) ? q.col : '#b9573c',
@@ -15999,6 +16441,8 @@ function snapshot() {
     'achv',
     'miniMode',
     'hotT',
+    'favor',
+    'limoGiven',
     'chopKnown',
     'duck'
   ];
@@ -16483,6 +16927,8 @@ function setup() {
     copWarnCd: 0,
     copWatch: '',
     hotT: 0,
+    favor: 0,
+    limoGiven: 0,
     chopKnown: false,
     duck: 0,
     stash: [],
@@ -17065,7 +17511,7 @@ function update(dt) {
   // second) while a patrolling cop can see it, normally when it is hidden, twice as fast when the car stands still, and three
   // times as fast when it is parked in a park or on a plaza. A hot car can always be cooled by hiding it.
   if (me.stolen && S.hotT > 0) {
-    if (copSeesAt(me.x, me.y, 300, true)) S.hotT = HOT_MAX;
+    if (copSeesAt(me.x, me.y, 300, true)) S.hotT = hotMax();
     else {
       const still = Math.hypot(me.vx, me.vy) < 15,
         tt = tileAt(Math.floor(me.x / TS), Math.floor(me.y / TS)),
@@ -18156,7 +18602,7 @@ function hud() {
     if (me.stolen) {
       hl.classList.toggle('hot', hot);
       $('hotTxt').textContent = hot ? _t('🚨 Stolen car: hot for {0}s', Math.ceil(S.hotT)) : _t('🚗 Stolen car: cold');
-      $('hotBar').firstChild.style.width = (hot ? clamp(S.hotT / HOT_MAX, 0, 1) * 100 : 0) + '%';
+      $('hotBar').firstChild.style.width = (hot ? clamp(S.hotT / hotMax(), 0, 1) * 100 : 0) + '%';
     }
   }
   $('wpinfo').textContent = S.wps[0]
@@ -18476,7 +18922,7 @@ function pauseStats() {
 }
 /**
  * Shows one tab of the pause menu and dims the other tab buttons.
- * @param {string} t Tab id: 'stats', 'keys' or 'tips'.
+ * @param {string} t Tab id: 'stats', 'keys', 'tips', 'set' or 'about'.
  * Uses/changes: S.pTab.
  */
 function pTab(t) {
@@ -18567,12 +19013,12 @@ addEventListener('keydown', e => {
   if (S.mode === 'paused') {
     if (e.code === 'Escape' || e.code === 'KeyP') pause(false);
     else {
-      const T = ['stats', 'keys', 'tips', 'set'];
-      if (/^Digit[1-4]$/.test(e.code)) pTab(T[+e.code.slice(5) - 1]);
+      const T = ['stats', 'keys', 'tips', 'set', 'about'];
+      if (/^Digit[1-5]$/.test(e.code)) pTab(T[+e.code.slice(5) - 1]);
       else if (e.code === 'ArrowRight' || e.code === 'ArrowLeft') {
         const i = T.indexOf(S.pTab || 'stats');
-        // +1 steps right; +3 modulo 4 is the same as one step left.
-        pTab(T[(i + (e.code === 'ArrowRight' ? 1 : 3)) % 4]);
+        // +1 steps right; +4 modulo 5 is the same as one step left.
+        pTab(T[(i + (e.code === 'ArrowRight' ? 1 : 4)) % 5]);
       }
     }
     return;
@@ -19283,7 +19729,9 @@ $('startBtn').onclick = startGame;
 // The About dialog (credit and licence), from the title screen and the pause menu. While it is open it takes Esc and Enter before any other key handler.
 const openAbout = () => $('about').classList.remove('hidden'),
   closeAbout = () => $('about').classList.add('hidden');
-$('aboutTitle').onclick = $('aboutBtn').onclick = openAbout;
+$('aboutTitle').onclick = openAbout;
+// The pause menu shows the same text as a tab (a copy of the dialog's text).
+$('pt-about').appendChild($('about').querySelector('.card > div').cloneNode(true));
 $('aboutClose').onclick = closeAbout;
 addEventListener(
   'keydown',
@@ -19607,6 +20055,11 @@ window.__G = {
   gloss,
   ZOO_FEED,
   ensureAurelio,
+  palaceTalk,
+  makePalaceLimos,
+  hotMax,
+  toMil,
+  PALACE_JOBS,
   lastStop,
   epilogue,
   showEnding,
