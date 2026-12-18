@@ -63,7 +63,8 @@ const palms = [],
 // Colours for neon signs.
 const NEON = ['#ff4fa3', '#33e0ff', '#ffe14d', '#7dff7a', '#ff7a3d'];
 // Special blocks by "bx,by" block position: k is the kind (plaza, landmark, garage, gas...), n the name drawn on the map.
-const SP = {
+// The positions below are in the original city (rows 0..BY0-1); SP is the same list moved down NB rows to make room for the north.
+const SP0 = {
   '1,2': {k: 'plaza', n: 'Plaza Vieja'},
   '3,3': {k: 'plaza', n: 'Parque Central'},
   '2,0': {k: 'plaza', n: 'Plaza de Armas'},
@@ -81,17 +82,22 @@ const SP = {
   '7,1': {k: 'gas'},
   '10,5': {k: 'gas'}
 };
+const SP = {};
+for (const k in SP0) {
+  const [x, y] = k.split(',').map(Number);
+  SP[x + ',' + (y + NB)] = SP0[k];
+}
 // Zones in pixels: x, y = centre and r = radius. The garage zone is where the player can use the garage;
 // GAS_Z has one zone per gas station in SP (same order).
-const GARAGE_Z = {x: (3 * P + 4 + 5) * TS, y: (7 * P + 4 + 8) * TS, r: 42};
+const GARAGE_Z = {x: (3 * P + 4 + 5) * TS, y: ((7 + NB) * P + 4 + 8) * TS, r: 42};
 // The chop shop (desguace) is a walled yard in block 5,2, built like Chicho's garage: open to the road on the south side, with
 // buildings on the north half of the block. Same layout as GARAGE_Z, radius 46.
-const CHOP_Z = {x: (5 * P + 4 + 5) * TS, y: (2 * P + 4 + 8) * TS, r: 46};
+const CHOP_Z = {x: (5 * P + 4 + 5) * TS, y: ((2 + NB) * P + 4 + 8) * TS, r: 46};
 const GAS_Z = [
   [2, 4],
   [7, 1],
   [10, 5]
-].map(([bx, by]) => ({x: (bx * P + 4 + 5) * TS, y: (by * P + 4 + 3.5) * TS, r: 32}));
+].map(([bx, by]) => ({x: (bx * P + 4 + 5) * TS, y: ((by + NB) * P + 4 + 3.5) * TS, r: 32}));
 /**
  * Top left corner of a block's 10 x 10 tile area (just inside its surrounding road).
  * @param {number} bx Block column, 0..BX-1.
@@ -155,7 +161,8 @@ function genMap() {
   for (let by = 0; by < BY; by++)
     for (let bx = 0; bx < BX; bx++) {
       const sp = SP[bx + ',' + by],
-        k = sp && sp.k;
+        k = sp && sp.k,
+        by0 = by - NB; // row in the original city; negative in the new northern rows
       if (k === 'plaza') {
         rect(bx, by, 1, 1, 8, 8, T.PLAZA);
         rect(bx, by, 4, 4, 5, 5, T.WALL);
@@ -188,12 +195,12 @@ function genMap() {
         tiles[bt(bx, by, 3, 3)] = T.PUMP;
         tiles[bt(bx, by, 6, 3)] = T.PUMP;
       } else if (!k && bx <= 5) {
-        if ((bx + by * 2) % 3 === 0)
+        if ((bx + by0 * 2) % 3 === 0)
           for (let ly = 0; ly <= 9; ly++) {
             tiles[bt(bx, by, 4, ly)] = T.COBBLE;
             tiles[bt(bx, by, 5, ly)] = T.COBBLE;
           }
-        if ((bx * 2 + by) % 4 === 1)
+        if (((bx * 2 + by0) % 4 + 4) % 4 === 1)
           for (let lx = 0; lx <= 9; lx++) {
             tiles[bt(bx, by, lx, 4)] = T.COBBLE;
             tiles[bt(bx, by, lx, 5)] = T.COBBLE;
@@ -201,7 +208,7 @@ function genMap() {
       }
       // lots
       // Four lots per block (quadrants). Landmarks override the random colours.
-      const rr = mulberry(bx * 977 + by * 131 + 7);
+      const rr = mulberry(bx * 977 + by0 * 131 + 7);
       for (let q = 0; q < 4; q++) {
         const li = (by * BX + bx) * 4 + q;
         let w = WALLS[Math.floor(rr() * WALLS.length)],
@@ -247,11 +254,22 @@ function genMap() {
   // big parks: merge blocks into open grass with lakes, bridges, paths and a fountain plaza
   {
     const pr = mulberry(777),
-      order2 = [];
-    for (let by = 0; by < BY; by++) for (let bx = 0; bx < BX; bx++) order2.push([bx, by]);
+      order2 = [],
+      orderN = [];
+    // The original rows are shuffled first with the original random generator, so the old city gets the same parks as before.
+    // The northern rows have their own order and their own generator, and are only used once the eight original parks exist.
+    for (let by = NB; by < BY; by++) for (let bx = 0; bx < BX; bx++) order2.push([bx, by]);
+    for (let by = 0; by < NB; by++) for (let bx = 0; bx < BX; bx++) orderN.push([bx, by]);
     for (let i = order2.length - 1; i > 0; i--) {
       const j = Math.floor(pr() * (i + 1));
       [order2[i], order2[j]] = [order2[j], order2[i]];
+    }
+    {
+      const nr = mulberry(1994);
+      for (let i = orderN.length - 1; i > 0; i--) {
+        const j = Math.floor(nr() * (i + 1));
+        [orderN[i], orderN[j]] = [orderN[j], orderN[i]];
+      }
     }
     // PS = park sizes in blocks [width, height]; PN = park names. Blocks are visited in a shuffled order and at most 8 parks are made. The eighth (np = 7) is always the zoo: it takes the first free 3 x 2 block area.
     const PS = [
@@ -272,15 +290,19 @@ function genMap() {
         'Parque Almendares',
         'Parque de los Enamorados',
         'Parque Metropolitano',
-        'Parque Zoológico'
+        'Parque Zoológico',
+        'Parque Quinta de los Molinos',
+        'Jardines de la Tropical'
       ];
     let np = 0;
     // The zoo (np = 7) may need a second pass over all blocks, because the blocks left after the seventh park may not fit it.
     let seen = 0;
-    for (const [bx, by] of order2.concat(order2)) {
-      if (np >= 8 || (seen++ >= order2.length && np < 7)) break;
+    // Parks 0 to 7 go in the original rows, parks 8 and 9 (a lake and a botanic garden) in the northern rows (by < NB).
+    for (const [bx, by] of order2.concat(order2, orderN, orderN)) {
+      if (np >= 10 || (seen++ >= order2.length && np < 7)) break;
+      if ((by < NB) !== np >= 8) continue;
       const [w, h] = np === 7 ? [3, 2] : PS[Math.floor(pr() * PS.length)];
-      if (bx + w > BX || by + h > BY) continue;
+      if (bx + w > BX || by + h > (by < NB ? NB : BY)) continue;
       let ok = true;
       for (let y = by; y < by + h && ok; y++)
         for (let x = bx; x < bx + w; x++)
@@ -299,7 +321,7 @@ function genMap() {
         H = y1 - y0 + 1;
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) tiles[idx(x, y)] = T.GRASS;
       // Park style, one per park in order (the eighth is the zoo). Each style sets xm, ym (a centre point, in tiles), water, paths and palmD (palm chance per grass tile).
-      const K = ['plaza', 'forest', 'lake', 'botanic', 'river', 'lovers', 'sports', 'zoo'][np];
+      const K = ['plaza', 'forest', 'lake', 'botanic', 'river', 'lovers', 'sports', 'zoo', 'lake', 'botanic'][np];
       let xm = x0 + Math.floor(W * 0.68),
         ym = y0 + Math.floor(H * 0.68),
         yb = y0 + Math.floor(H * 0.32),
@@ -526,11 +548,21 @@ function genMap() {
   // superblocks: merge groups of blocks into one big building
   {
     const mr = mulberry(4242),
-      order = [];
-    for (let by = 0; by < BY; by++) for (let bx = 0; bx < BX; bx++) order.push([bx, by]);
+      order = [],
+      orderN = [];
+    // Same idea as for the parks: the original rows keep their order and generator, the northern rows come after them.
+    for (let by = NB; by < BY; by++) for (let bx = 0; bx < BX; bx++) order.push([bx, by]);
+    for (let by = 0; by < NB; by++) for (let bx = 0; bx < BX; bx++) orderN.push([bx, by]);
     for (let i = order.length - 1; i > 0; i--) {
       const j = Math.floor(mr() * (i + 1));
       [order[i], order[j]] = [order[j], order[i]];
+    }
+    {
+      const nr = mulberry(4243);
+      for (let i = orderN.length - 1; i > 0; i--) {
+        const j = Math.floor(nr() * (i + 1));
+        [orderN[i], orderN[j]] = [orderN[j], orderN[i]];
+      }
     }
     // SHAPES = size in blocks [width, height] of a superblock; MN = building names. About 60 percent of blocks are tried.
     const SHAPES = [
@@ -555,10 +587,10 @@ function genMap() {
       'Ministerio'
     ];
     let ml = BX * BY * 4;
-    for (const [bx, by] of order) {
+    for (const [bx, by] of order.concat(orderN)) {
       if (mr() > 0.6) continue;
       const [w, h] = SHAPES[Math.floor(mr() * SHAPES.length)];
-      if (bx + w > BX || by + h > BY) continue;
+      if (bx + w > BX || by + h > (by < NB ? NB : BY)) continue;
       let ok = true;
       for (let y = by; y < by + h && ok; y++)
         for (let x = bx; x < bx + w; x++)
@@ -601,89 +633,106 @@ function genMap() {
     }
   }
   // sidewalk palms
-  const pr = mulberry(99);
-  for (let by = 0; by < BY; by++)
+  // The original rows use the original generator (so their palms stay as they were); the northern rows use their own.
+  const palmRow = (by, rg) => {
     for (let bx = 4; bx < BX; bx++) {
       if (SP[bx + ',' + by] && SP[bx + ',' + by].k !== 'capitolio') continue;
-      if (pr() < 0.75) {
+      if (rg() < 0.75) {
         const o = blockO(bx, by);
-        addPalm(o.x + 0.5 * TS, o.y + (3 + Math.floor(pr() * 4) + 0.5) * TS);
-        addPalm(o.x + 9.5 * TS, o.y + (3 + Math.floor(pr() * 4) + 0.5) * TS);
+        addPalm(o.x + 0.5 * TS, o.y + (3 + Math.floor(rg() * 4) + 0.5) * TS);
+        addPalm(o.x + 9.5 * TS, o.y + (3 + Math.floor(rg() * 4) + 0.5) * TS);
       }
     }
+  };
+  {
+    const pr = mulberry(99),
+      pn = mulberry(100);
+    for (let by = NB; by < BY; by++) palmRow(by, pr);
+    for (let by = 0; by < NB; by++) palmRow(by, pn);
+  }
 }
 genMap();
 
 /* paradas (bus-stop style pickup points) */
 // Pickup point specs: [node column i, node row j, corner, name]. The corner (se, sw, ne, nw) says which sidewalk corner of
 // the junction is used. Named entries are landmarks; the loop below adds an unnamed one at every third junction.
+// The list is in two parts: PSPEC for the original rows (node rows NB..BY) and PSPEC_N for the northern rows (node rows 0..NB-1).
+// NB is a multiple of 3, so the "every third junction" pattern is the same as before. The northern stops get the last ids
+// (after the original ones and the original parks), so a saved passenger's destination number still means the same stop.
 const PSPEC = [
-  [4, 3, 'se', 'Capitolio'],
-  [3, 3, 'se', 'Parque Central'],
-  [1, 2, 'se', 'Plaza Vieja'],
-  [2, 0, 'se', 'Plaza de Armas'],
+  [4, 3 + NB, 'se', 'Capitolio'],
+  [3, 3 + NB, 'se', 'Parque Central'],
+  [1, 2 + NB, 'se', 'Plaza Vieja'],
+  [2, NB, 'se', 'Plaza de Armas'],
   [0, BY, 'ne', 'Castillo de la Punta'],
   [BX, BY, 'nw', 'Hotel Nacional'],
-  [7, 5, 'se', 'Gran Hotel'],
-  [5, 6, 'se', 'La Bodeguita'],
-  [9, 2, 'se', 'Estadio'],
-  [6, 2, 'se', 'Mercado'],
-  [9, 5, 'se', 'Parque del Lago'],
-  [5, 5, 'se', 'Plaza del Cristo']
+  [7, 5 + NB, 'se', 'Gran Hotel'],
+  [5, 6 + NB, 'se', 'La Bodeguita'],
+  [9, 2 + NB, 'se', 'Estadio'],
+  [6, 2 + NB, 'se', 'Mercado'],
+  [9, 5 + NB, 'se', 'Parque del Lago'],
+  [5, 5 + NB, 'se', 'Plaza del Cristo']
 ];
+const PSPEC_N = [];
 for (let i = 0; i <= BX; i++)
   for (let j = 0; j <= BY; j++) {
     if ((i + 2 * j) % 3 !== 0) continue;
     const c = i < BX && j < BY ? 'se' : i > 0 && j > 0 ? 'nw' : null;
     if (!c || PSPEC.some(p => p[0] === i && p[1] === j)) continue;
-    PSPEC.push([i, j, c]);
+    (j < NB ? PSPEC_N : PSPEC).push([i, j, c]);
   }
 // Pickup points: {i, j, tx, ty (tile), x, y (pixels), name, lm (true for landmarks), q (queue of waiting passengers), id}.
 // Only kept where the chosen tile is sidewalk. Unnamed ones are called "<east-west street> y <north-south street>".
-const paradas = PSPEC.map(([i, j, c, name]) => {
-  let tx, ty;
-  if (c === 'se') {
-    tx = i * P + 4;
-    ty = j * P + 4;
-  } else if (c === 'sw') {
-    tx = (i - 1) * P + 13;
-    ty = j * P + 4;
-  } else if (c === 'ne') {
-    tx = i * P + 4;
-    ty = (j - 1) * P + 13;
-  } else {
-    tx = (i - 1) * P + 13;
-    ty = (j - 1) * P + 13;
-  }
-  return {
-    i,
-    j,
-    tx,
-    ty,
-    x: (tx + 0.5) * TS,
-    y: (ty + 0.5) * TS,
-    name: name || HST[j] + ' y ' + VST[i],
-    lm: !!name,
-    q: []
-  };
-})
-  .filter(p => tileAt(p.tx, p.ty) === T.SIDE)
-  .map((p, n) => ((p.id = n), p));
-// Add one pickup point at the top left outer corner of each park, if that tile is sidewalk.
-PARKS.forEach(pk => {
-  const tx = pk.x0 - 1,
-    ty = pk.y0 - 1;
-  if (tileAt(tx, ty) === T.SIDE)
-    paradas.push({
+const mkStops = spec =>
+  spec
+    .map(([i, j, c, name]) => {
+      let tx, ty;
+      if (c === 'se') {
+        tx = i * P + 4;
+        ty = j * P + 4;
+      } else if (c === 'sw') {
+        tx = (i - 1) * P + 13;
+        ty = j * P + 4;
+      } else if (c === 'ne') {
+        tx = i * P + 4;
+        ty = (j - 1) * P + 13;
+      } else {
+        tx = (i - 1) * P + 13;
+        ty = (j - 1) * P + 13;
+      }
+      return {
+        i,
+        j,
+        tx,
+        ty,
+        x: (tx + 0.5) * TS,
+        y: (ty + 0.5) * TS,
+        name: name || HST[j] + ' y ' + VST[i],
+        lm: !!name,
+        q: []
+      };
+    })
+    .filter(p => tileAt(p.tx, p.ty) === T.SIDE);
+// One more pickup point at the top left outer corner of each park, if that tile is sidewalk.
+const parkStops = parks =>
+  parks
+    .map(pk => ({
       i: 0,
       j: 0,
-      tx,
-      ty,
-      x: (tx + 0.5) * TS,
-      y: (ty + 0.5) * TS,
+      tx: pk.x0 - 1,
+      ty: pk.y0 - 1,
+      x: (pk.x0 - 0.5) * TS,
+      y: (pk.y0 - 0.5) * TS,
       name: pk.name,
       lm: true,
-      q: [],
-      id: paradas.length
-    });
-});
+      q: []
+    }))
+    .filter(p => tileAt(p.tx, p.ty) === T.SIDE);
+// Order: original stops, original parks (the first 8), northern stops, northern parks.
+const paradas = [
+  ...mkStops(PSPEC),
+  ...parkStops(PARKS.slice(0, 8)),
+  ...mkStops(PSPEC_N),
+  ...parkStops(PARKS.slice(8))
+];
+paradas.forEach((p, n) => (p.id = n));

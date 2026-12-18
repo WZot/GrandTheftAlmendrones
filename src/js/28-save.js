@@ -10,8 +10,31 @@ const SAVEK = 'gta_almendrones_save_v1',
    Every save (browser storage or imported file) goes through prepareSave() before the game touches it:
    migrateSave() upgrades old versions, sanitizeSave() whitelists keys and clamps every value. */
 // Current save format version. Bump it and add an entry to SAVE_MIGRATIONS when the format changes.
-const SAVE_VER = 1;
-const SAVE_MIGRATIONS = {}; /* SAVE_MIGRATIONS[n]=d=>d upgrades a version n save to version n+1 */
+const SAVE_VER = 2;
+/* SAVE_MIGRATIONS[n]=d=>d upgrades a version n save to version n+1.
+   1 to 2: NB block rows were added in the north, so every saved y position moves south by NB * P * TS pixels
+   (player car, parked own car, on foot, waypoints, and the mission's points, spots and chicken). The values are not
+   validated here: sanitizeSave clamps them afterwards. */
+const SAVE_MIGRATIONS = {
+  1: d => {
+    const dy = NB * P * TS,
+      sh = o => {
+        if (o && typeof o === 'object' && typeof o.y === 'number') o.y += dy;
+      },
+      list = a => (Array.isArray(a) ? a : []);
+    sh(d.me);
+    sh(d.myCar);
+    sh(d.foot);
+    list(d.wps).forEach(sh);
+    const m = d.mission;
+    if (m && typeof m === 'object') {
+      sh(m.chick);
+      list(m.pts).forEach(sh);
+      if (m.d && typeof m.d === 'object') list(m.d.spots).forEach(sh);
+    }
+    return d;
+  }
+};
 /**
  * Upgrades a parsed save to SAVE_VER by running the SAVE_MIGRATIONS steps in order.
  * @param {*} d Parsed JSON of unknown shape.

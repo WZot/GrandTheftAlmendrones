@@ -83,6 +83,7 @@ window.__G = {
   X: {
     nearZebra,
     footBlock,
+    footBlock,
     placeOnRoad,
     spawnPed,
     carjack,
@@ -91,6 +92,7 @@ window.__G = {
     tileAt,
     T,
     CHOP_Z,
+    GARAGE_Z,
     nearestParked,
     cutTick,
     fireStep,

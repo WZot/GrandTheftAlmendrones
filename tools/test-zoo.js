@@ -12,8 +12,8 @@ run(async page=>{
     const pathOpen=[0,1].every(k=>G.tileAt(z.xm+k,z.y0+8)===G.T.PLAZA)&&[0,1].every(k=>G.tileAt(z.x0+5,z.ym+k)===G.T.PLAZA);
     const lm=G.X.paradas.find(p=>p.name==='Parque Zoológico'&&p.lm);
     const keeper=G.X.NPCS.find(n=>n.type==='zoo');
-    return {n:G.PARKS.length,name:z.name,pens:z.pens.map(p=>p.animal),fence,inner,pathOpen,lm:!!lm,lmSide:lm&&G.tileAt(lm.tx,lm.ty)===G.T.SIDE,keeper:!!keeper,kt:keeper&&G.tileAt(Math.floor(keeper.x/16),Math.floor(keeper.y/16))}})()`);
-  ok(z&&z.n===8&&z.name==='Parque Zoológico','the map has eight parks and the last is the zoo');
+    return {n:G.PARKS.length,zi:G.PARKS.indexOf(z),north:G.PARKS.slice(8).every(p=>p.y1<3*14),name:z.name,pens:z.pens.map(p=>p.animal),fence,inner,pathOpen,lm:!!lm,lmSide:lm&&G.tileAt(lm.tx,lm.ty)===G.T.SIDE,keeper:!!keeper,kt:keeper&&G.tileAt(Math.floor(keeper.x/16),Math.floor(keeper.y/16))}})()`);
+  ok(z&&z.n===10&&z.name==='Parque Zoológico'&&z.zi===7&&z.north,'the map has ten parks: the zoo is the eighth, and two more lie in the north');
   ok(z&&z.pens.join()==='elephant,giraffe,flamingo,monkey','four pens: '+(z&&z.pens.join(', ')));
   ok(z&&z.fence&&z.inner,'each pen has a solid fence ring around grass');
   ok(z&&z.pathOpen,'the main paths are open plaza');

@@ -94,7 +94,8 @@ function update(dt) {
     let cor = false;
     const sp0 = Math.hypot(me.vx, me.vy);
     for (const c of cars)
-      if (c.kind === 'cop' && c.state === 'chase' && Math.hypot(c.x - me.x, c.y - me.y) < 38 && sp0 < 22) cor = true;
+      if (c.kind === 'cop' && c.state === 'chase' && Math.hypot(c.x - me.x, c.y - me.y) < 38 && sp0 < 22 && !S.foot)
+        cor = true;
     S.bustT = cor ? (S.bustT || 0) + dt : Math.max(0, (S.bustT || 0) - dt * 2);
     if (cor && !S.bustW) {
       S.bustW = 1;
@@ -133,7 +134,8 @@ function update(dt) {
           spark((a.x + b.x) / 2, (a.y + b.y) / 2, 5);
           if (o.kind === 'civ' || o.kind === 'rival' || o.kind === 'bus') sfxHonk(0.7, o.x, o.t);
         }
-        if (o.kind === 'cop' && me.hitCD <= 0 && imp > 40) {
+        // only when the player is in the car: a crash with the parked car does not make the walking player wanted
+        if (o.kind === 'cop' && me.hitCD <= 0 && imp > 40 && !S.foot) {
           me.hitCD = 2;
           S.heat = Math.min(5, S.heat + 0.5);
         }

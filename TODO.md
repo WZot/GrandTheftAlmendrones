@@ -267,3 +267,12 @@ What the code does today, so the work below starts from the right place:
 ## Deferred on purpose
 
 - [ ] Remappable keys and gamepad support. Not now (decided with the project owner).
+
+## Map and garage changes (done)
+
+- [x] **The map is 3 block rows (42 tiles) taller in the north.** `NB = 3` in `src/js/07-constants.js`; the original city keeps its parks, superblocks and palms (it is generated first with the old random seeds) and sits `NB` rows lower. The north has its own seeds, two new parks (Parque Quinta de los Molinos, Jardines de la Tropical), new street names (HST) and 14 pickup points. Pickup point ids of the old city did not change. Save version 2 moves old saves south (`SAVE_MIGRATIONS[1]`). Test: `node tools/test-north.js`.
+- [x] The engine hum and sirens are silent in the pause menu.
+- [x] Walking away from the car: a cop crashing into the parked car, or boxing it in, no longer raises heat or arrests you. Still open: cops in a chase still aim at the car, not at the walking player.
+- [x] The garage works for a stolen car: repair, fuel, tape, taxi permit, paint (changes the stolen car's colour) and **Re-register under the table** ($100, clears the hot timer). Engines and parts stay for your own almendrón.
+- [x] **Tests without a browser.** `tools/nodepage.js` (jsdom, fake clock, no-op canvas) and `tools/run-tests.js` (parallel, slowest first, smoke split in four): the full set takes about 30 s instead of 5+ minutes. Still in Chrome: `fit`, `scroll`, `newgame`, `sirens`.
+- [x] **Zebra crossings.** Two causes. (1) The test: the first two parts did not switch off the "rude" flag (about 6 % of cars never stop, by design), and the third part could start a car closer to the crossing than it can brake. (2) The game: at a crossing a car only watched 46 px beside its lane, too little for a walker stepping in while the car is fast; it now watches 46 px plus 0.7 px per px/s of speed (`footBlock` in `14-ai-cars.js`). `test-zebra.js` passed 25 of 25 runs without a browser, and in Chrome.

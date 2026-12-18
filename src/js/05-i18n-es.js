@@ -464,3 +464,11 @@ Object.assign(STR_ES,{
  "🥪 ¡Qué rico! The engine feels better":"🥪 ¡Qué rico! El motor se siente mejor",
  "The ice cream effect wore off.":"Se acabó el efecto del helado."
 });
+Object.assign(STR_ES,{
+ "Papers":"Papeles",
+ "Re-register under the table":"Re-inscribir por debajo de la mesa",
+ "Forged papers and new plates. Nobody is looking for this car any more.":"Papeles falsos y chapa nueva. Ya nadie busca este carro.",
+ "Clean":"Limpio",
+ "Engines and parts only fit your own almendrón.":"Los motores y las piezas solo le caben a tu almendrón.",
+ "Papers done, no questions asked. Nobody is looking for this car now.":"Papeles listos, sin preguntas. Ya nadie busca este carro.",
+});

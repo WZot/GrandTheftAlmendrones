@@ -1736,6 +1736,14 @@ Object.assign(STR_ES,{
  "🥪 ¡Qué rico! The engine feels better":"🥪 ¡Qué rico! El motor se siente mejor",
  "The ice cream effect wore off.":"Se acabó el efecto del helado."
 });
+Object.assign(STR_ES,{
+ "Papers":"Papeles",
+ "Re-register under the table":"Re-inscribir por debajo de la mesa",
+ "Forged papers and new plates. Nobody is looking for this car any more.":"Papeles falsos y chapa nueva. Ya nadie busca este carro.",
+ "Clean":"Limpio",
+ "Engines and parts only fit your own almendrón.":"Los motores y las piezas solo le caben a tu almendrón.",
+ "Papers done, no questions asked. Nobody is looking for this car now.":"Papeles listos, sin preguntas. Ya nadie busca este carro.",
+});
 /* ==================== English glosses for Spanish speech ==================== */
 // In English mode, lines that characters say in Spanish get an English translation next to them, so the dates and talks
 // stay playable without Spanish. In Spanish mode nothing is added. Keys are the exact Spanish lines (also the female-player
@@ -2206,12 +2214,15 @@ function i18nInit() {
 
 /* ==================== constants & helpers ==================== */
 // Map geometry. TS = tile size in pixels. P = block period in tiles (a 4 tile road plus a 10 tile block).
-// BX x BY = number of blocks. MW = map width in tiles. MCH = height of the city part (rows above the sea wall).
+// BX x BY = number of blocks. NB = block rows added in the north (the top of the map), BY0 = the original rows below them.
+// Original block (bx, by0) is now at row by0 + NB. MW = map width in tiles. MCH = height of the city part (rows above the sea wall).
 // MH = total height in tiles (MCH plus 16 rows of sea). WPX x HPX = world size in pixels.
 const TS = 16,
   P = 14,
   BX = 12,
-  BY = 8,
+  NB = 3,
+  BY0 = 8,
+  BY = BY0 + NB,
   MW = BX * P + 4,
   MCH = BY * P + 4,
   MH = MCH + 16,
@@ -2315,7 +2326,7 @@ const VST = [
   'Calzada',
   'Paseo'
 ];
-const HST = ['Neptuno', 'San Rafael', 'Reina', 'Obispo', 'Teniente Rey', 'Zanja', 'Dragones', 'Monte', 'Malecón'];
+const HST = ['Tulipán', 'Zapata', 'Carlos III', 'Neptuno', 'San Rafael', 'Reina', 'Obispo', 'Teniente Rey', 'Zanja', 'Dragones', 'Monte', 'Malecón'];
 // Shortcut for document.getElementById.
 const $ = id => document.getElementById(id);
 // The game canvas and its 2D context (smoothing off, pixel art).
@@ -2451,7 +2462,8 @@ const palms = [],
 // Colours for neon signs.
 const NEON = ['#ff4fa3', '#33e0ff', '#ffe14d', '#7dff7a', '#ff7a3d'];
 // Special blocks by "bx,by" block position: k is the kind (plaza, landmark, garage, gas...), n the name drawn on the map.
-const SP = {
+// The positions below are in the original city (rows 0..BY0-1); SP is the same list moved down NB rows to make room for the north.
+const SP0 = {
   '1,2': {k: 'plaza', n: 'Plaza Vieja'},
   '3,3': {k: 'plaza', n: 'Parque Central'},
   '2,0': {k: 'plaza', n: 'Plaza de Armas'},
@@ -2469,17 +2481,22 @@ const SP = {
   '7,1': {k: 'gas'},
   '10,5': {k: 'gas'}
 };
+const SP = {};
+for (const k in SP0) {
+  const [x, y] = k.split(',').map(Number);
+  SP[x + ',' + (y + NB)] = SP0[k];
+}
 // Zones in pixels: x, y = centre and r = radius. The garage zone is where the player can use the garage;
 // GAS_Z has one zone per gas station in SP (same order).
-const GARAGE_Z = {x: (3 * P + 4 + 5) * TS, y: (7 * P + 4 + 8) * TS, r: 42};
+const GARAGE_Z = {x: (3 * P + 4 + 5) * TS, y: ((7 + NB) * P + 4 + 8) * TS, r: 42};
 // The chop shop (desguace) is a walled yard in block 5,2, built like Chicho's garage: open to the road on the south side, with
 // buildings on the north half of the block. Same layout as GARAGE_Z, radius 46.
-const CHOP_Z = {x: (5 * P + 4 + 5) * TS, y: (2 * P + 4 + 8) * TS, r: 46};
+const CHOP_Z = {x: (5 * P + 4 + 5) * TS, y: ((2 + NB) * P + 4 + 8) * TS, r: 46};
 const GAS_Z = [
   [2, 4],
   [7, 1],
   [10, 5]
-].map(([bx, by]) => ({x: (bx * P + 4 + 5) * TS, y: (by * P + 4 + 3.5) * TS, r: 32}));
+].map(([bx, by]) => ({x: (bx * P + 4 + 5) * TS, y: ((by + NB) * P + 4 + 3.5) * TS, r: 32}));
 /**
  * Top left corner of a block's 10 x 10 tile area (just inside its surrounding road).
  * @param {number} bx Block column, 0..BX-1.
@@ -2543,7 +2560,8 @@ function genMap() {
   for (let by = 0; by < BY; by++)
     for (let bx = 0; bx < BX; bx++) {
       const sp = SP[bx + ',' + by],
-        k = sp && sp.k;
+        k = sp && sp.k,
+        by0 = by - NB; // row in the original city; negative in the new northern rows
       if (k === 'plaza') {
         rect(bx, by, 1, 1, 8, 8, T.PLAZA);
         rect(bx, by, 4, 4, 5, 5, T.WALL);
@@ -2576,12 +2594,12 @@ function genMap() {
         tiles[bt(bx, by, 3, 3)] = T.PUMP;
         tiles[bt(bx, by, 6, 3)] = T.PUMP;
       } else if (!k && bx <= 5) {
-        if ((bx + by * 2) % 3 === 0)
+        if ((bx + by0 * 2) % 3 === 0)
           for (let ly = 0; ly <= 9; ly++) {
             tiles[bt(bx, by, 4, ly)] = T.COBBLE;
             tiles[bt(bx, by, 5, ly)] = T.COBBLE;
           }
-        if ((bx * 2 + by) % 4 === 1)
+        if (((bx * 2 + by0) % 4 + 4) % 4 === 1)
           for (let lx = 0; lx <= 9; lx++) {
             tiles[bt(bx, by, lx, 4)] = T.COBBLE;
             tiles[bt(bx, by, lx, 5)] = T.COBBLE;
@@ -2589,7 +2607,7 @@ function genMap() {
       }
       // lots
       // Four lots per block (quadrants). Landmarks override the random colours.
-      const rr = mulberry(bx * 977 + by * 131 + 7);
+      const rr = mulberry(bx * 977 + by0 * 131 + 7);
       for (let q = 0; q < 4; q++) {
         const li = (by * BX + bx) * 4 + q;
         let w = WALLS[Math.floor(rr() * WALLS.length)],
@@ -2635,11 +2653,22 @@ function genMap() {
   // big parks: merge blocks into open grass with lakes, bridges, paths and a fountain plaza
   {
     const pr = mulberry(777),
-      order2 = [];
-    for (let by = 0; by < BY; by++) for (let bx = 0; bx < BX; bx++) order2.push([bx, by]);
+      order2 = [],
+      orderN = [];
+    // The original rows are shuffled first with the original random generator, so the old city gets the same parks as before.
+    // The northern rows have their own order and their own generator, and are only used once the eight original parks exist.
+    for (let by = NB; by < BY; by++) for (let bx = 0; bx < BX; bx++) order2.push([bx, by]);
+    for (let by = 0; by < NB; by++) for (let bx = 0; bx < BX; bx++) orderN.push([bx, by]);
     for (let i = order2.length - 1; i > 0; i--) {
       const j = Math.floor(pr() * (i + 1));
       [order2[i], order2[j]] = [order2[j], order2[i]];
+    }
+    {
+      const nr = mulberry(1994);
+      for (let i = orderN.length - 1; i > 0; i--) {
+        const j = Math.floor(nr() * (i + 1));
+        [orderN[i], orderN[j]] = [orderN[j], orderN[i]];
+      }
     }
     // PS = park sizes in blocks [width, height]; PN = park names. Blocks are visited in a shuffled order and at most 8 parks are made. The eighth (np = 7) is always the zoo: it takes the first free 3 x 2 block area.
     const PS = [
@@ -2660,15 +2689,19 @@ function genMap() {
         'Parque Almendares',
         'Parque de los Enamorados',
         'Parque Metropolitano',
-        'Parque Zoológico'
+        'Parque Zoológico',
+        'Parque Quinta de los Molinos',
+        'Jardines de la Tropical'
       ];
     let np = 0;
     // The zoo (np = 7) may need a second pass over all blocks, because the blocks left after the seventh park may not fit it.
     let seen = 0;
-    for (const [bx, by] of order2.concat(order2)) {
-      if (np >= 8 || (seen++ >= order2.length && np < 7)) break;
+    // Parks 0 to 7 go in the original rows, parks 8 and 9 (a lake and a botanic garden) in the northern rows (by < NB).
+    for (const [bx, by] of order2.concat(order2, orderN, orderN)) {
+      if (np >= 10 || (seen++ >= order2.length && np < 7)) break;
+      if ((by < NB) !== np >= 8) continue;
       const [w, h] = np === 7 ? [3, 2] : PS[Math.floor(pr() * PS.length)];
-      if (bx + w > BX || by + h > BY) continue;
+      if (bx + w > BX || by + h > (by < NB ? NB : BY)) continue;
       let ok = true;
       for (let y = by; y < by + h && ok; y++)
         for (let x = bx; x < bx + w; x++)
@@ -2687,7 +2720,7 @@ function genMap() {
         H = y1 - y0 + 1;
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) tiles[idx(x, y)] = T.GRASS;
       // Park style, one per park in order (the eighth is the zoo). Each style sets xm, ym (a centre point, in tiles), water, paths and palmD (palm chance per grass tile).
-      const K = ['plaza', 'forest', 'lake', 'botanic', 'river', 'lovers', 'sports', 'zoo'][np];
+      const K = ['plaza', 'forest', 'lake', 'botanic', 'river', 'lovers', 'sports', 'zoo', 'lake', 'botanic'][np];
       let xm = x0 + Math.floor(W * 0.68),
         ym = y0 + Math.floor(H * 0.68),
         yb = y0 + Math.floor(H * 0.32),
@@ -2914,11 +2947,21 @@ function genMap() {
   // superblocks: merge groups of blocks into one big building
   {
     const mr = mulberry(4242),
-      order = [];
-    for (let by = 0; by < BY; by++) for (let bx = 0; bx < BX; bx++) order.push([bx, by]);
+      order = [],
+      orderN = [];
+    // Same idea as for the parks: the original rows keep their order and generator, the northern rows come after them.
+    for (let by = NB; by < BY; by++) for (let bx = 0; bx < BX; bx++) order.push([bx, by]);
+    for (let by = 0; by < NB; by++) for (let bx = 0; bx < BX; bx++) orderN.push([bx, by]);
     for (let i = order.length - 1; i > 0; i--) {
       const j = Math.floor(mr() * (i + 1));
       [order[i], order[j]] = [order[j], order[i]];
+    }
+    {
+      const nr = mulberry(4243);
+      for (let i = orderN.length - 1; i > 0; i--) {
+        const j = Math.floor(nr() * (i + 1));
+        [orderN[i], orderN[j]] = [orderN[j], orderN[i]];
+      }
     }
     // SHAPES = size in blocks [width, height] of a superblock; MN = building names. About 60 percent of blocks are tried.
     const SHAPES = [
@@ -2943,10 +2986,10 @@ function genMap() {
       'Ministerio'
     ];
     let ml = BX * BY * 4;
-    for (const [bx, by] of order) {
+    for (const [bx, by] of order.concat(orderN)) {
       if (mr() > 0.6) continue;
       const [w, h] = SHAPES[Math.floor(mr() * SHAPES.length)];
-      if (bx + w > BX || by + h > BY) continue;
+      if (bx + w > BX || by + h > (by < NB ? NB : BY)) continue;
       let ok = true;
       for (let y = by; y < by + h && ok; y++)
         for (let x = bx; x < bx + w; x++)
@@ -2989,92 +3032,109 @@ function genMap() {
     }
   }
   // sidewalk palms
-  const pr = mulberry(99);
-  for (let by = 0; by < BY; by++)
+  // The original rows use the original generator (so their palms stay as they were); the northern rows use their own.
+  const palmRow = (by, rg) => {
     for (let bx = 4; bx < BX; bx++) {
       if (SP[bx + ',' + by] && SP[bx + ',' + by].k !== 'capitolio') continue;
-      if (pr() < 0.75) {
+      if (rg() < 0.75) {
         const o = blockO(bx, by);
-        addPalm(o.x + 0.5 * TS, o.y + (3 + Math.floor(pr() * 4) + 0.5) * TS);
-        addPalm(o.x + 9.5 * TS, o.y + (3 + Math.floor(pr() * 4) + 0.5) * TS);
+        addPalm(o.x + 0.5 * TS, o.y + (3 + Math.floor(rg() * 4) + 0.5) * TS);
+        addPalm(o.x + 9.5 * TS, o.y + (3 + Math.floor(rg() * 4) + 0.5) * TS);
       }
     }
+  };
+  {
+    const pr = mulberry(99),
+      pn = mulberry(100);
+    for (let by = NB; by < BY; by++) palmRow(by, pr);
+    for (let by = 0; by < NB; by++) palmRow(by, pn);
+  }
 }
 genMap();
 
 /* paradas (bus-stop style pickup points) */
 // Pickup point specs: [node column i, node row j, corner, name]. The corner (se, sw, ne, nw) says which sidewalk corner of
 // the junction is used. Named entries are landmarks; the loop below adds an unnamed one at every third junction.
+// The list is in two parts: PSPEC for the original rows (node rows NB..BY) and PSPEC_N for the northern rows (node rows 0..NB-1).
+// NB is a multiple of 3, so the "every third junction" pattern is the same as before. The northern stops get the last ids
+// (after the original ones and the original parks), so a saved passenger's destination number still means the same stop.
 const PSPEC = [
-  [4, 3, 'se', 'Capitolio'],
-  [3, 3, 'se', 'Parque Central'],
-  [1, 2, 'se', 'Plaza Vieja'],
-  [2, 0, 'se', 'Plaza de Armas'],
+  [4, 3 + NB, 'se', 'Capitolio'],
+  [3, 3 + NB, 'se', 'Parque Central'],
+  [1, 2 + NB, 'se', 'Plaza Vieja'],
+  [2, NB, 'se', 'Plaza de Armas'],
   [0, BY, 'ne', 'Castillo de la Punta'],
   [BX, BY, 'nw', 'Hotel Nacional'],
-  [7, 5, 'se', 'Gran Hotel'],
-  [5, 6, 'se', 'La Bodeguita'],
-  [9, 2, 'se', 'Estadio'],
-  [6, 2, 'se', 'Mercado'],
-  [9, 5, 'se', 'Parque del Lago'],
-  [5, 5, 'se', 'Plaza del Cristo']
+  [7, 5 + NB, 'se', 'Gran Hotel'],
+  [5, 6 + NB, 'se', 'La Bodeguita'],
+  [9, 2 + NB, 'se', 'Estadio'],
+  [6, 2 + NB, 'se', 'Mercado'],
+  [9, 5 + NB, 'se', 'Parque del Lago'],
+  [5, 5 + NB, 'se', 'Plaza del Cristo']
 ];
+const PSPEC_N = [];
 for (let i = 0; i <= BX; i++)
   for (let j = 0; j <= BY; j++) {
     if ((i + 2 * j) % 3 !== 0) continue;
     const c = i < BX && j < BY ? 'se' : i > 0 && j > 0 ? 'nw' : null;
     if (!c || PSPEC.some(p => p[0] === i && p[1] === j)) continue;
-    PSPEC.push([i, j, c]);
+    (j < NB ? PSPEC_N : PSPEC).push([i, j, c]);
   }
 // Pickup points: {i, j, tx, ty (tile), x, y (pixels), name, lm (true for landmarks), q (queue of waiting passengers), id}.
 // Only kept where the chosen tile is sidewalk. Unnamed ones are called "<east-west street> y <north-south street>".
-const paradas = PSPEC.map(([i, j, c, name]) => {
-  let tx, ty;
-  if (c === 'se') {
-    tx = i * P + 4;
-    ty = j * P + 4;
-  } else if (c === 'sw') {
-    tx = (i - 1) * P + 13;
-    ty = j * P + 4;
-  } else if (c === 'ne') {
-    tx = i * P + 4;
-    ty = (j - 1) * P + 13;
-  } else {
-    tx = (i - 1) * P + 13;
-    ty = (j - 1) * P + 13;
-  }
-  return {
-    i,
-    j,
-    tx,
-    ty,
-    x: (tx + 0.5) * TS,
-    y: (ty + 0.5) * TS,
-    name: name || HST[j] + ' y ' + VST[i],
-    lm: !!name,
-    q: []
-  };
-})
-  .filter(p => tileAt(p.tx, p.ty) === T.SIDE)
-  .map((p, n) => ((p.id = n), p));
-// Add one pickup point at the top left outer corner of each park, if that tile is sidewalk.
-PARKS.forEach(pk => {
-  const tx = pk.x0 - 1,
-    ty = pk.y0 - 1;
-  if (tileAt(tx, ty) === T.SIDE)
-    paradas.push({
+const mkStops = spec =>
+  spec
+    .map(([i, j, c, name]) => {
+      let tx, ty;
+      if (c === 'se') {
+        tx = i * P + 4;
+        ty = j * P + 4;
+      } else if (c === 'sw') {
+        tx = (i - 1) * P + 13;
+        ty = j * P + 4;
+      } else if (c === 'ne') {
+        tx = i * P + 4;
+        ty = (j - 1) * P + 13;
+      } else {
+        tx = (i - 1) * P + 13;
+        ty = (j - 1) * P + 13;
+      }
+      return {
+        i,
+        j,
+        tx,
+        ty,
+        x: (tx + 0.5) * TS,
+        y: (ty + 0.5) * TS,
+        name: name || HST[j] + ' y ' + VST[i],
+        lm: !!name,
+        q: []
+      };
+    })
+    .filter(p => tileAt(p.tx, p.ty) === T.SIDE);
+// One more pickup point at the top left outer corner of each park, if that tile is sidewalk.
+const parkStops = parks =>
+  parks
+    .map(pk => ({
       i: 0,
       j: 0,
-      tx,
-      ty,
-      x: (tx + 0.5) * TS,
-      y: (ty + 0.5) * TS,
+      tx: pk.x0 - 1,
+      ty: pk.y0 - 1,
+      x: (pk.x0 - 0.5) * TS,
+      y: (pk.y0 - 0.5) * TS,
       name: pk.name,
       lm: true,
-      q: [],
-      id: paradas.length
-    });
-});
+      q: []
+    }))
+    .filter(p => tileAt(p.tx, p.ty) === T.SIDE);
+// Order: original stops, original parks (the first 8), northern stops, northern parks.
+const paradas = [
+  ...mkStops(PSPEC),
+  ...parkStops(PARKS.slice(0, 8)),
+  ...mkStops(PSPEC_N),
+  ...parkStops(PARKS.slice(8))
+];
+paradas.forEach((p, n) => (p.id = n));
 // Sidewalk spots and fixed NPC placement. Builds SPOTS (usable sidewalk positions), picks spread-out spots for the
 // mission givers, gossips, cafe, domino players and fixers, and for the date venues (VEN).
 // Depends on: tiles, idx, T, paradas, GARAGE_Z, BEACHES, MCH, TS, mulberry. Used by 18-theft.js, 24-missions.js,
@@ -5556,7 +5616,9 @@ function footBlock(c) {
     fy = Math.sin(c.a),
     along = dx * fx + dy * fy,
     side = Math.abs(-dx * fy + dy * fx);
-  if (along < 0 || side > c.W * 0.5 + (zebra ? 46 : 8)) return 1e9;
+  // At a crossing a car watches a wider strip beside its lane the faster it goes (46 px, plus 0.7 px per px/s), so a walker
+  // stepping onto the stripes is seen in time to stop; on a plain road only 8 px beside the lane count.
+  if (along < 0 || side > c.W * 0.5 + (zebra ? 46 + 0.7 * Math.hypot(c.vx, c.vy) : 8)) return 1e9;
   return (along - c.L * 0.5 - 4) * (zebra ? 0.55 : 1);
 }
 /**
@@ -9095,7 +9157,8 @@ function engAudio() {
   e.ef.frequency.setTargetAtTime(lp, t, 0.05);
   e.lfo.frequency.setTargetAtTime(lf, t, 0.05);
   e.lg.gain.setTargetAtTime(dep, t, 0.1);
-  const vol = run && S.mode === 'play' ? 0.05 + 0.07 * rpm : run && S.mode !== 'title' ? 0.025 : 0;
+  // silent while paused (and on the title); a quiet hum under the other screens (talk, map, garage...)
+  const vol = run && S.mode === 'play' ? 0.05 + 0.07 * rpm : run && S.mode !== 'title' && S.mode !== 'paused' ? 0.025 : 0;
   // a stolen horse carriage has no engine: the hum is muted and hoofbeats (clip-clop) follow the speed instead
   const horse = !!me.stolen && me.stolen.t === 'cart';
   e.eg.gain.setTargetAtTime(S.fly || horse ? 0 : me.cough > 0 ? vol * 0.2 : vol, t, 0.08);
@@ -9132,7 +9195,7 @@ function engAudio() {
     if (c.kind === 'cop' && c.state === 'chase') mdP = Math.min(mdP, d);
     else if (c.kind === 'amb' && c.state === 'go') mdA = Math.min(mdA, d);
   });
-  const on = S.mode !== 'title';
+  const on = S.mode !== 'title' && S.mode !== 'paused';
   AU.sirenP.gain.setTargetAtTime(on && mdP < 600 ? clamp(1 - mdP / 600, 0, 1) * 0.04 : 0, t, 0.1);
   AU.siren.gain.setTargetAtTime(on && mdA < 600 ? clamp(1 - mdA / 600, 0, 1) * 0.05 : 0, t, 0.1);
   // police yelp: the pitch glides between 650 and 1500 Hz about 2.2 times a second (triangle sweep, exponential in pitch)
@@ -15189,8 +15252,31 @@ const SAVEK = 'gta_almendrones_save_v1',
    Every save (browser storage or imported file) goes through prepareSave() before the game touches it:
    migrateSave() upgrades old versions, sanitizeSave() whitelists keys and clamps every value. */
 // Current save format version. Bump it and add an entry to SAVE_MIGRATIONS when the format changes.
-const SAVE_VER = 1;
-const SAVE_MIGRATIONS = {}; /* SAVE_MIGRATIONS[n]=d=>d upgrades a version n save to version n+1 */
+const SAVE_VER = 2;
+/* SAVE_MIGRATIONS[n]=d=>d upgrades a version n save to version n+1.
+   1 to 2: NB block rows were added in the north, so every saved y position moves south by NB * P * TS pixels
+   (player car, parked own car, on foot, waypoints, and the mission's points, spots and chicken). The values are not
+   validated here: sanitizeSave clamps them afterwards. */
+const SAVE_MIGRATIONS = {
+  1: d => {
+    const dy = NB * P * TS,
+      sh = o => {
+        if (o && typeof o === 'object' && typeof o.y === 'number') o.y += dy;
+      },
+      list = a => (Array.isArray(a) ? a : []);
+    sh(d.me);
+    sh(d.myCar);
+    sh(d.foot);
+    list(d.wps).forEach(sh);
+    const m = d.mission;
+    if (m && typeof m === 'object') {
+      sh(m.chick);
+      list(m.pts).forEach(sh);
+      if (m.d && typeof m.d === 'object') list(m.d.spots).forEach(sh);
+    }
+    return d;
+  }
+};
 /**
  * Upgrades a parsed save to SAVE_VER by running the SAVE_MIGRATIONS steps in order.
  * @param {*} d Parsed JSON of unknown shape.
@@ -16328,7 +16414,18 @@ function shopRows() {
       false
     )
   );
-  if (me.stolen) return rows;
+  // A stolen car can be repaired, refuelled, painted and re-registered here too; engines and parts only fit your own almendrón.
+  if (me.stolen) {
+    rows.push({sec: _t('Papers')});
+    row(
+      'reg',
+      _t('Re-register under the table'),
+      _t('Forged papers and new plates. Nobody is looking for this car any more.'),
+      REG_PRICE,
+      S.hotT > 0 ? '$' + REG_PRICE : _t('Clean'),
+      S.hotT <= 0 || S.money < REG_PRICE
+    );
+  }
   rows.push({sec: 'Basics'});
   row('repair', 'Patch the chassis', 'Restores the engine to 100%.', 40, '$40', me.brk < 3 || S.money < 40);
   const fcost = Math.ceil((100 - me.fuel) * fuelPrice());
@@ -16356,8 +16453,9 @@ function shopRows() {
     '$120',
     S.money < 120 || S.permit > 400
   );
-  rows.push({sec: 'Engine swap'});
+  if (!me.stolen) rows.push({sec: 'Engine swap'});
   Object.keys(ENG).forEach(k => {
+    if (me.stolen) return;
     const e = ENG[k];
     const owned = me.own[k];
     row(
@@ -16369,42 +16467,48 @@ function shopRows() {
       me.engine === k || (!owned && S.money < e.price)
     );
   });
-  rows.push({sec: 'Parts'});
-  row(
-    'wheel',
-    'Lada steering wheel',
-    'Sharper turning and grip.',
-    140,
-    me.up.wheel ? 'OWNED' : '$140',
-    me.up.wheel || S.money < 140
-  );
-  row(
-    'shocks',
-    'Tractor shock absorbers',
-    'Bumps and crashes damage the engine 35% less.',
-    200,
-    me.up.shocks ? 'OWNED' : '$200',
-    me.up.shocks || S.money < 200
-  );
-  row(
-    'bench',
-    'Extra bench seat (+2 seats)',
-    'Cram in 8 passengers. Handling: regrettable.',
-    220,
-    me.up.bench ? 'OWNED' : '$220',
-    me.up.bench || S.money < 220
-  );
+  if (me.stolen)
+    rows.push({n: _t('Engines and parts only fit your own almendrón.'), d: '', label: '–', dis: true, id: 'x'});
+  else rows.push({sec: 'Parts'});
+  if (!me.stolen) {
+    row(
+      'wheel',
+      'Lada steering wheel',
+      'Sharper turning and grip.',
+      140,
+      me.up.wheel ? 'OWNED' : '$140',
+      me.up.wheel || S.money < 140
+    );
+    row(
+      'shocks',
+      'Tractor shock absorbers',
+      'Bumps and crashes damage the engine 35% less.',
+      200,
+      me.up.shocks ? 'OWNED' : '$200',
+      me.up.shocks || S.money < 200
+    );
+    row(
+      'bench',
+      'Extra bench seat (+2 seats)',
+      'Cram in 8 passengers. Handling: regrettable.',
+      220,
+      me.up.bench ? 'OWNED' : '$220',
+      me.up.bench || S.money < 220
+    );
+  }
   rows.push({sec: 'Paint (clears your wanted level)'});
-  PAINTS.forEach((p, i) =>
+  const curCol = me.stolen ? me.stolen.col : me.color;
+  PAINTS.forEach((p, i) => {
+    if (me.stolen && !i) return; // "original rust" is your own car's colour
     row(
       'paint' + i,
       '<span class="sw" style="background:' + p.c + '"></span>' + p.n,
       i ? 'Fresh coat. Cops forget your car.' : 'Back to honest rust.',
       p.p,
-      me.color === p.c ? 'CURRENT' : p.p ? '$' + p.p : 'Free',
-      me.color === p.c || S.money < p.p
-    )
-  );
+      curCol === p.c ? 'CURRENT' : p.p ? '$' + p.p : 'Free',
+      curCol === p.c || S.money < p.p
+    );
+  });
   rows.push({sec: _t('Fleet ({0}/5 almendrones)', 1 + S.fleetN())});
   const fn = S.fleetN();
   if (fn < 4)
@@ -16419,6 +16523,8 @@ function shopRows() {
   else rows.push({n: 'Fleet complete!', d: 'Five cars on the road.', label: '✔', dis: true, id: 'x'});
   return rows;
 }
+// Price of re-registering a hot stolen car at the garage (the chop shop does it for less, but also repaints it at random).
+const REG_PRICE = 100;
 /**
  * Counts the hired fleet cars on the road (not including the player car).
  * @returns {number}
@@ -16511,13 +16617,18 @@ function buy(id) {
     const p = PAINTS[+id.slice(5)];
     if (m >= p.p) {
       S.money -= p.p;
-      me.color = p.c;
+      if (me.stolen) me.stolen.col = p.c;
+      else me.color = p.c;
       S.heat = 0;
       cars.forEach(c => {
         if (c.kind === 'cop') c.state = 'patrol';
       });
       refreshSprite();
     }
+  } else if (id === 'reg' && me.stolen && S.hotT > 0 && m >= REG_PRICE) {
+    S.money -= REG_PRICE;
+    S.hotT = 0;
+    toast(_t('Papers done, no questions asked. Nobody is looking for this car now.'), 'good');
   } else if (id === 'st_store') {
     storeCar();
     return;
@@ -16742,7 +16853,8 @@ function update(dt) {
     let cor = false;
     const sp0 = Math.hypot(me.vx, me.vy);
     for (const c of cars)
-      if (c.kind === 'cop' && c.state === 'chase' && Math.hypot(c.x - me.x, c.y - me.y) < 38 && sp0 < 22) cor = true;
+      if (c.kind === 'cop' && c.state === 'chase' && Math.hypot(c.x - me.x, c.y - me.y) < 38 && sp0 < 22 && !S.foot)
+        cor = true;
     S.bustT = cor ? (S.bustT || 0) + dt : Math.max(0, (S.bustT || 0) - dt * 2);
     if (cor && !S.bustW) {
       S.bustW = 1;
@@ -16781,7 +16893,8 @@ function update(dt) {
           spark((a.x + b.x) / 2, (a.y + b.y) / 2, 5);
           if (o.kind === 'civ' || o.kind === 'rival' || o.kind === 'bus') sfxHonk(0.7, o.x, o.t);
         }
-        if (o.kind === 'cop' && me.hitCD <= 0 && imp > 40) {
+        // only when the player is in the car: a crash with the parked car does not make the walking player wanted
+        if (o.kind === 'cop' && me.hitCD <= 0 && imp > 40 && !S.foot) {
           me.hitCD = 2;
           S.heat = Math.min(5, S.heat + 0.5);
         }
@@ -19125,6 +19238,7 @@ window.__G = {
   X: {
     nearZebra,
     footBlock,
+    footBlock,
     placeOnRoad,
     spawnPed,
     carjack,
@@ -19133,6 +19247,7 @@ window.__G = {
     tileAt,
     T,
     CHOP_Z,
+    GARAGE_Z,
     nearestParked,
     cutTick,
     fireStep,

@@ -175,7 +175,18 @@ function shopRows() {
       false
     )
   );
-  if (me.stolen) return rows;
+  // A stolen car can be repaired, refuelled, painted and re-registered here too; engines and parts only fit your own almendrón.
+  if (me.stolen) {
+    rows.push({sec: _t('Papers')});
+    row(
+      'reg',
+      _t('Re-register under the table'),
+      _t('Forged papers and new plates. Nobody is looking for this car any more.'),
+      REG_PRICE,
+      S.hotT > 0 ? '$' + REG_PRICE : _t('Clean'),
+      S.hotT <= 0 || S.money < REG_PRICE
+    );
+  }
   rows.push({sec: 'Basics'});
   row('repair', 'Patch the chassis', 'Restores the engine to 100%.', 40, '$40', me.brk < 3 || S.money < 40);
   const fcost = Math.ceil((100 - me.fuel) * fuelPrice());
@@ -203,8 +214,9 @@ function shopRows() {
     '$120',
     S.money < 120 || S.permit > 400
   );
-  rows.push({sec: 'Engine swap'});
+  if (!me.stolen) rows.push({sec: 'Engine swap'});
   Object.keys(ENG).forEach(k => {
+    if (me.stolen) return;
     const e = ENG[k];
     const owned = me.own[k];
     row(
@@ -216,42 +228,48 @@ function shopRows() {
       me.engine === k || (!owned && S.money < e.price)
     );
   });
-  rows.push({sec: 'Parts'});
-  row(
-    'wheel',
-    'Lada steering wheel',
-    'Sharper turning and grip.',
-    140,
-    me.up.wheel ? 'OWNED' : '$140',
-    me.up.wheel || S.money < 140
-  );
-  row(
-    'shocks',
-    'Tractor shock absorbers',
-    'Bumps and crashes damage the engine 35% less.',
-    200,
-    me.up.shocks ? 'OWNED' : '$200',
-    me.up.shocks || S.money < 200
-  );
-  row(
-    'bench',
-    'Extra bench seat (+2 seats)',
-    'Cram in 8 passengers. Handling: regrettable.',
-    220,
-    me.up.bench ? 'OWNED' : '$220',
-    me.up.bench || S.money < 220
-  );
+  if (me.stolen)
+    rows.push({n: _t('Engines and parts only fit your own almendrón.'), d: '', label: '–', dis: true, id: 'x'});
+  else rows.push({sec: 'Parts'});
+  if (!me.stolen) {
+    row(
+      'wheel',
+      'Lada steering wheel',
+      'Sharper turning and grip.',
+      140,
+      me.up.wheel ? 'OWNED' : '$140',
+      me.up.wheel || S.money < 140
+    );
+    row(
+      'shocks',
+      'Tractor shock absorbers',
+      'Bumps and crashes damage the engine 35% less.',
+      200,
+      me.up.shocks ? 'OWNED' : '$200',
+      me.up.shocks || S.money < 200
+    );
+    row(
+      'bench',
+      'Extra bench seat (+2 seats)',
+      'Cram in 8 passengers. Handling: regrettable.',
+      220,
+      me.up.bench ? 'OWNED' : '$220',
+      me.up.bench || S.money < 220
+    );
+  }
   rows.push({sec: 'Paint (clears your wanted level)'});
-  PAINTS.forEach((p, i) =>
+  const curCol = me.stolen ? me.stolen.col : me.color;
+  PAINTS.forEach((p, i) => {
+    if (me.stolen && !i) return; // "original rust" is your own car's colour
     row(
       'paint' + i,
       '<span class="sw" style="background:' + p.c + '"></span>' + p.n,
       i ? 'Fresh coat. Cops forget your car.' : 'Back to honest rust.',
       p.p,
-      me.color === p.c ? 'CURRENT' : p.p ? '$' + p.p : 'Free',
-      me.color === p.c || S.money < p.p
-    )
-  );
+      curCol === p.c ? 'CURRENT' : p.p ? '$' + p.p : 'Free',
+      curCol === p.c || S.money < p.p
+    );
+  });
   rows.push({sec: _t('Fleet ({0}/5 almendrones)', 1 + S.fleetN())});
   const fn = S.fleetN();
   if (fn < 4)
@@ -266,6 +284,8 @@ function shopRows() {
   else rows.push({n: 'Fleet complete!', d: 'Five cars on the road.', label: '✔', dis: true, id: 'x'});
   return rows;
 }
+// Price of re-registering a hot stolen car at the garage (the chop shop does it for less, but also repaints it at random).
+const REG_PRICE = 100;
 /**
  * Counts the hired fleet cars on the road (not including the player car).
  * @returns {number}
@@ -358,13 +378,18 @@ function buy(id) {
     const p = PAINTS[+id.slice(5)];
     if (m >= p.p) {
       S.money -= p.p;
-      me.color = p.c;
+      if (me.stolen) me.stolen.col = p.c;
+      else me.color = p.c;
       S.heat = 0;
       cars.forEach(c => {
         if (c.kind === 'cop') c.state = 'patrol';
       });
       refreshSprite();
     }
+  } else if (id === 'reg' && me.stolen && S.hotT > 0 && m >= REG_PRICE) {
+    S.money -= REG_PRICE;
+    S.hotT = 0;
+    toast(_t('Papers done, no questions asked. Nobody is looking for this car now.'), 'good');
   } else if (id === 'st_store') {
     storeCar();
     return;

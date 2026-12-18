@@ -365,7 +365,9 @@ function footBlock(c) {
     fy = Math.sin(c.a),
     along = dx * fx + dy * fy,
     side = Math.abs(-dx * fy + dy * fx);
-  if (along < 0 || side > c.W * 0.5 + (zebra ? 46 : 8)) return 1e9;
+  // At a crossing a car watches a wider strip beside its lane the faster it goes (46 px, plus 0.7 px per px/s), so a walker
+  // stepping onto the stripes is seen in time to stop; on a plain road only 8 px beside the lane count.
+  if (along < 0 || side > c.W * 0.5 + (zebra ? 46 + 0.7 * Math.hypot(c.vx, c.vy) : 8)) return 1e9;
   return (along - c.L * 0.5 - 4) * (zebra ? 0.55 : 1);
 }
 /**

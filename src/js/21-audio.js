@@ -772,7 +772,8 @@ function engAudio() {
   e.ef.frequency.setTargetAtTime(lp, t, 0.05);
   e.lfo.frequency.setTargetAtTime(lf, t, 0.05);
   e.lg.gain.setTargetAtTime(dep, t, 0.1);
-  const vol = run && S.mode === 'play' ? 0.05 + 0.07 * rpm : run && S.mode !== 'title' ? 0.025 : 0;
+  // silent while paused (and on the title); a quiet hum under the other screens (talk, map, garage...)
+  const vol = run && S.mode === 'play' ? 0.05 + 0.07 * rpm : run && S.mode !== 'title' && S.mode !== 'paused' ? 0.025 : 0;
   // a stolen horse carriage has no engine: the hum is muted and hoofbeats (clip-clop) follow the speed instead
   const horse = !!me.stolen && me.stolen.t === 'cart';
   e.eg.gain.setTargetAtTime(S.fly || horse ? 0 : me.cough > 0 ? vol * 0.2 : vol, t, 0.08);
@@ -809,7 +810,7 @@ function engAudio() {
     if (c.kind === 'cop' && c.state === 'chase') mdP = Math.min(mdP, d);
     else if (c.kind === 'amb' && c.state === 'go') mdA = Math.min(mdA, d);
   });
-  const on = S.mode !== 'title';
+  const on = S.mode !== 'title' && S.mode !== 'paused';
   AU.sirenP.gain.setTargetAtTime(on && mdP < 600 ? clamp(1 - mdP / 600, 0, 1) * 0.04 : 0, t, 0.1);
   AU.siren.gain.setTargetAtTime(on && mdA < 600 ? clamp(1 - mdA / 600, 0, 1) * 0.05 : 0, t, 0.1);
   // police yelp: the pitch glides between 650 and 1500 Hz about 2.2 times a second (triangle sweep, exponential in pitch)

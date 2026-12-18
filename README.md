@@ -57,13 +57,15 @@ English and Spanish, switchable at any time from the title or pause menu.
 
 ## Release build
 
-`node tools/minify.js` writes `dist/gta.min.html` (needs `npm install` once): the same single file with the test hook (`window.__G`) removed, the script minified with terser, and CSS comments stripped. About 580 KB becomes about 326 KB (115 KB gzipped). `node tools/test-release.js` checks that it loads without errors. `--keep-debug` keeps the hook so the other tests can run on the minified code (`GAME_FILE=dist/gta.min.debug.html node tools/test-smoke.js`). `dist/` is not committed.
+`node tools/minify.js` writes `dist/gta.min.html` (needs `npm install` once): the same single file with the test hook (`window.__G`) removed, the script minified with terser, and CSS comments stripped. About 580 KB becomes about 326 KB (115 KB gzipped). `node tools/test-release.js` checks that it loads without errors. `--keep-debug` keeps the hook so the other tests can run on the minified code (`GAME_FILE=dist/gta.min.debug.html node tools/test-smoke.js`). Only `dist/gta.min.html` is committed (GitHub Pages serves it); run the minify step again after each game change.
 
 ## Tests
 
 Need Node 22 or newer and Chrome (set `CHROME` if it is not in the usual place). No packages to install.
 
 - `node tools/i18n-check.js`: every English template has Spanish, placeholders and HTML tags match.
+**Running the tests.** `npm test` runs all tests in parallel in about 30 seconds. Most run without a browser: `tools/nodepage.js` runs the game in jsdom (a DOM written in JavaScript) with a fake clock and a canvas that draws nothing, so a 5 second wait costs a fraction of a second. The four tests that need real layout or sound (`fit`, `scroll`, `newgame`, `sirens`) run in headless Chrome beside the others. `npm run test:quick` is the build and translation checks plus a short set (about 6 seconds). `npm run test:chrome` runs every test in headless Chrome like before (several minutes; worth doing before a release). Name tests to run only those: `node tools/run-tests.js save zoo`; `-j N` sets how many run at once; `--verbose` shows all output. `npm run test:serial` is the old one-after-another chain. A single test file runs in Chrome by default; set `GTA_ENGINE=node` to run it without a browser. Run times are saved in `tools/.test-times.json` (not committed) so the slowest tests start first.
+
 - `node tools/test-save.js`: save round trip and a fuzz run on the loader.
 - `node tools/test-softlock.js`: broke and out of fuel, sinking, arrest and walking into the sea.
 - `node tools/test-settings.js`: the display settings, that they persist, that the HUD fits at every text size, and the plural helper.
@@ -83,6 +85,7 @@ Need Node 22 or newer and Chrome (set `CHROME` if it is not in the usual place).
 - `node tools/test-reach.js`: a parked car can be taken from beside its door but not from far away; the desguace yard is reachable.
 - `node tools/test-carjack.js`: taking over driven cars on foot, parked motorcycles and horse carts, owners who spot a thief.
 - `node tools/test-garage-free.js`: stolen-car heat can be shaken off, stored cars survive a save, and a freelancer's rocking-car scene runs and ends.
+- `node tools/test-north.js`: the three northern block rows (landmarks and pickup points in place), migration of version 1 saves, the garage for a stolen car (repair, paint, permit, re-register) and no heat from a parked-car crash while on foot.
 - `node tools/test-clues.js`: mission markers never stand on a character; where they overlap, the marker wins the E key.
 - `node tools/test-sirens.js`: the police and ambulance sirens sound different and are only heard when their own kind is near.
 - `node tools/test-zebra.js`: cars stop for the walking player on a zebra crossing or on the road. It can fail now and then (about 1 run in 8): a car about 90 px away can still stop too late when a walker steps into its lane.

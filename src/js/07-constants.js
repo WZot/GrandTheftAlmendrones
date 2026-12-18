@@ -5,12 +5,15 @@
 
 /* ==================== constants & helpers ==================== */
 // Map geometry. TS = tile size in pixels. P = block period in tiles (a 4 tile road plus a 10 tile block).
-// BX x BY = number of blocks. MW = map width in tiles. MCH = height of the city part (rows above the sea wall).
+// BX x BY = number of blocks. NB = block rows added in the north (the top of the map), BY0 = the original rows below them.
+// Original block (bx, by0) is now at row by0 + NB. MW = map width in tiles. MCH = height of the city part (rows above the sea wall).
 // MH = total height in tiles (MCH plus 16 rows of sea). WPX x HPX = world size in pixels.
 const TS = 16,
   P = 14,
   BX = 12,
-  BY = 8,
+  NB = 3,
+  BY0 = 8,
+  BY = BY0 + NB,
   MW = BX * P + 4,
   MCH = BY * P + 4,
   MH = MCH + 16,
@@ -114,7 +117,7 @@ const VST = [
   'Calzada',
   'Paseo'
 ];
-const HST = ['Neptuno', 'San Rafael', 'Reina', 'Obispo', 'Teniente Rey', 'Zanja', 'Dragones', 'Monte', 'Malecón'];
+const HST = ['Tulipán', 'Zapata', 'Carlos III', 'Neptuno', 'San Rafael', 'Reina', 'Obispo', 'Teniente Rey', 'Zanja', 'Dragones', 'Monte', 'Malecón'];
 // Shortcut for document.getElementById.
 const $ = id => document.getElementById(id);
 // The game canvas and its 2D context (smoothing off, pixel art).
