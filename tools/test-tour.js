@@ -23,7 +23,7 @@ run(async page=>{
   ok((await E(`__G.me.pax[0].leg`))===1,'driving through a sight at speed does not count');
   const mid=JSON.parse(await E(`(()=>{const G=__G,a=JSON.parse(JSON.stringify(G.snapshot()));const p=G.prepareSave(JSON.parse(JSON.stringify(a)));G.loadGame(p);const q=G.me.pax[0];return JSON.stringify({route:!!q.route,leg:q.leg,dest:q.dest===__route[q.leg],paid:q.paid})})()`));
   ok(mid.route&&mid.leg===1&&mid.dest&&mid.paid===12,'a tour in progress survives a save and load ('+JSON.stringify(mid)+')');
-  await E(`window.__route=__G.me.pax[0].route`);
+  await E(`(()=>{window.__route=__G.me.pax[0].route})()`);
   await at(1);await page.sleep(2500);
   ok((await E(`__G.me.pax[0].leg`))===2,'the second sight');
   const before=await E(`__G.S.money`);await at(2);await page.sleep(800);

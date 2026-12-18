@@ -282,3 +282,10 @@ What the code does today, so the work below starts from the right place:
   - Ideas for later: more palace jobs after the limousine (VIP convoys, an escort), the limousine as a prestige passenger magnet, a night guard shift at the palace.
 - [x] The pause menu has an About tab (key 5) with the credit and the licence.
 - [x] The minimap and the big map keep the shape of the map after the northern expansion.
+- [x] **Dash rework.** Cash sits above the radio, the heat stars stand beside the gauges, the chips (permit, fleet, hotline, reputation) have fixed widths, the radio box is fixed at three lines, and the zoom rocker and sound button sit small at the lower left. Destination arrows are a HUD layer above the minimap and clock. The zoom runs from 70 to 150 percent, with 100 as normal.
+- [x] **Info popups.** Hover or click a dash part (watch, cash, lamps, compass, stars, chips, zoom, sound) for a short explanation. The reputation chip explains rank, charisma, clean dates, homes and perks. The text is in Spanish too.
+- [x] **Homes are real buildings.** Each of the five homes takes a whole plain block (never a park or landmark), from a tenement yard to a villa with a pool. Once bought, the gate opens and the casa, casona and villa have a yard where the car can park. `tools/test-props.js`.
+  - Ideas for later: keep a parked car safe from theft and cops at a home, a garage slot per home, events at home (a party, a visit), the room and the apartment getting a bike or scooter spot.
+- [x] The loose pig trots, pauses to sniff and faces the way it walks.
+- [x] An expired taxi permit always shows red on the dash, and buying a new one clears the police's earlier notices.
+- [x] The `tour` test no longer fails now and then: it returned a list of stops with passengers in it, which cannot be turned into JSON, whenever someone happened to be waiting at a stop.

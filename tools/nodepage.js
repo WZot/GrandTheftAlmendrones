@@ -87,7 +87,7 @@ module.exports=async function run(test){
       d.querySelector('[data-g='+gender+']').click();d.getElementById('chOk').click();sleepSteps(900)}};
   Object.defineProperty(page,'errors',{get:()=>errors});
   let code=0;
-  try{await test(page)}catch(e){console.log('TEST ERROR:',e.message);code=1}
+  try{await test(page)}catch(e){console.log('TEST ERROR:',e.message+(process.env.GTA_STACK?' '+e.stack:''));code=1}
   if(errors.length){console.log('PAGE ERRORS:\n'+errors.slice(0,8).join('\n'));code=1}
   try{dom&&dom.window.close()}catch(e){}
   process.exit(code);
