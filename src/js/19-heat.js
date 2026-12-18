@@ -16,7 +16,9 @@ function openPull(why, src) {
   const hh = Math.max(0, S.heat),
     base = Math.round(15 + 10 * hh + 6 * hh * hh + me.pax.length * 4),
     disc = perks().bribe,
-    cost = Math.max(1, Math.round(base * (1 - disc)));
+    cost = Math.max(1, Math.round(base * (1 - disc) * (S.cigar ? 0.5 : 1)));
+  const cigarUsed = !!S.cigar;
+  S.cigar = 0;
   S.pullCost = cost;
   S.mode = 'pull';
   S.pullSrc = src;
@@ -27,7 +29,8 @@ function openPull(why, src) {
     _t('Bribe price: <b style="color:var(--yel)">${0}</b> (you have ${1})', cost, Math.floor(S.money)) +
     (disc > 0
       ? '<br><small>' + _t('Friends at the station: -{0}% on the price.', Math.round(disc * 100)) + '</small>'
-      : '');
+      : '') +
+    (cigarUsed ? '<br><small>' + VL('🚬 El tabaco ayudó: mitad de precio.', '🚬 The cigar helped: half price.') + '</small>' : '');
   $('bribeBtn').disabled = S.money < cost;
   // short fuse when the player can neither pay nor drive away
   S.pullT = S.money < cost && !S.foot && (me.stall || me.fuel <= 0) ? 3 : 12;
@@ -462,6 +465,7 @@ function updateNews(dt) {
  * Uses/changes: S (ticker, intr, station)
  */
 function bulletin(es, en, important) {
+  paperLog(es, en);
   if (S.station === 0) return;
   if (!important && STATIONS[S.station].kind !== 'news') return;
   S.ticker = {es, en, t: 9};

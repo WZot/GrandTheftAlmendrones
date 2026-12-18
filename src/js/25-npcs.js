@@ -138,6 +138,7 @@ function interact(ref) {
  * Uses/changes: S.money, S.buff, me.brk, me.tape, S.mission (through startMission).
  */
 function npcTalk(n) {
+  if (vendorTalk(n)) return;
   if (n.type === 'giver') {
     const def = MD[n.mid];
     if (S.done[n.mid]) {

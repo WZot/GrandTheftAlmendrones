@@ -464,7 +464,9 @@ function drawNPCs() {
       ctx.fillStyle = c;
       ctx.fillRect(sx + x, sy + y, w, h);
     };
-    if (n.type === 'domino') {
+    if (VENDOR_TYPES.includes(n.type) && drawVendor(n, R, sx, sy)) {
+      // drawn by drawVendor (26d-vendors.js)
+    } else if (n.type === 'domino') {
       // three old men in full size round a wooden table: the one behind is drawn first so the table hides his legs
       drawPerson(sx, sy - 6, '#e8e0c8', '#d8d8d8', true);
       R(-9, -3, 18, 10, '#6b3f22');

@@ -8,7 +8,7 @@
  * (apagonStep), 14-ai-cars.js, 16-passengers.js and 17-accidents.js (the effects).
  */
 // Lamps, windows, generator spots and park bonfires, built on first use: {lamps: [{x, y}], wins: [{x, y, r}], gens: [{x, y, r}], fires: [{x, y}]}.
-// Park lamps stand on a grid inside every park; about 6 parks in 10 have a place where people light a bonfire in a blackout.
+// Park lamps stand on the paths, cobbles and bridges of every park; about 6 parks in 10 have a place where people light a bonfire in a blackout.
 let CL = null,
   CLS = null;
 /**
@@ -32,9 +32,21 @@ function cityLights() {
   const fires = [],
     walk = t => t === T.GRASS || t === T.PLAZA || t === T.COBBLE;
   PARKS.forEach((pk, i) => {
-    for (let ty = pk.y0 + 2; ty < pk.y1 - 1; ty += 7)
-      for (let tx = pk.x0 + 2; tx < pk.x1 - 1; tx += 7)
-        if (walk(tileAt(tx, ty))) lamps.push({x: (tx + 0.5) * TS, y: (ty + 0.5) * TS});
+    // Park lamps stand only on the paved paths, the cobbles and the bridges (never on grass or on the sports court), about 6 tiles apart.
+    const crt = pk.court,
+      mine = [];
+    for (let ty = pk.y0 + 1; ty < pk.y1; ty++)
+      for (let tx = pk.x0 + 1; tx < pk.x1; tx++) {
+        const t = tileAt(tx, ty);
+        if (
+          (t !== T.PLAZA && t !== T.COBBLE) ||
+          (crt && tx >= crt[0] && tx < crt[0] + crt[2] && ty >= crt[1] && ty < crt[1] + crt[3])
+        )
+          continue;
+        if (mine.some(m => (m.tx - tx) * (m.tx - tx) + (m.ty - ty) * (m.ty - ty) < 42)) continue;
+        mine.push({tx, ty});
+        lamps.push({x: (tx + 0.5) * TS, y: (ty + 0.5) * TS});
+      }
     if ((i * 37 + 11) % 10 >= 6 || pk.kind === 'palace') return;
     for (let r = 0; r < 6; r++) {
       const c = [];

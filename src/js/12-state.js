@@ -74,6 +74,12 @@ const S = {
   // favor = official rides done for the Palacio de la Unidad (see palace in 25-npcs.js); limoGiven = 1 once the limousine was handed over
   favor: 0,
   limoGiven: 0,
+  // cigar = 1 while the player carries a cigar for the next bribe; paperD = the day of the newspaper last bought (0 = none); dayLast = the last day seen by paperTick; dl = end-of-day totals; plog = this week's bulletins
+  cigar: 0,
+  paperD: 0,
+  dayLast: 1,
+  dl: [],
+  plog: [],
   // fuel in each gas station, 0 to 100 (keys s0, s1, ...): customers and the other drivers use it up, a tanker slowly refills it
   gasStock: {s0: 100, s1: 100, s2: 100},
   station: 1,

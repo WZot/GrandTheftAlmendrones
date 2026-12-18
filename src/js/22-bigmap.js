@@ -92,7 +92,7 @@ function mapPOIs() {
                     ? '#ff9f1c'
                     : n.type === 'fuel'
                       ? '#ffb347'
-                      : '#9be3c4',
+                      : MAPC[n.type] || '#9be3c4',
         k: 'n',
         t: n.type
       });
@@ -211,6 +211,10 @@ const MAPC = {
   domino: '#f1f1f1',
   fixer: '#ff9f1c',
   fuel: '#ffb347',
+  peanuts: '#d9a066',
+  guarapo: '#9bc46a',
+  cigar: '#c9a27a',
+  paper: '#f1e6c8',
   gossip: '#7bd88f',
   florist: '#ff8fb8',
   realtor: '#8ab4ff',
@@ -324,6 +328,10 @@ function drawMap() {
           domino: 'D',
           fixer: 'F',
           fuel: 'L',
+          peanuts: 'M',
+          guarapo: 'U',
+          cigar: 'T',
+          paper: 'N',
           gossip: 'G',
           florist: 'R',
           realtor: 'H',

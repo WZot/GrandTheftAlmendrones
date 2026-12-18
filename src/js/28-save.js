@@ -155,6 +155,9 @@ function sanitizeSave(d) {
       hotT: [0, 1e4],
       favor: [0, 99],
       limoGiven: [0, 1],
+      cigar: [0, 1],
+      paperD: [0, 1e6],
+      dayLast: [1, 1e6],
       cleanDates: [0, 1e6],
       dates: [0, 1e6],
       rentAcc: [0, 1e6],
@@ -165,6 +168,16 @@ function sanitizeSave(d) {
   if ('station' in iS) o.S.station = sInt(iS.station, 0, 99, 1);
   if ('miniMode' in iS) o.S.miniMode = sInt(iS.miniMode, 0, 2, 0);
   if ('gasStock' in iS) o.S.gasStock = sMap(iS.gasStock, 0, 100);
+  if (Array.isArray(iS.dl))
+    o.S.dl = iS.dl
+      .slice(-16)
+      .map(r => (Array.isArray(r) ? r.slice(0, 8).map(v => sNum(v, 0, big, 0)) : null))
+      .filter(r => r && r.length === 8);
+  if (Array.isArray(iS.plog))
+    o.S.plog = iS.plog
+      .slice(-40)
+      .map(r => (Array.isArray(r) ? [sNum(r[0], 0, 1e6, 0), sText(r[1], 200), sText(r[2], 200)] : null))
+      .filter(Boolean);
   if ('chopKnown' in iS) o.S.chopKnown = !!iS.chopKnown;
   if ('duck' in iS) o.S.duck = iS.duck ? 1 : 0;
   if ('won' in iS) o.S.won = !!iS.won;
@@ -587,6 +600,11 @@ function snapshot() {
     'hotT',
     'favor',
     'limoGiven',
+    'cigar',
+    'paperD',
+    'dayLast',
+    'dl',
+    'plog',
     'chopKnown',
     'duck'
   ];
@@ -775,7 +793,7 @@ function applySave(d) {
  */
 function loadGame(d) {
   if (!d) return false;
-  ['pause', 'pull', 'talk', 'jump', 'jail', 'dance', 'rivals', 'garage', 'bigmap', 'win'].forEach(id => {
+  ['pause', 'pull', 'talk', 'jump', 'jail', 'dance', 'rivals', 'paper', 'garage', 'bigmap', 'win'].forEach(id => {
     const e = $(id);
     e && e.classList.add('hidden');
   });

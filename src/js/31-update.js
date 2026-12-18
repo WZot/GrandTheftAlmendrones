@@ -104,6 +104,7 @@ function update(dt) {
   }
   for (let i = cars.length - 1; i >= 0; i--) if (cars[i].dead) cars.splice(i, 1);
   rivalRespawn(dt);
+  paperTick();
   updateMissions(dt);
   updateAnimals(dt);
   updateWrecks(dt);

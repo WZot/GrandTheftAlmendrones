@@ -17,7 +17,8 @@ const args=process.argv.slice(2),flag=f=>args.includes(f);
 const jIdx=args.indexOf('-j'),ALLCHROME=flag('--chrome'),jobs=jIdx>=0?Math.max(1,+args[jIdx+1]||1):ALLCHROME?Math.min(6,Math.max(2,Math.floor(os.cpus().length/2))):Math.min(8,Math.max(2,os.cpus().length-1));
 const names=args.filter((a,i)=>!a.startsWith('-')&&!(jIdx>=0&&i===jIdx+1));
 const CHROME_ONLY=['fit','scroll','sirens','newgame','hudcover'];   /* need layout (sizes, the mouse wheel) or the Web Audio API, which jsdom does not have */
-const SERIAL=['zebra','models','sirens','carjack','reach','pump','monkey'];
+const SERIAL=['zebra','models','sirens','carjack','reach','pump','monkey','scroll','newgame'];
+const ALONE=['water'];   /* these depend on timing even without Chrome (jsdom): they fail now and then when many jobs share the machine, so they run alone after the others */
 const QUICK=['save','north','xss','settings','newgame','zoo','traits','softlock'];
 const SHARDS={smoke:[['en','m'],['en','f'],['es','m'],['es','f']]};   /* test-smoke.js takes the language and the character gender as arguments */
 const dir=__dirname,root=path.join(dir,'..');
@@ -40,7 +41,7 @@ const runOne=(job,tag,retry=1)=>new Promise(res=>{
 (async()=>{
   const byTime=(a,b)=>(times[b.key]??20)-(times[a.key]??20);   /* slowest first */
   if(flag('--node'))pick=pick.filter(n=>!CHROME_ONLY.includes(n));
-  const J=pick.flatMap(jobsOf),isSer=j=>j.chrome&&SERIAL.includes(j.n);   /* only Chrome jobs depend on real time */
+  const J=pick.flatMap(jobsOf),isSer=j=>(j.chrome&&SERIAL.includes(j.n))||ALONE.includes(j.n);   /* Chrome jobs depend on real time; so do the ones in ALONE */
   const par=J.filter(j=>!isSer(j)).sort(byTime),ser=J.filter(isSer).sort(byTime);
   console.log('running '+(par.length+ser.length)+' jobs, '+Math.min(jobs,par.length||1)+' at a time'+(ser.length?', then '+ser.length+' alone':''));
   const queue=par.slice();

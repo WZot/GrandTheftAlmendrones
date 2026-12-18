@@ -251,7 +251,7 @@ $('newBtn').onclick = () => {
   }
   S.rsArm = 0;
   b.textContent = 'Restart game';
-  ['pause', 'pull', 'talk', 'jump', 'jail', 'dance', 'rivals', 'garage', 'bigmap', 'win'].forEach(id => {
+  ['pause', 'pull', 'talk', 'jump', 'jail', 'dance', 'rivals', 'paper', 'garage', 'bigmap', 'win'].forEach(id => {
     const e = $(id);
     e && e.classList.add('hidden');
   });
@@ -267,6 +267,8 @@ $('rivBtn').onclick = () => {
   S.rivTab = 'riv';
   openRivals();
 };
+$('paperBtn').onclick = () => openPaper(S.paperD);
+$('paperClose').onclick = closePaper;
 $('fleetBtn').onclick = () => {
   S.rivTab = 'fleet';
   openRivals();

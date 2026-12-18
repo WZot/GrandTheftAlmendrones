@@ -660,3 +660,6 @@ Object.assign(STR_ES,{
  "¡Radio Pirata está en el aire! The neighbourhood is dancing.":"¡Radio Pirata está en el aire! El barrio está bailando.",
  "\"Todavía hay luz, señor. Salimos de noche, cuando la guardia no ve bien.\"<br><i>(They leave after dark, from 21:00.)</i>":"\"Todavía hay luz, señor. Salimos de noche, cuando la guardia no ve bien.\"<br><i>(Salen de noche, desde las 21:00.)</i>",
 });
+Object.assign(STR_ES,{
+ "📰 Newspaper":"📰 Periódico"
+});

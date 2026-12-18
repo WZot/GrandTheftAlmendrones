@@ -169,6 +169,18 @@ for (let i = 0; i < 2; i++) {
   const p = takeSpot(420);
   NPCS.push({type: 'fuel', name: 'Papo, el de las latas', x: p.x, y: p.y, col: '#d9a066'});
 }
+// Street vendors on the sidewalks: peanuts, guarapo, cigars and the newspaper boys (see 26d-vendors.js).
+[
+  ['peanuts', 'El manisero (maní)', '#d9a066', 3],
+  ['guarapo', 'El guarapero (guarapo)', '#9bc46a', 2],
+  ['cigar', 'El tabaquero (tabacos)', '#c9a27a', 2],
+  ['paper', 'El voceador (periódico)', '#e0c060', 3]
+].forEach(([type, name, col, n]) => {
+  for (let i = 0; i < n; i++) {
+    const p = takeSpot(260);
+    NPCS.push({type, name, x: p.x, y: p.y, col});
+  }
+});
 for (let i = 0; i < 2; i++) {
   const p = takeSpot(300);
   NPCS.push({type: 'fixer', name: 'El que arregla todo', x: p.x, y: p.y, col: '#ff9f1c'});

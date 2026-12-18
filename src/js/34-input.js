@@ -187,6 +187,10 @@ addEventListener('keydown', e => {
     return;
   }
   if (S.mode === 'jail') return;
+  if (S.mode === 'paper') {
+    if (e.code === 'Escape' || e.code === 'Enter' || e.code === 'KeyN') closePaper();
+    return;
+  }
   if (S.mode === 'rivals') {
     if (e.code === 'Escape' || e.code === 'KeyI' || e.code === 'KeyO') closeRivals();
     return;

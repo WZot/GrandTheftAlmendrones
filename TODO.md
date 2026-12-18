@@ -301,7 +301,8 @@ What the code does today, so the work below starts from the right place:
 - [x] **Army Mi-8.** Comes with heat 4 or a hot limousine, searchlight at night, keeps the cops on the trail, cannot see into garages or home yards, leaves after about 70 s. `tools/test-heli.js`.
 - [x] **Palace jobs, five different ones.** Official ride, foreign delegation (a three-stop tour), the sealed envelope (no police, on time), the Minister's escort (an AI limousine you follow, a blackout at night) and the defector (the Mi-8 hunts you). The limousine comes after job 3. `src/js/25a-palacejobs.js`, `tools/test-palacejobs.js`.
 - [x] **Three more missions.** El Balsero (after dark, a family to a beach cove past a coast guard searchlight; hide behind the wall and buildings, dash when the beam is away), Radio Pirata (three antennas, 5 s still at each, a CDR informer patrols), El Fotógrafo (six scenes, park slowly pointing the way of the arrow for three stars, a bump costs a star). They are not saved mid-mission: a loaded game starts them again. `src/js/24b-missions2.js`, `tools/test-missions2.js`.
-- [x] **Park lights and bonfires.** Lamps on a grid in every park; in a blackout they go out and about six parks in ten get a bonfire with flames and an orange glow.
+- [x] **Park lights and bonfires.** Lamps along the paths, cobbles and bridges of every park (never on grass or the sports court); in a blackout they go out and about six parks in ten get a bonfire with flames and an orange glow.
+- [x] **More street vendors and a newspaper.** Peanut sellers (a tip about a waiting fare on your map), guarapo presses (less engine wear, tips +10%), cigar rollers (a cigar halves the next bribe), newspaper boys. **El Mensajero de La Habana**: a small daily (1 peso) with yesterday's radio news, your own taxi figures, weather, prices, ads and a horoscope, and a bigger weekend edition (3 pesos, Saturday and Sunday) with the drivers' ranking, baseball, editorial, letters, recipe and classifieds. The last paper you bought can be reread from the pause menu. `src/js/26d-vendors.js`, `26e-paper.js`, `tools/test-paper.js`.
 - [x] **Comparsa.** An evening conga line with a float, twelve dancers and drums; follow it slowly for tips and reputation. `tools/test-carnival.js`.
 
 ### Ideas worth considering (collected, not planned)
@@ -318,3 +319,35 @@ What the code does today, so the work below starts from the right place:
 - CDR neighbourhood watch (neighbours who report a stolen car or a loud taxi at night).
 - Carnival extras: costumes, a second float, confetti.
 - Mission ideas (chosen from the list of eight): **El Casamiento** (a wedding: bride, groom, cake and band move separately), **Santero's errand** (sacred items at night, no crashes, no police), **Carrera de la Malecón** (a street race with a stake), **CDR vigilance** (neighbours report you at night, three secret packages), **Hurricane evacuation** (four families to shelters in a storm, flooded streets). Built: El balsero, Radio pirata, El Fotógrafo.
+- Small ideas with a big payoff (suggested, not chosen):
+  - **Living dashboard:** the radio dial glows in the station's colour and a small equaliser bounces to the music.
+  - **Neon and rain reflections at night:** wet streets mirror lamps and neon in smeared stripes (works with the lit city and the storm).
+  - **Drift smoke and tyre marks:** handbrake turns leave black marks on the asphalt that fade over minutes, with smoke puffs.
+  - **Photo mode (P):** freezes the game, hides the dashboard, adds a vintage filter and a frame with the logo, saves a PNG.
+  - **Bumper stickers:** bought at the garage; passers-by comment on them (builds on the heckle lines).
+  - **Slow-motion near miss:** passing a car or a pedestrian by a hair triggers half a second of slow motion, a whoosh and a "¡Cuidado!".
+  - **Domino table at night:** sit down with the old men and play a quick round for a few pesos.
+  - **Rooftop view:** climb up for a zoomed-out night view of the lit city and the glowing Malecón.
+  - **Radio and news that react to you:** the announcer mentions your last stunt, your arrests or your fleet size.
+  - **Sunset and fireworks:** the sky turns orange and the sun sinks into the sea at dusk; fireworks over the harbour on special days.
+- Twenty more ideas (suggested, not chosen):
+  - **Engine sounds per car:** V8 rumble, Moskvitch buzz, tractor diesel clatter, backfires at a fast downshift.
+  - **Horn variety:** buy a horn that plays La Cucaracha, a ship's horn or a rooster; passers-by react to each.
+  - **Overheating:** steam from the hood, coast to the kerb and pour in a bottle of water (small repair mini-game).
+  - **Hitchhiker on the roof:** pays little, cheers at jumps and drifts.
+  - **Puddles and splashes:** driving through one soaks pedestrians, who shout or laugh.
+  - **Street vendors:** peanut cones, guarapo juice, a cigar roller; buy something for a small boost. (Chosen: more vendors, see the vendor entry in the done list.)
+  - **Street baseball:** kids with a stick and a ball; hit the ball with the car and the crowd cheers or scolds.
+  - **Chess and dominoes in the park:** old men argue loudly; listen in for gossip and tips.
+  - **Strays that follow you:** feed a dog or cat and it becomes a dashboard mascot.
+  - **Laundry lines and balconies:** residents wave, shout down, or drop a rose on a date night.
+  - **Salsa from open windows:** music gets louder near a bar or party, each place with its own tune.
+  - **Fireflies and a harbour glow** at night.
+  - **Cigar smoke and early-morning fog:** hazy before sunrise, headlights make cones.
+  - **Moon and stars:** a clear night sky with a moon that changes phase.
+  - **Daily newspaper:** headlines recap what you did. (Chosen: built as a small weekly paper.)
+  - **Black-market deals:** a stranger offers a cassette, a part or a rumour for a favour; the radio plays your cassette.
+  - **Reputation wall in the garage:** photos of your best drives, fleet and rivals.
+  - **Lottery tickets:** buy from a vendor, check the number in the news next day, sometimes win big.
+  - **Weather forecast on the radio:** the announcer warns of a storm hours ahead.
+  - **Day-of-the-week rhythm:** Sundays church crowds and quiet roads, Fridays parties, Mondays commuter traffic and checkpoints.
