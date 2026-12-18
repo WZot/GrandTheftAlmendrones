@@ -44,7 +44,9 @@ const hourNow = () => (((S.startHour + S.clock / 15) % 24) + 24) % 24;
  */
 function update(dt) {
   S.clock += dt;
+  S.crashCd = Math.max(0, (S.crashCd || 0) - dt);
   loveTrail(dt);
+  towStep(dt);
   S.pullImmune = Math.max(0, (S.pullImmune || 0) - dt);
   S.permit = Math.max(0, S.permit - dt);
   S.bribeCd = Math.max(0, S.bribeCd - dt);
@@ -133,6 +135,7 @@ function update(dt) {
       if (imp > 0 && a !== me && b !== me) {
         S.aiHits = (S.aiHits || 0) + 1;
         S.aiImp = (S.aiImp || 0) + imp;
+        maybeCrash(a, b, imp);
       } /* debug stat: car-vs-car contacts between AI cars */
       if (imp > 0 && (a === me || b === me)) {
         S.meHits = (S.meHits || 0) + 1;

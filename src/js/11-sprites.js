@@ -184,7 +184,7 @@ function drawSpecial(R, o, L, W) {
  * Uses/changes: reads and writes sprCache.
  */
 function carSprite(o) {
-  const key = [o.t, o.col, o.roof, o.seed, o.rust, o.tape, o.door, o.stack, o.cop, o.amb].join('|');
+  const key = [o.t, o.col, o.roof, o.seed, o.rust, o.tape, o.door, o.stack, o.cop, o.ant, o.amb].join('|');
   if (sprCache[key]) return sprCache[key];
   // Car size [length, width] in pixels by type. The canvas is 2 px longer and 4 px wider so wheels can stick out.
   const dims = {
@@ -288,6 +288,11 @@ function carSprite(o) {
       R(cabX + 2, 1, 3, W - 2, '#2a2a2e'); /* light bar base */
       R(cabX + 3, 1, 1, Math.floor((W - 2) / 2), '#e8323c');
       R(cabX + 3, 1 + Math.floor((W - 2) / 2), 1, W - 2 - Math.floor((W - 2) / 2), '#2f6bff');
+    }
+    if (o.ant) {
+      /* an unmarked police Lada: a thin antenna on the rear of the roof, the only clue */
+      R(cabX, Math.floor(W / 2) - 1, 1, 3, '#202024');
+      R(cabX, Math.floor(W / 2), 2, 1, '#d8d8d8');
     }
     if (o.amb) {
       /* ambulance: white van body, red stripe, red cross on the roof, red/white light bar */

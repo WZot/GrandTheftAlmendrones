@@ -448,6 +448,8 @@ function updatePeds(dt) {
     if (p.jump > 0) {
       p.jump -= dt;
     }
+    // onlookers at a crash stand and stare until the tow truck has gone
+    if (p.gawk > S.clock) continue;
     let sp = p.sp;
     if (p.flee > 0) {
       p.flee -= dt;

@@ -1888,6 +1888,19 @@ Object.assign(STR_ES,{
  "Newlyweds! A romantic tour: {0}, {1}, then {2}. A photo at each sight, and they tip well.":"¡Recién casados! Un paseo romántico: {0}, {1} y luego {2}. Una foto en cada sitio, y propinan bien.",
  "The love wagon turns every head, the cops' too. Honk [H] for the fans, and look for newlyweds.":"El carro del amor atrae todas las miradas, también las de la policía. Toca la bocina [H] para los fans y busca recién casados.",
 });
+Object.assign(STR_ES,{
+ "{0}: garage":"{0}: garaje",
+ "Park this {0} here":"Guardar este {0} aquí",
+ "Fetch the {0} (fuel {1}%)":"Sacar el {0} (combustible {1}%)",
+ "Your yard keeps {0} of {1} cars, safe from thieves and cops.{2}":"Tu patio guarda {0} de {1} coches, a salvo de ladrones y policías.{2}",
+ "<br><i>Drive a stolen car in to park it here.</i>":"<br><i>Entra con un coche robado para guardarlo aquí.</i>",
+ "Stored at {0}. Your almendrón is marked on the map; walk back to it.":"Guardado en {0}. Tu almendrón está marcado en el mapa; vuelve a pie hasta él.",
+ "Your {0} is waiting in the yard. Walk up and press G.":"Tu {0} te espera en el patio. Acércate y pulsa G.",
+});
+Object.assign(STR_ES,{
+ "¡Policía! That plain Lada was undercover: it flips on a light and comes after you.":"¡Policía! Ese Lada sin marcas era de civil: enciende una luz y va tras de ti.",
+ "¡Oye, compadre! That plain Lada was a cop and noticed: {0}. This is a warning.":"¡Oye, compadre! Ese Lada sin marcas era un policía y se fijó en: {0}. Esto es un aviso.",
+});
 /* ==================== English glosses for Spanish speech ==================== */
 // In English mode, lines that characters say in Spanish get an English translation next to them, so the dates and talks
 // stay playable without Spanish. In Spanish mode nothing is added. Keys are the exact Spanish lines (also the female-player
@@ -4994,7 +5007,7 @@ function drawSpecial(R, o, L, W) {
  * Uses/changes: reads and writes sprCache.
  */
 function carSprite(o) {
-  const key = [o.t, o.col, o.roof, o.seed, o.rust, o.tape, o.door, o.stack, o.cop, o.amb].join('|');
+  const key = [o.t, o.col, o.roof, o.seed, o.rust, o.tape, o.door, o.stack, o.cop, o.ant, o.amb].join('|');
   if (sprCache[key]) return sprCache[key];
   // Car size [length, width] in pixels by type. The canvas is 2 px longer and 4 px wider so wheels can stick out.
   const dims = {
@@ -5098,6 +5111,11 @@ function carSprite(o) {
       R(cabX + 2, 1, 3, W - 2, '#2a2a2e'); /* light bar base */
       R(cabX + 3, 1, 1, Math.floor((W - 2) / 2), '#e8323c');
       R(cabX + 3, 1 + Math.floor((W - 2) / 2), 1, W - 2 - Math.floor((W - 2) / 2), '#2f6bff');
+    }
+    if (o.ant) {
+      /* an unmarked police Lada: a thin antenna on the rear of the roof, the only clue */
+      R(cabX, Math.floor(W / 2) - 1, 1, 3, '#202024');
+      R(cabX, Math.floor(W / 2), 2, 1, '#d8d8d8');
     }
     if (o.amb) {
       /* ambulance: white van body, red stripe, red cross on the roof, red/white light bar */
@@ -5594,11 +5612,12 @@ const SPEC = {
   fleet: {accel: 150, maxV: 112, brake: 190, grip: 8, turn: 3.1},
   bus: {accel: 90, maxV: 72, brake: 130, grip: 7, turn: 2.3},
   amb: {accel: 230, maxV: 150, brake: 240, grip: 9, turn: 3.1},
+  tow: {accel: 150, maxV: 120, brake: 200, grip: 8, turn: 2.6},
   mil: {accel: 190, maxV: 160, brake: 230, grip: 8, turn: 2.7}
 };
 /**
  * Creates a car object of the given kind with its colours, mass, cruise speed and sprite. It is not placed or added to cars.
- * @param {string} kind One of civ, bus, rival, cop, amb, fleet.
+ * @param {string} kind One of civ, bus, rival, cop, amb, tow, fleet.
  * @returns {object} Car with physics fields (x, y, a, vx, vy, mass, L, W), ctrl, AI state and a sprite.
  * The caller positions it with placeOnRoad and pushes it into cars.
  */
@@ -5653,8 +5672,22 @@ function newCar(kind) {
     c.col = '#f4f4f4';
     c.roof = '#f4f4f4';
     c.cop = 1;
+    // about a third of the patrol cars are unmarked: a plain Lada with only a thin antenna to give it away
+    c.plain = Math.random() < 0.35;
+    if (c.plain) {
+      c.col = pick(['#8b9097', '#6f7d6a', '#5a6678', '#b9b3a2', '#7a5f52']);
+      c.roof = c.col;
+    }
     c.cruise = 70;
     c.mass = 1.15;
+  } else if (kind === 'tow') {
+    c.t = 'truck';
+    c.col = '#e8b42c';
+    c.roof = '#f4d060';
+    c.tow = 1;
+    c.cruise = 95;
+    c.mass = 2;
+    c.state = 'go';
   } else if (kind === 'amb') {
     c.t = 'alm';
     c.col = '#f4f4f4';
@@ -5674,8 +5707,9 @@ function newCar(kind) {
     col: c.col,
     roof: c.roof,
     seed: c.seed,
-    rust: kind === 'cop' || kind === 'amb' ? 0 : ri(0, 6),
-    cop: c.cop,
+    rust: kind === 'cop' || kind === 'amb' || kind === 'tow' ? 0 : ri(0, 6),
+    cop: c.plain ? 0 : c.cop,
+    ant: c.plain ? 1 : 0,
     amb: c.amb
   });
   c.L = c.spr.L;
@@ -5692,6 +5726,7 @@ function toMil(c) {
   c.col = '#5b6a3a';
   c.roof = '#6f7d4a';
   c.cop = 0;
+  c.plain = 0;
   c.mil = 1;
   c.mass = 2.4;
   c.cruise = 85;
@@ -6045,9 +6080,14 @@ function offscreen(c, m) {
  * Uses/changes: S.money and S.fleetEarn (fleet cars), c.fs stats, c.ctrl, car position; reads me.
  */
 function updateAI(c, dt) {
+  if (c.crash) {
+    crashAI(c, dt);
+    return;
+  }
   if (c.kind === 'cop') copAI(c, dt);
   else if (c.kind === 'rival') rivalAI(c, dt);
   else if (c.kind === 'amb') ambAI(c, dt);
+  else if (c.kind === 'tow') towAI(c, dt);
   else {
     const t = navTarget(c, undefined, undefined, 0);
     driveTo(c, dt, t.x, t.y, c.cruise);
@@ -6070,7 +6110,7 @@ function updateAI(c, dt) {
   }
   stepCar(c, dt, c.spec, c.ctrl);
   const d = Math.hypot(c.x - me.x, c.y - me.y);
-  if (c.kind !== 'amb' && (c.kind !== 'cop' || c.state === 'patrol')) {
+  if (c.kind !== 'amb' && c.kind !== 'tow' && !c.crash && (c.kind !== 'cop' || c.state === 'patrol')) {
     // Teleport far-away cars to a road near the player (cops only while patrolling; ambulances are left alone).
     if (d > 950 && c.kind !== 'fleet') {
       if (placeOnRoad(c, 380)) {
@@ -6368,7 +6408,14 @@ function startChase(c, why) {
   const need = why === 'stolen car' ? 2 : 1;
   if (S.heat < need) {
     S.heat = need;
-    toast(why ? _t('¡Policía! They are after you: {0}.', why) : '¡Policía! They spotted you.', 'warn');
+    toast(
+      c.plain
+        ? _t('¡Policía! That plain Lada was undercover: it flips on a light and comes after you.')
+        : why
+          ? _t('¡Policía! They are after you: {0}.', why)
+          : '¡Policía! They spotted you.',
+      'warn'
+    );
   }
 }
 /**
@@ -6381,7 +6428,12 @@ function copMinor(c, why) {
   S.copWarnCd = 25;
   const lvl = Math.ceil(S.strikes - 1e-6);
   if (lvl <= 1) {
-    toast(_t('¡Oye, compadre! The police noticed: {0}. This is a warning.', why), 'warn');
+    toast(
+      c.plain
+        ? _t('¡Oye, compadre! That plain Lada was a cop and noticed: {0}. This is a warning.', why)
+        : _t('¡Oye, compadre! The police noticed: {0}. This is a warning.', why),
+      'warn'
+    );
     sfxHonk(0.5, c.x, c.t);
   } else if (lvl === 2) {
     const amt = Math.min(Math.floor(S.money), 12 + me.pax.length * 3);
@@ -7268,6 +7320,8 @@ function updatePeds(dt) {
     if (p.jump > 0) {
       p.jump -= dt;
     }
+    // onlookers at a crash stand and stare until the tow truck has gone
+    if (p.gawk > S.clock) continue;
     let sp = p.sp;
     if (p.flee > 0) {
       p.flee -= dt;
@@ -7893,6 +7947,115 @@ function ambAI(c, dt) {
   driveTo(c, dt, t.x, t.y, c.cruise * 0.8);
   if (Math.hypot(c.x - me.x, c.y - me.y) > 900) c.dead = 1;
 }
+
+/* ---- crashes between traffic cars, onlookers and the tow truck ----
+   When two civilian cars hit each other hard near the player, both stop with their hazard lights on, a few people gather, and after
+   a while a tow truck comes and hauls them away one by one. At most two cars are crashed at once, and a new crash waits 40 to 80 s. */
+/**
+ * Called for every contact between two AI cars: a hard hit near the player starts a crash.
+ * @param {object} a Car. @param {object} b Car. @param {number} imp Impact from carVsCar.
+ * Uses/changes: a.crash, b.crash, S.crashCd, S.towT, peds (onlookers), the radio ticker.
+ */
+function maybeCrash(a, b, imp) {
+  if (imp < 22 || S.crashCd > 0 || S.mode !== 'play') return;
+  const ok = k => (k.kind === 'civ' || k.kind === 'rival' || k.kind === 'bus') && !k.crash && !k.static;
+  if (!ok(a) || !ok(b) || Math.hypot(a.x - me.x, a.y - me.y) > 650) return;
+  if (cars.filter(c => c.crash).length >= 2) return;
+  S.crashCd = rand(40, 80);
+  a.crash = {t: 0};
+  b.crash = {t: 0};
+  S.towT = 14;
+  const x = (a.x + b.x) / 2,
+    y = (a.y + b.y) / 2;
+  spark(x, y, 8);
+  if (Math.hypot(x - me.x, y - me.y) < 500) sfxCrash(Math.min(60, imp));
+  // a few people come to look, on the nearest sidewalk or plaza
+  let n = 0;
+  for (let t = 0; t < 40 && n < 4; t++) {
+    const tx = Math.floor(x / TS) + ri(-4, 4),
+      ty = Math.floor(y / TS) + ri(-4, 4),
+      tt = tileAt(tx, ty);
+    if (tt !== T.SIDE && tt !== T.PLAZA) continue;
+    const p = spawnPed((tx + 0.5) * TS, (ty + 0.5) * TS);
+    p.gawk = S.clock + 70;
+    p.dx = x < p.x ? -1 : 1;
+    p.dy = 0;
+    n++;
+    if (n === 1) ftxt(p.x, p.y - 12, pick(['¡Ay, qué golpe!', '¡Coño, un choque!', '¡Llamen a la grúa!']), '#fff');
+  }
+  bulletin('Choque en la calle. Una grúa va en camino.', 'A crash in the street. A tow truck is on its way.', false);
+}
+/**
+ * A crashed car: it stands still with its hazard lights on. If no tow truck has come after 75 s it is removed anyway.
+ * @param {object} c Car with c.crash. @param {number} dt Seconds. Uses/changes: c.crash.t, c.dead, c.ctrl.
+ */
+function crashAI(c, dt) {
+  c.crash.t += dt;
+  c.ctrl.thr = 0;
+  c.ctrl.str = 0;
+  c.ctrl.hand = true;
+  stepCar(c, dt, c.spec, c.ctrl);
+  if (c.crash.t > 75) c.dead = 1;
+}
+/**
+ * Sends the tow truck once the countdown S.towT ends, if any car is still crashed and no tow truck exists.
+ * @param {number} dt Seconds. Uses/changes: S.towT, cars.
+ */
+function towStep(dt) {
+  if (!(S.towT > 0)) return;
+  S.towT -= dt;
+  if (S.towT > 0) return;
+  const left = cars.filter(c => c.crash && !c.dead);
+  if (!left.length || cars.some(c => c.kind === 'tow')) return;
+  const t = newCar('tow');
+  if (placeOnRoad(t, 300)) cars.push(t);
+  else S.towT = 5;
+}
+/**
+ * Tow truck behaviour: go (drive to the nearest crashed car) -> wait (4 s: hook it up, then the car is gone) -> go to the next one,
+ * or leave along the lanes (removed once over 900 px from the player).
+ * @param {object} c Tow truck. @param {number} dt Seconds. Uses/changes: c.state, c.tgt, c.tt, the crashed cars.
+ */
+function towAI(c, dt) {
+  if (c.state === 'go' || c.state === 'wait') {
+    if (!c.tgt || c.tgt.dead || !cars.includes(c.tgt)) {
+      c.tgt = cars
+        .filter(k => k.crash && !k.dead)
+        .sort((p, q) => Math.hypot(p.x - c.x, p.y - c.y) - Math.hypot(q.x - c.x, q.y - c.y))[0];
+      c.state = c.tgt ? 'go' : 'leave';
+      c.tt = 0;
+    }
+  }
+  if (c.state === 'go') {
+    const d = Math.hypot(c.tgt.x - c.x, c.tgt.y - c.y);
+    c.bestD = Math.min(c.bestD === undefined ? 1e9 : c.bestD, d);
+    if (d < 52 || (c.bestD < 260 && d > c.bestD + 12)) {
+      c.state = 'wait';
+      c.tt = 0;
+    } else {
+      const t = navTarget(c, c.tgt.x, c.tgt.y, 0.03);
+      driveTo(c, dt, t.x, t.y, d < 150 ? c.cruise * 0.55 : c.cruise);
+      return;
+    }
+  }
+  if (c.state === 'wait') {
+    c.ctrl.thr = -1;
+    c.ctrl.str = 0;
+    c.ctrl.hand = true;
+    c.tt += dt;
+    if (c.tt > 4 && Math.hypot(c.vx, c.vy) < 8) {
+      ftxt(c.tgt.x, c.tgt.y - 10, '🔧', '#ffd166');
+      c.tgt.dead = 1;
+      c.tgt.towed = 1;
+      c.tgt = null;
+      c.bestD = undefined;
+    }
+    return;
+  }
+  const t = navTarget(c, undefined, undefined, 0);
+  driveTo(c, dt, t.x, t.y, c.cruise * 0.8);
+  if (Math.hypot(c.x - me.x, c.y - me.y) > 900) c.dead = 1;
+}
 /* ==================== stealing cars, the chop shop ==================== */
 // Stealing parked cars and selling them at the chop shop (desguace).
 // Depends on: cars, peds, me, S, SPOTS, paradas, GARAGE_Z, CHOP_Z, carSprite (sprites), toast/showTalk/sfx*.
@@ -8370,7 +8533,7 @@ function fastCarNear(f) {
  */
 function protectedCarNear(f) {
   return cars.some(
-    c => ['bus', 'cop', 'amb', 'rival', 'fleet'].includes(c.kind) && Math.hypot(c.x - f.x, c.y - f.y) < 40
+    c => ['bus', 'cop', 'amb', 'tow', 'rival', 'fleet'].includes(c.kind) && Math.hypot(c.x - f.x, c.y - f.y) < 40
   );
 }
 /**
@@ -11575,6 +11738,12 @@ function gatherInteractables() {
       ref: {fn: () => propMenu(p)}
     })
   );
+  // the yard of an owned home: the home garage
+  PROPS.forEach(p => {
+    if (!p.bays || !S.props[p.id]) return;
+    const y = propYard(p);
+    a.push({x: y.x, y: y.y, r: 30, label: _t('{0}: garage', p.n), ref: {fn: () => homeGarage(p)}});
+  });
   mamaList().forEach(m => a.push(m));
   secretInteractables().forEach(s => a.push(s));
   return a;
@@ -11608,7 +11777,7 @@ function palaceTalk(n) {
       [
         {
           label: 'Accept the keys',
-          dis: S.stash.length >= STASH_MAX,
+          dis: garageStash().length >= STASH_MAX,
           fn: () => {
             S.stash.push({t: 'limo', col: '#1b1b24', seed: 7, rust: 0, fuel: 100, brk: 0, owned: 1});
             S.limoGiven = 1;
@@ -11616,7 +11785,7 @@ function palaceTalk(n) {
             toast(_t('The government limousine is waiting in your garage car park.'), 'good');
           }
         },
-        {label: S.stash.length >= STASH_MAX ? 'Car park full' : 'Later', pink: 1}
+        {label: garageStash().length >= STASH_MAX ? 'Car park full' : 'Later', pink: 1}
       ]
     );
   } else if (waiting) {
@@ -14429,6 +14598,60 @@ function setPropBays() {
         }
   }
 }
+// How many cars each home with a yard can keep (see homeGarage).
+const HOME_SLOTS = {casa: 1, casona: 2, villa: 4};
+/** The cars kept at one home. @param {object} p Entry of PROPS. */
+const homeStash = p => S.stash.filter(v => v.home === p.id);
+/**
+ * Where a car stands in the yard of a home: the middle of its first parking area, and the heading of a car that drove in.
+ * @param {object} p Entry of PROPS with bays. @returns {{x:number,y:number,a:number}} World pixels and angle.
+ */
+function propYard(p) {
+  const th = Math.atan2(p.d[0], -p.d[1]),
+    co = Math.cos(th),
+    si = Math.sin(th),
+    [i, r, wi, hr] = p.bays[0],
+    u = (i + wi / 2) * 16 - p.w * 8,
+    v = 8 + (r + hr / 2) * 16 + 4;
+  return {x: p.x + u * co - v * si, y: p.y + u * si + v * co, a: Math.atan2(-p.d[1], -p.d[0])};
+}
+/**
+ * The garage of a home with a yard: store the stolen car you drive (it is safe there: no heat, nobody can take it) and fetch the
+ * cars kept at this home. Every home keeps its own cars (casa 1, casona 2, villa 4).
+ * @param {object} p Entry of PROPS (owned, with bays). Uses/changes: S.stash, cars, S.
+ */
+function homeGarage(p) {
+  const mine = homeStash(p),
+    max = HOME_SLOTS[p.id],
+    rows = [];
+  if (me.stolen && !S.foot)
+    rows.push({
+      label: _t('Park this {0} here', modelName(me.stolen.t)),
+      dis: mine.length >= max,
+      fn: () => {
+        storeCar(p);
+      }
+    });
+  S.stash.forEach((v, i) => {
+    if (v.home !== p.id) return;
+    rows.push({
+      label: _t('Fetch the {0} (fuel {1}%)', modelName(v.t), Math.round(v.fuel)),
+      fn: () => {
+        fetchCar(i);
+      }
+    });
+  });
+  showTalk(
+    p.n,
+    _t(
+      'Your yard keeps {0} of {1} cars, safe from thieves and cops.{2}',
+      mine.length,
+      max,
+      me.stolen || mine.length ? '' : _t('<br><i>Drive a stolen car in to park it here.</i>')
+    ),
+    rows.concat([{label: 'Leave', pink: 1}])
+  );
+}
 /**
  * Buys a property if affordable and not already owned; +2 rep, and the achievement for
  * owning all five.
@@ -16647,7 +16870,7 @@ function sanitizeSave(d) {
   }
   // Cars stored in the garage car park (at most STASH_MAX).
   o.stash = (Array.isArray(d.stash) ? d.stash : [])
-    .slice(0, STASH_MAX)
+    .slice(0, STASH_MAX + 7)
     .map(sObj)
     .filter(q => q && ['alm', 'mosk', 'lada', 'truck', 'moto', 'ural', 'cart', 'love', 'limo'].includes(q.t))
     .map(q => ({
@@ -16657,8 +16880,10 @@ function sanitizeSave(d) {
       rust: sInt(q.rust, 0, 40, 0),
       fuel: sNum(q.fuel, 0, 100, 50),
       brk: sNum(q.brk, 0, 7, 0),
-      owned: q.owned ? 1 : undefined
-    }));
+      owned: q.owned ? 1 : undefined,
+      home: ['casa', 'casona', 'villa'].includes(q.home) ? q.home : undefined
+    }))
+    .filter(q => !q.home || HOME_SLOTS[q.home]);
   // The parked own car is only kept together with a valid stolen-car record (o.veh).
   if (sObj(d.myCar) && o.veh) {
     const q = d.myCar;
@@ -17574,6 +17799,8 @@ const pumpPrice = () => 1.5 * fuelPrice();
 const tankFull = () => 100 - me.fuel < 0.5;
 // How many cars the garage can keep for the player.
 const STASH_MAX = 6;
+// Cars kept at Chicho's garage (not the ones kept at the player's homes, which carry a home field).
+const garageStash = () => S.stash.filter(v => !v.home);
 // Litres per second that flow while E is held at a pump (the tank is 0..100, so a full refill from empty takes 4 s).
 const PUMP_RATE = 25;
 // Rationing: one customer can take at most this much fuel per visit to a station.
@@ -17650,7 +17877,7 @@ function shopRows() {
   const rows = [];
   const row = (id, n, d, price, label, dis) => rows.push({id, n, d, price, label, dis});
   // The car park: a stolen car can be stored here (also a way to make it cool down), and stored cars can be fetched again.
-  rows.push({sec: _t('Car park ({0}/{1} cars stored)', S.stash.length, STASH_MAX)});
+  rows.push({sec: _t('Car park ({0}/{1} cars stored)', garageStash().length, STASH_MAX)});
   if (me.stolen)
     row(
       'st_store',
@@ -17658,18 +17885,20 @@ function shopRows() {
       _t('Park it in the garage for good: no heat, no fuss. You can fetch it any time.'),
       0,
       _t('Store'),
-      S.stash.length >= STASH_MAX
+      garageStash().length >= STASH_MAX
     );
   else rows.push({n: _t('Drive a stolen car in to store it here.'), d: '', label: '–', dis: true, id: 'x'});
-  S.stash.forEach((v, i) =>
-    row(
-      'st_get' + i,
-      modelName(v.t) + ' <span class="sw" style="background:' + v.col + '"></span>',
-      _t('Fuel {0}%, condition {1}%. It waits outside the garage.', Math.round(v.fuel), Math.round(100 - v.brk * 14)),
-      0,
-      _t('Fetch'),
-      false
-    )
+  S.stash.forEach(
+    (v, i) =>
+      !v.home &&
+      row(
+        'st_get' + i,
+        modelName(v.t) + ' <span class="sw" style="background:' + v.col + '"></span>',
+        _t('Fuel {0}%, condition {1}%. It waits outside the garage.', Math.round(v.fuel), Math.round(100 - v.brk * 14)),
+        0,
+        _t('Fetch'),
+        false
+      )
   );
   // A stolen car can be repaired, refuelled, painted and re-registered here too; engines and parts only fit your own almendrón.
   if (me.stolen && !me.stolen.owned) {
@@ -17934,10 +18163,19 @@ function openGarage() {
  * own car marked on the map (like selling at the chop shop, but the car is kept). Cools the car down for good.
  * Uses/changes: S.stash, me, cars, S (myCar, hotT, wps, foot, cam, mode).
  */
-function storeCar() {
-  if (!me.stolen || S.stash.length >= STASH_MAX) return;
+function storeCar(home) {
+  if (!me.stolen || (home ? homeStash(home).length >= HOME_SLOTS[home.id] : garageStash().length >= STASH_MAX)) return;
   const v = me.stolen;
-  S.stash.push({t: v.t, col: v.col, seed: v.seed, rust: v.rust || 0, fuel: me.fuel, brk: me.brk, owned: v.owned});
+  S.stash.push({
+    t: v.t,
+    col: v.col,
+    seed: v.seed,
+    rust: v.rust || 0,
+    fuel: me.fuel,
+    brk: me.brk,
+    owned: v.owned,
+    home: home ? home.id : undefined
+  });
   const o = S.myCar;
   me.stolen = null;
   S.hotT = 0;
@@ -17955,11 +18193,18 @@ function storeCar() {
   me.vx = me.vy = 0;
   refreshSprite();
   S.wps.push({x: me.x, y: me.y, label: 'Your almendrón'});
-  S.foot = {x: GARAGE_Z.x + 30, y: GARAGE_Z.y + 30, ph: 0, mv: 0, stun: 0, face: 1};
+  S.foot = home
+    ? {x: home.x, y: home.y, ph: 0, mv: 0, stun: 0, face: 1}
+    : {x: GARAGE_Z.x + 30, y: GARAGE_Z.y + 30, ph: 0, mv: 0, stun: 0, face: 1};
   S.cam.x = S.foot.x;
   S.cam.y = S.foot.y;
   sfxBoard();
-  toast(_t('Stored. Your almendrón is marked on the map; walk back to it.'), 'good');
+  toast(
+    home
+      ? _t('Stored at {0}. Your almendrón is marked on the map; walk back to it.', home.n)
+      : _t('Stored. Your almendrón is marked on the map; walk back to it.'),
+    'good'
+  );
   closeGarage();
 }
 /**
@@ -17970,22 +18215,29 @@ function fetchCar(i) {
   const v = S.stash[i];
   if (!v) return;
   const spr = carSprite({t: v.t, col: v.col, seed: v.seed, rust: v.rust || 0});
-  const e = parkedEntry(GARAGE_Z.x - 46, GARAGE_Z.y + 34, 0, spr, {
-    t: v.t,
-    col: v.col,
-    seed: v.seed,
-    rust: v.rust || 0,
-    fuel: v.fuel,
-    brk: v.brk,
-    locked: false,
-    alarm: false,
-    mine: true,
-    owned: v.owned
-  });
+  const h = v.home && PROPS.find(p => p.id === v.home),
+    yard = h && propYard(h),
+    e = parkedEntry(yard ? yard.x : GARAGE_Z.x - 46, yard ? yard.y : GARAGE_Z.y + 34, yard ? yard.a : 0, spr, {
+      t: v.t,
+      col: v.col,
+      seed: v.seed,
+      rust: v.rust || 0,
+      fuel: v.fuel,
+      brk: v.brk,
+      locked: false,
+      alarm: false,
+      mine: true,
+      owned: v.owned
+    });
   S.stash.splice(i, 1);
   cars.push(e);
   sfxBoard();
-  toast(_t('Your {0} is waiting outside the garage. Walk up and press G.', modelName(v.t)), 'good');
+  toast(
+    h
+      ? _t('Your {0} is waiting in the yard. Walk up and press G.', modelName(v.t))
+      : _t('Your {0} is waiting outside the garage. Walk up and press G.', modelName(v.t)),
+    'good'
+  );
   closeGarage();
 }
 /**
@@ -18064,7 +18316,9 @@ const hourNow = () => (((S.startHour + S.clock / 15) % 24) + 24) % 24;
  */
 function update(dt) {
   S.clock += dt;
+  S.crashCd = Math.max(0, (S.crashCd || 0) - dt);
   loveTrail(dt);
+  towStep(dt);
   S.pullImmune = Math.max(0, (S.pullImmune || 0) - dt);
   S.permit = Math.max(0, S.permit - dt);
   S.bribeCd = Math.max(0, S.bribeCd - dt);
@@ -18153,6 +18407,7 @@ function update(dt) {
       if (imp > 0 && a !== me && b !== me) {
         S.aiHits = (S.aiHits || 0) + 1;
         S.aiImp = (S.aiImp || 0) + imp;
+        maybeCrash(a, b, imp);
       } /* debug stat: car-vs-car contacts between AI cars */
       if (imp > 0 && (a === me || b === me)) {
         S.meHits = (S.meHits || 0) + 1;
@@ -18340,6 +18595,30 @@ function drawCar0(c) {
     ctx.fillRect(bx, by, 1, h);
     ctx.fillStyle = on && !f ? '#7fa6ff' : '#1f48b8';
     ctx.fillRect(bx, by + h, 1, s.W - 2 - h);
+  }
+  if (c.crash && Math.floor(S.anim * 3) % 2) {
+    /* hazard lights of a car that has crashed: four amber corners */
+    ctx.fillStyle = '#ffb000';
+    const hx = Math.round(s.L / 2) - 2,
+      hy = Math.round(s.W / 2) - 1;
+    ctx.fillRect(-hx - 1, -hy - 1, 2, 2);
+    ctx.fillRect(-hx - 1, hy - 1, 2, 2);
+    ctx.fillRect(hx - 1, -hy - 1, 2, 2);
+    ctx.fillRect(hx - 1, hy - 1, 2, 2);
+  }
+  if (c.tow) {
+    /* a tow truck's amber beacon on the cab */
+    ctx.fillStyle = Math.floor(S.anim * 5) % 2 ? '#ffd23a' : '#b87800';
+    ctx.fillRect(Math.round(s.L * 0.3) - Math.round(s.L / 2) + 2, -1, 2, 2);
+  }
+  if (c.plain && c.kind === 'cop' && c.state === 'chase') {
+    /* an unmarked car's magnetic light on the roof, flashing red and blue while it chases */
+    const f = Math.floor(S.anim * 7) % 2,
+      bx = Math.round(Math.round(s.L * 0.3) + 4 - s.L / 2);
+    ctx.fillStyle = f ? '#ff5560' : '#3a6bff';
+    ctx.fillRect(bx, -1, 2, 2);
+    ctx.fillStyle = f ? '#ffd0d4' : '#c0d0ff';
+    ctx.fillRect(bx, -1, 1, 1);
   }
   ctx.restore();
   if (c.static && c.cat) drawCatOnWreck(c, sx, sy);
@@ -20825,6 +21104,7 @@ window.__G = {
   stains,
   peds,
   fx,
+  maybeCrash,
   prepareSave,
   sanitizeSave,
   migrateSave,
@@ -20852,6 +21132,8 @@ window.__G = {
   startRide,
   buyProp,
   setPropBays,
+  propYard,
+  homeGarage,
   propMenu,
   boutique,
   charisma,

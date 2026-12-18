@@ -7,11 +7,12 @@ const SPEC = {
   fleet: {accel: 150, maxV: 112, brake: 190, grip: 8, turn: 3.1},
   bus: {accel: 90, maxV: 72, brake: 130, grip: 7, turn: 2.3},
   amb: {accel: 230, maxV: 150, brake: 240, grip: 9, turn: 3.1},
+  tow: {accel: 150, maxV: 120, brake: 200, grip: 8, turn: 2.6},
   mil: {accel: 190, maxV: 160, brake: 230, grip: 8, turn: 2.7}
 };
 /**
  * Creates a car object of the given kind with its colours, mass, cruise speed and sprite. It is not placed or added to cars.
- * @param {string} kind One of civ, bus, rival, cop, amb, fleet.
+ * @param {string} kind One of civ, bus, rival, cop, amb, tow, fleet.
  * @returns {object} Car with physics fields (x, y, a, vx, vy, mass, L, W), ctrl, AI state and a sprite.
  * The caller positions it with placeOnRoad and pushes it into cars.
  */
@@ -66,8 +67,22 @@ function newCar(kind) {
     c.col = '#f4f4f4';
     c.roof = '#f4f4f4';
     c.cop = 1;
+    // about a third of the patrol cars are unmarked: a plain Lada with only a thin antenna to give it away
+    c.plain = Math.random() < 0.35;
+    if (c.plain) {
+      c.col = pick(['#8b9097', '#6f7d6a', '#5a6678', '#b9b3a2', '#7a5f52']);
+      c.roof = c.col;
+    }
     c.cruise = 70;
     c.mass = 1.15;
+  } else if (kind === 'tow') {
+    c.t = 'truck';
+    c.col = '#e8b42c';
+    c.roof = '#f4d060';
+    c.tow = 1;
+    c.cruise = 95;
+    c.mass = 2;
+    c.state = 'go';
   } else if (kind === 'amb') {
     c.t = 'alm';
     c.col = '#f4f4f4';
@@ -87,8 +102,9 @@ function newCar(kind) {
     col: c.col,
     roof: c.roof,
     seed: c.seed,
-    rust: kind === 'cop' || kind === 'amb' ? 0 : ri(0, 6),
-    cop: c.cop,
+    rust: kind === 'cop' || kind === 'amb' || kind === 'tow' ? 0 : ri(0, 6),
+    cop: c.plain ? 0 : c.cop,
+    ant: c.plain ? 1 : 0,
     amb: c.amb
   });
   c.L = c.spr.L;
@@ -105,6 +121,7 @@ function toMil(c) {
   c.col = '#5b6a3a';
   c.roof = '#6f7d4a';
   c.cop = 0;
+  c.plain = 0;
   c.mil = 1;
   c.mass = 2.4;
   c.cruise = 85;
@@ -458,9 +475,14 @@ function offscreen(c, m) {
  * Uses/changes: S.money and S.fleetEarn (fleet cars), c.fs stats, c.ctrl, car position; reads me.
  */
 function updateAI(c, dt) {
+  if (c.crash) {
+    crashAI(c, dt);
+    return;
+  }
   if (c.kind === 'cop') copAI(c, dt);
   else if (c.kind === 'rival') rivalAI(c, dt);
   else if (c.kind === 'amb') ambAI(c, dt);
+  else if (c.kind === 'tow') towAI(c, dt);
   else {
     const t = navTarget(c, undefined, undefined, 0);
     driveTo(c, dt, t.x, t.y, c.cruise);
@@ -483,7 +505,7 @@ function updateAI(c, dt) {
   }
   stepCar(c, dt, c.spec, c.ctrl);
   const d = Math.hypot(c.x - me.x, c.y - me.y);
-  if (c.kind !== 'amb' && (c.kind !== 'cop' || c.state === 'patrol')) {
+  if (c.kind !== 'amb' && c.kind !== 'tow' && !c.crash && (c.kind !== 'cop' || c.state === 'patrol')) {
     // Teleport far-away cars to a road near the player (cops only while patrolling; ambulances are left alone).
     if (d > 950 && c.kind !== 'fleet') {
       if (placeOnRoad(c, 380)) {
@@ -781,7 +803,14 @@ function startChase(c, why) {
   const need = why === 'stolen car' ? 2 : 1;
   if (S.heat < need) {
     S.heat = need;
-    toast(why ? _t('¡Policía! They are after you: {0}.', why) : '¡Policía! They spotted you.', 'warn');
+    toast(
+      c.plain
+        ? _t('¡Policía! That plain Lada was undercover: it flips on a light and comes after you.')
+        : why
+          ? _t('¡Policía! They are after you: {0}.', why)
+          : '¡Policía! They spotted you.',
+      'warn'
+    );
   }
 }
 /**
@@ -794,7 +823,12 @@ function copMinor(c, why) {
   S.copWarnCd = 25;
   const lvl = Math.ceil(S.strikes - 1e-6);
   if (lvl <= 1) {
-    toast(_t('¡Oye, compadre! The police noticed: {0}. This is a warning.', why), 'warn');
+    toast(
+      c.plain
+        ? _t('¡Oye, compadre! That plain Lada was a cop and noticed: {0}. This is a warning.', why)
+        : _t('¡Oye, compadre! The police noticed: {0}. This is a warning.', why),
+      'warn'
+    );
     sfxHonk(0.5, c.x, c.t);
   } else if (lvl === 2) {
     const amt = Math.min(Math.floor(S.money), 12 + me.pax.length * 3);

@@ -53,7 +53,7 @@ function fastCarNear(f) {
  */
 function protectedCarNear(f) {
   return cars.some(
-    c => ['bus', 'cop', 'amb', 'rival', 'fleet'].includes(c.kind) && Math.hypot(c.x - f.x, c.y - f.y) < 40
+    c => ['bus', 'cop', 'amb', 'tow', 'rival', 'fleet'].includes(c.kind) && Math.hypot(c.x - f.x, c.y - f.y) < 40
   );
 }
 /**

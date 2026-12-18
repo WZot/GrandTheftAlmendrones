@@ -495,6 +495,60 @@ function setPropBays() {
         }
   }
 }
+// How many cars each home with a yard can keep (see homeGarage).
+const HOME_SLOTS = {casa: 1, casona: 2, villa: 4};
+/** The cars kept at one home. @param {object} p Entry of PROPS. */
+const homeStash = p => S.stash.filter(v => v.home === p.id);
+/**
+ * Where a car stands in the yard of a home: the middle of its first parking area, and the heading of a car that drove in.
+ * @param {object} p Entry of PROPS with bays. @returns {{x:number,y:number,a:number}} World pixels and angle.
+ */
+function propYard(p) {
+  const th = Math.atan2(p.d[0], -p.d[1]),
+    co = Math.cos(th),
+    si = Math.sin(th),
+    [i, r, wi, hr] = p.bays[0],
+    u = (i + wi / 2) * 16 - p.w * 8,
+    v = 8 + (r + hr / 2) * 16 + 4;
+  return {x: p.x + u * co - v * si, y: p.y + u * si + v * co, a: Math.atan2(-p.d[1], -p.d[0])};
+}
+/**
+ * The garage of a home with a yard: store the stolen car you drive (it is safe there: no heat, nobody can take it) and fetch the
+ * cars kept at this home. Every home keeps its own cars (casa 1, casona 2, villa 4).
+ * @param {object} p Entry of PROPS (owned, with bays). Uses/changes: S.stash, cars, S.
+ */
+function homeGarage(p) {
+  const mine = homeStash(p),
+    max = HOME_SLOTS[p.id],
+    rows = [];
+  if (me.stolen && !S.foot)
+    rows.push({
+      label: _t('Park this {0} here', modelName(me.stolen.t)),
+      dis: mine.length >= max,
+      fn: () => {
+        storeCar(p);
+      }
+    });
+  S.stash.forEach((v, i) => {
+    if (v.home !== p.id) return;
+    rows.push({
+      label: _t('Fetch the {0} (fuel {1}%)', modelName(v.t), Math.round(v.fuel)),
+      fn: () => {
+        fetchCar(i);
+      }
+    });
+  });
+  showTalk(
+    p.n,
+    _t(
+      'Your yard keeps {0} of {1} cars, safe from thieves and cops.{2}',
+      mine.length,
+      max,
+      me.stolen || mine.length ? '' : _t('<br><i>Drive a stolen car in to park it here.</i>')
+    ),
+    rows.concat([{label: 'Leave', pink: 1}])
+  );
+}
 /**
  * Buys a property if affordable and not already owned; +2 rep, and the achievement for
  * owning all five.

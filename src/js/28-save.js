@@ -210,7 +210,7 @@ function sanitizeSave(d) {
   }
   // Cars stored in the garage car park (at most STASH_MAX).
   o.stash = (Array.isArray(d.stash) ? d.stash : [])
-    .slice(0, STASH_MAX)
+    .slice(0, STASH_MAX + 7)
     .map(sObj)
     .filter(q => q && ['alm', 'mosk', 'lada', 'truck', 'moto', 'ural', 'cart', 'love', 'limo'].includes(q.t))
     .map(q => ({
@@ -220,8 +220,10 @@ function sanitizeSave(d) {
       rust: sInt(q.rust, 0, 40, 0),
       fuel: sNum(q.fuel, 0, 100, 50),
       brk: sNum(q.brk, 0, 7, 0),
-      owned: q.owned ? 1 : undefined
-    }));
+      owned: q.owned ? 1 : undefined,
+      home: ['casa', 'casona', 'villa'].includes(q.home) ? q.home : undefined
+    }))
+    .filter(q => !q.home || HOME_SLOTS[q.home]);
   // The parked own car is only kept together with a valid stolen-car record (o.veh).
   if (sObj(d.myCar) && o.veh) {
     const q = d.myCar;

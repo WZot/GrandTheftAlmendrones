@@ -32,6 +32,12 @@ function gatherInteractables() {
       ref: {fn: () => propMenu(p)}
     })
   );
+  // the yard of an owned home: the home garage
+  PROPS.forEach(p => {
+    if (!p.bays || !S.props[p.id]) return;
+    const y = propYard(p);
+    a.push({x: y.x, y: y.y, r: 30, label: _t('{0}: garage', p.n), ref: {fn: () => homeGarage(p)}});
+  });
   mamaList().forEach(m => a.push(m));
   secretInteractables().forEach(s => a.push(s));
   return a;
@@ -65,7 +71,7 @@ function palaceTalk(n) {
       [
         {
           label: 'Accept the keys',
-          dis: S.stash.length >= STASH_MAX,
+          dis: garageStash().length >= STASH_MAX,
           fn: () => {
             S.stash.push({t: 'limo', col: '#1b1b24', seed: 7, rust: 0, fuel: 100, brk: 0, owned: 1});
             S.limoGiven = 1;
@@ -73,7 +79,7 @@ function palaceTalk(n) {
             toast(_t('The government limousine is waiting in your garage car park.'), 'good');
           }
         },
-        {label: S.stash.length >= STASH_MAX ? 'Car park full' : 'Later', pink: 1}
+        {label: garageStash().length >= STASH_MAX ? 'Car park full' : 'Later', pink: 1}
       ]
     );
   } else if (waiting) {

@@ -400,3 +400,112 @@ function ambAI(c, dt) {
   driveTo(c, dt, t.x, t.y, c.cruise * 0.8);
   if (Math.hypot(c.x - me.x, c.y - me.y) > 900) c.dead = 1;
 }
+
+/* ---- crashes between traffic cars, onlookers and the tow truck ----
+   When two civilian cars hit each other hard near the player, both stop with their hazard lights on, a few people gather, and after
+   a while a tow truck comes and hauls them away one by one. At most two cars are crashed at once, and a new crash waits 40 to 80 s. */
+/**
+ * Called for every contact between two AI cars: a hard hit near the player starts a crash.
+ * @param {object} a Car. @param {object} b Car. @param {number} imp Impact from carVsCar.
+ * Uses/changes: a.crash, b.crash, S.crashCd, S.towT, peds (onlookers), the radio ticker.
+ */
+function maybeCrash(a, b, imp) {
+  if (imp < 22 || S.crashCd > 0 || S.mode !== 'play') return;
+  const ok = k => (k.kind === 'civ' || k.kind === 'rival' || k.kind === 'bus') && !k.crash && !k.static;
+  if (!ok(a) || !ok(b) || Math.hypot(a.x - me.x, a.y - me.y) > 650) return;
+  if (cars.filter(c => c.crash).length >= 2) return;
+  S.crashCd = rand(40, 80);
+  a.crash = {t: 0};
+  b.crash = {t: 0};
+  S.towT = 14;
+  const x = (a.x + b.x) / 2,
+    y = (a.y + b.y) / 2;
+  spark(x, y, 8);
+  if (Math.hypot(x - me.x, y - me.y) < 500) sfxCrash(Math.min(60, imp));
+  // a few people come to look, on the nearest sidewalk or plaza
+  let n = 0;
+  for (let t = 0; t < 40 && n < 4; t++) {
+    const tx = Math.floor(x / TS) + ri(-4, 4),
+      ty = Math.floor(y / TS) + ri(-4, 4),
+      tt = tileAt(tx, ty);
+    if (tt !== T.SIDE && tt !== T.PLAZA) continue;
+    const p = spawnPed((tx + 0.5) * TS, (ty + 0.5) * TS);
+    p.gawk = S.clock + 70;
+    p.dx = x < p.x ? -1 : 1;
+    p.dy = 0;
+    n++;
+    if (n === 1) ftxt(p.x, p.y - 12, pick(['¡Ay, qué golpe!', '¡Coño, un choque!', '¡Llamen a la grúa!']), '#fff');
+  }
+  bulletin('Choque en la calle. Una grúa va en camino.', 'A crash in the street. A tow truck is on its way.', false);
+}
+/**
+ * A crashed car: it stands still with its hazard lights on. If no tow truck has come after 75 s it is removed anyway.
+ * @param {object} c Car with c.crash. @param {number} dt Seconds. Uses/changes: c.crash.t, c.dead, c.ctrl.
+ */
+function crashAI(c, dt) {
+  c.crash.t += dt;
+  c.ctrl.thr = 0;
+  c.ctrl.str = 0;
+  c.ctrl.hand = true;
+  stepCar(c, dt, c.spec, c.ctrl);
+  if (c.crash.t > 75) c.dead = 1;
+}
+/**
+ * Sends the tow truck once the countdown S.towT ends, if any car is still crashed and no tow truck exists.
+ * @param {number} dt Seconds. Uses/changes: S.towT, cars.
+ */
+function towStep(dt) {
+  if (!(S.towT > 0)) return;
+  S.towT -= dt;
+  if (S.towT > 0) return;
+  const left = cars.filter(c => c.crash && !c.dead);
+  if (!left.length || cars.some(c => c.kind === 'tow')) return;
+  const t = newCar('tow');
+  if (placeOnRoad(t, 300)) cars.push(t);
+  else S.towT = 5;
+}
+/**
+ * Tow truck behaviour: go (drive to the nearest crashed car) -> wait (4 s: hook it up, then the car is gone) -> go to the next one,
+ * or leave along the lanes (removed once over 900 px from the player).
+ * @param {object} c Tow truck. @param {number} dt Seconds. Uses/changes: c.state, c.tgt, c.tt, the crashed cars.
+ */
+function towAI(c, dt) {
+  if (c.state === 'go' || c.state === 'wait') {
+    if (!c.tgt || c.tgt.dead || !cars.includes(c.tgt)) {
+      c.tgt = cars
+        .filter(k => k.crash && !k.dead)
+        .sort((p, q) => Math.hypot(p.x - c.x, p.y - c.y) - Math.hypot(q.x - c.x, q.y - c.y))[0];
+      c.state = c.tgt ? 'go' : 'leave';
+      c.tt = 0;
+    }
+  }
+  if (c.state === 'go') {
+    const d = Math.hypot(c.tgt.x - c.x, c.tgt.y - c.y);
+    c.bestD = Math.min(c.bestD === undefined ? 1e9 : c.bestD, d);
+    if (d < 52 || (c.bestD < 260 && d > c.bestD + 12)) {
+      c.state = 'wait';
+      c.tt = 0;
+    } else {
+      const t = navTarget(c, c.tgt.x, c.tgt.y, 0.03);
+      driveTo(c, dt, t.x, t.y, d < 150 ? c.cruise * 0.55 : c.cruise);
+      return;
+    }
+  }
+  if (c.state === 'wait') {
+    c.ctrl.thr = -1;
+    c.ctrl.str = 0;
+    c.ctrl.hand = true;
+    c.tt += dt;
+    if (c.tt > 4 && Math.hypot(c.vx, c.vy) < 8) {
+      ftxt(c.tgt.x, c.tgt.y - 10, '🔧', '#ffd166');
+      c.tgt.dead = 1;
+      c.tgt.towed = 1;
+      c.tgt = null;
+      c.bestD = undefined;
+    }
+    return;
+  }
+  const t = navTarget(c, undefined, undefined, 0);
+  driveTo(c, dt, t.x, t.y, c.cruise * 0.8);
+  if (Math.hypot(c.x - me.x, c.y - me.y) > 900) c.dead = 1;
+}

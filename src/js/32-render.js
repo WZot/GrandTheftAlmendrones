@@ -75,6 +75,30 @@ function drawCar0(c) {
     ctx.fillStyle = on && !f ? '#7fa6ff' : '#1f48b8';
     ctx.fillRect(bx, by + h, 1, s.W - 2 - h);
   }
+  if (c.crash && Math.floor(S.anim * 3) % 2) {
+    /* hazard lights of a car that has crashed: four amber corners */
+    ctx.fillStyle = '#ffb000';
+    const hx = Math.round(s.L / 2) - 2,
+      hy = Math.round(s.W / 2) - 1;
+    ctx.fillRect(-hx - 1, -hy - 1, 2, 2);
+    ctx.fillRect(-hx - 1, hy - 1, 2, 2);
+    ctx.fillRect(hx - 1, -hy - 1, 2, 2);
+    ctx.fillRect(hx - 1, hy - 1, 2, 2);
+  }
+  if (c.tow) {
+    /* a tow truck's amber beacon on the cab */
+    ctx.fillStyle = Math.floor(S.anim * 5) % 2 ? '#ffd23a' : '#b87800';
+    ctx.fillRect(Math.round(s.L * 0.3) - Math.round(s.L / 2) + 2, -1, 2, 2);
+  }
+  if (c.plain && c.kind === 'cop' && c.state === 'chase') {
+    /* an unmarked car's magnetic light on the roof, flashing red and blue while it chases */
+    const f = Math.floor(S.anim * 7) % 2,
+      bx = Math.round(Math.round(s.L * 0.3) + 4 - s.L / 2);
+    ctx.fillStyle = f ? '#ff5560' : '#3a6bff';
+    ctx.fillRect(bx, -1, 2, 2);
+    ctx.fillStyle = f ? '#ffd0d4' : '#c0d0ff';
+    ctx.fillRect(bx, -1, 1, 1);
+  }
   ctx.restore();
   if (c.static && c.cat) drawCatOnWreck(c, sx, sy);
 }

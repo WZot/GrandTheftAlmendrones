@@ -577,3 +577,16 @@ Object.assign(STR_ES,{
  "Newlyweds! A romantic tour: {0}, {1}, then {2}. A photo at each sight, and they tip well.":"¡Recién casados! Un paseo romántico: {0}, {1} y luego {2}. Una foto en cada sitio, y propinan bien.",
  "The love wagon turns every head, the cops' too. Honk [H] for the fans, and look for newlyweds.":"El carro del amor atrae todas las miradas, también las de la policía. Toca la bocina [H] para los fans y busca recién casados.",
 });
+Object.assign(STR_ES,{
+ "{0}: garage":"{0}: garaje",
+ "Park this {0} here":"Guardar este {0} aquí",
+ "Fetch the {0} (fuel {1}%)":"Sacar el {0} (combustible {1}%)",
+ "Your yard keeps {0} of {1} cars, safe from thieves and cops.{2}":"Tu patio guarda {0} de {1} coches, a salvo de ladrones y policías.{2}",
+ "<br><i>Drive a stolen car in to park it here.</i>":"<br><i>Entra con un coche robado para guardarlo aquí.</i>",
+ "Stored at {0}. Your almendrón is marked on the map; walk back to it.":"Guardado en {0}. Tu almendrón está marcado en el mapa; vuelve a pie hasta él.",
+ "Your {0} is waiting in the yard. Walk up and press G.":"Tu {0} te espera en el patio. Acércate y pulsa G.",
+});
+Object.assign(STR_ES,{
+ "¡Policía! That plain Lada was undercover: it flips on a light and comes after you.":"¡Policía! Ese Lada sin marcas era de civil: enciende una luz y va tras de ti.",
+ "¡Oye, compadre! That plain Lada was a cop and noticed: {0}. This is a warning.":"¡Oye, compadre! Ese Lada sin marcas era un policía y se fijó en: {0}. Esto es un aviso.",
+});

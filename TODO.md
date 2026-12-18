@@ -289,3 +289,9 @@ What the code does today, so the work below starts from the right place:
 - [x] The loose pig trots, pauses to sniff and faces the way it walks.
 - [x] An expired taxi permit always shows red on the dash, and buying a new one clears the police's earlier notices.
 - [x] The `tour` test no longer fails now and then: it returned a list of stops with passengers in it, which cannot be turned into JSON, whenever someone happened to be waiting at a stop.
+- [x] **Love wagon.** Heart trail, a music-box honk that makes people swoon and toss pesos, newlyweds who book a romantic tour, a hot timer 60% longer. `tools/test-love.js`.
+- [x] **Home garages.** Park a stolen car in the yard of a home you own (casa 1, casona 2, villa 4 cars): no heat, nobody can take it. Fetch it there. `tools/test-homegarage.js`.
+- [x] **Unmarked police Ladas.** About a third of the patrol cars are plain Ladas in grey, olive, blue-grey, beige or brown, with a thin antenna as the only clue. A magnetic light flashes on the roof once they chase, and the toasts say it was undercover.
+  - Not done: corrupt inspectors at checkpoints with their own look (the checkpoint code has no separate inspector car).
+- [x] **Crashes and a tow truck.** A hard hit between two traffic cars near the player stops both with hazard lights, people gather, and after about 14 s a yellow tow truck hauls them away. At most two crashed cars at a time, and a new crash waits 40 to 80 s. `tools/test-crash.js`.
+  - Ideas for later: drivers who get out and argue, the player can help or claim a tip, a tow truck that takes the player's illegally parked car, police attending a crash.

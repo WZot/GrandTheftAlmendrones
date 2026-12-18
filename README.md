@@ -77,6 +77,9 @@ Need Node 22 or newer and Chrome (set `CHROME` if it is not in the usual place).
 - `node tools/test-zoo.js`: the eighth park (Parque Zoológico): pens, fences, landmark, keeper, peanuts.
 - `node tools/test-ending.js`: Don Aurelio, the four-stop farewell tour, saving mid-tour, the epilogue and its Spanish.
 - `node tools/test-props.js`: the five homes for sale are real buildings (a tenement room up to a villa with a pool), each on a whole plain block, with a gate that opens for cars once bought.
+- `node tools/test-love.js`: the love wagon's hearts, honk fans, newlyweds and hot timer.
+- `node tools/test-homegarage.js`: parking stolen cars in the yard of an owned home.
+- `node tools/test-crash.js`: crashes between traffic cars, onlookers and the tow truck.
 - `node tools/test-perks.js`: tip, bribe and fine perks from reputation, love interests and homes.
 - `node tools/test-traits.js`: passenger personalities (pay rules, sickness, tip-offs, saving).
 - `node tools/test-about.js`: the About dialog opens from the title and the pause menu, and Enter or Esc close it first.

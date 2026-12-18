@@ -106,6 +106,8 @@ const pumpPrice = () => 1.5 * fuelPrice();
 const tankFull = () => 100 - me.fuel < 0.5;
 // How many cars the garage can keep for the player.
 const STASH_MAX = 6;
+// Cars kept at Chicho's garage (not the ones kept at the player's homes, which carry a home field).
+const garageStash = () => S.stash.filter(v => !v.home);
 // Litres per second that flow while E is held at a pump (the tank is 0..100, so a full refill from empty takes 4 s).
 const PUMP_RATE = 25;
 // Rationing: one customer can take at most this much fuel per visit to a station.
@@ -182,7 +184,7 @@ function shopRows() {
   const rows = [];
   const row = (id, n, d, price, label, dis) => rows.push({id, n, d, price, label, dis});
   // The car park: a stolen car can be stored here (also a way to make it cool down), and stored cars can be fetched again.
-  rows.push({sec: _t('Car park ({0}/{1} cars stored)', S.stash.length, STASH_MAX)});
+  rows.push({sec: _t('Car park ({0}/{1} cars stored)', garageStash().length, STASH_MAX)});
   if (me.stolen)
     row(
       'st_store',
@@ -190,18 +192,20 @@ function shopRows() {
       _t('Park it in the garage for good: no heat, no fuss. You can fetch it any time.'),
       0,
       _t('Store'),
-      S.stash.length >= STASH_MAX
+      garageStash().length >= STASH_MAX
     );
   else rows.push({n: _t('Drive a stolen car in to store it here.'), d: '', label: '–', dis: true, id: 'x'});
-  S.stash.forEach((v, i) =>
-    row(
-      'st_get' + i,
-      modelName(v.t) + ' <span class="sw" style="background:' + v.col + '"></span>',
-      _t('Fuel {0}%, condition {1}%. It waits outside the garage.', Math.round(v.fuel), Math.round(100 - v.brk * 14)),
-      0,
-      _t('Fetch'),
-      false
-    )
+  S.stash.forEach(
+    (v, i) =>
+      !v.home &&
+      row(
+        'st_get' + i,
+        modelName(v.t) + ' <span class="sw" style="background:' + v.col + '"></span>',
+        _t('Fuel {0}%, condition {1}%. It waits outside the garage.', Math.round(v.fuel), Math.round(100 - v.brk * 14)),
+        0,
+        _t('Fetch'),
+        false
+      )
   );
   // A stolen car can be repaired, refuelled, painted and re-registered here too; engines and parts only fit your own almendrón.
   if (me.stolen && !me.stolen.owned) {
@@ -466,10 +470,19 @@ function openGarage() {
  * own car marked on the map (like selling at the chop shop, but the car is kept). Cools the car down for good.
  * Uses/changes: S.stash, me, cars, S (myCar, hotT, wps, foot, cam, mode).
  */
-function storeCar() {
-  if (!me.stolen || S.stash.length >= STASH_MAX) return;
+function storeCar(home) {
+  if (!me.stolen || (home ? homeStash(home).length >= HOME_SLOTS[home.id] : garageStash().length >= STASH_MAX)) return;
   const v = me.stolen;
-  S.stash.push({t: v.t, col: v.col, seed: v.seed, rust: v.rust || 0, fuel: me.fuel, brk: me.brk, owned: v.owned});
+  S.stash.push({
+    t: v.t,
+    col: v.col,
+    seed: v.seed,
+    rust: v.rust || 0,
+    fuel: me.fuel,
+    brk: me.brk,
+    owned: v.owned,
+    home: home ? home.id : undefined
+  });
   const o = S.myCar;
   me.stolen = null;
   S.hotT = 0;
@@ -487,11 +500,18 @@ function storeCar() {
   me.vx = me.vy = 0;
   refreshSprite();
   S.wps.push({x: me.x, y: me.y, label: 'Your almendrón'});
-  S.foot = {x: GARAGE_Z.x + 30, y: GARAGE_Z.y + 30, ph: 0, mv: 0, stun: 0, face: 1};
+  S.foot = home
+    ? {x: home.x, y: home.y, ph: 0, mv: 0, stun: 0, face: 1}
+    : {x: GARAGE_Z.x + 30, y: GARAGE_Z.y + 30, ph: 0, mv: 0, stun: 0, face: 1};
   S.cam.x = S.foot.x;
   S.cam.y = S.foot.y;
   sfxBoard();
-  toast(_t('Stored. Your almendrón is marked on the map; walk back to it.'), 'good');
+  toast(
+    home
+      ? _t('Stored at {0}. Your almendrón is marked on the map; walk back to it.', home.n)
+      : _t('Stored. Your almendrón is marked on the map; walk back to it.'),
+    'good'
+  );
   closeGarage();
 }
 /**
@@ -502,22 +522,29 @@ function fetchCar(i) {
   const v = S.stash[i];
   if (!v) return;
   const spr = carSprite({t: v.t, col: v.col, seed: v.seed, rust: v.rust || 0});
-  const e = parkedEntry(GARAGE_Z.x - 46, GARAGE_Z.y + 34, 0, spr, {
-    t: v.t,
-    col: v.col,
-    seed: v.seed,
-    rust: v.rust || 0,
-    fuel: v.fuel,
-    brk: v.brk,
-    locked: false,
-    alarm: false,
-    mine: true,
-    owned: v.owned
-  });
+  const h = v.home && PROPS.find(p => p.id === v.home),
+    yard = h && propYard(h),
+    e = parkedEntry(yard ? yard.x : GARAGE_Z.x - 46, yard ? yard.y : GARAGE_Z.y + 34, yard ? yard.a : 0, spr, {
+      t: v.t,
+      col: v.col,
+      seed: v.seed,
+      rust: v.rust || 0,
+      fuel: v.fuel,
+      brk: v.brk,
+      locked: false,
+      alarm: false,
+      mine: true,
+      owned: v.owned
+    });
   S.stash.splice(i, 1);
   cars.push(e);
   sfxBoard();
-  toast(_t('Your {0} is waiting outside the garage. Walk up and press G.', modelName(v.t)), 'good');
+  toast(
+    h
+      ? _t('Your {0} is waiting in the yard. Walk up and press G.', modelName(v.t))
+      : _t('Your {0} is waiting outside the garage. Walk up and press G.', modelName(v.t)),
+    'good'
+  );
   closeGarage();
 }
 /**
