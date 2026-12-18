@@ -383,11 +383,83 @@ const PROPD = [
     desc: 'A pool. In Havana. People will talk.'
   }
 ];
-// Properties placed in the world: PROPD plus x/y (world pixels) and tier (1-based index).
-const PROPS = PROPD.map((d, i) => {
-  const p = takeSpot(240);
-  return Object.assign({}, d, {x: p.x, y: p.y, tier: i + 1});
-});
+// Size of each property's lot in tiles: [width along the sidewalk, depth into the block]. A better home is a bigger building.
+const PROP_FP = [
+  [4, 3],
+  [5, 4],
+  [6, 4],
+  [7, 5],
+  [8, 6]
+];
+/**
+ * Finds the sites where a property of a given size fits: a straight sidewalk with road on the other side, and a free
+ * rectangle of ordinary building tiles behind it (no park, plaza, garage, lane or landmark).
+ * @param {number} w Width in tiles along the sidewalk. @param {number} dp Depth in tiles into the block.
+ * @returns {Object[]} {x, y (pixels, middle of the front edge, on the sidewalk), d (unit vector to the road), w, dp}
+ * Uses: SPOTS, tiles, SP, P, NB.
+ */
+function propSites(w, dp) {
+  const out = [],
+    lo = -Math.floor((w - 1) / 2);
+  for (const s of SPOTS) {
+    const nx = -s.d[0],
+      ny = -s.d[1],
+      ax = Math.abs(ny),
+      ay = Math.abs(nx);
+    let ok = true;
+    for (let i = lo; i < lo + w && ok; i++) {
+      if (
+        tileAt(s.tx + ax * i, s.ty + ay * i) !== T.SIDE ||
+        tileAt(s.tx + ax * i + s.d[0], s.ty + ay * i + s.d[1]) !== T.ROAD
+      )
+        ok = false;
+      for (let j = 1; j <= dp && ok; j++) {
+        const tx = s.tx + ax * i + nx * j,
+          ty = s.ty + ay * i + ny * j;
+        if (tileAt(tx, ty) !== T.BLDG) ok = false;
+        // ordinary blocks only: the block must not be one of the special ones
+        const bk = Math.floor((tx - 4) / P) + ',' + Math.floor((ty - 4) / P);
+        if (SP[bk]) ok = false;
+      }
+    }
+    if (!ok) continue;
+    // the middle of the front edge: half a tile off the spot when the width is even
+    const sh = (lo * 2 + w - 1) / 2;
+    out.push({x: s.x + ax * sh * TS, y: s.y + ay * sh * TS, d: s.d, w, dp});
+  }
+  return out;
+}
+// Properties placed in the world: PROPD plus a site (x/y = the front gate on the sidewalk), the lot size and tier (1-based index).
+// The grander the home, the more room it needs, so the villa is placed first. Each is at least 170 px from the others,
+// from the other fixed characters and from the pickup stops. The villa goes near the sea and the rest anywhere.
+const PROPS = (() => {
+  const rg = mulberry(4417),
+    res = [];
+  for (let i = PROPD.length - 1; i >= 0; i--) {
+    const [w, dp] = PROP_FP[i];
+    let c = propSites(w, dp).filter(
+      s =>
+        !USED.some(u => Math.hypot(u.x - s.x, u.y - s.y) < 70) &&
+        !res.some(r => Math.hypot(r.x - s.x, r.y - s.y) < 170) &&
+        !paradas.some(q => Math.hypot(q.x - s.x, q.y - s.y) < 60) &&
+        Math.hypot(GARAGE_Z.x - s.x, GARAGE_Z.y - s.y) > 110 &&
+        Math.hypot(CHOP_Z.x - s.x, CHOP_Z.y - s.y) > 110
+    );
+    if (i === 4) {
+      const near = c.filter(s => s.y > MCH * TS - 14 * TS);
+      if (near.length) c = near;
+    }
+    let site = c.length ? c[Math.floor(rg() * c.length)] : null;
+    if (!site) {
+      // no free site of this size: fall back to a sidewalk spot with a small building drawn on it
+      const q = takeSpot(240);
+      site = {x: q.x, y: q.y, d: q.d, w: 4, dp: 3};
+    }
+    USED.push(site);
+    res[i] = Object.assign({}, PROPD[i], site, {tier: i + 1});
+  }
+  return res;
+})();
 /**
  * Buys a property if affordable and not already owned; +2 rep, and the achievement for
  * owning all five.
@@ -2031,45 +2103,256 @@ function drawVenues() {
   }
 }
 /**
- * Draws the property buildings on screen: a for-sale sign if unowned, a green flag if owned.
- * Shows the name (and price) when the player is within 110 px.
- * Uses: PROPS, S.props, ctx, me
+ * Paints one property building in local pixel coordinates: x runs along the sidewalk (0 .. w*16), y runs from the sidewalk
+ * into the block (0 .. dp*16). The caller has already moved and turned the canvas so the front gate is at the middle of y = 0.
+ * Five designs, from a shabby tenement room to a villa with a pool. Uses: ctx, S.anim.
+ * @param {object} p Entry of PROPS. @param {boolean} own Whether the player owns it (windows are lit).
+ */
+function paintProp(p, own) {
+  const W = p.w * 16,
+    D = p.dp * 16,
+    fx = -W / 2,
+    fy = 8,
+    R = (x, y, w, h, c) => {
+      ctx.fillStyle = c;
+      ctx.fillRect(fx + x, fy + y, w, h);
+    },
+    lit = own ? '#ffe9a0' : '#8ab4d8',
+    wob = Math.round(Math.sin(S.anim * 3));
+  R(0, 0, W, D, '#5b564c');
+  if (p.tier === 1) {
+    // a room in a run-down tenement yard: dirt, patched tin roofs, a blue tarp and laundry
+    R(0, 0, W, D, '#7a6a52');
+    R(0, 0, W, 5, '#b9a78a');
+    R(W / 2 - 5, 0, 10, 5, '#2a1a10');
+    R(W / 2 - 5, 0, 10, 1, '#6b4a2a');
+    const tin = ['#8a6a55', '#6f8a94', '#9a9a96', '#a85c3a'];
+    for (let k = 0; k < 4; k++) {
+      R(3 + k * 14, 9, 13, D - 14, tin[k]);
+      for (let r = 0; r < 13; r += 3) R(3 + k * 14 + r, 9, 1, D - 14, shade(tin[k], -28));
+      R(3 + k * 14, 9, 13, 1, shade(tin[k], 30));
+    }
+    R(14, 18, 20, 12, '#3a78c8');
+    R(14, 18, 20, 1, '#6aa0e8');
+    [
+      [16, 20],
+      [28, 26],
+      [20, 28]
+    ].forEach(([a, b]) => R(a, b, 3, 3, '#4a4a4a'));
+    R(3, 6, W - 6, 1, '#555');
+    ['#e86a6a', '#f2c14e', '#fff', '#5ec4b6', '#fff', '#e86a6a'].forEach((c, k) => R(7 + k * 9, 7 + (k % 2), 5, 4, c));
+    R(W - 14, 22, 1, 12, '#444');
+    R(W - 18, 24, 9, 1, '#444');
+    R(W - 17, 28, 7, 1, '#444');
+    R(W - 14, D - 11, 7, 7, '#2d4a8a');
+    R(W - 14, D - 11, 7, 1, '#4a6aba');
+    R(5, D - 8, 5, 5, '#5a5a5a');
+    R(12, D - 7, 4, 4, '#3a2a1a');
+    R(0, D - 2, W, 2, '#3a342a');
+  } else if (p.tier === 2) {
+    // a concrete apartment block: balconies on the street side, roof units
+    R(0, 0, W, D, '#b9b6ae');
+    R(0, 0, W, 12, '#e8d8b8');
+    for (let k = 0; k < 4; k++) {
+      const bx = 5 + k * 18;
+      if (k === 2) continue;
+      R(bx, 1, 12, 5, '#6a6a6a');
+      R(bx + 1, 2, 10, 3, k % 2 ? '#3a8a6a' : '#c8553a');
+      R(bx + 4, 6, 4, 4, lit);
+    }
+    R(36, 0, 12, 12, '#d9604a');
+    R(38, 3, 8, 9, '#3a2a20');
+    R(36, 0, 12, 2, '#a8402a');
+    R(0, 12, W, 2, '#8f8c84');
+    R(0, 12, 2, D - 12, '#8f8c84');
+    R(W - 2, 12, 2, D - 12, '#8f8c84');
+    R(0, D - 2, W, 2, '#8f8c84');
+    R(6, 20, 11, 9, '#9a968c');
+    R(8, 22, 7, 5, '#222');
+    R(9, 23, 5, 3, '#5a5a5a');
+    R(24, 20, 9, 9, '#7a7770');
+    R(25, 21, 7, 7, '#9a968c');
+    R(W - 24, 24, 14, 14, '#c9c6be');
+    R(W - 22, 26, 10, 10, '#5a8aa8');
+    R(W - 22, 26, 10, 2, '#8abada');
+    R(10, 38, 8, 6, '#888');
+    R(11, 39, 6, 4, '#555');
+    R(46, 44, 10, 1, '#555');
+    [0, 1, 2, 3].forEach(k => R(48 + k * 5, 45, 3, 5, ['#e86a6a', '#fff', '#f2c14e', '#5ec4b6'][k]));
+    R(W - 14, D - 14, 9, 9, '#cfcfd4');
+    R(W - 13, D - 13, 7, 7, '#9a9aa4');
+  } else if (p.tier === 3) {
+    // a family house: fenced garden, a porch with rocking chairs, a clay tile roof
+    R(0, 0, W, D, '#6aa05a');
+    for (let k = 0; k < W; k += 3) R(k, 0, 2, 3, '#f4f0e0');
+    R(0, 2, W, 1, '#f4f0e0');
+    R(W / 2 - 6, 0, 12, 4, '#6aa05a');
+    R(W / 2 - 4, 0, 8, D > 0 ? 16 : 0, '#d9c9a0');
+    R(2, 4, 12, 8, '#4a8a4a');
+    R(3, 5, 10, 6, '#e8688a');
+    R(W - 14, 4, 12, 8, '#4a8a4a');
+    R(W - 13, 5, 10, 6, '#f2c14e');
+    R(6, 14, W - 12, 12, '#c9b08a');
+    R(6, 14, W - 12, 2, '#a89068');
+    for (let k = 0; k < 4; k++) R(6 + k * 25, 14, 3, 12, '#f4f0e0');
+    R(14, 18, 6, 6, '#7a4a2a');
+    R(15, 19, 4, 4, '#a8703a');
+    R(W - 24, 18, 6, 6, '#7a4a2a');
+    R(W - 23, 19, 4, 4, '#a8703a');
+    R(2, 26, W - 4, D - 28, '#b85c3f');
+    for (let k = 28; k < D - 4; k += 4) R(2, k, W - 4, 1, '#8f4430');
+    R(2, 26, W - 4, 2, '#d9805f');
+    R(W / 2 - 2, 28, 4, D - 34, '#d9805f');
+    R(W - 24, D - 20, 7, 10, '#8a8478');
+    R(W - 23, D - 19, 5, 3, '#222');
+    R(24, 8 + wob, 5, 3, '#c89a5a');
+    R(24, 11 + wob, 2, 1, '#6a4a2a');
+    R(27, 8 + wob, 2, 1, '#2a1a10');
+  } else if (p.tier === 4) {
+    // a colonial house around a courtyard: arcade on the street, a fountain, clay tiles, stained glass
+    R(0, 0, W, D, '#d6a85a');
+    R(0, 0, W, 14, '#ecd9a0');
+    for (let k = 0; k < 7; k++) {
+      R(4 + k * 15, 0, 3, 14, '#f8f0d8');
+      if (k < 6) {
+        R(7 + k * 15, 3, 12, 11, '#3a2a22');
+        R(8 + k * 15, 2, 10, 2, '#3a2a22');
+        R(9 + k * 15, 6, 8, 4, k % 2 ? '#c8402a' : '#2a68b8');
+      }
+    }
+    R(W / 2 - 8, 0, 16, 14, '#6a3a1e');
+    R(W / 2 - 1, 0, 2, 14, '#3a1e0e');
+    R(W / 2 - 10, 1, 3, 3, '#ffd166');
+    R(W / 2 + 7, 1, 3, 3, '#ffd166');
+    R(0, 14, W, D - 14, '#b85c3f');
+    for (let k = 16; k < D; k += 4) R(0, k, W, 1, '#8f4430');
+    R(0, 14, W, 2, '#d9805f');
+    // courtyard
+    const cx = 22,
+      cy = 26,
+      cw = W - 44,
+      ch = D - 40;
+    R(cx - 2, cy - 2, cw + 4, ch + 4, '#f8f0d8');
+    for (let a = 0; a < cw; a += 6)
+      for (let b = 0; b < ch; b += 6) R(cx + a, cy + b, 6, 6, ((a + b) / 6) % 2 ? '#c8b89a' : '#b9a888');
+    R(cx + cw / 2 - 7, cy + ch / 2 - 7, 14, 14, '#f8f0d8');
+    R(cx + cw / 2 - 6, cy + ch / 2 - 6, 12, 12, '#4fa8d8');
+    R(cx + cw / 2 - 2 + wob, cy + ch / 2 - 2, 4, 4, '#bfe8f8');
+    [
+      [cx + 1, cy + 1],
+      [cx + cw - 7, cy + 1],
+      [cx + 1, cy + ch - 7],
+      [cx + cw - 7, cy + ch - 7]
+    ].forEach(([a, b]) => {
+      R(a, b, 6, 6, '#8a4a2a');
+      R(a + 1, b + 1, 4, 4, '#3f8a4a');
+    });
+    for (let k = 0; k < 5; k++) R(10 + k * 20, D - 7, 8, 4, lit);
+  } else {
+    // a modern villa: gate and wall, driveway with a car, lawn and palms, a flat white house and a pool
+    R(0, 0, W, D, '#5fae5a');
+    for (let k = 0; k < W; k += 8) R(k, 4, 6, 6, k % 16 ? '#4a9a52' : '#559f58');
+    R(0, 0, W, 4, '#f4f0e8');
+    R(0, 3, W, 1, '#c9c2b4');
+    R(W / 2 - 12, 0, 24, 4, '#222');
+    R(W / 2 - 14, 0, 4, 4, '#f4f0e8');
+    R(W / 2 + 10, 0, 4, 4, '#f4f0e8');
+    R(W / 2 - 14, 0, 4, 1, '#ffd166');
+    R(W / 2 + 10, 0, 4, 1, '#ffd166');
+    R(W / 2 - 14, 4, 28, 34, '#8a8a92');
+    R(W / 2 - 14, 4, 28, 1, '#a8a8b0');
+    // a parked car on the drive
+    R(W / 2 - 6, 14, 12, 22, '#101018');
+    R(W / 2 - 5, 18, 10, 6, '#7ec8e8');
+    R(W / 2 - 5, 28, 10, 4, '#7ec8e8');
+    R(W / 2 - 5, 15, 2, 2, '#ffe9a0');
+    R(W / 2 + 3, 15, 2, 2, '#ffe9a0');
+    // the house
+    R(10, 38, W - 20, 30, '#f4f4f0');
+    R(10, 38, W - 20, 2, '#c9c9c4');
+    R(10, 66, W - 20, 2, '#a8a8a4');
+    R(14, 42, 26, 22, '#e0e0da');
+    R(18, 46, 18, 14, '#2a4a6a');
+    R(18, 46, 18, 2, '#5a8ab8');
+    R(W - 50, 42, 34, 22, '#e0e0da');
+    for (let k = 0; k < 3; k++) R(W - 46 + k * 10, 46, 8, 14, '#2a4a6a');
+    R(W / 2 - 10, 60, 20, 6, '#c8a24a');
+    for (let k = 0; k < 6; k++) R(W / 2 - 9 + k * 3, 62, 2, 4, lit);
+    // the pool
+    R(18, 70, W - 36, D - 72, '#e8dcc0');
+    R(22, 73, W - 44, D - 78, '#4fc3e8');
+    R(22, 73, W - 44, 2, '#8adcf4');
+    R(30 + (((S.anim * 6) % 20) | 0), 78, 6, 1, '#bff0fa');
+    R(50 + (((S.anim * 5) % 20) | 0), 82, 6, 1, '#bff0fa');
+    R(W - 40, 75, 8, 4, '#fff');
+    R(W - 40, 75, 8, 1, '#e86a6a');
+    R(W - 30, 75, 8, 4, '#fff');
+    R(W - 30, 75, 8, 1, '#f2c14e');
+    R(8, 72, 12, 12, '#d9604a');
+    R(10, 74, 8, 8, '#f4f0e0');
+    // palms and hedges
+    [
+      [3, 12],
+      [W - 10, 12],
+      [3, 44],
+      [W - 10, 44]
+    ].forEach(([a, b]) => {
+      R(a + 3, b + 3, 2, 2, '#6a4a2a');
+      R(a, b + 2, 8, 2, '#2f8a4a');
+      R(a + 3, b - 1, 2, 8, '#2f8a4a');
+      R(a + 1, b, 6, 6, '#3fae5a');
+    });
+    R(0, D - 3, W, 3, '#3f8a4a');
+  }
+  // the shaded edge along the back and the right side
+  ctx.fillStyle = 'rgba(0,0,0,.18)';
+  ctx.fillRect(fx + W - 2, fy, 2, D);
+  ctx.fillRect(fx, fy + D - 2, W, 2);
+}
+/**
+ * Draws the property buildings on screen: the building itself (a different design for each tier, drawn over the lot behind
+ * the sidewalk), a for-sale sign if unowned or a blue flag if owned, and the name (and price) when the player is within 110 px.
+ * Uses: PROPS, S.props, ctx, me, paintProp
  */
 function drawProps() {
   for (const p of PROPS) {
     const sx = Math.round(p.x - CX),
-      sy = Math.round(p.y - CY);
-    if (sx < -30 || sx > VW + 30 || sy < -40 || sy > VH + 30) continue;
+      sy = Math.round(p.y - CY),
+      big = Math.max(p.w, p.dp) * 16 + 24;
+    if (sx < -big || sx > VW + big || sy < -big || sy > VH + big) continue;
     const own = S.props[p.id];
+    ctx.save();
+    ctx.translate(sx, sy);
+    // turn so that +y points into the block
+    ctx.rotate(Math.atan2(p.d[0], -p.d[1]));
+    paintProp(p, own);
+    // the sign or flag stands at the right corner of the front, on the sidewalk side
     const R = (x, y, w, h, c) => {
       ctx.fillStyle = c;
-      ctx.fillRect(sx + x, sy + y, w, h);
+      ctx.fillRect(p.w * 8 - 14 + x, 6 + y, w, h);
     };
-    R(-8, -12, 16, 12, ['#d9c9a0', '#a8c8d8', '#e8b8a8', '#d8a8c8', '#f4f0e0'][p.tier - 1]);
-    R(-9, -14, 18, 3, '#9a4a2c');
-    R(-2, -6, 4, 6, '#5a3a22');
-    R(-6, -9, 3, 3, '#8ab4d8');
-    R(3, -9, 3, 3, '#8ab4d8');
-    if (p.tier >= 4) R(-9, -17, 18, 3, '#c9a24a');
     if (own) {
-      R(9, -18, 1, 12, '#6b5a42');
-      R(10, -18, 5, 3, '#5aa0ff');
+      R(0, 0, 1, -14, '#6b5a42');
+      R(1, -14, 6, 3, '#5aa0ff');
     } else {
-      R(9, -10, 1, 10, '#6b5a42');
-      R(5, -14, 11, 6, '#fff');
-      R(5, -14, 11, 1, '#c33');
-      R(7, -12, 7, 1, '#c33');
+      R(0, 0, 1, -10, '#6b5a42');
+      R(-4, -10, 11, 6, '#fff');
+      R(-4, -10, 11, 1, '#c33');
+      R(-2, -8, 7, 1, '#c33');
+      R(-2, -6, 5, 1, '#c33');
     }
+    ctx.restore();
     if (Math.hypot(p.x - me.x, p.y - me.y) < 110) {
+      const up = p.d[1] === 1 ? 34 : -22;
       ctx.font = 'bold 7px monospace';
       ctx.textAlign = 'center';
       ctx.fillStyle = '#000';
-      ctx.fillText(p.n.slice(0, 30), sx + 1, sy - 21);
+      ctx.fillText(p.n.slice(0, 30), sx + 1, sy + up + 1);
       ctx.fillStyle = own ? '#5aa0ff' : '#ffd166';
-      ctx.fillText(p.n.slice(0, 30), sx, sy - 22);
+      ctx.fillText(p.n.slice(0, 30), sx, sy + up);
       if (!own) {
         ctx.fillStyle = '#fff';
-        ctx.fillText(_t('FOR SALE ${0}', p.price), sx, sy - 29);
+        ctx.fillText(_t('FOR SALE ${0}', p.price), sx, sy + up + (p.d[1] === 1 ? 8 : -7));
       }
     }
   }
