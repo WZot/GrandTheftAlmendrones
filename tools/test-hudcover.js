@@ -11,7 +11,7 @@ run(async page=>{
     await page.send('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:false});await page.sleep(500);
     const bad=[];let n=0;
     for(const mm of [0,2])for(const foot of [false,true])for(const [name,x,y] of pts){
-      await E(`(()=>{const G=__G;G.S.miniMode=${mm};G.setZoom(1.3);G.setMini();G.S.mode='play';G.S.foot=${foot}?{x:${x},y:${y},ph:0,mv:0,stun:0,face:1}:null;G.me.x=${foot?x+200:x};G.me.y=${y};G.me.vx=G.me.vy=0;G.S.cam.x=${x};G.S.cam.y=${y}})()`);
+      await E(`(()=>{const G=__G;G.S.miniMode=${mm};G.setZoom(4/3);G.setMini();G.S.mode='play';G.S.foot=${foot}?{x:${x},y:${y},ph:0,mv:0,stun:0,face:1}:null;G.me.x=${foot?x+200:x};G.me.y=${y};G.me.vx=G.me.vy=0;G.S.cam.x=${x};G.S.cam.y=${y}})()`);
       await page.sleep(450);n++;
       const hit=JSON.parse(await E(`(()=>{const G=__G,a=G.S.foot||G.me,st=document.getElementById('stage').getBoundingClientRect(),
         sx=st.left+(a.x-G.CX)/G.VW*st.width,sy=st.top+(a.y-G.CY)/G.VH*st.height,hit=[];

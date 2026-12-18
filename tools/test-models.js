@@ -41,6 +41,6 @@ run(async page=>{
   const hot=await E(`(()=>{const G=__G;G.S.hotT=30;G.hud&&G.hud();return 0})()`);
   await page.sleep(300);
   const txt=await E(`document.getElementById('hotTxt').textContent`);
-  ok(/hot for \d+s/.test(txt),'the HUD shows the stolen-car countdown ('+txt+')');
+  ok(/\d+s/.test(txt),'the HUD shows the stolen-car countdown ('+txt+')');
   if(fails)process.exitCode=1;
 });

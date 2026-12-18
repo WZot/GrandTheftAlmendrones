@@ -537,3 +537,39 @@ Object.assign(STR_ES,{
  "\"Con la policía detrás, tampoco. Venga cuando se enfríe.\"<br><i>(Come back when the heat is gone.)</i>":"\"Con la policía detrás, tampoco. Venga cuando se enfríe.\"<br><i>(Vuelve cuando se enfríe el asunto.)</i>",
  "\"Primero deje a sus pasajeros, compañero.\"<br><i>(Drop your passengers off first.)</i>":"\"Primero deje a sus pasajeros, compañero.\"<br><i>(Deja primero a tus pasajeros.)</i>",
 });
+Object.assign(STR_ES,{
+ "Drop-off: {0}":"Destino: {0}",
+});
+Object.assign(STR_ES,{
+ "Car":"Carro",
+});
+Object.assign(STR_ES,{
+ "Day {0}, {1}:{2}. The city lives on a day and night clock.":"Día {0}, {1}:{2}. La ciudad vive con un reloj de día y de noche.",
+ "Taxi permit: {0}:{1} left. Without one the police fine you for carrying fares. Renew it at the garage.":"Permiso de taxi: quedan {0}:{1}. Sin él, la policía te multa por llevar pasajeros. Renuévalo en el taller.",
+ "Stolen car, hot for {0} s. Cops chase it on sight. Hide it in a park, or re-register it at the garage.":"Carro robado, caliente {0} s. La policía lo persigue al verlo. Escóndelo en un parque, o vuélvelo a registrar en el taller.",
+ "Stolen car, cold. Nobody is looking for it now.":"Carro robado, frío. Ya nadie lo busca.",
+ "Almendrones owned: {0} of 5. Fleet income so far: +${1}. Buy more at the garage.":"Almendrones propios: {0} de 5. Ingresos de la flota hasta ahora: +${1}. Compra más en el taller.",
+ "Compass and distance in metres. The arrow points at: {0}.":"Brújula y distancia en metros. La flecha apunta a: {0}.",
+ "Compass. Set a waypoint on the map (M) or pick up a fare and the arrow shows the way.":"Brújula. Marca un punto en el mapa (M) o recoge un pasajero y la flecha te guía.",
+ "Fuel warning. It lights up when the tank is low: refuel at a gas station (hold E).":"Aviso de combustible. Se enciende con el tanque casi vacío: reposta en una gasolinera (mantén E).",
+ "Engine warning. The engine is badly worn: patch it at the garage or with duct tape (T).":"Aviso del motor. El motor está muy gastado: arréglalo en el taller o con cinta (T).",
+ "Police. It lights up while the cops are chasing you.":"Policía. Se enciende mientras la policía te persigue.",
+ "Passengers. It lights up while you have fares aboard.":"Pasajeros. Se enciende mientras llevas pasajeros.",
+ "Cash. Earn it with fares, tips and missions.":"Dinero. Se gana con viajes, propinas y misiones.",
+ "Sound on or off (X).":"Sonido activado o desactivado (X).",
+ "Zoom {0}%. Use − and + (or the keys − and =) to see more or less of the city.":"Zoom {0}%. Usa − y + (o las teclas − y =) para ver más o menos de la ciudad.",
+ "Police attention: {0} of 5 stars. It cools when you lie low. Pulled over: bribe (B) or floor it (F).":"Atención policial: {0} de 5 estrellas. Baja si te quedas quieto. Si te paran: soborna (B) o acelera (F).",
+});
+Object.assign(STR_ES,{
+ "Reputation: {0} ({1} of 6). Next title: {2} at {3} points; you have {4}.":"Reputación: {0} ({1} de 6). Próximo título: {2} con {3} puntos; tienes {4}.",
+ "Reputation: {0}, the top title.":"Reputación: {0}, el título máximo.",
+ "Charisma {0}: your clothes plus 1 for every 12 reputation points. It helps with love interests.":"Carisma {0}: tu ropa más 1 por cada 12 puntos de reputación. Ayuda con las mamacitas.",
+ "Clean dates {0} of 10: dates without drama. Ten of them earn an achievement.":"Citas limpias {0} de 10: citas sin drama. Diez te dan un logro.",
+ "Homes owned: {0}. Each tier of home takes 10% off fines after an arrest.":"Casas propias: {0}. Cada nivel de casa rebaja 10% las multas tras un arresto.",
+ "Perks now: {0}. Tips +3% per reputation rank, bribes -10% per love interest who likes you.":"Ventajas ahora: {0}. Propinas +3% por rango de reputación, sobornos -10% por cada mamacita que te aprecia.",
+ "No perks yet. Each reputation rank adds 3% to your tips.":"Aún sin ventajas. Cada rango de reputación suma 3% a tus propinas.",
+});
+Object.assign(STR_ES,{
+ "TAXI PERMIT EXPIRED! The police fine you for every passenger, a freelancer too, and chase you if you go on. Renew it at the garage.":"¡PERMISO DE TAXI VENCIDO! La policía te multa por cada pasajero, también por una jinetera, y te persigue si sigues. Renuévalo en el taller.",
+ "Taxi permit expired. Fine while you are empty, but any passenger, a freelancer too, gets you fined. Renew it at the garage.":"Permiso de taxi vencido. Vacío no pasa nada, pero cualquier pasajero, también una jinetera, te acarrea multa. Renuévalo en el taller.",
+});

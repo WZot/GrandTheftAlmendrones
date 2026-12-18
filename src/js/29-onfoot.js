@@ -41,7 +41,7 @@ function toggleFoot() {
       S.foot = null;
       S.zone = null;
       sfxBoard();
-      toast(me.stolen ? 'Back in the stolen car.' : 'Back in the almendrón.');
+      toast(me.stolen && !me.stolen.owned ? 'Back in the stolen car.' : 'Back in the almendrón.');
       return;
     }
     if (S.myCar && Math.hypot(S.myCar.ent.x - S.foot.x, S.myCar.ent.y - S.foot.y) <= 34) {

@@ -288,7 +288,7 @@ $('stage').addEventListener(
   {passive: false}
 );
 S.miniMode = 0;
-setZoom(1.3);
+setZoom(4 / 3);
 setMini();
 $('bribeBtn').onclick = bribe;
 $('floorBtn').onclick = floorIt;

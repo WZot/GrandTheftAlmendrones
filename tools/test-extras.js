@@ -45,6 +45,6 @@ run(async page=>{
   for(let i=0;i<6;i++){await key('Equal',187);zs.push(await E(`parseInt(document.getElementById('zTxt').textContent.replace(/\\D/g,''))`))}
   for(let i=0;i<14;i++){await key('Minus',189);zs.push(await E(`parseInt(document.getElementById('zTxt').textContent.replace(/\\D/g,''))`))}
   ok(zs.every(z=>z%5===0),'the zoom is always a multiple of 5% ('+zs.slice(0,8).join(',')+'…)');
-  ok(new Set(zs).size>5&&Math.min(...zs)>=45&&Math.max(...zs)<=125,'the zoom changes between 45% and 125% ('+Math.min(...zs)+'..'+Math.max(...zs)+')');
+  ok(new Set(zs).size>5&&Math.min(...zs)>=70&&Math.max(...zs)<=150,'the zoom changes between 70% and 150% ('+Math.min(...zs)+'..'+Math.max(...zs)+')');
   if(fails)process.exitCode=1;
 });

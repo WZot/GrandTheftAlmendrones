@@ -49,6 +49,17 @@ run(async page=>{
   await talk();
   ok((await E(`document.getElementById('tkText').textContent`)).includes('suyo'),'afterwards he only says the car is yours');
   await E(`document.querySelector('#tkBtns button').click()`);
+  /* the earned limousine is yours: not stolen, no hot timer, no papers, no chop shop, and it survives a save */
+  await setup();
+  await E(`(()=>{const G=__G;const i=G.S.stash.findIndex(s=>s.t==='limo');G.X.fetchCar(i);const c=G.cars.find(c=>c.t==='limo'&&c.mine);G.S.mode='play';G.stealCar(c)})()`);
+  ok((await E(`__G.me.stolen.t==='limo'&&__G.me.stolen.owned===1&&__G.S.hotT===0`)),'the earned limousine is driven as your own (owned, not hot)');
+  ok(!(await J(`__G.X.shopRows().some(r=>r.id==='reg')`)),'no "re-register" row for it in the garage');
+  await page.sleep(1500);
+  ok((await E(`document.getElementById('hotline').classList.contains('hidden')`)),'no stolen-car line in the HUD');
+  ok((await E(`__G.S.heat`))===0,'no heat, no army');
+  const rt2=await J(`(()=>{const G=__G;const a=JSON.parse(JSON.stringify(G.snapshot()));G.me.stolen=null;G.loadGame(G.prepareSave(JSON.parse(JSON.stringify(a))));return G.me.stolen&&G.me.stolen.owned})()`);
+  ok(rt2===1,'the owned flag survives a save and load');
+  await E(`(()=>{const G=__G;G.me.stolen=null;G.S.stash.length=0;G.S.favor=0;G.S.limoGiven=0})()`);
   /* theft: long hot timer, army */
   await setup();
   await E(`(()=>{const G=__G,c=G.cars.find(c=>c.t==='limo')||null})()`);
@@ -62,6 +73,14 @@ run(async page=>{
   ok((await E(`__G.S.heat`))>=3,'the heat is 3 at once');
   await E(`__G.S.milCD=0`);await page.sleep(3000);
   ok((await E(`__G.cars.filter(c=>c.mil).length`))>=1,'an army truck joins the chase');
+  /* the garage: re-registering a hot limousine costs $600, an ordinary car $100 */
+  await E(`(()=>{__G.S.money=1000})()`);
+  ok((await E(`__G.X.shopRows().find(r=>r.id==='reg').price`))===600,'re-registering a hot limousine costs $600');
+  await E(`(()=>{__G.buy('reg')})()`);
+  ok((await E(`__G.S.money`))===400&&(await E(`__G.S.hotT`))===0,'it is paid and the limousine is cold');
+  await E(`(()=>{__G.me.stolen.t='alm';__G.S.hotT=30})()`);
+  ok((await E(`__G.X.shopRows().find(r=>r.id==='reg').price`))===100,'an ordinary stolen car still costs $100');
+  await E(`(()=>{__G.me.stolen.t='limo'})()`);
   /* save */
   const rt=await J(`(()=>{const G=__G;G.S.favor=2;G.S.limoGiven=1;const a=JSON.parse(JSON.stringify(G.snapshot()));G.S.favor=0;G.S.limoGiven=0;G.loadGame(G.prepareSave(JSON.parse(JSON.stringify(a))));return [G.S.favor,G.S.limoGiven,G.me.stolen&&G.me.stolen.t]})()`);
   ok(rt[0]===2&&rt[1]===1&&rt[2]==='limo','favour, the gift flag and a stolen limousine survive a save');

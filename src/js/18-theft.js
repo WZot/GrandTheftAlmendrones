@@ -189,7 +189,8 @@ function leaveCurrentVehicle() {
         fuel: me.fuel,
         brk: me.brk,
         locked: false,
-        alarm: false
+        alarm: false,
+        owned: me.stolen.owned
       })
     );
 }
@@ -220,7 +221,7 @@ function stealCar(c) {
     S.myCar = {x: me.x, y: me.y, a: me.a, fuel: me.fuel, brk: me.brk, ent: own};
     S.wps.push({x: me.x, y: me.y, label: 'Your almendrón'});
   } else leaveCurrentVehicle();
-  me.stolen = {t: c.t, col: c.col, seed: c.seed, rust: c.rust || 0};
+  me.stolen = {t: c.t, col: c.col, seed: c.seed, rust: c.rust || 0, owned: c.owned};
   me.x = c.x;
   me.y = c.y;
   me.a = c.a;
@@ -330,7 +331,7 @@ const chopValue = () => {
  * Uses/changes: S.money, S.hotT, me.stolen
  */
 function openChop() {
-  if (!me.stolen) {
+  if (!me.stolen || me.stolen.owned) {
     showTalk(_t('Desguace "El Tornillo"'), _t('"Aquí solo compramos carros que no son tuyos, hermano."'), [
       {label: 'Leave'}
     ]);

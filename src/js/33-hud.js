@@ -23,6 +23,10 @@ const el = {
 };
 // The five heat-star elements inside #heat, in order.
 const heatEls = [...el.heat.children];
+// Sets the text of a dash info popup (data-tip) when it has changed; showTip in 34-input.js shows it on hover or click.
+const tipSet = (e, t) => {
+  if (e && e.dataset.tip !== t) e.dataset.tip = t;
+};
 /**
  * Shows a short message in the toast stack; at most 4 stay on screen and each removes itself after 3.8 s.
  * @param {string} m Message text (already translated by the caller if needed).
@@ -60,53 +64,120 @@ function hud() {
     $('wh').style.transform = 'rotate(' + (((hh % 12) * 30 + mm * 0.5) | 0) + 'deg)';
     $('wm').style.transform = 'rotate(' + mm * 6 + 'deg)';
     $('wday').textContent = 'DÍA ' + day;
-    $('watch').title = 'Día ' + day + ' · ' + String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+    tipSet(
+      $('watch'),
+      _t(
+        'Day {0}, {1}:{2}. The city lives on a day and night clock.',
+        day,
+        String(hh).padStart(2, '0'),
+        String(mm).padStart(2, '0')
+      )
+    );
   }
+  // Info popups for the dash parts (shown on hover or click by showTip in 34-input.js)
+  tipSet($('lFuel'), _t('Fuel warning. It lights up when the tank is low: refuel at a gas station (hold E).'));
+  tipSet($('lEng'), _t('Engine warning. The engine is badly worn: patch it at the garage or with duct tape (T).'));
+  tipSet($('lHeat'), _t('Police. It lights up while the cops are chasing you.'));
+  tipSet($('lPax'), _t('Passengers. It lights up while you have fares aboard.'));
+  tipSet($('lcd'), _t('Cash. Earn it with fares, tips and missions.'));
+  tipSet($('muteBtn'), _t('Sound on or off (X).'));
+  tipSet($('zrock'), _t('Zoom {0}%. Use − and + (or the keys − and =) to see more or less of the city.', ZP));
   // Heat stars: S.heat is fractional, so round up (the 1e-6 avoids a star appearing from float noise).
   const hl = Math.ceil(S.heat - 1e-6);
   heatEls.forEach((b, i) => (b.className = i < hl ? 'on' : ''));
   el.heat.className = S.chasing ? 'chase' : '';
+  tipSet(
+    el.heat,
+    _t(
+      'Police attention: {0} of 5 stars. It cools when you lie low. Pulled over: bribe (B) or floor it (F).',
+      Math.max(0, hl)
+    )
+  );
   if (S.permit > 0) {
     el.permit.className = '';
-    el.permit.textContent = _t(
-      'Permit: {0}:{1}',
-      Math.floor(S.permit / 60),
-      String(Math.floor(S.permit % 60)).padStart(2, '0')
+    el.permit.textContent =
+      '🪪 ' + Math.floor(S.permit / 60) + ':' + String(Math.floor(S.permit % 60)).padStart(2, '0');
+    tipSet(
+      el.permit,
+      _t(
+        'Taxi permit: {0}:{1} left. Without one the police fine you for carrying fares. Renew it at the garage.',
+        Math.floor(S.permit / 60),
+        String(Math.floor(S.permit % 60)).padStart(2, '0')
+      )
     );
   } else {
-    el.permit.className = me.pax.length ? 'bad' : '';
-    el.permit.textContent = me.pax.length ? 'NO TAXI PERMIT!' : 'No permit (OK while empty)';
+    // expired: always red, so it is clear why the police hassle you (any passenger counts, a freelancer too)
+    el.permit.className = 'bad';
+    el.permit.textContent = '🪪 0:00';
+    tipSet(
+      el.permit,
+      me.pax.length
+        ? _t(
+            'TAXI PERMIT EXPIRED! The police fine you for every passenger, a freelancer too, and chase you if you go on. Renew it at the garage.'
+          )
+        : _t(
+            'Taxi permit expired. Fine while you are empty, but any passenger, a freelancer too, gets you fined. Renew it at the garage.'
+          )
+    );
   }
   if (S.copWatch) {
     el.permit.className = 'bad';
-    el.permit.textContent += _t(' · 👮 watching: {0}', S.copWatch);
+    el.permit.textContent += '👮';
+    tipSet(el.permit, el.permit.dataset.tip + _t(' · 👮 watching: {0}', S.copWatch));
   }
   {
     // Stolen car: its own line with the seconds left until it is no longer hot, and a bar that drains.
     const hl = $('hotline'),
       hot = S.hotT > 0;
-    hl.classList.toggle('hidden', !me.stolen);
-    if (me.stolen) {
+    hl.classList.toggle('hidden', !me.stolen || !!me.stolen.owned);
+    if (me.stolen && !me.stolen.owned) {
       hl.classList.toggle('hot', hot);
-      $('hotTxt').textContent = hot ? _t('🚨 Stolen car: hot for {0}s', Math.ceil(S.hotT)) : _t('🚗 Stolen car: cold');
+      $('hotTxt').textContent = hot ? '🚨 ' + Math.ceil(S.hotT) + 's' : '🚗 ❄';
+      tipSet(
+        $('hotline'),
+        hot
+          ? _t(
+              'Stolen car, hot for {0} s. Cops chase it on sight. Hide it in a park, or re-register it at the garage.',
+              Math.ceil(S.hotT)
+            )
+          : _t('Stolen car, cold. Nobody is looking for it now.')
+      );
       $('hotBar').firstChild.style.width = (hot ? clamp(S.hotT / hotMax(), 0, 1) * 100 : 0) + '%';
     }
   }
-  $('wpinfo').textContent = S.wps[0]
-    ? '📍 ' + S.wps[0].label + ' · ' + Math.round(Math.hypot(S.wps[0].x - me.x, S.wps[0].y - me.y) / 6) + ' m'
-    : '';
   {
     const e = $('romline'),
-      t = _t(
-        '♥ {0} · Charisma {1} · Clean dates {2}/10{3}',
-        repTitle(),
-        charisma(),
-        S.cleanDates,
-        (Object.keys(S.props).length ? _t(' · Homes {0}', Object.keys(S.props).length) : '') +
-          (perkText() ? ' · ' + perkText() : '')
-      );
+      ri2 = repIdx(),
+      homes = Object.keys(S.props).length,
+      pt = perkText(),
+      t = [repTitle(), ri2, Math.floor(S.rep), charisma(), S.cleanDates, homes, pt].join('|');
+    // the chip is short (the title) so the row never wraps; its popup explains every value
     if (S.romh !== t) {
-      e.textContent = t;
+      e.textContent = '♥ ' + repTitle();
+      tipSet(
+        e,
+        [
+          ri2 < 5
+            ? _t(
+                'Reputation: {0} ({1} of 6). Next title: {2} at {3} points; you have {4}.',
+                repTitle(),
+                ri2 + 1,
+                REPT[ri2 + 1][1],
+                REPT[ri2 + 1][0],
+                Math.floor(S.rep)
+              )
+            : _t('Reputation: {0}, the top title.', repTitle()),
+          _t(
+            'Charisma {0}: your clothes plus 1 for every 12 reputation points. It helps with love interests.',
+            charisma()
+          ),
+          _t('Clean dates {0} of 10: dates without drama. Ten of them earn an achievement.', S.cleanDates),
+          _t('Homes owned: {0}. Each tier of home takes 10% off fines after an arrest.', homes),
+          pt
+            ? _t('Perks now: {0}. Tips +3% per reputation rank, bribes -10% per love interest who likes you.', pt)
+            : _t('No perks yet. Each reputation rank adds 3% to your tips.')
+        ].join('\n')
+      );
       S.romh = t;
     }
   }
@@ -126,7 +197,15 @@ function hud() {
     }
   }
   const fn = S.fleetN();
-  el.fleet.textContent = _t('Fleet: {0}/5 · +${1} earned', fn + 1, Math.floor(S.fleetEarn));
+  el.fleet.textContent = '🚕 ' + (fn + 1) + '/5';
+  tipSet(
+    el.fleet,
+    _t(
+      'Almendrones owned: {0} of 5. Fleet income so far: +${1}. Buy more at the garage.',
+      fn + 1,
+      Math.floor(S.fleetEarn)
+    )
+  );
   {
     const hp = clamp(100 - me.brk, 0, 100);
     el.brk.style.setProperty('--p', (hp / 100).toFixed(3));
@@ -201,6 +280,12 @@ function hud() {
       na = $('navA');
     $('navH').textContent = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(hd / 45) % 8];
     na.classList.toggle('off', !tg);
+    tipSet(
+      $('nav'),
+      tg
+        ? _t('Compass and distance in metres. The arrow points at: {0}.', S.wps[0] ? S.wps[0].label : tg.name)
+        : _t('Compass. Set a waypoint on the map (M) or pick up a fare and the arrow shows the way.')
+    );
     if (tg) {
       const ang = Math.atan2(tg.y - me.y, tg.x - me.x) - me.a;
       na.firstChild.style.transform = 'rotate(' + ((ang * 180) / Math.PI + 90).toFixed(0) + 'deg)';

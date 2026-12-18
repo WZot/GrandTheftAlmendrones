@@ -29,8 +29,18 @@ html,body{margin:0;height:100%;background:#120c14;overflow:hidden;font-family:"Q
 .modal{padding:36px 0;box-sizing:border-box}
 #pause .card>.center{position:sticky;bottom:-16px;background:#2a1b2d;padding:8px 0 2px;margin-top:4px;border-top:1px dashed #5b4560}
 #achv{position:absolute;left:50%;top:64px;transform:translateX(-50%);background:#2a1b2d;border:3px solid var(--yel);padding:10px 20px;text-align:center;z-index:60;box-shadow:4px 4px 0 #000;font-size:16px;color:var(--yel)}
-#zoomctl{position:absolute;left:50%;top:6px;transform:translateX(-50%);pointer-events:auto;display:flex;gap:4px;align-items:center;font-size:11px;opacity:.75}
-#zoomctl .btn{padding:1px 8px!important;font-size:13px!important}
+#arrcv{position:absolute;left:0;top:0;width:960px;height:600px;pointer-events:none}
+/* info popup for the dash parts */
+#dtip{position:absolute;max-width:230px;padding:6px 9px;font-size:11px;line-height:1.35;color:#e9d8b4;background:linear-gradient(#2a2030,#150b18);border:1px solid #000;border-radius:5px;box-shadow:0 0 0 2px #6d5f73,0 3px 10px #000;pointer-events:none;white-space:pre-line}
+#hud [data-tip]{pointer-events:auto;cursor:help}
+#zoomctl{pointer-events:auto;display:flex;gap:8px;align-items:center;margin-top:auto;padding-top:4px}
+/* small dark switches that belong to the dash: a sound toggle and the zoom rocker with its percentage display */
+#dash #zoomctl .btn{background:linear-gradient(#4a3f50,#2a2030)!important;color:#e9d8b4!important;border:0!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 1px #000!important}
+#dash #zoomctl .btn:active{background:#1b1220!important}
+#dash #zoomctl .muteBtn{padding:1px 7px!important;font-size:10px!important;line-height:1.2;border-radius:4px!important}
+#zrock{display:flex;align-items:stretch;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1px #000}
+#zrock .btn{border-radius:0!important;padding:1px 8px!important;font-size:11px!important;line-height:1.2}
+#zTxt{min-width:38px;display:flex;align-items:center;justify-content:center;background:linear-gradient(#0b0510,#1b0d1f);color:#ffb347;font:700 10px Quicksand,sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 0 6px rgba(255,160,40,.6);box-shadow:inset 0 2px 4px #000}
 .muteBtn.off{background:linear-gradient(#ff9aa8,#e0566f)!important}
 .panel{position:absolute;background:rgba(38,21,42,.82);border:2px solid var(--yel);box-shadow:3px 3px 0 #000;padding:6px 9px;font-size:13px;line-height:1.25}
 #tl{left:10px;top:10px;min-width:190px}
@@ -118,6 +128,7 @@ h1,h2,h3,.card h2,#money,.logo2{font-family:var(--disp)!important;font-weight:40
  border:2px solid var(--yel);border-radius:4px;padding:10px 13px 8px;
  box-shadow:inset 0 0 0 2px #1a0f1c,inset 0 0 0 3px rgba(94,196,182,.7),3px 3px 0 #000,0 0 14px rgba(255,209,102,.12)}
 .panel::before,.panel::after{content:"";position:absolute;width:8px;height:8px;background:var(--yel);border:1px solid #000;transform:rotate(45deg);pointer-events:none}
+#dash::before,#dash::after{display:none}
 .panel::before{left:-6px;top:-6px}.panel::after{right:-6px;bottom:-6px}
 #mini{border-radius:4px;border-color:var(--yel);box-shadow:0 0 0 2px #1a0f1c,0 0 0 4px var(--teal),3px 3px 0 4px #000,0 0 14px rgba(94,196,182,.25)}
 .track{height:12px;border-radius:6px;border:1px solid #000;background:linear-gradient(#0c0610,#241328);box-shadow:inset 0 2px 3px rgba(0,0,0,.7)}
@@ -180,15 +191,17 @@ h1,h2,h3,.card h2,#money,.logo2{font-family:var(--disp)!important;font-weight:40
 #dash #heat{margin:0;font-size:15px;letter-spacing:1px;white-space:nowrap}
 #dash #sub{font-size:11px;margin-top:3px}
 /* warning lamps: each chip has a small light that shows its mood */
-#chips{display:flex;flex-wrap:wrap;gap:3px 5px;margin-top:4px}
-#chips>span{font-size:10px;line-height:1;padding:3px 7px 3px 5px;border-radius:3px;background:#0c0610;border:1px solid #000;box-shadow:0 0 0 1px #5a4a60;color:#e9d8b4;white-space:nowrap}
+#chips{display:flex;flex-wrap:nowrap;gap:3px 5px;margin-top:4px;min-height:18px;overflow:hidden}
+#chips>span{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:10px;line-height:1;padding:3px 7px 3px 5px;border-radius:3px;background:#0c0610;border:1px solid #000;box-shadow:0 0 0 1px #5a4a60;color:#e9d8b4;white-space:nowrap}
 #chips>span::before{content:"";display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:#5ec4b6;box-shadow:0 0 5px #5ec4b6;vertical-align:1px}
+#chips #permit,#chips #fleet{flex:none}
+#dash #tape{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #chips>span:empty,#chips>span.hidden{display:none}
 #chips #permit.bad{color:#ff7a7a}#chips #permit.bad::before{background:#ff4d6d;box-shadow:0 0 6px #ff4d6d}
 #chips #hotline.hot::before{background:#ff4d6d;box-shadow:0 0 6px #ff4d6d}
-#chips #wpinfo::before{background:#ff9ae8;box-shadow:0 0 5px #ff9ae8}#chips #romline::before{background:#ff9ae8;box-shadow:0 0 5px #ff9ae8}
+#chips #romline::before{background:#ff9ae8;box-shadow:0 0 5px #ff9ae8}
 #chips #hotline{margin:0;font-size:10px}#chips #hotline #hotBar{width:40px;display:inline-block;vertical-align:middle;margin:0 0 0 4px}
-#chips #wpinfo,#chips #romline{font-size:10px!important}
+#chips #romline{font-size:10px!important}
 /* the binnacle: a dark hood with a chrome rim holding the three gauges */
 #dash #mid{display:flex;align-items:flex-end;gap:2px;margin-top:-34px;padding:4px 12px 5px;border-radius:70px 70px 14px 14px/62px 62px 14px 14px;background:linear-gradient(#0a0510,#1a0e20);box-shadow:inset 0 3px 8px #000,0 0 0 2px #000,0 0 0 4px #6d5f73,0 0 0 5px #000,0 4px 0 5px #000}
 #dash .dial,#dash #br{position:relative;border-radius:50%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
@@ -207,10 +220,23 @@ h1,h2,h3,.card h2,#money,.logo2{font-family:var(--disp)!important;font-weight:40
 #dash #bl{padding-left:2px}
 #dash #seats{margin:0 0 3px;gap:3px}
 #dash .seat{width:22px;height:22px;font-size:8px;line-height:8px}
-#dash #tape{font-size:10px}
+#dash #tape{font-size:10px;flex:1;min-width:0}
+/* fixed-size parts: the cash sits above the radio, the heat stars stand left of the gauges, the chips never change size */
+#trow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 9px}
+#dash #lcd{flex:none;min-width:104px;text-align:right;padding:0 9px}
+#dash #money{font-size:19px!important;font-variant-numeric:tabular-nums}
+#dash #mid{position:relative}
+#dash #heat{position:absolute;left:-27px;bottom:14px;display:flex;flex-direction:column-reverse;font-size:15px;line-height:1;letter-spacing:0;margin:0}
+#dash #tl{padding-right:30px;display:flex;flex-direction:column}
+#chips{flex-wrap:nowrap}
+#chips>span{flex:none;box-sizing:border-box;font-variant-numeric:tabular-nums}
+#chips>span::before{display:none}
+#chips>span{padding:3px 6px}
+#chips #permit{width:54px}#chips #fleet{width:50px}#chips #hotline{width:78px}#chips #romline{width:104px}
+#chips #hotline #hotBar{width:24px}
 /* the car radio: a faceplate with a dark display between two knobs */
 #radwrap{display:flex;align-items:center;gap:7px;margin-top:4px;padding:4px 8px;border-radius:5px;background:linear-gradient(#4a3f50,#2a2030);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 2px #000}
-#dash #radio{flex:1;min-width:0;font-size:10px;line-height:1.25;margin:0;padding:3px 7px;min-height:0;border:2px solid #000;border-radius:3px;background:linear-gradient(#08161a,#10262b);box-shadow:inset 0 2px 4px rgba(0,0,0,.8);color:#9be3c4}
+#dash #radio{flex:1;min-width:0;box-sizing:border-box;height:54px;overflow:hidden;overflow-wrap:anywhere;font-size:10px;line-height:1.25;margin:0;padding:3px 7px;min-height:0;border:2px solid #000;border-radius:3px;background:linear-gradient(#08161a,#10262b);box-shadow:inset 0 2px 4px rgba(0,0,0,.8);color:#9be3c4}
 .knob{flex:none;width:16px;height:16px;border-radius:50%;background:conic-gradient(#d9d2dd,#6d5f73,#d9d2dd,#6d5f73,#d9d2dd);box-shadow:0 0 0 2px #000,inset 0 0 0 4px rgba(0,0,0,.3)}
 /* low-level warnings: the dial label and its rim blink red */
 #dash .dial.low{box-shadow:inset 0 0 0 2px #000,0 0 0 2px #ff4d6d,0 0 0 4px #000,0 0 10px #ff4d6d}
@@ -247,15 +273,16 @@ body.calm #lamps u{transition:none}
   <div id="scan"></div><div id="vig"></div>
   <div id="hud" class="hidden">
     <canvas id="mini" width="116" height="83"></canvas>
-    <div id="watch" title="Day and time"><svg viewBox="0 0 100 100" aria-hidden="true"><line x1="50.0" y1="4.0" x2="50.0" y2="13.0" stroke="#f4ead0" stroke-width="2.4"/><line x1="73.0" y1="10.2" x2="70.0" y2="15.4" stroke="#f4ead0" stroke-width="1.4"/><line x1="89.8" y1="27.0" x2="84.6" y2="30.0" stroke="#f4ead0" stroke-width="1.4"/><line x1="96.0" y1="50.0" x2="87.0" y2="50.0" stroke="#f4ead0" stroke-width="2.4"/><line x1="89.8" y1="73.0" x2="84.6" y2="70.0" stroke="#f4ead0" stroke-width="1.4"/><line x1="73.0" y1="89.8" x2="70.0" y2="84.6" stroke="#f4ead0" stroke-width="1.4"/><line x1="50.0" y1="96.0" x2="50.0" y2="87.0" stroke="#f4ead0" stroke-width="2.4"/><line x1="27.0" y1="89.8" x2="30.0" y2="84.6" stroke="#f4ead0" stroke-width="1.4"/><line x1="10.2" y1="73.0" x2="15.4" y2="70.0" stroke="#f4ead0" stroke-width="1.4"/><line x1="4.0" y1="50.0" x2="13.0" y2="50.0" stroke="#f4ead0" stroke-width="2.4"/><line x1="10.2" y1="27.0" x2="15.4" y2="30.0" stroke="#f4ead0" stroke-width="1.4"/><line x1="27.0" y1="10.2" x2="30.0" y2="15.4" stroke="#f4ead0" stroke-width="1.4"/><text x="50.0" y="20.0">12</text><text x="80.0" y="50.0">3</text><text x="50.0" y="80.0">6</text><text x="20.0" y="50.0">9</text></svg><b id="wday"></b><i id="wh" class="hand h"></i><i id="wm" class="hand m"></i><u class="hub"></u></div>
+    <div id="watch"><svg viewBox="0 0 100 100" aria-hidden="true"><line x1="50.0" y1="4.0" x2="50.0" y2="13.0" stroke="#f4ead0" stroke-width="2.4"/><line x1="73.0" y1="10.2" x2="70.0" y2="15.4" stroke="#f4ead0" stroke-width="1.4"/><line x1="89.8" y1="27.0" x2="84.6" y2="30.0" stroke="#f4ead0" stroke-width="1.4"/><line x1="96.0" y1="50.0" x2="87.0" y2="50.0" stroke="#f4ead0" stroke-width="2.4"/><line x1="89.8" y1="73.0" x2="84.6" y2="70.0" stroke="#f4ead0" stroke-width="1.4"/><line x1="73.0" y1="89.8" x2="70.0" y2="84.6" stroke="#f4ead0" stroke-width="1.4"/><line x1="50.0" y1="96.0" x2="50.0" y2="87.0" stroke="#f4ead0" stroke-width="2.4"/><line x1="27.0" y1="89.8" x2="30.0" y2="84.6" stroke="#f4ead0" stroke-width="1.4"/><line x1="10.2" y1="73.0" x2="15.4" y2="70.0" stroke="#f4ead0" stroke-width="1.4"/><line x1="4.0" y1="50.0" x2="13.0" y2="50.0" stroke="#f4ead0" stroke-width="2.4"/><line x1="10.2" y1="27.0" x2="15.4" y2="30.0" stroke="#f4ead0" stroke-width="1.4"/><line x1="27.0" y1="10.2" x2="30.0" y2="15.4" stroke="#f4ead0" stroke-width="1.4"/><text x="50.0" y="20.0">12</text><text x="80.0" y="50.0">3</text><text x="50.0" y="80.0">6</text><text x="20.0" y="50.0">9</text></svg><b id="wday"></b><i id="wh" class="hand h"></i><i id="wm" class="hand m"></i><u class="hub"></u></div>
     <div id="dash" class="panel">
       <div id="tl">
-        <div class="top"><div id="lcd"><div id="money">$ 0</div></div><div id="heat"><b>★</b><b>★</b><b>★</b><b>★</b><b>★</b></div></div>
         <div id="sub"></div><div id="engname"></div>
-        <div id="chips"><span id="permit"></span><span id="fleet"></span><span id="hotline" class="hidden"><span id="hotTxt"></span><div id="hotBar"><i></i></div></span><span id="wpinfo"></span><span id="romline"></span></div>
+        <div id="chips"><span id="permit"></span><span id="fleet"></span><span id="hotline" class="hidden"><span id="hotTxt"></span><div id="hotBar"><i></i></div></span><span id="romline"></span></div>
+        <div id="zoomctl"><button class="btn muteBtn" id="muteBtn">🔊</button><div id="zrock"><button class="btn" id="zOut">−</button><span id="zTxt">75%</span><button class="btn" id="zIn">+</button></div></div>
       </div>
       <div id="mid">
-        <div id="lamps"><u id="lFuel" title="Fuel">⛽</u><u id="lEng" title="Engine">🔧</u><u id="lHeat" title="Police">🚨</u><u id="lPax" class="ok" title="Passengers">👥</u></div>
+        <div id="heat"><b>★</b><b>★</b><b>★</b><b>★</b><b>★</b></div>
+        <div id="lamps"><u id="lFuel">⛽</u><u id="lEng">🔧</u><u id="lHeat">🚨</u><u id="lPax" class="ok">👥</u></div>
         <div id="nav"><div id="navA" class="off"><i></i></div><div id="navT"><b id="navH">N</b><span id="navD">–</span></div></div>
         <div class="dial" id="gFuel"><svg viewBox="0 0 100 100" aria-hidden="true"><line x1="17.5" y1="82.5" x2="23.8" y2="76.2" stroke="#ff4d6d" stroke-width="2.2"/><line x1="4.9" y1="59.0" x2="8.8" y2="58.2" stroke="#ff4d6d" stroke-width="1.2"/><line x1="7.5" y1="32.4" x2="11.2" y2="33.9" stroke="#a58cae" stroke-width="1.2"/><line x1="24.4" y1="11.8" x2="26.7" y2="15.1" stroke="#a58cae" stroke-width="1.2"/><line x1="50.0" y1="4.0" x2="50.0" y2="13.0" stroke="#f4ead0" stroke-width="2.2"/><line x1="75.6" y1="11.8" x2="73.3" y2="15.1" stroke="#a58cae" stroke-width="1.2"/><line x1="92.5" y1="32.4" x2="88.8" y2="33.9" stroke="#a58cae" stroke-width="1.2"/><line x1="95.1" y1="59.0" x2="91.2" y2="58.2" stroke="#a58cae" stroke-width="1.2"/><line x1="82.5" y1="82.5" x2="76.2" y2="76.2" stroke="#f4ead0" stroke-width="2.2"/><text x="28.8" y="71.2">E</text><text x="71.2" y="71.2">F</text></svg><b id="gFuelL">FUEL</b><span id="fuelTxt"></span><i class="needle"></i><u class="hub"></u></div>
         <div id="br"><svg viewBox="0 0 100 100" aria-hidden="true"><line x1="17.5" y1="82.5" x2="25.3" y2="74.7" stroke="#f4ead0" stroke-width="2.2"/><line x1="10.8" y1="74.0" x2="15.0" y2="71.4" stroke="#a58cae" stroke-width="1.2"/><line x1="6.3" y1="64.2" x2="11.0" y2="62.7" stroke="#a58cae" stroke-width="1.2"/><line x1="4.1" y1="53.6" x2="9.1" y2="53.2" stroke="#a58cae" stroke-width="1.2"/><line x1="4.6" y1="42.8" x2="9.5" y2="43.6" stroke="#a58cae" stroke-width="1.2"/><line x1="7.5" y1="32.4" x2="17.7" y2="36.6" stroke="#f4ead0" stroke-width="2.2"/><line x1="12.8" y1="23.0" x2="16.8" y2="25.9" stroke="#a58cae" stroke-width="1.2"/><line x1="20.1" y1="15.0" x2="23.4" y2="18.8" stroke="#a58cae" stroke-width="1.2"/><line x1="29.1" y1="9.0" x2="31.4" y2="13.5" stroke="#a58cae" stroke-width="1.2"/><line x1="39.3" y1="5.3" x2="40.4" y2="10.1" stroke="#a58cae" stroke-width="1.2"/><line x1="50.0" y1="4.0" x2="50.0" y2="15.0" stroke="#f4ead0" stroke-width="2.2"/><line x1="60.7" y1="5.3" x2="59.6" y2="10.1" stroke="#a58cae" stroke-width="1.2"/><line x1="70.9" y1="9.0" x2="68.6" y2="13.5" stroke="#a58cae" stroke-width="1.2"/><line x1="79.9" y1="15.0" x2="76.6" y2="18.8" stroke="#a58cae" stroke-width="1.2"/><line x1="87.2" y1="23.0" x2="83.2" y2="25.9" stroke="#a58cae" stroke-width="1.2"/><line x1="92.5" y1="32.4" x2="82.3" y2="36.6" stroke="#f4ead0" stroke-width="2.2"/><line x1="95.4" y1="42.8" x2="90.5" y2="43.6" stroke="#a58cae" stroke-width="1.2"/><line x1="95.9" y1="53.6" x2="90.9" y2="53.2" stroke="#ff4d6d" stroke-width="1.2"/><line x1="93.7" y1="64.2" x2="89.0" y2="62.7" stroke="#ff4d6d" stroke-width="1.2"/><line x1="89.2" y1="74.0" x2="85.0" y2="71.4" stroke="#ff4d6d" stroke-width="1.2"/><line x1="82.5" y1="82.5" x2="74.7" y2="74.7" stroke="#ff4d6d" stroke-width="2.2"/><text x="29.5" y="70.5" id="sn0">0</text><text x="23.2" y="38.9" id="sn1">0</text><text x="50.0" y="21.0" id="sn2">0</text><text x="76.8" y="38.9" id="sn3">0</text><text x="70.5" y="70.5" id="sn4">0</text></svg><div id="spd">0<small> km/h</small></div><i class="needle"></i><u class="hub"></u></div>
@@ -263,7 +290,7 @@ body.calm #lamps u{transition:none}
       </div>
       <div id="bl">
         <div id="seats"></div>
-        <div id="tape"></div>
+        <div id="trow"><div id="tape"></div><div id="lcd"><div id="money">$ 0</div></div></div>
         <div id="radwrap"><u class="knob"></u><div id="radio"></div><u class="knob"></u></div>
       </div>
     </div>
@@ -271,10 +298,11 @@ body.calm #lamps u{transition:none}
     <div id="toasts"></div>
     <div id="saveInd" class="hidden"></div>
     <div id="achv" class="hidden"></div>
-    <div id="zoomctl"><button class="btn muteBtn" id="muteBtn">🔊</button><button class="btn" id="zOut">−</button><span id="zTxt">zoom</span><button class="btn" id="zIn">+</button></div>
     <div id="prompt" class="hidden"></div>
     <div id="sinkMsg" class="hidden"></div>
   </div>
+  <canvas id="arrcv" width="960" height="600"></canvas>
+  <div id="dtip" class="hidden"></div>
 
   <div id="title" class="modal">
     <div class="card" style="width:680px;position:relative">
@@ -1819,6 +1847,42 @@ Object.assign(STR_ES,{
  "\"Sin permiso en regla no hay Palacio.\"<br><i>(You need a valid taxi permit.)</i>":"\"Sin permiso en regla no hay Palacio.\"<br><i>(Necesitas un permiso de taxi válido.)</i>",
  "\"Con la policía detrás, tampoco. Venga cuando se enfríe.\"<br><i>(Come back when the heat is gone.)</i>":"\"Con la policía detrás, tampoco. Venga cuando se enfríe.\"<br><i>(Vuelve cuando se enfríe el asunto.)</i>",
  "\"Primero deje a sus pasajeros, compañero.\"<br><i>(Drop your passengers off first.)</i>":"\"Primero deje a sus pasajeros, compañero.\"<br><i>(Deja primero a tus pasajeros.)</i>",
+});
+Object.assign(STR_ES,{
+ "Drop-off: {0}":"Destino: {0}",
+});
+Object.assign(STR_ES,{
+ "Car":"Carro",
+});
+Object.assign(STR_ES,{
+ "Day {0}, {1}:{2}. The city lives on a day and night clock.":"Día {0}, {1}:{2}. La ciudad vive con un reloj de día y de noche.",
+ "Taxi permit: {0}:{1} left. Without one the police fine you for carrying fares. Renew it at the garage.":"Permiso de taxi: quedan {0}:{1}. Sin él, la policía te multa por llevar pasajeros. Renuévalo en el taller.",
+ "Stolen car, hot for {0} s. Cops chase it on sight. Hide it in a park, or re-register it at the garage.":"Carro robado, caliente {0} s. La policía lo persigue al verlo. Escóndelo en un parque, o vuélvelo a registrar en el taller.",
+ "Stolen car, cold. Nobody is looking for it now.":"Carro robado, frío. Ya nadie lo busca.",
+ "Almendrones owned: {0} of 5. Fleet income so far: +${1}. Buy more at the garage.":"Almendrones propios: {0} de 5. Ingresos de la flota hasta ahora: +${1}. Compra más en el taller.",
+ "Compass and distance in metres. The arrow points at: {0}.":"Brújula y distancia en metros. La flecha apunta a: {0}.",
+ "Compass. Set a waypoint on the map (M) or pick up a fare and the arrow shows the way.":"Brújula. Marca un punto en el mapa (M) o recoge un pasajero y la flecha te guía.",
+ "Fuel warning. It lights up when the tank is low: refuel at a gas station (hold E).":"Aviso de combustible. Se enciende con el tanque casi vacío: reposta en una gasolinera (mantén E).",
+ "Engine warning. The engine is badly worn: patch it at the garage or with duct tape (T).":"Aviso del motor. El motor está muy gastado: arréglalo en el taller o con cinta (T).",
+ "Police. It lights up while the cops are chasing you.":"Policía. Se enciende mientras la policía te persigue.",
+ "Passengers. It lights up while you have fares aboard.":"Pasajeros. Se enciende mientras llevas pasajeros.",
+ "Cash. Earn it with fares, tips and missions.":"Dinero. Se gana con viajes, propinas y misiones.",
+ "Sound on or off (X).":"Sonido activado o desactivado (X).",
+ "Zoom {0}%. Use − and + (or the keys − and =) to see more or less of the city.":"Zoom {0}%. Usa − y + (o las teclas − y =) para ver más o menos de la ciudad.",
+ "Police attention: {0} of 5 stars. It cools when you lie low. Pulled over: bribe (B) or floor it (F).":"Atención policial: {0} de 5 estrellas. Baja si te quedas quieto. Si te paran: soborna (B) o acelera (F).",
+});
+Object.assign(STR_ES,{
+ "Reputation: {0} ({1} of 6). Next title: {2} at {3} points; you have {4}.":"Reputación: {0} ({1} de 6). Próximo título: {2} con {3} puntos; tienes {4}.",
+ "Reputation: {0}, the top title.":"Reputación: {0}, el título máximo.",
+ "Charisma {0}: your clothes plus 1 for every 12 reputation points. It helps with love interests.":"Carisma {0}: tu ropa más 1 por cada 12 puntos de reputación. Ayuda con las mamacitas.",
+ "Clean dates {0} of 10: dates without drama. Ten of them earn an achievement.":"Citas limpias {0} de 10: citas sin drama. Diez te dan un logro.",
+ "Homes owned: {0}. Each tier of home takes 10% off fines after an arrest.":"Casas propias: {0}. Cada nivel de casa rebaja 10% las multas tras un arresto.",
+ "Perks now: {0}. Tips +3% per reputation rank, bribes -10% per love interest who likes you.":"Ventajas ahora: {0}. Propinas +3% por rango de reputación, sobornos -10% por cada mamacita que te aprecia.",
+ "No perks yet. Each reputation rank adds 3% to your tips.":"Aún sin ventajas. Cada rango de reputación suma 3% a tus propinas.",
+});
+Object.assign(STR_ES,{
+ "TAXI PERMIT EXPIRED! The police fine you for every passenger, a freelancer too, and chase you if you go on. Renew it at the garage.":"¡PERMISO DE TAXI VENCIDO! La policía te multa por cada pasajero, también por una jinetera, y te persigue si sigues. Renuévalo en el taller.",
+ "Taxi permit expired. Fine while you are empty, but any passenger, a freelancer too, gets you fined. Renew it at the garage.":"Permiso de taxi vencido. Vacío no pasa nada, pero cualquier pasajero, también una jinetera, te acarrea multa. Renuévalo en el taller.",
 });
 /* ==================== English glosses for Spanish speech ==================== */
 // In English mode, lines that characters say in Spanish get an English translation next to them, so the dates and talks
@@ -7944,7 +8008,8 @@ function leaveCurrentVehicle() {
         fuel: me.fuel,
         brk: me.brk,
         locked: false,
-        alarm: false
+        alarm: false,
+        owned: me.stolen.owned
       })
     );
 }
@@ -7975,7 +8040,7 @@ function stealCar(c) {
     S.myCar = {x: me.x, y: me.y, a: me.a, fuel: me.fuel, brk: me.brk, ent: own};
     S.wps.push({x: me.x, y: me.y, label: 'Your almendrón'});
   } else leaveCurrentVehicle();
-  me.stolen = {t: c.t, col: c.col, seed: c.seed, rust: c.rust || 0};
+  me.stolen = {t: c.t, col: c.col, seed: c.seed, rust: c.rust || 0, owned: c.owned};
   me.x = c.x;
   me.y = c.y;
   me.a = c.a;
@@ -8085,7 +8150,7 @@ const chopValue = () => {
  * Uses/changes: S.money, S.hotT, me.stolen
  */
 function openChop() {
-  if (!me.stolen) {
+  if (!me.stolen || me.stolen.owned) {
     showTalk(_t('Desguace "El Tornillo"'), _t('"Aquí solo compramos carros que no son tuyos, hermano."'), [
       {label: 'Leave'}
     ]);
@@ -11437,7 +11502,7 @@ function palaceTalk(n) {
           label: 'Accept the keys',
           dis: S.stash.length >= STASH_MAX,
           fn: () => {
-            S.stash.push({t: 'limo', col: '#1b1b24', seed: 7, rust: 0, fuel: 100, brk: 0});
+            S.stash.push({t: 'limo', col: '#1b1b24', seed: 7, rust: 0, fuel: 100, brk: 0, owned: 1});
             S.limoGiven = 1;
             sfxCash();
             toast(_t('The government limousine is waiting in your garage car park.'), 'good');
@@ -11455,7 +11520,7 @@ function palaceTalk(n) {
       [{label: 'Voy', pink: 1}]
     );
   } else {
-    const why = me.stolen ? 0 : S.permit <= 0 ? 1 : S.heat >= 1 ? 2 : me.pax.length ? 3 : 4;
+    const why = me.stolen && !me.stolen.owned ? 0 : S.permit <= 0 ? 1 : S.heat >= 1 ? 2 : me.pax.length ? 3 : 4;
     const intro = [
       '"Compañero, el Palacio necesita choferes de confianza. Los carros oficiales no tienen gasolina… ni repuestos. Lleve a un funcionario sin un solo golpe y hablamos."<br><i>(Official rides: carry an official from the gate without a crash or a hard slide. Do three and the Palace lends you a limousine.)</i>',
       '"El compañero quedó satisfecho. Tengo otro para usted."<br><i>(The official was pleased. One more ride.)</i>',
@@ -16064,7 +16129,8 @@ function sanitizeSave(d) {
       t: v.t,
       col: /^#[0-9a-fA-F]{6}$/.test(v.col) ? v.col : '#b9573c',
       seed: sInt(v.seed, 1, 9999, 1),
-      rust: sInt(v.rust, 0, 40, 0)
+      rust: sInt(v.rust, 0, 40, 0),
+      owned: v.owned ? 1 : undefined
     };
   }
   // Cars stored in the garage car park (at most STASH_MAX).
@@ -16078,7 +16144,8 @@ function sanitizeSave(d) {
       seed: sInt(q.seed, 1, 9999, 1),
       rust: sInt(q.rust, 0, 40, 0),
       fuel: sNum(q.fuel, 0, 100, 50),
-      brk: sNum(q.brk, 0, 7, 0)
+      brk: sNum(q.brk, 0, 7, 0),
+      owned: q.owned ? 1 : undefined
     }));
   // The parked own car is only kept together with a valid stolen-car record (o.veh).
   if (sObj(d.myCar) && o.veh) {
@@ -16457,7 +16524,9 @@ function snapshot() {
     rivals: [],
     stash: S.stash.map(q => Object.assign({}, q)),
     zoom: Z,
-    veh: me.stolen ? {t: me.stolen.t, col: me.stolen.col, seed: me.stolen.seed, rust: me.stolen.rust || 0} : null,
+    veh: me.stolen
+      ? {t: me.stolen.t, col: me.stolen.col, seed: me.stolen.seed, rust: me.stolen.rust || 0, owned: me.stolen.owned}
+      : null,
     myCar: S.myCar ? {x: S.myCar.x, y: S.myCar.y, a: S.myCar.a, fuel: S.myCar.fuel, brk: S.myCar.brk} : null,
     wps: (S.wps || []).map(w => ({x: w.x, y: w.y, label: w.label}))
   };
@@ -16561,7 +16630,7 @@ function applySave(d) {
   S.chasing = 0;
   S.permitWas = S.permit;
   Object.assign(me, d.me, {vx: 0, vy: 0, pax: [], stall: null, cough: 0, prevT: 7});
-  me.stolen = d.veh ? {t: d.veh.t, col: d.veh.col, seed: d.veh.seed, rust: d.veh.rust || 0} : null;
+  me.stolen = d.veh ? {t: d.veh.t, col: d.veh.col, seed: d.veh.seed, rust: d.veh.rust || 0, owned: d.veh.owned} : null;
   S.stash = d.stash || [];
   refreshSprite();
   if (d.myCar) {
@@ -16732,7 +16801,7 @@ function toggleFoot() {
       S.foot = null;
       S.zone = null;
       sfxBoard();
-      toast(me.stolen ? 'Back in the stolen car.' : 'Back in the almendrón.');
+      toast(me.stolen && !me.stolen.owned ? 'Back in the stolen car.' : 'Back in the almendrón.');
       return;
     }
     if (S.myCar && Math.hypot(S.myCar.ent.x - S.foot.x, S.myCar.ent.y - S.foot.y) <= 34) {
@@ -17090,15 +17159,15 @@ function shopRows() {
     )
   );
   // A stolen car can be repaired, refuelled, painted and re-registered here too; engines and parts only fit your own almendrón.
-  if (me.stolen) {
+  if (me.stolen && !me.stolen.owned) {
     rows.push({sec: _t('Papers')});
     row(
       'reg',
       _t('Re-register under the table'),
       _t('Forged papers and new plates. Nobody is looking for this car any more.'),
-      REG_PRICE,
-      S.hotT > 0 ? '$' + REG_PRICE : _t('Clean'),
-      S.hotT <= 0 || S.money < REG_PRICE
+      regPrice(),
+      S.hotT > 0 ? '$' + regPrice() : _t('Clean'),
+      S.hotT <= 0 || S.money < regPrice()
     );
   }
   rows.push({sec: 'Basics'});
@@ -17200,6 +17269,8 @@ function shopRows() {
 }
 // Price of re-registering a hot stolen car at the garage (the chop shop does it for less, but also repaints it at random).
 const REG_PRICE = 100;
+// A government limousine needs far better forged papers: $600.
+const regPrice = () => (me.stolen && me.stolen.t === 'limo' ? 600 : REG_PRICE);
 /**
  * Counts the hired fleet cars on the road (not including the player car).
  * @returns {number}
@@ -17268,6 +17339,7 @@ function buy(id) {
   } else if (id === 'permit' && m >= 120) {
     S.money -= 120;
     S.permit += 240;
+    S.strikes = 0; // new papers: the police forget the earlier notices
   } else if (id.startsWith('eng_')) {
     const k = id.slice(4),
       e = ENG[k];
@@ -17300,8 +17372,8 @@ function buy(id) {
       });
       refreshSprite();
     }
-  } else if (id === 'reg' && me.stolen && S.hotT > 0 && m >= REG_PRICE) {
-    S.money -= REG_PRICE;
+  } else if (id === 'reg' && me.stolen && S.hotT > 0 && m >= regPrice()) {
+    S.money -= regPrice();
     S.hotT = 0;
     toast(_t('Papers done, no questions asked. Nobody is looking for this car now.'), 'good');
   } else if (id === 'st_store') {
@@ -17352,7 +17424,7 @@ function openGarage() {
 function storeCar() {
   if (!me.stolen || S.stash.length >= STASH_MAX) return;
   const v = me.stolen;
-  S.stash.push({t: v.t, col: v.col, seed: v.seed, rust: v.rust || 0, fuel: me.fuel, brk: me.brk});
+  S.stash.push({t: v.t, col: v.col, seed: v.seed, rust: v.rust || 0, fuel: me.fuel, brk: me.brk, owned: v.owned});
   const o = S.myCar;
   me.stolen = null;
   S.hotT = 0;
@@ -17394,7 +17466,8 @@ function fetchCar(i) {
     brk: v.brk,
     locked: false,
     alarm: false,
-    mine: true
+    mine: true,
+    owned: v.owned
   });
   S.stash.splice(i, 1);
   cars.push(e);
@@ -17633,7 +17706,7 @@ function update(dt) {
   if (S.rock) S.zone = null;
   if (S.zone && S.zone.k !== 'garage' && sp > 140) S.zone = null;
   if (S.foot && Math.hypot(me.x - S.foot.x, me.y - S.foot.y) < 30)
-    S.zone = {k: 'car', t: me.stolen ? '[G] Get in the stolen car' : '[G] Get in the car'};
+    S.zone = {k: 'car', t: me.stolen && !me.stolen.owned ? '[G] Get in the stolen car' : '[G] Get in the car'};
   else if (S.foot) {
     const pc = nearestParked(S.foot, 34);
     if (S.myCar && Math.hypot(S.myCar.ent.x - S.foot.x, S.myCar.ent.y - S.foot.y) < 34)
@@ -17644,9 +17717,10 @@ function update(dt) {
       S.zone = {k: 'steal', t: _t('[G] Take over this car (throw the driver out)')};
   }
   if (!S.foot && Math.hypot(me.x - CHOP_Z.x, me.y - CHOP_Z.y) < CHOP_Z.r)
-    S.zone = me.stolen
-      ? {k: 'chop', t: '[E] Desguace: sell or re-plate this car'}
-      : {k: 'chop', t: '[E] Desguace (needs a stolen car)'};
+    S.zone =
+      me.stolen && !me.stolen.owned
+        ? {k: 'chop', t: '[E] Desguace: sell or re-plate this car'}
+        : {k: 'chop', t: '[E] Desguace (needs a stolen car)'};
   if (sp < 110) {
     let best = null,
       bd = 1e9;
@@ -17846,6 +17920,8 @@ function drawFolk(sx, sy, f, shirt, st, wave) {
 /**
  * MG is the current camera margin, MGT the target, in canvas pixels (l, r, t, b).
  */
+const arrcv = $('arrcv'),
+  actx = arrcv.getContext('2d');
 const MG = {l: 0, r: 0, t: 0, b: 0},
   MGT = {l: 0, r: 0, t: 0, b: 0};
 // Frames until the HUD margins are measured again.
@@ -17873,12 +17949,11 @@ function hudMargins() {
     mi = box('mini'),
     dash = box('dash'),
     wa = box('watch'),
-    mp = box('mpanel'),
-    zc = box('zoomctl');
+    mp = box('mpanel');
   let t = 0,
     b = 0,
     r = PAD;
-  [wa, mi, zc].forEach(x => {
+  [wa, mi].forEach(x => {
     if (x) t = Math.max(t, x.b + PAD);
   });
   [dash].forEach(x => {
@@ -18473,35 +18548,47 @@ function render() {
     );
     if (b) arrows.push([b.x, b.y, '#b6ff3d']);
   }
-  for (const [x, y, c] of arrows) {
-    const sx = x - CX,
-      sy = y - CY;
-    if (sx > 8 && sx < VW - 8 && sy > 8 && sy < VH - 8) continue;
-    const a = Math.atan2(sy - VH / 2, sx - VW / 2),
-      m = 12;
-    // project on rect edge
-    // Arrow position: scale the direction vector until it hits the screen rectangle (inset by m = 12 px) on whichever axis comes first.
-    const kx = Math.abs(Math.cos(a)) > 1e-4 ? (VW / 2 - m) / Math.abs(Math.cos(a)) : 1e9,
-      ky = Math.abs(Math.sin(a)) > 1e-4 ? (VH / 2 - m) / Math.abs(Math.sin(a)) : 1e9,
-      k = Math.min(kx, ky);
-    const px = VW / 2 + Math.cos(a) * k,
-      py = VH / 2 + Math.sin(a) * k;
-    ctx.save();
-    ctx.translate(Math.round(px), Math.round(py));
-    ctx.rotate(a);
-    ctx.fillStyle = '#000';
-    ctx.beginPath();
-    ctx.moveTo(7, 0);
-    ctx.lineTo(-4, -5);
-    ctx.lineTo(-4, 5);
-    ctx.fill();
-    ctx.fillStyle = c;
-    ctx.beginPath();
-    ctx.moveTo(5, 0);
-    ctx.lineTo(-3, -3.5);
-    ctx.lineTo(-3, 3.5);
-    ctx.fill();
-    ctx.restore();
+  // The pointers are HUD elements: they are drawn on their own canvas above the world (stage pixels), kept inside the free
+  // part of the screen, and never behind the dash.
+  {
+    const hide = $('hud').classList.contains('hidden');
+    arrcv.style.display = hide ? 'none' : 'block';
+    actx.clearRect(0, 0, SW, SH);
+    const fk = SW / VW,
+      hb = MG.b ? MG.b * fk - 18 : 0,
+      top = 14,
+      bot = SH - hb - 14,
+      left = 14,
+      right = SW - 14;
+    if (!hide)
+      for (const [x, y, c] of arrows) {
+        const sx = x - CX,
+          sy = y - CY;
+        if (sx > 8 && sx < VW - 8 && sy > 8 && sy < VH - 8) continue;
+        const a = Math.atan2(sy - VH / 2, sx - VW / 2),
+          co = Math.cos(a),
+          si = Math.sin(a),
+          kx = Math.abs(co) > 1e-4 ? (SW / 2 - left) / Math.abs(co) : 1e9,
+          ky = Math.abs(si) > 1e-4 ? (si > 0 ? bot - SH / 2 : SH / 2 - top) / Math.abs(si) : 1e9,
+          k = Math.min(kx, ky);
+        actx.save();
+        actx.translate(Math.round(SW / 2 + co * k), Math.round(SH / 2 + si * k));
+        actx.rotate(a);
+        actx.scale(1.7, 1.7);
+        actx.fillStyle = '#000';
+        actx.beginPath();
+        actx.moveTo(7, 0);
+        actx.lineTo(-4, -5);
+        actx.lineTo(-4, 5);
+        actx.fill();
+        actx.fillStyle = c;
+        actx.beginPath();
+        actx.moveTo(5, 0);
+        actx.lineTo(-3, -3.5);
+        actx.lineTo(-3, 3.5);
+        actx.fill();
+        actx.restore();
+      }
   }
   // Pulsing red screen tint while engine damage (me.brk) is above 85 and the car is not stalled.
   // jump-start / pulled-over tint
@@ -18536,6 +18623,10 @@ const el = {
 };
 // The five heat-star elements inside #heat, in order.
 const heatEls = [...el.heat.children];
+// Sets the text of a dash info popup (data-tip) when it has changed; showTip in 34-input.js shows it on hover or click.
+const tipSet = (e, t) => {
+  if (e && e.dataset.tip !== t) e.dataset.tip = t;
+};
 /**
  * Shows a short message in the toast stack; at most 4 stay on screen and each removes itself after 3.8 s.
  * @param {string} m Message text (already translated by the caller if needed).
@@ -18573,53 +18664,120 @@ function hud() {
     $('wh').style.transform = 'rotate(' + (((hh % 12) * 30 + mm * 0.5) | 0) + 'deg)';
     $('wm').style.transform = 'rotate(' + mm * 6 + 'deg)';
     $('wday').textContent = 'DÍA ' + day;
-    $('watch').title = 'Día ' + day + ' · ' + String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+    tipSet(
+      $('watch'),
+      _t(
+        'Day {0}, {1}:{2}. The city lives on a day and night clock.',
+        day,
+        String(hh).padStart(2, '0'),
+        String(mm).padStart(2, '0')
+      )
+    );
   }
+  // Info popups for the dash parts (shown on hover or click by showTip in 34-input.js)
+  tipSet($('lFuel'), _t('Fuel warning. It lights up when the tank is low: refuel at a gas station (hold E).'));
+  tipSet($('lEng'), _t('Engine warning. The engine is badly worn: patch it at the garage or with duct tape (T).'));
+  tipSet($('lHeat'), _t('Police. It lights up while the cops are chasing you.'));
+  tipSet($('lPax'), _t('Passengers. It lights up while you have fares aboard.'));
+  tipSet($('lcd'), _t('Cash. Earn it with fares, tips and missions.'));
+  tipSet($('muteBtn'), _t('Sound on or off (X).'));
+  tipSet($('zrock'), _t('Zoom {0}%. Use − and + (or the keys − and =) to see more or less of the city.', ZP));
   // Heat stars: S.heat is fractional, so round up (the 1e-6 avoids a star appearing from float noise).
   const hl = Math.ceil(S.heat - 1e-6);
   heatEls.forEach((b, i) => (b.className = i < hl ? 'on' : ''));
   el.heat.className = S.chasing ? 'chase' : '';
+  tipSet(
+    el.heat,
+    _t(
+      'Police attention: {0} of 5 stars. It cools when you lie low. Pulled over: bribe (B) or floor it (F).',
+      Math.max(0, hl)
+    )
+  );
   if (S.permit > 0) {
     el.permit.className = '';
-    el.permit.textContent = _t(
-      'Permit: {0}:{1}',
-      Math.floor(S.permit / 60),
-      String(Math.floor(S.permit % 60)).padStart(2, '0')
+    el.permit.textContent =
+      '🪪 ' + Math.floor(S.permit / 60) + ':' + String(Math.floor(S.permit % 60)).padStart(2, '0');
+    tipSet(
+      el.permit,
+      _t(
+        'Taxi permit: {0}:{1} left. Without one the police fine you for carrying fares. Renew it at the garage.',
+        Math.floor(S.permit / 60),
+        String(Math.floor(S.permit % 60)).padStart(2, '0')
+      )
     );
   } else {
-    el.permit.className = me.pax.length ? 'bad' : '';
-    el.permit.textContent = me.pax.length ? 'NO TAXI PERMIT!' : 'No permit (OK while empty)';
+    // expired: always red, so it is clear why the police hassle you (any passenger counts, a freelancer too)
+    el.permit.className = 'bad';
+    el.permit.textContent = '🪪 0:00';
+    tipSet(
+      el.permit,
+      me.pax.length
+        ? _t(
+            'TAXI PERMIT EXPIRED! The police fine you for every passenger, a freelancer too, and chase you if you go on. Renew it at the garage.'
+          )
+        : _t(
+            'Taxi permit expired. Fine while you are empty, but any passenger, a freelancer too, gets you fined. Renew it at the garage.'
+          )
+    );
   }
   if (S.copWatch) {
     el.permit.className = 'bad';
-    el.permit.textContent += _t(' · 👮 watching: {0}', S.copWatch);
+    el.permit.textContent += '👮';
+    tipSet(el.permit, el.permit.dataset.tip + _t(' · 👮 watching: {0}', S.copWatch));
   }
   {
     // Stolen car: its own line with the seconds left until it is no longer hot, and a bar that drains.
     const hl = $('hotline'),
       hot = S.hotT > 0;
-    hl.classList.toggle('hidden', !me.stolen);
-    if (me.stolen) {
+    hl.classList.toggle('hidden', !me.stolen || !!me.stolen.owned);
+    if (me.stolen && !me.stolen.owned) {
       hl.classList.toggle('hot', hot);
-      $('hotTxt').textContent = hot ? _t('🚨 Stolen car: hot for {0}s', Math.ceil(S.hotT)) : _t('🚗 Stolen car: cold');
+      $('hotTxt').textContent = hot ? '🚨 ' + Math.ceil(S.hotT) + 's' : '🚗 ❄';
+      tipSet(
+        $('hotline'),
+        hot
+          ? _t(
+              'Stolen car, hot for {0} s. Cops chase it on sight. Hide it in a park, or re-register it at the garage.',
+              Math.ceil(S.hotT)
+            )
+          : _t('Stolen car, cold. Nobody is looking for it now.')
+      );
       $('hotBar').firstChild.style.width = (hot ? clamp(S.hotT / hotMax(), 0, 1) * 100 : 0) + '%';
     }
   }
-  $('wpinfo').textContent = S.wps[0]
-    ? '📍 ' + S.wps[0].label + ' · ' + Math.round(Math.hypot(S.wps[0].x - me.x, S.wps[0].y - me.y) / 6) + ' m'
-    : '';
   {
     const e = $('romline'),
-      t = _t(
-        '♥ {0} · Charisma {1} · Clean dates {2}/10{3}',
-        repTitle(),
-        charisma(),
-        S.cleanDates,
-        (Object.keys(S.props).length ? _t(' · Homes {0}', Object.keys(S.props).length) : '') +
-          (perkText() ? ' · ' + perkText() : '')
-      );
+      ri2 = repIdx(),
+      homes = Object.keys(S.props).length,
+      pt = perkText(),
+      t = [repTitle(), ri2, Math.floor(S.rep), charisma(), S.cleanDates, homes, pt].join('|');
+    // the chip is short (the title) so the row never wraps; its popup explains every value
     if (S.romh !== t) {
-      e.textContent = t;
+      e.textContent = '♥ ' + repTitle();
+      tipSet(
+        e,
+        [
+          ri2 < 5
+            ? _t(
+                'Reputation: {0} ({1} of 6). Next title: {2} at {3} points; you have {4}.',
+                repTitle(),
+                ri2 + 1,
+                REPT[ri2 + 1][1],
+                REPT[ri2 + 1][0],
+                Math.floor(S.rep)
+              )
+            : _t('Reputation: {0}, the top title.', repTitle()),
+          _t(
+            'Charisma {0}: your clothes plus 1 for every 12 reputation points. It helps with love interests.',
+            charisma()
+          ),
+          _t('Clean dates {0} of 10: dates without drama. Ten of them earn an achievement.', S.cleanDates),
+          _t('Homes owned: {0}. Each tier of home takes 10% off fines after an arrest.', homes),
+          pt
+            ? _t('Perks now: {0}. Tips +3% per reputation rank, bribes -10% per love interest who likes you.', pt)
+            : _t('No perks yet. Each reputation rank adds 3% to your tips.')
+        ].join('\n')
+      );
       S.romh = t;
     }
   }
@@ -18639,7 +18797,15 @@ function hud() {
     }
   }
   const fn = S.fleetN();
-  el.fleet.textContent = _t('Fleet: {0}/5 · +${1} earned', fn + 1, Math.floor(S.fleetEarn));
+  el.fleet.textContent = '🚕 ' + (fn + 1) + '/5';
+  tipSet(
+    el.fleet,
+    _t(
+      'Almendrones owned: {0} of 5. Fleet income so far: +${1}. Buy more at the garage.',
+      fn + 1,
+      Math.floor(S.fleetEarn)
+    )
+  );
   {
     const hp = clamp(100 - me.brk, 0, 100);
     el.brk.style.setProperty('--p', (hp / 100).toFixed(3));
@@ -18714,6 +18880,12 @@ function hud() {
       na = $('navA');
     $('navH').textContent = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(hd / 45) % 8];
     na.classList.toggle('off', !tg);
+    tipSet(
+      $('nav'),
+      tg
+        ? _t('Compass and distance in metres. The arrow points at: {0}.', S.wps[0] ? S.wps[0].label : tg.name)
+        : _t('Compass. Set a waypoint on the map (M) or pick up a fare and the arrow shows the way.')
+    );
     if (tg) {
       const ang = Math.atan2(tg.y - me.y, tg.x - me.x) - me.a;
       na.firstChild.style.transform = 'rotate(' + ((ang * 180) / Math.PI + 90).toFixed(0) + 'deg)';
@@ -18816,31 +18988,32 @@ function hud() {
 // Uses: S, me, K (held-key table), the DOM helper $, and handlers defined in other files (openGarage, bribe, useTape, ...).
 // Called by: setZoom and setMini from 28-save.js (loadGame); pauseStats from 06-i18n-page.js; startGame and beginGame from the title and character screens.
 /* ==================== input & flow ==================== */
-// Current zoom as a percentage (ZP, always a multiple of 5, from 45 to 125, 75 by default) and as a factor (Z = 100 / ZP,
-// 0.8 to 2.2). The visible area is SW/2*Z by SH/2*Z world pixels (480x300 times Z in a 16:10 window): a bigger Z shows more.
-let ZP = 75,
-  Z = 100 / 75;
+// Current zoom as a percentage (ZP, always a multiple of 5, from 70 to 150, 100 by default: the normal view) and as a factor
+// (Z = 133.3 / ZP, 0.89 to 1.9). The visible area is SW/2*Z by SH/2*Z world pixels (480x300 times Z in a 16:10 window): a
+// bigger Z shows more.
+let ZP = 100,
+  Z = 400 / 3 / 100;
 /**
  * Sets the zoom, rounded to the nearest 5 percent, and resizes the canvas to match (480x300 times Z).
  * @param {number} z Requested zoom factor (for example 1.3); rounded to a whole 5% step between 45% and 125%.
  * Uses/changes: ZP, Z, VW, VH, cv, ctx and the #zTxt label.
  */
 function setZoom(z) {
-  ZP = clamp(Math.round(100 / z / 5) * 5, 45, 125);
-  Z = 100 / ZP;
+  ZP = clamp(Math.round(400 / 3 / z / 5) * 5, 70, 150);
+  Z = 400 / 3 / ZP;
   VW = Math.round((SW / 2) * Z);
   VH = Math.round((SH / 2) * Z);
   cv.width = VW;
   cv.height = VH;
   ctx.imageSmoothingEnabled = false;
   const t = $('zTxt');
-  if (t) t.textContent = _t('zoom {0}%', ZP);
+  if (t) t.textContent = ZP + '%';
 }
 /**
  * Steps the zoom by whole 5% steps. @param {number} n Steps: positive zooms in (a smaller area, bigger things), negative out.
  */
 function zoomStep(n) {
-  setZoom(100 / (ZP + n * 5));
+  setZoom(400 / 3 / (ZP + n * 5));
 }
 /**
  * Applies S.miniMode to the minimap: 0 large, 1 small, 2 hidden. Also moves the mission panel so it sits below the minimap.
@@ -18903,7 +19076,16 @@ function pauseStats() {
     ['Heat', Math.ceil(S.heat - 1e-6) + '/5'],
     ['Permit', S.permit > 0 ? Math.ceil(S.permit) + 's' : 'NONE'],
     ['Engine', _t('{0}% health', Math.ceil(100 - me.brk))],
-    ['Stolen car', me.stolen ? (S.hotT > 0 ? _t('hot {0}s', Math.ceil(S.hotT)) : _t('cold')) : '–'],
+    [
+      me.stolen && me.stolen.owned ? 'Car' : 'Stolen car',
+      me.stolen
+        ? me.stolen.owned
+          ? modelName(me.stolen.t)
+          : S.hotT > 0
+            ? _t('hot {0}s', Math.ceil(S.hotT))
+            : _t('cold')
+        : '–'
+    ],
     ['Perks', perkText() || '–', 3]
   ];
   $('pStats').innerHTML = st
@@ -19147,6 +19329,48 @@ addEventListener('blur', () => {
   for (const k in K) K[k] = 0;
   if (S.mode === 'play') pause(true);
 });
+// Info popups: hover (or click) a dash part to read in a small window what it shows. The text is in its data-tip attribute,
+// kept up to date by the HUD code (tipSet in 33-hud.js); an open popup follows the text.
+{
+  const tip = $('dtip');
+  let cur = null,
+    off = 0;
+  const hide = () => {
+    cur = null;
+    tip.classList.add('hidden');
+  };
+  const show = e => {
+    cur = e;
+    tip.textContent = e.dataset.tip;
+    tip.classList.remove('hidden');
+    const st = $('stage').getBoundingClientRect(),
+      k = st.width / SW,
+      r = e.getBoundingClientRect(),
+      w = tip.offsetWidth,
+      h = tip.offsetHeight,
+      x = (r.left - st.left) / k + r.width / k / 2 - w / 2,
+      y = (r.top - st.top) / k - h - 10;
+    tip.style.left = clamp(Math.round(x), 6, SW - w - 6) + 'px';
+    tip.style.top = Math.round(y < 6 ? (r.bottom - st.top) / k + 10 : y) + 'px';
+  };
+  document.addEventListener('mouseover', ev => {
+    const t = ev.target.closest && ev.target.closest('[data-tip]');
+    if (t && !$('hud').classList.contains('hidden') && S.mode !== 'title') show(t);
+    else if (cur) hide();
+  });
+  document.addEventListener('click', ev => {
+    const t = ev.target.closest && ev.target.closest('[data-tip]');
+    if (!t || $('hud').classList.contains('hidden')) return;
+    show(t);
+    clearTimeout(off);
+    off = setTimeout(hide, 5000);
+  });
+  setInterval(() => {
+    if (!cur) return;
+    if (S.mode === 'title' || !tip.textContent) return hide();
+    if (tip.textContent !== cur.dataset.tip) tip.textContent = cur.dataset.tip;
+  }, 250);
+}
 /* ==================== display settings: text size, screen effects, reduced flashing ==================== */
 // Settings are stored in localStorage (gta_ui, gta_fx, gta_calm), not in the save file, like the blood and sound settings.
 // Used by: fit() in 35-character.js (text size), the siren beacons in 32-render.js (CALM), the pause buttons wired below.
@@ -19820,7 +20044,7 @@ $('stage').addEventListener(
   {passive: false}
 );
 S.miniMode = 0;
-setZoom(1.3);
+setZoom(4 / 3);
 setMini();
 $('bribeBtn').onclick = bribe;
 $('floorBtn').onclick = floorIt;

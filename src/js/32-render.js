@@ -168,6 +168,8 @@ function drawFolk(sx, sy, f, shirt, st, wave) {
 /**
  * MG is the current camera margin, MGT the target, in canvas pixels (l, r, t, b).
  */
+const arrcv = $('arrcv'),
+  actx = arrcv.getContext('2d');
 const MG = {l: 0, r: 0, t: 0, b: 0},
   MGT = {l: 0, r: 0, t: 0, b: 0};
 // Frames until the HUD margins are measured again.
@@ -195,12 +197,11 @@ function hudMargins() {
     mi = box('mini'),
     dash = box('dash'),
     wa = box('watch'),
-    mp = box('mpanel'),
-    zc = box('zoomctl');
+    mp = box('mpanel');
   let t = 0,
     b = 0,
     r = PAD;
-  [wa, mi, zc].forEach(x => {
+  [wa, mi].forEach(x => {
     if (x) t = Math.max(t, x.b + PAD);
   });
   [dash].forEach(x => {
@@ -795,35 +796,47 @@ function render() {
     );
     if (b) arrows.push([b.x, b.y, '#b6ff3d']);
   }
-  for (const [x, y, c] of arrows) {
-    const sx = x - CX,
-      sy = y - CY;
-    if (sx > 8 && sx < VW - 8 && sy > 8 && sy < VH - 8) continue;
-    const a = Math.atan2(sy - VH / 2, sx - VW / 2),
-      m = 12;
-    // project on rect edge
-    // Arrow position: scale the direction vector until it hits the screen rectangle (inset by m = 12 px) on whichever axis comes first.
-    const kx = Math.abs(Math.cos(a)) > 1e-4 ? (VW / 2 - m) / Math.abs(Math.cos(a)) : 1e9,
-      ky = Math.abs(Math.sin(a)) > 1e-4 ? (VH / 2 - m) / Math.abs(Math.sin(a)) : 1e9,
-      k = Math.min(kx, ky);
-    const px = VW / 2 + Math.cos(a) * k,
-      py = VH / 2 + Math.sin(a) * k;
-    ctx.save();
-    ctx.translate(Math.round(px), Math.round(py));
-    ctx.rotate(a);
-    ctx.fillStyle = '#000';
-    ctx.beginPath();
-    ctx.moveTo(7, 0);
-    ctx.lineTo(-4, -5);
-    ctx.lineTo(-4, 5);
-    ctx.fill();
-    ctx.fillStyle = c;
-    ctx.beginPath();
-    ctx.moveTo(5, 0);
-    ctx.lineTo(-3, -3.5);
-    ctx.lineTo(-3, 3.5);
-    ctx.fill();
-    ctx.restore();
+  // The pointers are HUD elements: they are drawn on their own canvas above the world (stage pixels), kept inside the free
+  // part of the screen, and never behind the dash.
+  {
+    const hide = $('hud').classList.contains('hidden');
+    arrcv.style.display = hide ? 'none' : 'block';
+    actx.clearRect(0, 0, SW, SH);
+    const fk = SW / VW,
+      hb = MG.b ? MG.b * fk - 18 : 0,
+      top = 14,
+      bot = SH - hb - 14,
+      left = 14,
+      right = SW - 14;
+    if (!hide)
+      for (const [x, y, c] of arrows) {
+        const sx = x - CX,
+          sy = y - CY;
+        if (sx > 8 && sx < VW - 8 && sy > 8 && sy < VH - 8) continue;
+        const a = Math.atan2(sy - VH / 2, sx - VW / 2),
+          co = Math.cos(a),
+          si = Math.sin(a),
+          kx = Math.abs(co) > 1e-4 ? (SW / 2 - left) / Math.abs(co) : 1e9,
+          ky = Math.abs(si) > 1e-4 ? (si > 0 ? bot - SH / 2 : SH / 2 - top) / Math.abs(si) : 1e9,
+          k = Math.min(kx, ky);
+        actx.save();
+        actx.translate(Math.round(SW / 2 + co * k), Math.round(SH / 2 + si * k));
+        actx.rotate(a);
+        actx.scale(1.7, 1.7);
+        actx.fillStyle = '#000';
+        actx.beginPath();
+        actx.moveTo(7, 0);
+        actx.lineTo(-4, -5);
+        actx.lineTo(-4, 5);
+        actx.fill();
+        actx.fillStyle = c;
+        actx.beginPath();
+        actx.moveTo(5, 0);
+        actx.lineTo(-3, -3.5);
+        actx.lineTo(-3, 3.5);
+        actx.fill();
+        actx.restore();
+      }
   }
   // Pulsing red screen tint while engine damage (me.brk) is above 85 and the car is not stalled.
   // jump-start / pulled-over tint

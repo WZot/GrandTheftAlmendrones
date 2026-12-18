@@ -199,7 +199,7 @@ function update(dt) {
   if (S.rock) S.zone = null;
   if (S.zone && S.zone.k !== 'garage' && sp > 140) S.zone = null;
   if (S.foot && Math.hypot(me.x - S.foot.x, me.y - S.foot.y) < 30)
-    S.zone = {k: 'car', t: me.stolen ? '[G] Get in the stolen car' : '[G] Get in the car'};
+    S.zone = {k: 'car', t: me.stolen && !me.stolen.owned ? '[G] Get in the stolen car' : '[G] Get in the car'};
   else if (S.foot) {
     const pc = nearestParked(S.foot, 34);
     if (S.myCar && Math.hypot(S.myCar.ent.x - S.foot.x, S.myCar.ent.y - S.foot.y) < 34)
@@ -210,9 +210,10 @@ function update(dt) {
       S.zone = {k: 'steal', t: _t('[G] Take over this car (throw the driver out)')};
   }
   if (!S.foot && Math.hypot(me.x - CHOP_Z.x, me.y - CHOP_Z.y) < CHOP_Z.r)
-    S.zone = me.stolen
-      ? {k: 'chop', t: '[E] Desguace: sell or re-plate this car'}
-      : {k: 'chop', t: '[E] Desguace (needs a stolen car)'};
+    S.zone =
+      me.stolen && !me.stolen.owned
+        ? {k: 'chop', t: '[E] Desguace: sell or re-plate this car'}
+        : {k: 'chop', t: '[E] Desguace (needs a stolen car)'};
   if (sp < 110) {
     let best = null,
       bd = 1e9;

@@ -204,7 +204,8 @@ function sanitizeSave(d) {
       t: v.t,
       col: /^#[0-9a-fA-F]{6}$/.test(v.col) ? v.col : '#b9573c',
       seed: sInt(v.seed, 1, 9999, 1),
-      rust: sInt(v.rust, 0, 40, 0)
+      rust: sInt(v.rust, 0, 40, 0),
+      owned: v.owned ? 1 : undefined
     };
   }
   // Cars stored in the garage car park (at most STASH_MAX).
@@ -218,7 +219,8 @@ function sanitizeSave(d) {
       seed: sInt(q.seed, 1, 9999, 1),
       rust: sInt(q.rust, 0, 40, 0),
       fuel: sNum(q.fuel, 0, 100, 50),
-      brk: sNum(q.brk, 0, 7, 0)
+      brk: sNum(q.brk, 0, 7, 0),
+      owned: q.owned ? 1 : undefined
     }));
   // The parked own car is only kept together with a valid stolen-car record (o.veh).
   if (sObj(d.myCar) && o.veh) {
@@ -597,7 +599,9 @@ function snapshot() {
     rivals: [],
     stash: S.stash.map(q => Object.assign({}, q)),
     zoom: Z,
-    veh: me.stolen ? {t: me.stolen.t, col: me.stolen.col, seed: me.stolen.seed, rust: me.stolen.rust || 0} : null,
+    veh: me.stolen
+      ? {t: me.stolen.t, col: me.stolen.col, seed: me.stolen.seed, rust: me.stolen.rust || 0, owned: me.stolen.owned}
+      : null,
     myCar: S.myCar ? {x: S.myCar.x, y: S.myCar.y, a: S.myCar.a, fuel: S.myCar.fuel, brk: S.myCar.brk} : null,
     wps: (S.wps || []).map(w => ({x: w.x, y: w.y, label: w.label}))
   };
@@ -701,7 +705,7 @@ function applySave(d) {
   S.chasing = 0;
   S.permitWas = S.permit;
   Object.assign(me, d.me, {vx: 0, vy: 0, pax: [], stall: null, cough: 0, prevT: 7});
-  me.stolen = d.veh ? {t: d.veh.t, col: d.veh.col, seed: d.veh.seed, rust: d.veh.rust || 0} : null;
+  me.stolen = d.veh ? {t: d.veh.t, col: d.veh.col, seed: d.veh.seed, rust: d.veh.rust || 0, owned: d.veh.owned} : null;
   S.stash = d.stash || [];
   refreshSprite();
   if (d.myCar) {

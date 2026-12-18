@@ -7,7 +7,7 @@ run(async page=>{
   await page.open({lang:'en',gender:'m'});
   const E=e=>page.eval(e);
   const press=async()=>{await page.send('Input.dispatchKeyEvent',{type:'keyDown',key:'e',code:'KeyE',windowsVirtualKeyCode:69});await page.send('Input.dispatchKeyEvent',{type:'keyUp',key:'e',code:'KeyE',windowsVirtualKeyCode:69});await page.sleep(150)};
-  const atPump=async fuel=>{await E(`(()=>{const G=__G,z=G.X.GAS_Z[0];G.S.mode='play';G.S.shortage=0;G.me.x=z.x;G.me.y=z.y;G.me.vx=G.me.vy=0;G.me.fuel=${fuel};G.S.money=500;G.S.foot=null})()`);await page.sleep(250);return E(`__G.S.zone?__G.S.zone.t:''`)};
+  const atPump=async fuel=>{await E(`(()=>{const G=__G,z=G.X.GAS_Z[0];G.S.mode='play';G.S.shortage=0;G.S.gasStock.s0=100;G.S.ration=null;G.S.gasDrain=1e9;G.S.newsTimer=1e9;G.me.x=z.x;G.me.y=z.y;G.me.vx=G.me.vy=0;G.me.fuel=${fuel};G.S.money=500;G.S.foot=null})()`);await page.sleep(250);return E(`__G.S.zone?__G.S.zone.t:''`)};
   const hold=async ms=>{await page.send('Input.dispatchKeyEvent',{type:'keyDown',key:'e',code:'KeyE',windowsVirtualKeyCode:69});await page.sleep(ms);await page.send('Input.dispatchKeyEvent',{type:'keyUp',key:'e',code:'KeyE',windowsVirtualKeyCode:69});await page.sleep(200)};
   /* a full tank: no offer, no charge */
   for(const f of [99.7,99.9,100]){

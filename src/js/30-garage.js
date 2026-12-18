@@ -204,15 +204,15 @@ function shopRows() {
     )
   );
   // A stolen car can be repaired, refuelled, painted and re-registered here too; engines and parts only fit your own almendrón.
-  if (me.stolen) {
+  if (me.stolen && !me.stolen.owned) {
     rows.push({sec: _t('Papers')});
     row(
       'reg',
       _t('Re-register under the table'),
       _t('Forged papers and new plates. Nobody is looking for this car any more.'),
-      REG_PRICE,
-      S.hotT > 0 ? '$' + REG_PRICE : _t('Clean'),
-      S.hotT <= 0 || S.money < REG_PRICE
+      regPrice(),
+      S.hotT > 0 ? '$' + regPrice() : _t('Clean'),
+      S.hotT <= 0 || S.money < regPrice()
     );
   }
   rows.push({sec: 'Basics'});
@@ -314,6 +314,8 @@ function shopRows() {
 }
 // Price of re-registering a hot stolen car at the garage (the chop shop does it for less, but also repaints it at random).
 const REG_PRICE = 100;
+// A government limousine needs far better forged papers: $600.
+const regPrice = () => (me.stolen && me.stolen.t === 'limo' ? 600 : REG_PRICE);
 /**
  * Counts the hired fleet cars on the road (not including the player car).
  * @returns {number}
@@ -382,6 +384,7 @@ function buy(id) {
   } else if (id === 'permit' && m >= 120) {
     S.money -= 120;
     S.permit += 240;
+    S.strikes = 0; // new papers: the police forget the earlier notices
   } else if (id.startsWith('eng_')) {
     const k = id.slice(4),
       e = ENG[k];
@@ -414,8 +417,8 @@ function buy(id) {
       });
       refreshSprite();
     }
-  } else if (id === 'reg' && me.stolen && S.hotT > 0 && m >= REG_PRICE) {
-    S.money -= REG_PRICE;
+  } else if (id === 'reg' && me.stolen && S.hotT > 0 && m >= regPrice()) {
+    S.money -= regPrice();
     S.hotT = 0;
     toast(_t('Papers done, no questions asked. Nobody is looking for this car now.'), 'good');
   } else if (id === 'st_store') {
@@ -466,7 +469,7 @@ function openGarage() {
 function storeCar() {
   if (!me.stolen || S.stash.length >= STASH_MAX) return;
   const v = me.stolen;
-  S.stash.push({t: v.t, col: v.col, seed: v.seed, rust: v.rust || 0, fuel: me.fuel, brk: me.brk});
+  S.stash.push({t: v.t, col: v.col, seed: v.seed, rust: v.rust || 0, fuel: me.fuel, brk: me.brk, owned: v.owned});
   const o = S.myCar;
   me.stolen = null;
   S.hotT = 0;
@@ -508,7 +511,8 @@ function fetchCar(i) {
     brk: v.brk,
     locked: false,
     alarm: false,
-    mine: true
+    mine: true,
+    owned: v.owned
   });
   S.stash.splice(i, 1);
   cars.push(e);

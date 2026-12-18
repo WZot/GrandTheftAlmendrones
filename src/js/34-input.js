@@ -2,31 +2,32 @@
 // Uses: S, me, K (held-key table), the DOM helper $, and handlers defined in other files (openGarage, bribe, useTape, ...).
 // Called by: setZoom and setMini from 28-save.js (loadGame); pauseStats from 06-i18n-page.js; startGame and beginGame from the title and character screens.
 /* ==================== input & flow ==================== */
-// Current zoom as a percentage (ZP, always a multiple of 5, from 45 to 125, 75 by default) and as a factor (Z = 100 / ZP,
-// 0.8 to 2.2). The visible area is SW/2*Z by SH/2*Z world pixels (480x300 times Z in a 16:10 window): a bigger Z shows more.
-let ZP = 75,
-  Z = 100 / 75;
+// Current zoom as a percentage (ZP, always a multiple of 5, from 70 to 150, 100 by default: the normal view) and as a factor
+// (Z = 133.3 / ZP, 0.89 to 1.9). The visible area is SW/2*Z by SH/2*Z world pixels (480x300 times Z in a 16:10 window): a
+// bigger Z shows more.
+let ZP = 100,
+  Z = 400 / 3 / 100;
 /**
  * Sets the zoom, rounded to the nearest 5 percent, and resizes the canvas to match (480x300 times Z).
  * @param {number} z Requested zoom factor (for example 1.3); rounded to a whole 5% step between 45% and 125%.
  * Uses/changes: ZP, Z, VW, VH, cv, ctx and the #zTxt label.
  */
 function setZoom(z) {
-  ZP = clamp(Math.round(100 / z / 5) * 5, 45, 125);
-  Z = 100 / ZP;
+  ZP = clamp(Math.round(400 / 3 / z / 5) * 5, 70, 150);
+  Z = 400 / 3 / ZP;
   VW = Math.round((SW / 2) * Z);
   VH = Math.round((SH / 2) * Z);
   cv.width = VW;
   cv.height = VH;
   ctx.imageSmoothingEnabled = false;
   const t = $('zTxt');
-  if (t) t.textContent = _t('zoom {0}%', ZP);
+  if (t) t.textContent = ZP + '%';
 }
 /**
  * Steps the zoom by whole 5% steps. @param {number} n Steps: positive zooms in (a smaller area, bigger things), negative out.
  */
 function zoomStep(n) {
-  setZoom(100 / (ZP + n * 5));
+  setZoom(400 / 3 / (ZP + n * 5));
 }
 /**
  * Applies S.miniMode to the minimap: 0 large, 1 small, 2 hidden. Also moves the mission panel so it sits below the minimap.
@@ -89,7 +90,16 @@ function pauseStats() {
     ['Heat', Math.ceil(S.heat - 1e-6) + '/5'],
     ['Permit', S.permit > 0 ? Math.ceil(S.permit) + 's' : 'NONE'],
     ['Engine', _t('{0}% health', Math.ceil(100 - me.brk))],
-    ['Stolen car', me.stolen ? (S.hotT > 0 ? _t('hot {0}s', Math.ceil(S.hotT)) : _t('cold')) : '–'],
+    [
+      me.stolen && me.stolen.owned ? 'Car' : 'Stolen car',
+      me.stolen
+        ? me.stolen.owned
+          ? modelName(me.stolen.t)
+          : S.hotT > 0
+            ? _t('hot {0}s', Math.ceil(S.hotT))
+            : _t('cold')
+        : '–'
+    ],
     ['Perks', perkText() || '–', 3]
   ];
   $('pStats').innerHTML = st
@@ -333,3 +343,45 @@ addEventListener('blur', () => {
   for (const k in K) K[k] = 0;
   if (S.mode === 'play') pause(true);
 });
+// Info popups: hover (or click) a dash part to read in a small window what it shows. The text is in its data-tip attribute,
+// kept up to date by the HUD code (tipSet in 33-hud.js); an open popup follows the text.
+{
+  const tip = $('dtip');
+  let cur = null,
+    off = 0;
+  const hide = () => {
+    cur = null;
+    tip.classList.add('hidden');
+  };
+  const show = e => {
+    cur = e;
+    tip.textContent = e.dataset.tip;
+    tip.classList.remove('hidden');
+    const st = $('stage').getBoundingClientRect(),
+      k = st.width / SW,
+      r = e.getBoundingClientRect(),
+      w = tip.offsetWidth,
+      h = tip.offsetHeight,
+      x = (r.left - st.left) / k + r.width / k / 2 - w / 2,
+      y = (r.top - st.top) / k - h - 10;
+    tip.style.left = clamp(Math.round(x), 6, SW - w - 6) + 'px';
+    tip.style.top = Math.round(y < 6 ? (r.bottom - st.top) / k + 10 : y) + 'px';
+  };
+  document.addEventListener('mouseover', ev => {
+    const t = ev.target.closest && ev.target.closest('[data-tip]');
+    if (t && !$('hud').classList.contains('hidden') && S.mode !== 'title') show(t);
+    else if (cur) hide();
+  });
+  document.addEventListener('click', ev => {
+    const t = ev.target.closest && ev.target.closest('[data-tip]');
+    if (!t || $('hud').classList.contains('hidden')) return;
+    show(t);
+    clearTimeout(off);
+    off = setTimeout(hide, 5000);
+  });
+  setInterval(() => {
+    if (!cur) return;
+    if (S.mode === 'title' || !tip.textContent) return hide();
+    if (tip.textContent !== cur.dataset.tip) tip.textContent = cur.dataset.tip;
+  }, 250);
+}

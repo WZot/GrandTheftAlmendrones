@@ -67,7 +67,7 @@ function palaceTalk(n) {
           label: 'Accept the keys',
           dis: S.stash.length >= STASH_MAX,
           fn: () => {
-            S.stash.push({t: 'limo', col: '#1b1b24', seed: 7, rust: 0, fuel: 100, brk: 0});
+            S.stash.push({t: 'limo', col: '#1b1b24', seed: 7, rust: 0, fuel: 100, brk: 0, owned: 1});
             S.limoGiven = 1;
             sfxCash();
             toast(_t('The government limousine is waiting in your garage car park.'), 'good');
@@ -85,7 +85,7 @@ function palaceTalk(n) {
       [{label: 'Voy', pink: 1}]
     );
   } else {
-    const why = me.stolen ? 0 : S.permit <= 0 ? 1 : S.heat >= 1 ? 2 : me.pax.length ? 3 : 4;
+    const why = me.stolen && !me.stolen.owned ? 0 : S.permit <= 0 ? 1 : S.heat >= 1 ? 2 : me.pax.length ? 3 : 4;
     const intro = [
       '"Compañero, el Palacio necesita choferes de confianza. Los carros oficiales no tienen gasolina… ni repuestos. Lleve a un funcionario sin un solo golpe y hablamos."<br><i>(Official rides: carry an official from the gate without a crash or a hard slide. Do three and the Palace lends you a limousine.)</i>',
       '"El compañero quedó satisfecho. Tengo otro para usted."<br><i>(The official was pleased. One more ride.)</i>',
