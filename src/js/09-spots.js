@@ -69,7 +69,10 @@ const GIVERS = [
   ['chicken', 'Doña Marta'],
   ['wifi', 'Yadiel'],
   ['party', 'Tía Caridad'],
-  ['repair', 'Orestes']
+  ['repair', 'Orestes'],
+  ['balsero', 'Rolando'],
+  ['radio', 'Bebo'],
+  ['photo', 'Mr. Dalton']
 ];
 GIVERS.forEach(([mid, name]) => {
   const p = takeSpot(260);

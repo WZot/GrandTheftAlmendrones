@@ -503,6 +503,7 @@ function render() {
   });
   drawVenues();
   drawProps();
+  drawMission2();
   drawLamps();
   drawMamas();
   drawNPCs();
@@ -665,6 +666,7 @@ function render() {
     if (!me.stall) cut(me);
     cityLightMap(lmg, clamp(L.n, 0, 1));
     heliLightMap(lmg, clamp(L.n, 0, 1));
+    missionLightMap(lmg, clamp(L.n, 0, 1));
     lmg.globalAlpha = 1;
     lmg.globalCompositeOperation = 'source-over';
     ctx.globalCompositeOperation = 'multiply';

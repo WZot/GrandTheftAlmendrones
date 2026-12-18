@@ -4,6 +4,8 @@
 // variants); a key with {0} or {1} matches any text in that place. Looked up by gloss(), which showTalk() (23-talk.js) and
 // toast() (33-hud.js) call. tools/gloss-check.js lists quoted Spanish lines in the source that have no entry here.
 const GLOSS = {
+  'Todavía hay luz, señor. Salimos de noche, cuando la guardia no ve bien.':
+    'There is still light, sir. We leave at night, when the guard cannot see well.',
   '¡Mira qué elegancia, compadre! Ni en La Habana de antes.':
     'Look at that elegance, pal! Not even in the Havana of old.',
   '¡Con ese porte te dejan pasar hasta en el Tropicana!': "With that bearing they'd let you into the Tropicana!",

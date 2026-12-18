@@ -154,6 +154,7 @@ window.__G = {
     walkOk,
     MAMAS,
     HECKLE,
+    beamHits,
     NPCS,
     get zooAn() {
       return zooAn;

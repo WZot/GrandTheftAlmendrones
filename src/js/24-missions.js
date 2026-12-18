@@ -346,6 +346,7 @@ function romGive(m, label) {
  * Uses/changes: S.mission, S.mpts, S.blackout (blackout mission).
  */
 function startMission(id) {
+  if (!startCheck2(id)) return;
   S.mission = {id, stage: 0, t: 0, d: {}};
   S.mpts = [];
   const M = S.mission,
@@ -395,6 +396,8 @@ function startMission(id) {
       d.parts = 0;
       ['Washing-machine drum', 'Soviet motor', 'Rubber belt'].forEach(n => mkPt('part', rsp(200), n));
       break;
+    default:
+      startMission2(id);
   }
   sfxBoard();
   toast(_t('MISSION: {0}', MD[id].title), 'good');
@@ -471,6 +474,7 @@ function completeMission(bonus) {
   S.mission = null;
   S.mpts = [];
   S.blackout = false;
+  cleanupMission2();
   sfxCash();
   if (M.id === 'last') return; // the ending (24a-ending.js) replaces the usual result dialog
   const n = Object.keys(S.done).length;
@@ -487,7 +491,8 @@ function completeMission(bonus) {
           (M.id === 'repair' ? ' + 3 duct tape' : '') +
           '<br>Missions completed: ' +
           n +
-          '/7',
+          '/' +
+          GIVERS.length,
         [{label: 'Dale'}]
       ),
     80
@@ -505,6 +510,7 @@ function failMission(msg) {
   S.mission = null;
   S.mpts = [];
   S.blackout = false;
+  cleanupMission2();
   me.pax = me.pax.filter(p => !p.pig);
 }
 /**
@@ -526,6 +532,7 @@ function missionCrash(imp) {
   const M = S.mission;
   if (!M) return;
   if (M.id === 'pig' && M.stage === 1) M.d.anx += imp * 0.55;
+  if (M.id === 'photo' && imp > 26) M.d.bump = 1;
   if (M.id === 'party' && M.d.items.rum && imp > 45) {
     M.d.items.rum = false;
     toast(_t('¡Se rompió el ron! Buy another bottle.'), 'warn');
@@ -547,6 +554,7 @@ function updateMissions(dt) {
     S.treat -= dt;
     if (S.treat <= 0) toast(_t('The ice cream effect wore off.'));
   }
+  updateMissions2(dt);
   const M = S.mission;
   if (!M) return;
   const d = M.d;
@@ -704,6 +712,8 @@ function missionLines() {
     case 'repair':
       l.push(_t('Parts: {0}/3{1}', d.parts, d.parts >= 3 ? _t(' → back to Orestes') : ''));
       break;
+    default:
+      missionLines2(M, l);
   }
   return {title: def.title, lines: l};
 }

@@ -431,7 +431,7 @@ const PT_KINDS = [
  */
 function missionSnap() {
   const M = S.mission;
-  if (!M) return null;
+  if (!M || ['balsero', 'radio', 'photo'].includes(M.id)) return null; // these three start again after a load
   const d = M.d,
     sd = {};
   switch (M.id) {
