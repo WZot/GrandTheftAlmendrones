@@ -734,6 +734,7 @@ function applySave(d) {
   });
   S.wps = d.wps || [];
   if (d.zoom) setZoom(d.zoom);
+  setPropBays();
   setMini && setMini();
   S.foot = d.foot ? {x: d.foot.x, y: d.foot.y, ph: 0, mv: 0, stun: 0, face: 1} : null;
   me.pax = (d.pax || []).map(p => ({

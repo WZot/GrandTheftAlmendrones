@@ -76,7 +76,7 @@ Need Node 22 or newer and Chrome (set `CHROME` if it is not in the usual place).
 - `node tools/test-gloss.js`: English translations next to Spanish speech (English mode only); `tools/gloss-check.js` lists Spanish lines that lack one.
 - `node tools/test-zoo.js`: the eighth park (Parque Zoológico): pens, fences, landmark, keeper, peanuts.
 - `node tools/test-ending.js`: Don Aurelio, the four-stop farewell tour, saving mid-tour, the epilogue and its Spanish.
-- `node tools/test-props.js`: the five homes for sale are real buildings (a tenement room up to a villa with a pool), each on its own free lot.
+- `node tools/test-props.js`: the five homes for sale are real buildings (a tenement room up to a villa with a pool), each on a whole plain block, with a gate that opens for cars once bought.
 - `node tools/test-perks.js`: tip, bribe and fine perks from reputation, love interests and homes.
 - `node tools/test-traits.js`: passenger personalities (pay rules, sickness, tip-offs, saving).
 - `node tools/test-about.js`: the About dialog opens from the title and the pause menu, and Enter or Esc close it first.

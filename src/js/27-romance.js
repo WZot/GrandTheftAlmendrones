@@ -383,13 +383,26 @@ const PROPD = [
     desc: 'A pool. In Havana. People will talk.'
   }
 ];
-// Size of each property's lot in tiles: [width along the sidewalk, depth into the block]. A better home is a bigger building.
+// Every home takes a whole ordinary block (8 x 8 building tiles), so it is part of the street and not stuck on a lot. The better
+// the home, the more of the block is house and garden; the poor ones are a crowded yard.
 const PROP_FP = [
-  [4, 3],
-  [5, 4],
-  [6, 4],
-  [7, 5],
-  [8, 6]
+  [8, 8],
+  [8, 8],
+  [8, 8],
+  [8, 8],
+  [8, 8]
+];
+// The drivable part of each home once it is yours (the gate opens): rectangles [column, row, width, rows] in lot tiles, row 0 being
+// the one next to the sidewalk. A room and an apartment have no parking.
+const PROP_BAYS = [
+  null,
+  null,
+  [[3, 0, 2, 2]],
+  [[2, 0, 4, 3]],
+  [
+    [3, 0, 2, 2],
+    [2, 2, 4, 1]
+  ]
 ];
 /**
  * Finds the sites where a property of a given size fits: a straight sidewalk with road on the other side, and a free
@@ -417,9 +430,9 @@ function propSites(w, dp) {
         const tx = s.tx + ax * i + nx * j,
           ty = s.ty + ay * i + ny * j;
         if (tileAt(tx, ty) !== T.BLDG) ok = false;
-        // ordinary blocks only: the block must not be one of the special ones
+        // ordinary blocks only: not a special block, a park or a merged landmark (a Cuartería, a school...)
         const bk = Math.floor((tx - 4) / P) + ',' + Math.floor((ty - 4) / P);
-        if (SP[bk]) ok = false;
+        if (SP[bk] || SUPERUSED[bk]) ok = false;
       }
     }
     if (!ok) continue;
@@ -456,10 +469,32 @@ const PROPS = (() => {
       site = {x: q.x, y: q.y, d: q.d, w: 4, dp: 3};
     }
     USED.push(site);
-    res[i] = Object.assign({}, PROPD[i], site, {tier: i + 1});
+    res[i] = Object.assign({}, PROPD[i], site, {tier: i + 1, bays: PROP_BAYS[i]});
   }
   return res;
 })();
+/**
+ * Opens the gate of every home the player owns (its parking tiles become driveway, drivable and walkable) and closes the rest.
+ * Uses/changes: tiles, S.props.
+ */
+function setPropBays() {
+  for (const p of PROPS) {
+    if (!p.bays) continue;
+    const th = Math.atan2(p.d[0], -p.d[1]),
+      co = Math.cos(th),
+      si = Math.sin(th);
+    for (const [i, r, wi, hr] of p.bays)
+      for (let a = 0; a < wi; a++)
+        for (let b = 0; b < hr; b++) {
+          const u = (i + a) * 16 + 8 - p.w * 8,
+            v = 8 + (r + b) * 16 + 8,
+            tx = Math.floor((p.x + u * co - v * si) / TS),
+            ty = Math.floor((p.y + u * si + v * co) / TS);
+          if (tileAt(tx, ty) === T.BLDG || tileAt(tx, ty) === T.GARAGE)
+            tiles[idx(tx, ty)] = S.props[p.id] ? T.GARAGE : T.BLDG;
+        }
+  }
+}
 /**
  * Buys a property if affordable and not already owned; +2 rep, and the achievement for
  * owning all five.
@@ -470,6 +505,7 @@ function buyProp(p) {
   if (S.props[p.id] || S.money < p.price) return;
   S.money -= p.price;
   S.props[p.id] = 1;
+  setPropBays();
   sfxCash();
   toast(_t('You bought: {0}!', p.n), 'good');
   addRep(2);
@@ -822,6 +858,7 @@ function romReset() {
   S.cleanDates = 0;
   S.dates = 0;
   S.props = {};
+  setPropBays();
   S.rentAcc = 0;
   S.jails = 0;
   S.date = null;
@@ -2121,109 +2158,150 @@ function paintProp(p, own) {
     wob = Math.round(Math.sin(S.anim * 3));
   R(0, 0, W, D, '#5b564c');
   if (p.tier === 1) {
-    // a room in a run-down tenement yard: dirt, patched tin roofs, a blue tarp and laundry
+    // a crowded tenement yard (a solar): a row of rooms down each side, a dirt courtyard with laundry and a water tank
     R(0, 0, W, D, '#7a6a52');
-    R(0, 0, W, 5, '#b9a78a');
-    R(W / 2 - 5, 0, 10, 5, '#2a1a10');
-    R(W / 2 - 5, 0, 10, 1, '#6b4a2a');
-    const tin = ['#8a6a55', '#6f8a94', '#9a9a96', '#a85c3a'];
-    for (let k = 0; k < 4; k++) {
-      R(3 + k * 14, 9, 13, D - 14, tin[k]);
-      for (let r = 0; r < 13; r += 3) R(3 + k * 14 + r, 9, 1, D - 14, shade(tin[k], -28));
-      R(3 + k * 14, 9, 13, 1, shade(tin[k], 30));
-    }
-    R(14, 18, 20, 12, '#3a78c8');
-    R(14, 18, 20, 1, '#6aa0e8');
+    for (let k = 0; k < 90; k++) R((k * 37) % W, (k * 53) % D, 2, 1, '#6a5a44');
+    R(0, 0, W, 6, '#b9a78a');
+    R(W / 2 - 8, 0, 16, 6, '#2a1a10');
+    R(W / 2 - 8, 0, 16, 1, '#6b4a2a');
+    const tin = ['#8a6a55', '#6f8a94', '#9a9a96', '#a85c3a', '#7a8a6a', '#a07a5a'];
+    for (let side = 0; side < 2; side++)
+      for (let k = 0; k < 4; k++) {
+        const x = side ? W - 42 : 4,
+          y = 12 + k * 27,
+          c = tin[(k * 2 + side) % 6];
+        R(x, y, 38, 25, c);
+        for (let r = 0; r < 38; r += 3) R(x + r, y, 1, 25, shade(c, -28));
+        R(x, y, 38, 1, shade(c, 30));
+        R(x, y + 24, 38, 1, '#3a2a1a');
+        R(side ? x : x + 34, y + 9, 4, 8, '#2a1a10');
+        R(side ? x + 1 : x + 33, y + 10, 2, 5, k === 0 ? lit : '#4a3a2a');
+        if (k % 2 === side) {
+          R(x + 6, y + 6, 1, 8, '#444');
+          R(x + 3, y + 8, 7, 1, '#444');
+        }
+      }
+    R(46, 28, 36, 1, '#555');
+    ['#e86a6a', '#f2c14e', '#fff', '#5ec4b6', '#fff', '#e86a6a', '#8ecae6'].forEach((c, k) =>
+      R(48 + k * 5, 29 + (k % 2), 4, 6, c)
+    );
+    R(46, 70, 36, 1, '#555');
+    ['#fff', '#f2c14e', '#e86a6a', '#fff', '#5ec4b6'].forEach((c, k) => R(50 + k * 6, 71 + (k % 2), 5, 5, c));
+    R(52, 42, 22, 14, '#3a78c8');
+    R(52, 42, 22, 1, '#6aa0e8');
     [
-      [16, 20],
-      [28, 26],
-      [20, 28]
+      [54, 44],
+      [66, 50],
+      [58, 52]
     ].forEach(([a, b]) => R(a, b, 3, 3, '#4a4a4a'));
-    R(3, 6, W - 6, 1, '#555');
-    ['#e86a6a', '#f2c14e', '#fff', '#5ec4b6', '#fff', '#e86a6a'].forEach((c, k) => R(7 + k * 9, 7 + (k % 2), 5, 4, c));
-    R(W - 14, 22, 1, 12, '#444');
-    R(W - 18, 24, 9, 1, '#444');
-    R(W - 17, 28, 7, 1, '#444');
-    R(W - 14, D - 11, 7, 7, '#2d4a8a');
-    R(W - 14, D - 11, 7, 1, '#4a6aba');
-    R(5, D - 8, 5, 5, '#5a5a5a');
-    R(12, D - 7, 4, 4, '#3a2a1a');
-    R(0, D - 2, W, 2, '#3a342a');
+    R(54, 84, 20, 18, '#6a5a44');
+    R(56, 80, 16, 16, '#3a7a3a');
+    R(59, 76, 10, 12, '#4a9a4a');
+    R(60, 94, 8, 6, '#6a4a2a');
+    R(48, 106, 8, 8, '#2d4a8a');
+    R(48, 106, 8, 1, '#4a6aba');
+    R(66, 108, 6, 6, '#8a6a3a');
+    R(74, 110, 5, 5, '#5a5a5a');
+    R(0, D - 3, W, 3, '#3a342a');
   } else if (p.tier === 2) {
-    // a concrete apartment block: balconies on the street side, roof units
+    // a concrete apartment block: balconies on the street side, a roof full of units, scooters at the back
     R(0, 0, W, D, '#b9b6ae');
     R(0, 0, W, 12, '#e8d8b8');
-    for (let k = 0; k < 4; k++) {
+    for (let k = 0; k < 7; k++) {
       const bx = 5 + k * 18;
-      if (k === 2) continue;
+      if (k === 3) continue;
       R(bx, 1, 12, 5, '#6a6a6a');
       R(bx + 1, 2, 10, 3, k % 2 ? '#3a8a6a' : '#c8553a');
       R(bx + 4, 6, 4, 4, lit);
     }
-    R(36, 0, 12, 12, '#d9604a');
-    R(38, 3, 8, 9, '#3a2a20');
-    R(36, 0, 12, 2, '#a8402a');
+    R(W / 2 - 6, 0, 12, 12, '#d9604a');
+    R(W / 2 - 4, 3, 8, 9, '#3a2a20');
+    R(W / 2 - 6, 0, 12, 2, '#a8402a');
     R(0, 12, W, 2, '#8f8c84');
     R(0, 12, 2, D - 12, '#8f8c84');
     R(W - 2, 12, 2, D - 12, '#8f8c84');
     R(0, D - 2, W, 2, '#8f8c84');
-    R(6, 20, 11, 9, '#9a968c');
-    R(8, 22, 7, 5, '#222');
-    R(9, 23, 5, 3, '#5a5a5a');
-    R(24, 20, 9, 9, '#7a7770');
-    R(25, 21, 7, 7, '#9a968c');
-    R(W - 24, 24, 14, 14, '#c9c6be');
-    R(W - 22, 26, 10, 10, '#5a8aa8');
-    R(W - 22, 26, 10, 2, '#8abada');
-    R(10, 38, 8, 6, '#888');
-    R(11, 39, 6, 4, '#555');
-    R(46, 44, 10, 1, '#555');
-    [0, 1, 2, 3].forEach(k => R(48 + k * 5, 45, 3, 5, ['#e86a6a', '#fff', '#f2c14e', '#5ec4b6'][k]));
-    R(W - 14, D - 14, 9, 9, '#cfcfd4');
-    R(W - 13, D - 13, 7, 7, '#9a9aa4');
+    for (let r = 0; r < 4; r++)
+      for (let c = 0; c < 4; c++) {
+        const x = 10 + c * 29,
+          y = 20 + r * 22;
+        if ((r + c) % 3 === 1) {
+          R(x, y, 9, 9, '#c9c6be');
+          R(x + 1, y + 1, 7, 7, '#5a8aa8');
+          R(x + 1, y + 1, 7, 2, '#8abada');
+        } else if ((r + c) % 3 === 2) {
+          R(x, y + 4, 22, 1, '#555');
+          R(x + 1, y + 5, 4, 5, ['#e86a6a', '#fff', '#f2c14e', '#5ec4b6'][(r + c) % 4]);
+          R(x + 8, y + 5, 4, 5, '#fff');
+          R(x + 15, y + 5, 4, 5, ['#e86a6a', '#fff', '#f2c14e', '#5ec4b6'][(r * 2 + c) % 4]);
+        } else {
+          R(x, y, 11, 8, '#9a968c');
+          R(x + 2, y + 2, 7, 4, '#222');
+          R(x + 3, y + 3, 5, 2, '#5a5a5a');
+        }
+      }
+    R(W - 28, D - 36, 20, 20, '#8a8a82');
+    R(W - 26, D - 34, 16, 16, '#aaa8a0');
+    R(8, D - 22, 40, 14, '#7a7770');
+    for (let k = 0; k < 4; k++) {
+      R(10 + k * 10, D - 20, 6, 10, ['#d9604a', '#3a78c8', '#2a2a2a', '#f2c14e'][k]);
+      R(12 + k * 10, D - 18, 2, 3, '#ddd');
+    }
+    R(W / 2 + 6, D - 22, 1, 10, '#555');
+    R(W / 2 + 2, D - 24, 9, 1, '#555');
   } else if (p.tier === 3) {
-    // a family house: fenced garden, a porch with rocking chairs, a clay tile roof
+    // a family house: fenced garden, a porch with rocking chairs, a clay tile roof, a vegetable garden at the back
     R(0, 0, W, D, '#6aa05a');
     for (let k = 0; k < W; k += 3) R(k, 0, 2, 3, '#f4f0e0');
     R(0, 2, W, 1, '#f4f0e0');
-    R(W / 2 - 6, 0, 12, 4, '#6aa05a');
-    R(W / 2 - 4, 0, 8, D > 0 ? 16 : 0, '#d9c9a0');
-    R(2, 4, 12, 8, '#4a8a4a');
-    R(3, 5, 10, 6, '#e8688a');
-    R(W - 14, 4, 12, 8, '#4a8a4a');
-    R(W - 13, 5, 10, 6, '#f2c14e');
-    R(6, 14, W - 12, 12, '#c9b08a');
-    R(6, 14, W - 12, 2, '#a89068');
-    for (let k = 0; k < 4; k++) R(6 + k * 25, 14, 3, 12, '#f4f0e0');
-    R(14, 18, 6, 6, '#7a4a2a');
-    R(15, 19, 4, 4, '#a8703a');
-    R(W - 24, 18, 6, 6, '#7a4a2a');
-    R(W - 23, 19, 4, 4, '#a8703a');
-    R(2, 26, W - 4, D - 28, '#b85c3f');
-    for (let k = 28; k < D - 4; k += 4) R(2, k, W - 4, 1, '#8f4430');
-    R(2, 26, W - 4, 2, '#d9805f');
-    R(W / 2 - 2, 28, 4, D - 34, '#d9805f');
-    R(W - 24, D - 20, 7, 10, '#8a8478');
-    R(W - 23, D - 19, 5, 3, '#222');
+    R(2, 6, 14, 10, '#4a8a4a');
+    R(3, 7, 12, 8, '#e8688a');
+    R(W - 16, 6, 14, 10, '#4a8a4a');
+    R(W - 15, 7, 12, 8, '#f2c14e');
+    R(6, 16, W - 12, 14, '#c9b08a');
+    R(6, 16, W - 12, 2, '#a89068');
+    for (let k = 0; k < 5; k++) R(6 + k * 29, 16, 3, 14, '#f4f0e0');
+    R(16, 21, 6, 6, '#7a4a2a');
+    R(17, 22, 4, 4, '#a8703a');
+    R(W - 24, 21, 6, 6, '#7a4a2a');
+    R(W - 23, 22, 4, 4, '#a8703a');
+    R(2, 34, W - 4, 56, '#b85c3f');
+    for (let k = 36; k < 90; k += 4) R(2, k, W - 4, 1, '#8f4430');
+    R(2, 34, W - 4, 2, '#d9805f');
+    R(W / 2 - 2, 36, 4, 52, '#d9805f');
+    R(W - 30, 50, 8, 12, '#8a8478');
+    R(W - 29, 51, 6, 3, '#222');
+    R(14, 46, 10, 8, '#8ab4d8');
+    // the driveway runs up to the house between the porch steps
+    R(W / 2 - 16, 0, 32, 32, '#9a968c');
+    R(W / 2 - 16, 0, 1, 32, '#7a766c');
+    R(W / 2 + 15, 0, 1, 32, '#7a766c');
+    for (let k = 8; k < 32; k += 8) R(W / 2 - 16, k, 32, 1, '#8a867c');
+    // the back garden
+    R(0, 94, W, 2, '#f4f0e0');
+    for (let k = 0; k < 4; k++) R(10, 100 + k * 6, 44, 3, '#5a3a1e');
+    for (let k = 0; k < 4; k++) R(10, 99 + k * 6, 44, 1, '#3f8a4a');
+    R(W - 44, 98, 30, 26, '#4a9a52');
+    R(W - 38, 102, 18, 18, '#3a8a46');
+    R(W - 32, 106, 6, 6, '#2f7a3a');
+    R(64, 110, 14, 10, '#a8703a');
+    R(66, 112, 10, 6, '#7a4a2a');
     R(24, 8 + wob, 5, 3, '#c89a5a');
     R(24, 11 + wob, 2, 1, '#6a4a2a');
     R(27, 8 + wob, 2, 1, '#2a1a10');
+    R(0, D - 3, W, 3, '#f4f0e0');
   } else if (p.tier === 4) {
     // a colonial house around a courtyard: arcade on the street, a fountain, clay tiles, stained glass
     R(0, 0, W, D, '#d6a85a');
     R(0, 0, W, 14, '#ecd9a0');
-    for (let k = 0; k < 7; k++) {
-      R(4 + k * 15, 0, 3, 14, '#f8f0d8');
-      if (k < 6) {
-        R(7 + k * 15, 3, 12, 11, '#3a2a22');
-        R(8 + k * 15, 2, 10, 2, '#3a2a22');
-        R(9 + k * 15, 6, 8, 4, k % 2 ? '#c8402a' : '#2a68b8');
+    for (let k = 0; k < 8; k++) {
+      R(4 + k * 17, 0, 3, 14, '#f8f0d8');
+      if (k < 7) {
+        R(8 + k * 17, 3, 12, 11, '#3a2a22');
+        R(9 + k * 17, 2, 10, 2, '#3a2a22');
+        R(10 + k * 17, 6, 8, 4, k % 2 ? '#c8402a' : '#2a68b8');
       }
     }
-    R(W / 2 - 8, 0, 16, 14, '#6a3a1e');
-    R(W / 2 - 1, 0, 2, 14, '#3a1e0e');
-    R(W / 2 - 10, 1, 3, 3, '#ffd166');
-    R(W / 2 + 7, 1, 3, 3, '#ffd166');
     R(0, 14, W, D - 14, '#b85c3f');
     for (let k = 16; k < D; k += 4) R(0, k, W, 1, '#8f4430');
     R(0, 14, W, 2, '#d9805f');
@@ -2235,9 +2313,17 @@ function paintProp(p, own) {
     R(cx - 2, cy - 2, cw + 4, ch + 4, '#f8f0d8');
     for (let a = 0; a < cw; a += 6)
       for (let b = 0; b < ch; b += 6) R(cx + a, cy + b, 6, 6, ((a + b) / 6) % 2 ? '#c8b89a' : '#b9a888');
-    R(cx + cw / 2 - 7, cy + ch / 2 - 7, 14, 14, '#f8f0d8');
-    R(cx + cw / 2 - 6, cy + ch / 2 - 6, 12, 12, '#4fa8d8');
-    R(cx + cw / 2 - 2 + wob, cy + ch / 2 - 2, 4, 4, '#bfe8f8');
+    // the wide carriage gate and the way in
+    R(W / 2 - 32, 0, 64, 14, '#a89a80');
+    R(W / 2 - 35, 0, 3, 14, '#f8f0d8');
+    R(W / 2 + 32, 0, 3, 14, '#f8f0d8');
+    R(W / 2 - 36, 1, 3, 3, '#ffd166');
+    R(W / 2 + 33, 1, 3, 3, '#ffd166');
+    R(W / 2 - 32, 14, 64, 34, '#a89a80');
+    for (let k = 20; k < 48; k += 8) R(W / 2 - 32, k, 64, 1, '#98896f');
+    R(cx + cw / 2 - 7, cy + ch - 15, 14, 14, '#f8f0d8');
+    R(cx + cw / 2 - 6, cy + ch - 14, 12, 12, '#4fa8d8');
+    R(cx + cw / 2 - 2 + wob, cy + ch - 10, 4, 4, '#bfe8f8');
     [
       [cx + 1, cy + 1],
       [cx + cw - 7, cy + 1],
@@ -2247,55 +2333,57 @@ function paintProp(p, own) {
       R(a, b, 6, 6, '#8a4a2a');
       R(a + 1, b + 1, 4, 4, '#3f8a4a');
     });
-    for (let k = 0; k < 5; k++) R(10 + k * 20, D - 7, 8, 4, lit);
+    for (let k = 0; k < 6; k++) R(10 + k * 20, D - 7, 8, 4, lit);
   } else {
-    // a modern villa: gate and wall, driveway with a car, lawn and palms, a flat white house and a pool
+    // a modern villa: gate and wall, a forecourt, lawn and palms, a flat white house, a pool and a back garden
     R(0, 0, W, D, '#5fae5a');
     for (let k = 0; k < W; k += 8) R(k, 4, 6, 6, k % 16 ? '#4a9a52' : '#559f58');
     R(0, 0, W, 4, '#f4f0e8');
     R(0, 3, W, 1, '#c9c2b4');
-    R(W / 2 - 12, 0, 24, 4, '#222');
-    R(W / 2 - 14, 0, 4, 4, '#f4f0e8');
-    R(W / 2 + 10, 0, 4, 4, '#f4f0e8');
-    R(W / 2 - 14, 0, 4, 1, '#ffd166');
-    R(W / 2 + 10, 0, 4, 1, '#ffd166');
-    R(W / 2 - 14, 4, 28, 34, '#8a8a92');
-    R(W / 2 - 14, 4, 28, 1, '#a8a8b0');
-    // a parked car on the drive
-    R(W / 2 - 6, 14, 12, 22, '#101018');
-    R(W / 2 - 5, 18, 10, 6, '#7ec8e8');
-    R(W / 2 - 5, 28, 10, 4, '#7ec8e8');
-    R(W / 2 - 5, 15, 2, 2, '#ffe9a0');
-    R(W / 2 + 3, 15, 2, 2, '#ffe9a0');
+    R(W / 2 - 16, 0, 32, 4, '#222');
+    R(W / 2 - 20, 0, 4, 4, '#f4f0e8');
+    R(W / 2 + 16, 0, 4, 4, '#f4f0e8');
+    R(W / 2 - 20, 0, 4, 1, '#ffd166');
+    R(W / 2 + 16, 0, 4, 1, '#ffd166');
+    // the drive widens into a forecourt in front of the house
+    R(W / 2 - 16, 4, 32, 30, '#8a8a92');
+    R(W / 2 - 32, 32, 64, 16, '#8a8a92');
+    R(W / 2 - 16, 4, 32, 1, '#a8a8b0');
+    R(W / 2 - 32, 47, 64, 1, '#6a6a72');
+    for (let k = 0; k < 4; k++) R(W / 2 - 28 + k * 16, 38, 1, 9, '#e8e8e8');
     // the house
-    R(10, 38, W - 20, 30, '#f4f4f0');
-    R(10, 38, W - 20, 2, '#c9c9c4');
-    R(10, 66, W - 20, 2, '#a8a8a4');
-    R(14, 42, 26, 22, '#e0e0da');
-    R(18, 46, 18, 14, '#2a4a6a');
-    R(18, 46, 18, 2, '#5a8ab8');
-    R(W - 50, 42, 34, 22, '#e0e0da');
-    for (let k = 0; k < 3; k++) R(W - 46 + k * 10, 46, 8, 14, '#2a4a6a');
-    R(W / 2 - 10, 60, 20, 6, '#c8a24a');
-    for (let k = 0; k < 6; k++) R(W / 2 - 9 + k * 3, 62, 2, 4, lit);
+    R(10, 50, W - 20, 22, '#f4f4f0');
+    R(10, 50, W - 20, 2, '#c9c9c4');
+    R(10, 70, W - 20, 2, '#a8a8a4');
+    R(14, 54, 26, 14, '#e0e0da');
+    R(18, 56, 18, 10, '#2a4a6a');
+    R(18, 56, 18, 2, '#5a8ab8');
+    R(W - 50, 54, 34, 14, '#e0e0da');
+    for (let k = 0; k < 3; k++) R(W - 46 + k * 10, 56, 8, 10, '#2a4a6a');
+    R(W / 2 - 10, 64, 20, 6, '#c8a24a');
+    for (let k = 0; k < 6; k++) R(W / 2 - 9 + k * 3, 66, 2, 4, lit);
     // the pool
-    R(18, 70, W - 36, D - 72, '#e8dcc0');
-    R(22, 73, W - 44, D - 78, '#4fc3e8');
-    R(22, 73, W - 44, 2, '#8adcf4');
-    R(30 + (((S.anim * 6) % 20) | 0), 78, 6, 1, '#bff0fa');
-    R(50 + (((S.anim * 5) % 20) | 0), 82, 6, 1, '#bff0fa');
-    R(W - 40, 75, 8, 4, '#fff');
-    R(W - 40, 75, 8, 1, '#e86a6a');
-    R(W - 30, 75, 8, 4, '#fff');
-    R(W - 30, 75, 8, 1, '#f2c14e');
-    R(8, 72, 12, 12, '#d9604a');
-    R(10, 74, 8, 8, '#f4f0e0');
+    R(18, 74, W - 36, 38, '#e8dcc0');
+    R(22, 77, W - 44, 32, '#4fc3e8');
+    R(22, 77, W - 44, 2, '#8adcf4');
+    R(30 + (((S.anim * 6) % 20) | 0), 84, 6, 1, '#bff0fa');
+    R(50 + (((S.anim * 5) % 20) | 0), 92, 6, 1, '#bff0fa');
+    R(70 + (((S.anim * 4) % 20) | 0), 100, 6, 1, '#bff0fa');
+    R(W - 40, 79 + 30, 8, 4, '#fff');
+    R(W - 40, 79 + 30, 8, 1, '#e86a6a');
+    R(W - 30, 79 + 30, 8, 4, '#fff');
+    R(W - 30, 79 + 30, 8, 1, '#f2c14e');
+    R(6, 78, 12, 12, '#d9604a');
+    R(8, 80, 8, 8, '#f4f0e0');
     // palms and hedges
     [
       [3, 12],
       [W - 10, 12],
-      [3, 44],
-      [W - 10, 44]
+      [3, 50],
+      [W - 10, 50],
+      [3, 114],
+      [W - 10, 114],
+      [W / 2 - 4, 114]
     ].forEach(([a, b]) => {
       R(a + 3, b + 3, 2, 2, '#6a4a2a');
       R(a, b + 2, 8, 2, '#2f8a4a');
@@ -2303,6 +2391,12 @@ function paintProp(p, own) {
       R(a + 1, b, 6, 6, '#3fae5a');
     });
     R(0, D - 3, W, 3, '#3f8a4a');
+  }
+  // a home that is not yours has its gate shut
+  if (p.bays && !own) {
+    const g = p.bays[0];
+    R(g[0] * 16, 0, g[2] * 16, 3, '#2a2a30');
+    for (let k = 0; k < g[2] * 16; k += 4) R(g[0] * 16 + k, 0, 1, 6, '#6a6a74');
   }
   // the shaded edge along the back and the right side
   ctx.fillStyle = 'rgba(0,0,0,.18)';

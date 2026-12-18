@@ -246,6 +246,7 @@ window.__G = {
   runDate,
   startRide,
   buyProp,
+  setPropBays,
   propMenu,
   boutique,
   charisma,

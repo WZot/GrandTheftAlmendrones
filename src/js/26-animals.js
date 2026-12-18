@@ -215,23 +215,32 @@ function updateAnimals(dt) {
       if (a.state === 'done' && a.t > 5) animals.splice(i, 1);
       else if (a.life > 30) animals.splice(i, 1);
     } else if (a.k === 'pig') {
-      if (a.t > rand(1.2, 2.6)) {
-        a.t = 0;
-        if (Math.random() < 0.5) {
+      // A pig trots in short runs and stops to sniff in between, instead of turning at random every second.
+      if (a.pause > 0) {
+        a.pause -= dt;
+        a.mv = 0;
+      } else {
+        if (a.t > rand(1.4, 2.8)) {
+          a.t = 0;
+          if (Math.random() < 0.45) a.pause = rand(0.7, 1.6);
+          else if (Math.random() < 0.5) {
+            const d = pick(DIRS);
+            a.dx = d[0];
+            a.dy = d[1];
+          }
+        }
+        const nx = a.x + a.dx * 34 * dt,
+          ny = a.y + a.dy * 34 * dt;
+        if (walkable(nx, ny)) {
+          a.x = nx;
+          a.y = ny;
+          a.mv = 1;
+        } else {
           const d = pick(DIRS);
           a.dx = d[0];
           a.dy = d[1];
+          a.pause = 0.3;
         }
-      }
-      const nx = a.x + a.dx * a.sp * dt,
-        ny = a.y + a.dy * a.sp * dt;
-      if (walkable(nx, ny)) {
-        a.x = nx;
-        a.y = ny;
-      } else {
-        const d = pick(DIRS);
-        a.dx = d[0];
-        a.dy = d[1];
       }
       if (a.life > 26) animals.splice(i, 1);
     } else if (a.k === 'dog') {
@@ -594,11 +603,29 @@ function drawAnimals() {
         ctx.fillRect(sx - 1, sy - 12 - Math.round(Math.sin(S.anim * 6)), 3, 3);
       }
     } else if (a.k === 'pig') {
-      R(-4, -2, 8, 5, '#ffb6c1');
-      R(4, -1, 2, 3, '#ff9aa8');
-      R(-4, -3, 2, 1, '#ff9aa8');
-      R(-5, 0, 1, 1, '#ff7a8a');
-      R(-3 + (Math.floor(S.anim * 10) % 2), 3, 1, 1, '#c87080');
+      const step = a.mv ? Math.floor(S.anim * 9) % 2 : 0;
+      if (Math.abs(a.dy) > Math.abs(a.dx) && a.state !== 'sleep') {
+        // walking up or down the screen: body upright, snout at the front
+        const up = a.dy < 0;
+        R(-2, -4, 5, 8, '#ffb6c1');
+        R(-2, up ? -6 : 4, 5, 2, '#ff9aa8');
+        R(up ? -1 : 0, up ? -5 : 5, 1, 1, '#7a3a48');
+        R(-3, -3 + step, 1, 2, '#c87080');
+        R(3, -3 + (1 - step), 1, 2, '#c87080');
+        R(-3, 1 + (1 - step), 1, 2, '#c87080');
+        R(3, 1 + step, 1, 2, '#c87080');
+        R(0, up ? 4 : -5, 1, 1, '#ff7a8a');
+      } else {
+        R(-4, -2, 8, 5, '#ffb6c1');
+        R(4, -1, 2, 3, '#ff9aa8');
+        R(5, 0, 1, 1, '#7a3a48');
+        R(2, -3, 2, 1, '#ff9aa8');
+        R(-5, 0 + (a.mv ? step - 1 : 0), 1, 1, '#ff7a8a');
+        R(-3 + step, 3, 1, 1, '#c87080');
+        R(-1 + (1 - step), 3, 1, 1, '#c87080');
+        R(1 + step, 3, 1, 1, '#c87080');
+        R(3 + (1 - step), 3, 1, 1, '#c87080');
+      }
     } else if (a.k === 'dog') {
       if (a.state === 'sleep') {
         R(-4, -1, 8, 4, '#a8794a');
