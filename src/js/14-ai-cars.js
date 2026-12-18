@@ -485,8 +485,8 @@ function updateAI(c, dt) {
   else if (c.kind === 'amb') ambAI(c, dt);
   else if (c.kind === 'tow') towAI(c, dt);
   else {
-    const t = navTarget(c, undefined, undefined, 0);
-    driveTo(c, dt, t.x, t.y, c.cruise * (S.apagonT > 0 ? 0.7 : 1));
+    const t = navTarget(c, c.goal && c.goal.x, c.goal && c.goal.y, 0);
+    driveTo(c, dt, t.x, t.y, c.cruise * (S.apagonT > 0 && !c.escort ? 0.7 : 1));
     if (c.kind === 'fleet') {
       if (!c.fs) initFleet(c, 0);
       c.fs.t += dt;

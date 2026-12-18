@@ -1916,12 +1916,80 @@ Object.assign(STR_ES,{
  "¡Comparsa! A carnival conga line comes down the street. Follow the float slowly and the crowd will tip you.":"¡Comparsa! Una conga de carnaval baja por la calle. Sigue la carroza despacio y la gente te dará propina.",
  "¡Te uniste a la comparsa! The street knows your name: +1 reputation.":"¡Te uniste a la comparsa! La calle sabe tu nombre: +1 de reputación.",
 });
+Object.assign(STR_ES,{
+ "\"Una delegación extranjera visita La Habana y quieren verlo todo. Tres paradas, una foto en cada una, y ni un frenazo. Es gente muy fina.\"<br><i>(A foreign delegation wants the sights: three stops, a photo at each, and no bumps.)</i>":"\"Una delegación extranjera visita La Habana y quieren verlo todo. Tres paradas, una foto en cada una, y ni un frenazo. Es gente muy fina.\"<br><i>(Una delegación extranjera quiere ver los lugares: tres paradas, una foto en cada una y sin golpes.)</i>",
+ "\"Este sobre no ha pasado por ninguna oficina. Si ve una patrulla, usted no me conoce. Y llegue a tiempo, compañero.\"<br><i>(A discreet ride: no police, no heat, and on time. If a cop notices you, the passenger gets out.)</i>":"\"Este sobre no ha pasado por ninguna oficina. Si ve una patrulla, usted no me conoce. Y llegue a tiempo, compañero.\"<br><i>(Un viaje discreto: sin policía, sin calor y a tiempo. Si un policía te nota, el pasajero se baja.)</i>",
+ "\"El Ministro sale en su coche. Sígalo de cerca, que lo vean a usted detrás, hasta el destino. Con la policía encima, ni se acerque.\"<br><i>(The Minister's limousine leaves the gate. Follow close behind it all the way to the destination. Stay under 230 px, keep the police away.)</i>":"\"El Ministro sale en su coche. Sígalo de cerca, que lo vean a usted detrás, hasta el destino. Con la policía encima, ni se acerque.\"<br><i>(La limusina del Ministro sale de la puerta. Síguela de cerca hasta el destino: a menos de 230 px y lejos de la policía.)</i>",
+ "\"Un técnico quiere irse del país. Oficialmente usted nunca lo vio. El ejército lo busca con un helicóptero. Escóndase en un garaje o un patio si lo ve.\"<br><i>(Carry a man the army is hunting. The Mi-8 will search for you: hide in a garage or a yard to shake it. Five seconds in its light and the army is on you.)</i>":"\"Un técnico quiere irse del país. Oficialmente usted nunca lo vio. El ejército lo busca con un helicóptero. Escóndase en un garaje o un patio si lo ve.\"<br><i>(Lleva a un hombre que el ejército busca. El Mi-8 te buscará: escóndete en un garaje o un patio. Cinco segundos en su luz y el ejército va por ti.)</i>",
+ "The Palace is pleased. That was the last job.":"El Palacio está contento. Ese fue el último trabajo.",
+ "A delegation waits at the gate. Honk (H) next to them: {0}, {1}, then {2}.":"Una delegación espera en la puerta. Toca la bocina (H) a su lado: {0}, {1} y luego {2}.",
+ "The delegation climbs in. Stops: {0}, {1}, then {2}. A photo at each, and no bumps.":"La delegación se sube. Paradas: {0}, {1} y luego {2}. Una foto en cada una y sin golpes.",
+ "He clutches a sealed envelope. No police, no heat, and do not dawdle.":"Aprieta un sobre sellado. Sin policía, sin calor y sin demoras.",
+ "The defector ducks down in the back. An army Mi-8 is up: get under cover when it comes.":"El desertor se agacha atrás. Hay un Mi-8 del ejército en el aire: busca techo cuando venga.",
+ "\"Esto no me conviene.\" The passenger saw the police. This ride will not count.":"\"Esto no me conviene.\" El pasajero vio a la policía. Este viaje no cuenta.",
+ "The passenger checks his watch and sighs. Too late: this ride will not count.":"El pasajero mira su reloj y suspira. Muy tarde: este viaje no cuenta.",
+ "The Minister's limousine is at the gate. It leaves in a few seconds: stay close behind it.":"La limusina del Ministro está en la puerta. Sale en unos segundos: sigue de cerca detrás.",
+ "The Minister's limousine is gone. The job is off.":"La limusina del Ministro desapareció. El trabajo se cancela.",
+ "Stay close to the limousine!":"¡Quédate cerca de la limusina!",
+ "You lost the Minister. The Palace will not forget it.":"Perdiste al Ministro. El Palacio no lo olvidará.",
+ "The police are on you. The limousine drives on without you: the job is off.":"La policía te persigue. La limusina sigue sin ti: el trabajo se cancela.",
+ "The Minister arrives safely: +${0}. Favour {1} of {2}.":"El Ministro llega sano y salvo: +${0}. Favor {1} de {2}.",
+ "¡Te vieron! The army is on you.":"¡Te vieron! El ejército va por ti.",
+ "\"El coche es suyo, compañero. Cuídelo; en estos tiempos nadie regala nada. Por ahora no hay más trabajo, pero el Palacio no olvida.\"<br><i>(The limousine is yours: collect it at Chicho's garage. No more jobs for now.)</i>":"\"El coche es suyo, compañero. Cuídelo; en estos tiempos nadie regala nada. Por ahora no hay más trabajo, pero el Palacio no olvida.\"<br><i>(La limusina es tuya: recógela en el taller de Chicho. Por ahora no hay más trabajos.)</i>",
+ "\"El funcionario ya lo espera en la puerta, compañero. No lo haga esperar.\"<br><i>(An official is waiting at the gate, or already in your car, or the Minister's limousine is out. A smooth ride counts.)</i>":"\"El funcionario ya lo espera en la puerta, compañero. No lo haga esperar.\"<br><i>(Un funcionario espera en la puerta, o ya va en tu coche, o la limusina del Ministro está fuera. Un viaje suave cuenta.)</i>",
+});
 /* ==================== English glosses for Spanish speech ==================== */
 // In English mode, lines that characters say in Spanish get an English translation next to them, so the dates and talks
 // stay playable without Spanish. In Spanish mode nothing is added. Keys are the exact Spanish lines (also the female-player
 // variants); a key with {0} or {1} matches any text in that place. Looked up by gloss(), which showTalk() (23-talk.js) and
 // toast() (33-hud.js) call. tools/gloss-check.js lists quoted Spanish lines in the source that have no entry here.
 const GLOSS = {
+  '¡Mira qué elegancia, compadre! Ni en La Habana de antes.':
+    'Look at that elegance, pal! Not even in the Havana of old.',
+  '¡Con ese porte te dejan pasar hasta en el Tropicana!': "With that bearing they'd let you into the Tropicana!",
+  '¡Ese sí sabe vestirse, mi hermano!': 'That one knows how to dress, brother!',
+  '¡Ese motor suena como una olla de presión!': 'That engine sounds like a pressure cooker!',
+  '¡Llévalo al cementerio de carros, compay!': 'Take it to the car graveyard, pal!',
+  '¡Eso echa más humo que una locomotora!': 'That puts out more smoke than a locomotive!',
+  '¡Mi abuelo tenía un reloj más fiable que ese carro!': 'My grandfather had a watch more reliable than that car!',
+  '¡Se te cae a pedazos, asere!': "It's falling apart on you, buddy!",
+  '¡Ese carro necesita cariño, mi hermano!': 'That car needs some love, brother!',
+  '¡Oye, ese motor está pidiendo auxilio!': 'Hey, that engine is calling for help!',
+  '¡Dale un arreglito a ese almendrón, que se queja!': 'Give that almendrón a little fix, it is complaining!',
+  '¡Qué bien suena ese motor, compadre!': 'That engine sounds great, pal!',
+  '¡Ese almendrón está como nuevo!': 'That almendrón looks brand new!',
+  '¡Este sí que lo cuida, qué belleza!': 'This one really takes care of it, what a beauty!',
+  '¡Se te ahogó, mi hermano! ¡Empuja!': 'It stalled on you, brother! Push!',
+  '¡Ábrele el capó y échale una oración!': 'Open the hood and say a prayer!',
+  '¡Oye, que ya vas en vapor!': "Hey, you're running on fumes!",
+  '¡Busca gasolina, que el tanque llora!': 'Find some gas, the tank is crying!',
+  '¡Ese caballo trabaja más que el ministro!': 'That horse works harder than the minister!',
+  '¡Dale zanahorias, que no hay gasolina!': "Give him carrots, there's no gasoline!",
+  '¡Cuidado, que ahí va un ministro!': 'Careful, there goes a minister!',
+  '¡Ese carro es del Palacio, compay!': 'That car is from the Palace, pal!',
+  '¡Viva el amor, compadre!': 'Long live love, pal!',
+  '¡Ese carro huele a boda!': 'That car smells like a wedding!',
+  '¡Ese carro no es tuyo, ¿verdad?!': "That car isn't yours, is it?!",
+  '¡Mira quién maneja… con prisa!': "Look who's driving… in a hurry!",
+  '¡Compañero, ese traje lo usó mi tío en el 59!': 'Comrade, my uncle wore that suit in 59!',
+  '¡Ese sombrero ya vio tiempos mejores!': 'That hat has seen better days!',
+  '¡Qué apagón, compadre! No se ve ni el almendrón!': 'What a blackout, pal! You cannot even see the almendrón!',
+  '¡Con esta oscuridad hasta el farol tiene miedo!': 'In this darkness even the streetlight is scared!',
+  '¡Ese taxi va más lleno que la guagua!': 'That taxi is more packed than the bus!',
+  '¡Que no se rompa el eje, que van seis!': "Don't let the axle break, there are six of them!",
+  '¡Corre, que viene la policía!': 'Run, the police are coming!',
+  '¡Eso, huye, que tú puedes!': 'That is it, run, you can do it!',
+  'Una delegación extranjera visita La Habana y quieren verlo todo. Tres paradas, una foto en cada una, y ni un frenazo. Es gente muy fina.':
+    'A foreign delegation is visiting Havana and wants to see everything. Three stops, a photo at each, and not a single hard brake. They are very refined people.',
+  'Este sobre no ha pasado por ninguna oficina. Si ve una patrulla, usted no me conoce. Y llegue a tiempo, compañero.':
+    'This envelope has not been through any office. If you see a patrol, you do not know me. And arrive on time, comrade.',
+  'El Ministro sale en su coche. Sígalo de cerca, que lo vean a usted detrás, hasta el destino. Con la policía encima, ni se acerque.':
+    'The Minister is leaving in his car. Follow close, let them see you behind him, all the way to the destination. With the police on you, do not even come near.',
+  'Un técnico quiere irse del país. Oficialmente usted nunca lo vio. El ejército lo busca con un helicóptero. Escóndase en un garaje o un patio si lo ve.':
+    'A technician wants to leave the country. Officially you never saw him. The army is looking for him with a helicopter. Hide in a garage or a yard if you see it.',
+  'El coche es suyo, compañero. Cuídelo; en estos tiempos nadie regala nada. Por ahora no hay más trabajo, pero el Palacio no olvida.':
+    'The car is yours, comrade. Look after it; in these times nobody gives anything away. There is no more work for now, but the Palace does not forget.',
+  'Esto no me conviene.': 'This does not suit me.',
   'Alto ahí, compañero. El Palacio no es un parque. Bueno… hoy sí.':
     'Halt, comrade. The Palace is not a park. Well… today it is.',
   'Los carros oficiales no tienen gasolina, pero la guardia sigue en pie.':
@@ -6105,8 +6173,8 @@ function updateAI(c, dt) {
   else if (c.kind === 'amb') ambAI(c, dt);
   else if (c.kind === 'tow') towAI(c, dt);
   else {
-    const t = navTarget(c, undefined, undefined, 0);
-    driveTo(c, dt, t.x, t.y, c.cruise * (S.apagonT > 0 ? 0.7 : 1));
+    const t = navTarget(c, c.goal && c.goal.x, c.goal && c.goal.y, 0);
+    driveTo(c, dt, t.x, t.y, c.cruise * (S.apagonT > 0 && !c.escort ? 0.7 : 1));
     if (c.kind === 'fleet') {
       if (!c.fs) initFleet(c, 0);
       c.fs.t += dt;
@@ -6951,6 +7019,7 @@ function updateTraits(dt) {
   for (let i = me.pax.length - 1; i >= 0; i--) {
     const p = me.pax[i];
     if (!p.trait) continue;
+    if (p.trait === 'vip') palaceRideStep(p, dt);
     if (p.trait === 'talker' || p.trait === 'drunk' || p.trait === 'vip')
       p.rough = Math.max(0, (p.rough || 0) - 3 * dt + (slip > 100 ? (slip - 100) * 0.06 * dt : 0));
     if (p.trait === 'talker') {
@@ -7113,6 +7182,7 @@ function updatePax(dt) {
               col: q.col,
               bail: 0,
               trait: q.trait,
+              job: q.job,
               rough: 0,
               route: q.route || undefined,
               honey: q.honey,
@@ -7130,7 +7200,7 @@ function updatePax(dt) {
                 ),
                 'good'
               );
-            else if (q.route)
+            else if (q.route && !q.job)
               toast(
                 _t(
                   'A tourist wants the tour: {0}, {1}, then {2}. Stop a moment at each sight for a photo.',
@@ -7148,7 +7218,7 @@ function updatePax(dt) {
                     : q.trait === 'free'
                       ? _t('A freelancer climbs in and gives you a wink. Keep an eye out for the police!')
                       : q.trait === 'vip'
-                        ? _t('An official climbs in without a word. No bumps, no slides: he is counting.')
+                        ? palaceBoardMsg(q)
                         : _t('A man in sunglasses climbs in. He is scribbling notes…')
               );
             ftxt(me.x, me.y - 14, '→ ' + q.dest.name, '#9be3c4');
@@ -7212,15 +7282,17 @@ function updatePax(dt) {
           bonus += x;
           note = _t(' (conversation {0})', x);
         } else if (q.trait === 'vip') {
-          if ((q.rough || 0) < 25) {
-            const x = Math.round(q.fare * 0.3);
+          if ((q.rough || 0) < 25 && !q.failed) {
+            const x = Math.round(q.fare * palaceTip(q));
             bonus += x;
             note = _t(' (the official is pleased {0})', x);
             S.favor++;
             toast(
-              S.favor >= PALACE_JOBS
-                ? _t('The Palace is pleased. Go and see the secretary at the gate.')
-                : _t('Favour {0} of {1} for the Palace.', S.favor, PALACE_JOBS),
+              S.favor >= PALACE_TOTAL
+                ? _t('The Palace is pleased. That was the last job.')
+                : S.favor === PALACE_JOBS && !S.limoGiven
+                  ? _t('The Palace is pleased. Go and see the secretary at the gate.')
+                  : _t('Favour {0} of {1} for the Palace.', S.favor, S.limoGiven ? PALACE_TOTAL : PALACE_JOBS),
               'good'
             );
           } else {
@@ -9139,9 +9211,11 @@ function speak(t) {
 function updateHeli(dt) {
   S.heliCd = Math.max(0, (S.heliCd || 0) - dt);
   let h = S.heli;
+  // the army hunts the player (heat 4 or a hot limousine), or a palace defector is on board
+  const hunt = S.milOn || me.pax.some(p => p.job === 'defector');
   if (!h) {
     S.heliSees = false;
-    if (!S.milOn || S.heliCd > 0 || S.mode !== 'play') return;
+    if (!hunt || S.heliCd > 0 || S.mode !== 'play') return;
     const a = Math.random() * 6.28,
       A = ACT();
     h = S.heli = {
@@ -9174,10 +9248,10 @@ function updateHeli(dt) {
   h.t += dt;
   h.rot += dt * 38;
   h.life -= dt;
-  if (!S.milOn) h.lost += dt;
+  if (!hunt) h.lost += dt;
   if (!h.leaving && (h.life <= 0 || (h.lost > 8 && !S.heliSees) || S.mode === 'title')) {
     h.leaving = true;
-    S.heliCd = 120;
+    S.heliCd = me.pax.some(p => p.job === 'defector') ? 25 : 120;
     if (S.heliSees) toast(_t('The helicopter has to go home: out of fuel.'), 'good');
   }
   // fly: toward a point above the player, or away when leaving
@@ -12030,17 +12104,10 @@ const PALACE_JOBS = 3;
  */
 function palaceTalk(n) {
   const gate = paradas.find(p => p.name === 'Palacio de la Unidad');
-  const waiting = (gate && gate.q.some(q => q.trait === 'vip')) || me.pax.some(p => p.trait === 'vip');
+  const waiting = S.escort || (gate && gate.q.some(q => q.trait === 'vip')) || me.pax.some(p => p.trait === 'vip');
   const name = 'El Secretario';
-  if (S.limoGiven) {
-    showTalk(
-      name,
-      _t(
-        '"El coche es suyo, compañero. Cuídelo; en estos tiempos nadie regala nada."<br><i>(The limousine is yours: collect it at Chicho\'s garage.)</i>'
-      ),
-      [{label: 'Gracias', pink: 1}]
-    );
-  } else if (S.favor >= PALACE_JOBS) {
+  const total = S.limoGiven ? PALACE_TOTAL : PALACE_JOBS;
+  if (S.favor >= PALACE_JOBS && !S.limoGiven) {
     showTalk(
       name,
       _t(
@@ -12060,21 +12127,26 @@ function palaceTalk(n) {
         {label: garageStash().length >= STASH_MAX ? 'Car park full' : 'Later', pink: 1}
       ]
     );
+  } else if (S.favor >= PALACE_TOTAL) {
+    showTalk(
+      name,
+      _t(
+        '"El coche es suyo, compañero. Cuídelo; en estos tiempos nadie regala nada. Por ahora no hay más trabajo, pero el Palacio no olvida."<br><i>(The limousine is yours: collect it at Chicho\'s garage. No more jobs for now.)</i>'
+      ),
+      [{label: 'Gracias', pink: 1}]
+    );
   } else if (waiting) {
     showTalk(
       name,
       _t(
-        '"El funcionario ya lo espera en la puerta, compañero. No lo haga esperar."<br><i>(An official is waiting at the gate, or already in your car. A smooth ride counts.)</i>'
+        '"El funcionario ya lo espera en la puerta, compañero. No lo haga esperar."<br><i>(An official is waiting at the gate, or already in your car, or the Minister\'s limousine is out. A smooth ride counts.)</i>'
       ),
       [{label: 'Voy', pink: 1}]
     );
   } else {
     const why = me.stolen && !me.stolen.owned ? 0 : S.permit <= 0 ? 1 : S.heat >= 1 ? 2 : me.pax.length ? 3 : 4;
-    const intro = [
-      '"Compañero, el Palacio necesita choferes de confianza. Los carros oficiales no tienen gasolina… ni repuestos. Lleve a un funcionario sin un solo golpe y hablamos."<br><i>(Official rides: carry an official from the gate without a crash or a hard slide. Do three and the Palace lends you a limousine.)</i>',
-      '"El compañero quedó satisfecho. Tengo otro para usted."<br><i>(The official was pleased. One more ride.)</i>',
-      '"Una más, y el coche oficial es suyo. Aunque sea prestado."<br><i>(One more ride, and the limousine is yours.)</i>'
-    ][Math.min(S.favor, 2)];
+    const job = PALACE_JOB[S.favor];
+    const intro = job.es + '<br><i>(' + job.en + ')</i>';
     const refuse = [
       '"Con ese carro robado no. Aquí no entra nadie sospechoso."<br><i>(Not in a stolen car. Come back in your own.)</i>',
       '"Sin permiso en regla no hay Palacio."<br><i>(You need a valid taxi permit.)</i>',
@@ -12083,35 +12155,15 @@ function palaceTalk(n) {
     ];
     showTalk(
       name,
-      _t(why < 4 ? refuse[why] : intro) + '<br><i>(' + _t('Favours: {0} of {1}', S.favor, PALACE_JOBS) + ')</i>',
+      _t(why < 4 ? refuse[why] : intro) + '<br><i>(' + _t('Favours: {0} of {1}', S.favor, total) + ')</i>',
       [
         {
           label: 'Take the job',
           dis: why < 4,
           fn: () => {
             if (!gate) return;
-            const dests = paradas.filter(p => p !== gate && Math.hypot(p.x - gate.x, p.y - gate.y) > 900),
-              d = pick(dests.length ? dests : paradas.filter(p => p !== gate)),
-              dist = Math.hypot(d.x - gate.x, d.y - gate.y);
-            gate.q.push({
-              x: gate.x + rand(-4, 4),
-              y: gate.y + rand(-4, 4),
-              home: gate,
-              dest: d,
-              fare: Math.round((10 + dist / 14) * 1.6),
-              est: dist / 70 + 12,
-              route: null,
-              pat: 150,
-              mx: 150,
-              col: '#1b1b24',
-              tour: false,
-              trait: 'vip',
-              state: 'wait',
-              cool: 0,
-              ph: Math.random() * 6
-            });
-            S.wps.push({x: gate.x, y: gate.y, label: 'Official at the gate'});
-            toast(_t('An official waits at the gate. Honk (H) next to him, then take him to {0}.', d.name), 'good');
+            if (job.id === 'escort') startEscort(gate);
+            else queuePalaceJob(gate, S.favor);
           }
         },
         {label: 'Not now', pink: 1}
@@ -12435,6 +12487,270 @@ function gossip(n) {
       {label: 'No thanks', pink: 1}
     ]
   );
+}
+/* ==================== palace jobs ==================== */
+/*
+ * The secretary of the Palacio de la Unidad (palaceTalk in 25-npcs.js) gives five different jobs, one after the other (S.favor is the
+ * number done). Job 3 comes after the limousine is yours.
+ *   0 ride        an official, a smooth ride (no bumps, no slides)
+ *   1 deleg       a foreign delegation: a sightseeing tour of three stops, and the ride must stay smooth
+ *   2 envelope    a discreet ride with a sealed envelope: no police (heat) and no dawdling, or the passenger gets out
+ *   3 escort      the Minister's limousine drives to a destination: stay close behind it, and no police (the car is a real AI car)
+ *   4 defector    a man the army is hunting: an army Mi-8 searches for you. Five seconds in its light and the army is after you
+ * Jobs 0, 1, 2 and 4 are official passengers (trait 'vip', field job) who wait at the gate stop; job 3 is the escort (S.escort).
+ * Depends on: S, paradas, me, cars, newCar, carSprite, navTarget (via c.goal in updateAI), startApagon, toast. Used by 25-npcs.js,
+ * 16-passengers.js, 19a-helicopter.js and 31-update.js (escortStep).
+ */
+const PALACE_JOB = [
+  {
+    id: 'ride',
+    es: '"Compañero, el Palacio necesita choferes de confianza. Los carros oficiales no tienen gasolina… ni repuestos. Lleve a un funcionario sin un solo golpe y hablamos."',
+    en: 'Official rides: carry an official from the gate without a crash or a hard slide. Do three and the Palace lends you a limousine.',
+    tip: 0.3
+  },
+  {
+    id: 'deleg',
+    es: '"Una delegación extranjera visita La Habana y quieren verlo todo. Tres paradas, una foto en cada una, y ni un frenazo. Es gente muy fina."',
+    en: 'A foreign delegation wants the sights: three stops, a photo at each, and no bumps.',
+    tip: 0.3
+  },
+  {
+    id: 'envelope',
+    es: '"Este sobre no ha pasado por ninguna oficina. Si ve una patrulla, usted no me conoce. Y llegue a tiempo, compañero."',
+    en: 'A discreet ride: no police, no heat, and on time. If a cop notices you, the passenger gets out.',
+    tip: 0.6
+  },
+  {
+    id: 'escort',
+    es: '"El Ministro sale en su coche. Sígalo de cerca, que lo vean a usted detrás, hasta el destino. Con la policía encima, ni se acerque."',
+    en: "The Minister's limousine leaves the gate. Follow close behind it all the way to the destination. Stay under 230 px, keep the police away.",
+    tip: 0
+  },
+  {
+    id: 'defector',
+    es: '"Un técnico quiere irse del país. Oficialmente usted nunca lo vio. El ejército lo busca con un helicóptero. Escóndase en un garaje o un patio si lo ve."',
+    en: 'Carry a man the army is hunting. The Mi-8 will search for you: hide in a garage or a yard to shake it. Five seconds in its light and the army is on you.',
+    tip: 0.8
+  }
+];
+const PALACE_TOTAL = PALACE_JOB.length;
+/**
+ * Puts the waiting passenger for palace job k (0, 1, 2 or 4) at the gate stop and points the map to it.
+ * @param {object} gate The gate stop. @param {number} k Job index. Uses/changes: gate.q, S.wps, toast.
+ */
+function queuePalaceJob(gate, k) {
+  const job = PALACE_JOB[k].id,
+    far = paradas.filter(p => p !== gate && Math.hypot(p.x - gate.x, p.y - gate.y) > (job === 'defector' ? 1400 : 900)),
+    d = pick(far.length ? far : paradas.filter(p => p !== gate)),
+    lms = paradas.filter(x => x.lm && x !== gate && x !== d);
+  let route = null,
+    len = Math.hypot(d.x - gate.x, d.y - gate.y);
+  if (job === 'deleg' && lms.length >= 2) {
+    const s1 = pick(lms),
+      s2 = pick(lms.filter(x => x !== s1));
+    route = [s1, s2, d];
+    len =
+      Math.hypot(s1.x - gate.x, s1.y - gate.y) +
+      Math.hypot(s2.x - s1.x, s2.y - s1.y) +
+      Math.hypot(d.x - s2.x, d.y - s2.y);
+  }
+  gate.q.push({
+    x: gate.x + rand(-4, 4),
+    y: gate.y + rand(-4, 4),
+    home: gate,
+    dest: d,
+    fare: Math.round(
+      (10 + len / 14) * (job === 'deleg' ? 2 : job === 'defector' ? 2.4 : job === 'envelope' ? 1.8 : 1.6)
+    ),
+    est: len / 70 + 12 + (route ? 14 : 0),
+    route,
+    pat: 150,
+    mx: 150,
+    col: job === 'defector' ? '#5a5a66' : '#1b1b24',
+    tour: false,
+    trait: 'vip',
+    job,
+    state: 'wait',
+    cool: 0,
+    ph: Math.random() * 6
+  });
+  S.wps.push({x: gate.x, y: gate.y, label: 'Official at the gate'});
+  toast(
+    route
+      ? _t(
+          'A delegation waits at the gate. Honk (H) next to them: {0}, {1}, then {2}.',
+          route[0].name,
+          route[1].name,
+          d.name
+        )
+      : _t('An official waits at the gate. Honk (H) next to him, then take him to {0}.', d.name),
+    'good'
+  );
+}
+/**
+ * The message when the passenger of a palace job climbs in.
+ * @param {object} q The passenger from the queue (q.job). @returns {string} Text for a toast. Uses/changes: S.heliCd (the defector's helicopter).
+ */
+function palaceBoardMsg(q) {
+  if (q.job === 'deleg')
+    return _t(
+      'The delegation climbs in. Stops: {0}, {1}, then {2}. A photo at each, and no bumps.',
+      q.route[0].name,
+      q.route[1].name,
+      q.route[2].name
+    );
+  if (q.job === 'envelope') return _t('He clutches a sealed envelope. No police, no heat, and do not dawdle.');
+  if (q.job === 'defector') {
+    S.heliCd = 0;
+    return _t('The defector ducks down in the back. An army Mi-8 is up: get under cover when it comes.');
+  }
+  return _t('An official climbs in without a word. No bumps, no slides: he is counting.');
+}
+/**
+ * Per-frame check of the palace passengers: the envelope passenger gets out of the deal if the police show up or the ride runs late,
+ * and the defector is spotted if the helicopter keeps him in its light for five seconds.
+ * @param {object} p A passenger on board (trait vip). @param {number} dt Seconds. Uses/changes: p.failed, S.heat, toast.
+ */
+function palaceRideStep(p, dt) {
+  if (p.job === 'envelope' && !p.failed) {
+    if (S.heat > 0.3 || S.chasing > 0) {
+      p.failed = 1;
+      toast(_t('"Esto no me conviene." The passenger saw the police. This ride will not count.'), 'warn');
+    } else if (p.t > p.est * 1.4) {
+      p.failed = 1;
+      toast(_t('The passenger checks his watch and sighs. Too late: this ride will not count.'), 'warn');
+    }
+  }
+  if (p.job === 'defector') {
+    if (S.heliSees && !S.foot) {
+      p.seen = (p.seen || 0) + dt;
+      if (p.seen > 5 && S.heat < 4) {
+        S.heat = 4;
+        toast(_t('¡Te vieron! The army is on you.'), 'warn');
+      }
+    } else p.seen = Math.max(0, (p.seen || 0) - dt * 0.5);
+  }
+}
+/**
+ * The extra tip multiplier of a palace job (a fraction of the fare, on top of the ordinary smooth-ride tip).
+ * @param {object} q A delivered passenger. @returns {number}
+ */
+function palaceTip(q) {
+  const j = PALACE_JOB.find(x => x.id === q.job);
+  return j ? j.tip : 0.3;
+}
+/**
+ * Finds the road node nearest to (x, y) with a road leaving it, and puts the car there on its lane, heading along the road.
+ * @param {object} c Car. @param {number} x World x. @param {number} y World y. @returns {boolean}
+ */
+function placeNear(c, x, y) {
+  let best = null;
+  for (let i = 0; i <= BX; i++)
+    for (let j = 0; j <= BY; j++) {
+      const d = Math.hypot(NX(i) - x, NY(j) - y),
+        dirs = [0, 1, 2, 3].filter(k => edgeOk(i, j, k));
+      if (dirs.length && (!best || d < best.d)) best = {i, j, d, dirs};
+    }
+  if (!best) return false;
+  const d = pick(best.dirs),
+    dv = DIRS[d],
+    f = 50;
+  c.x = NX(best.i) + dv[0] * f - dv[1] * 16;
+  c.y = NY(best.j) + dv[1] * f + dv[0] * 16;
+  c.ci = best.i;
+  c.cj = best.j;
+  c.cd = d;
+  c.a = Math.atan2(dv[1], dv[0]);
+  c.vx = c.vy = 0;
+  c.stuck = 0;
+  return true;
+}
+/**
+ * Starts the escort: the Minister's limousine appears on the road next to the gate, waits six seconds, then drives to a stop far
+ * away. At night the escort starts in a blackout. Uses/changes: S.escort, cars, S.wps, S.apagonT.
+ * @param {object} gate The gate stop.
+ */
+function startEscort(gate) {
+  const far = paradas.filter(p => p !== gate && Math.hypot(p.x - gate.x, p.y - gate.y) > 1100),
+    dest = pick(far.length ? far : paradas.filter(p => p !== gate)),
+    c = newCar('civ');
+  c.t = 'limo';
+  c.col = '#1b1b24';
+  c.roof = undefined;
+  c.mass = 2;
+  c.cruise = 72;
+  c.escort = 1;
+  c.goal = {x: dest.x, y: dest.y};
+  c.spr = carSprite({t: 'limo', col: c.col, seed: 9, rust: 0});
+  c.L = c.spr.L;
+  c.W = c.spr.W;
+  if (!placeNear(c, gate.x, gate.y)) return;
+  cars.push(c);
+  S.escort = {c, dest, t: 0, far: 0, warned: 0};
+  S.wps.push({x: dest.x, y: dest.y, label: 'Minister: destination'});
+  toast(_t("The Minister's limousine is at the gate. It leaves in a few seconds: stay close behind it."), 'good');
+  const h = hourNow();
+  if ((h >= 21 || h < 5) && !(S.apagonT > 0)) {
+    startApagon();
+  }
+}
+/** Ends the escort, with the limousine leaving the world. Uses/changes: S.escort, cars, S.wps. */
+function endEscort() {
+  const e = S.escort;
+  if (!e) return;
+  e.c.dead = 1;
+  S.wps = S.wps.filter(w => w.label !== 'Minister: destination');
+  S.escort = null;
+}
+/**
+ * The escort every frame: the limousine waits for the player, slows down when left behind, and the job fails if the player loses it
+ * (over 330 px for 8 s) or the police are after them. At the destination it pays and counts as a favour.
+ * @param {number} dt Seconds. Uses/changes: S.escort, S.money, S.favor.
+ */
+function escortStep(dt) {
+  const e = S.escort;
+  if (!e || S.mode !== 'play') return;
+  const c = e.c;
+  e.t += dt;
+  if (c.dead || !cars.includes(c)) {
+    toast(_t("The Minister's limousine is gone. The job is off."), 'warn');
+    endEscort();
+    return;
+  }
+  const A0 = ACT(),
+    d = Math.hypot(c.x - A0.x, c.y - A0.y);
+  if (e.t < 6) c.cruise = 0;
+  else c.cruise = d > 230 ? 18 : 72;
+  if (d > 230 && e.t > 6 && !e.warned) {
+    e.warned = 1;
+    toast(_t('Stay close to the limousine!'), 'warn');
+  } else if (d < 150) e.warned = 0;
+  e.far = d > 330 ? e.far + dt : Math.max(0, e.far - dt);
+  if (e.far > 8) {
+    toast(_t('You lost the Minister. The Palace will not forget it.'), 'warn');
+    endEscort();
+    return;
+  }
+  if (S.heat >= 1 && e.t > 6) {
+    toast(_t('The police are on you. The limousine drives on without you: the job is off.'), 'warn');
+    endEscort();
+    return;
+  }
+  if (Math.hypot(c.x - e.dest.x, c.y - e.dest.y) < 110) {
+    const pay = 150 + Math.round(clamp(e.t, 0, 120));
+    S.money += pay;
+    S.earned += pay;
+    S.favor++;
+    sfxCash();
+    ftxt(A0.x, A0.y - 16, '+$' + pay, '#ffd166');
+    toast(
+      S.favor >= PALACE_TOTAL
+        ? _t('The Palace is pleased. That was the last job.')
+        : _t('The Minister arrives safely: +${0}. Favour {1} of {2}.', pay, S.favor, PALACE_TOTAL),
+      'good'
+    );
+    endEscort();
+  }
 }
 /* ==================== animals ==================== */
 // Street animals (chickens, pigs, dogs, cats on wrecks), parked wrecks, world reset, and the drawing of NPCs,
@@ -15474,6 +15790,7 @@ function romReset() {
   setPropBays();
   S.apagonT = 0;
   if (S.carn) endCarnival();
+  if (S.escort) endEscort();
   S.carnCd = undefined;
   S.apagonCd = undefined;
   S.heli = null;
@@ -16611,6 +16928,42 @@ function finishRom(m) {
   ]);
 }
 /* shouts, rent, per-frame */
+// What passers-by shout, by what they see (see heckle). The general lines are in heckle itself.
+const HECKLE = {
+  style: [
+    '¡Asere, ese sí que tiene estilo!',
+    '¡Mira qué elegancia, compadre! Ni en La Habana de antes.',
+    '¡Con ese porte te dejan pasar hasta en el Tropicana!',
+    '¡Ese sí sabe vestirse, mi hermano!'
+  ],
+  bad: [
+    '¡Ese motor suena como una olla de presión!',
+    '¡Llévalo al cementerio de carros, compay!',
+    '¡Eso echa más humo que una locomotora!',
+    '¡Mi abuelo tenía un reloj más fiable que ese carro!',
+    '¡Se te cae a pedazos, asere!'
+  ],
+  meh: [
+    '¡Ese carro necesita cariño, mi hermano!',
+    '¡Oye, ese motor está pidiendo auxilio!',
+    '¡Dale un arreglito a ese almendrón, que se queja!'
+  ],
+  good: [
+    '¡Qué bien suena ese motor, compadre!',
+    '¡Ese almendrón está como nuevo!',
+    '¡Este sí que lo cuida, qué belleza!'
+  ],
+  stall: ['¡Se te ahogó, mi hermano! ¡Empuja!', '¡Ábrele el capó y échale una oración!'],
+  fuel: ['¡Oye, que ya vas en vapor!', '¡Busca gasolina, que el tanque llora!'],
+  cart: ['¡Ese caballo trabaja más que el ministro!', '¡Dale zanahorias, que no hay gasolina!'],
+  limo: ['¡Cuidado, que ahí va un ministro!', '¡Ese carro es del Palacio, compay!'],
+  love: ['¡Viva el amor, compadre!', '¡Ese carro huele a boda!'],
+  hot: ['¡Ese carro no es tuyo, ¿verdad?!', '¡Mira quién maneja… con prisa!'],
+  shabby: ['¡Compañero, ese traje lo usó mi tío en el 59!', '¡Ese sombrero ya vio tiempos mejores!'],
+  dark: ['¡Qué apagón, compadre! No se ve ni el almendrón!', '¡Con esta oscuridad hasta el farol tiene miedo!'],
+  full: ['¡Ese taxi va más lleno que la guagua!', '¡Que no se rompa el eje, que van seis!'],
+  heat: ['¡Corre, que viene la policía!', '¡Eso, huye, que tú puedes!']
+};
 /**
  * Makes a nearby pedestrian (25 to 200 px away) shout a random line, shown as floating text and
  * a toast. Avoids repeating the last line; the "out of your league" line only appears
@@ -16635,10 +16988,30 @@ function heckle() {
       '¡Dale, campeón, que tú puedes!',
       '¡Ese almendrón tiene más años que mi abuela!',
       '¡Cuidado, que ese novio no se ríe!'
-    ];
-  let t =
-    mm && ch < 6 && Math.random() < 0.3 && S.lastHeck !== L[0] ? L[0] : pick(L.slice(1).filter(x => x !== S.lastHeck));
-  if (ch >= 8 && Math.random() < 0.6) t = '¡Asere, ese sí que tiene estilo!';
+    ],
+    // lines that fit the situation: what they see (the car's shape, the outfit, the passengers, the night, the police)
+    H = HECKLE,
+    st = me.stolen && me.stolen.t,
+    sit = [];
+  if (ch >= 8) sit.push(...H.style);
+  if (ch <= 2) sit.push(...H.shabby);
+  if (!isHorse()) {
+    if (me.brk >= 60) sit.push(...H.bad, ...H.bad);
+    else if (me.brk >= 35) sit.push(...H.meh);
+    else if (me.brk < 12) sit.push(...H.good);
+    if (me.fuel < 15) sit.push(...H.fuel);
+  }
+  if (me.stall) sit.push(...H.stall, ...H.stall);
+  if (isHorse()) sit.push(...H.cart, ...H.cart);
+  if (st === 'limo') sit.push(...H.limo);
+  if (st === 'love') sit.push(...H.love);
+  if (me.stolen && !me.stolen.owned && S.hotT > 0) sit.push(...H.hot);
+  if (S.apagonT > 0 || S.blackout) sit.push(...H.dark);
+  if (me.pax.length >= 5) sit.push(...H.full);
+  if (S.heat >= 2) sit.push(...H.heat);
+  const fresh = a => a.filter(x => x !== S.lastHeck);
+  let t = mm && ch < 6 && Math.random() < 0.3 && S.lastHeck !== L[0] ? L[0] : pick(fresh(L.slice(1)));
+  if (sit.length && Math.random() < 0.7) t = pick(fresh(sit).length ? fresh(sit) : sit);
   S.lastHeck = t;
   ftxt(near.x, near.y - 14, t, '#ffd166');
   toast(_t('Someone shouts: {0}', t));
@@ -16659,7 +17032,7 @@ function updateRomance(dt) {
     if (m.dcd > 0) m.dcd -= dt;
   });
   if (S.hecklT <= 0) {
-    S.hecklT = rand(80, 140);
+    S.hecklT = rand(50, 100);
     heckle();
   }
   S.mpts.forEach(p => {
@@ -17862,6 +18235,7 @@ function applySave(d) {
   setPropBays();
   S.apagonT = 0;
   if (S.carn) endCarnival();
+  if (S.escort) endEscort();
   S.heli = null;
   S.heliSees = false;
   setMini && setMini();
@@ -18789,6 +19163,7 @@ function update(dt) {
   apagonStep(dt);
   updateHeli(dt);
   carnivalStep(dt);
+  escortStep(dt);
   S.pullImmune = Math.max(0, (S.pullImmune || 0) - dt);
   S.permit = Math.max(0, S.permit - dt);
   S.bribeCd = Math.max(0, S.bribeCd - dt);
@@ -21685,6 +22060,7 @@ window.__G = {
     addWp,
     walkOk,
     MAMAS,
+    HECKLE,
     NPCS,
     get zooAn() {
       return zooAn;
@@ -21753,6 +22129,11 @@ window.__G = {
   stains,
   peds,
   fx,
+  startEscort,
+  endEscort,
+  queuePalaceJob,
+  PALACE_JOB,
+  PALACE_TOTAL,
   startCarnival,
   endCarnival,
   updateHeli,

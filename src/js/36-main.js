@@ -153,6 +153,7 @@ window.__G = {
     addWp,
     walkOk,
     MAMAS,
+    HECKLE,
     NPCS,
     get zooAn() {
       return zooAn;
@@ -221,6 +222,11 @@ window.__G = {
   stains,
   peds,
   fx,
+  startEscort,
+  endEscort,
+  queuePalaceJob,
+  PALACE_JOB,
+  PALACE_TOTAL,
   startCarnival,
   endCarnival,
   updateHeli,

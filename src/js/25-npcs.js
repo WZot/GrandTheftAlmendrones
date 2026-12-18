@@ -52,17 +52,10 @@ const PALACE_JOBS = 3;
  */
 function palaceTalk(n) {
   const gate = paradas.find(p => p.name === 'Palacio de la Unidad');
-  const waiting = (gate && gate.q.some(q => q.trait === 'vip')) || me.pax.some(p => p.trait === 'vip');
+  const waiting = S.escort || (gate && gate.q.some(q => q.trait === 'vip')) || me.pax.some(p => p.trait === 'vip');
   const name = 'El Secretario';
-  if (S.limoGiven) {
-    showTalk(
-      name,
-      _t(
-        '"El coche es suyo, compañero. Cuídelo; en estos tiempos nadie regala nada."<br><i>(The limousine is yours: collect it at Chicho\'s garage.)</i>'
-      ),
-      [{label: 'Gracias', pink: 1}]
-    );
-  } else if (S.favor >= PALACE_JOBS) {
+  const total = S.limoGiven ? PALACE_TOTAL : PALACE_JOBS;
+  if (S.favor >= PALACE_JOBS && !S.limoGiven) {
     showTalk(
       name,
       _t(
@@ -82,21 +75,26 @@ function palaceTalk(n) {
         {label: garageStash().length >= STASH_MAX ? 'Car park full' : 'Later', pink: 1}
       ]
     );
+  } else if (S.favor >= PALACE_TOTAL) {
+    showTalk(
+      name,
+      _t(
+        '"El coche es suyo, compañero. Cuídelo; en estos tiempos nadie regala nada. Por ahora no hay más trabajo, pero el Palacio no olvida."<br><i>(The limousine is yours: collect it at Chicho\'s garage. No more jobs for now.)</i>'
+      ),
+      [{label: 'Gracias', pink: 1}]
+    );
   } else if (waiting) {
     showTalk(
       name,
       _t(
-        '"El funcionario ya lo espera en la puerta, compañero. No lo haga esperar."<br><i>(An official is waiting at the gate, or already in your car. A smooth ride counts.)</i>'
+        '"El funcionario ya lo espera en la puerta, compañero. No lo haga esperar."<br><i>(An official is waiting at the gate, or already in your car, or the Minister\'s limousine is out. A smooth ride counts.)</i>'
       ),
       [{label: 'Voy', pink: 1}]
     );
   } else {
     const why = me.stolen && !me.stolen.owned ? 0 : S.permit <= 0 ? 1 : S.heat >= 1 ? 2 : me.pax.length ? 3 : 4;
-    const intro = [
-      '"Compañero, el Palacio necesita choferes de confianza. Los carros oficiales no tienen gasolina… ni repuestos. Lleve a un funcionario sin un solo golpe y hablamos."<br><i>(Official rides: carry an official from the gate without a crash or a hard slide. Do three and the Palace lends you a limousine.)</i>',
-      '"El compañero quedó satisfecho. Tengo otro para usted."<br><i>(The official was pleased. One more ride.)</i>',
-      '"Una más, y el coche oficial es suyo. Aunque sea prestado."<br><i>(One more ride, and the limousine is yours.)</i>'
-    ][Math.min(S.favor, 2)];
+    const job = PALACE_JOB[S.favor];
+    const intro = job.es + '<br><i>(' + job.en + ')</i>';
     const refuse = [
       '"Con ese carro robado no. Aquí no entra nadie sospechoso."<br><i>(Not in a stolen car. Come back in your own.)</i>',
       '"Sin permiso en regla no hay Palacio."<br><i>(You need a valid taxi permit.)</i>',
@@ -105,35 +103,15 @@ function palaceTalk(n) {
     ];
     showTalk(
       name,
-      _t(why < 4 ? refuse[why] : intro) + '<br><i>(' + _t('Favours: {0} of {1}', S.favor, PALACE_JOBS) + ')</i>',
+      _t(why < 4 ? refuse[why] : intro) + '<br><i>(' + _t('Favours: {0} of {1}', S.favor, total) + ')</i>',
       [
         {
           label: 'Take the job',
           dis: why < 4,
           fn: () => {
             if (!gate) return;
-            const dests = paradas.filter(p => p !== gate && Math.hypot(p.x - gate.x, p.y - gate.y) > 900),
-              d = pick(dests.length ? dests : paradas.filter(p => p !== gate)),
-              dist = Math.hypot(d.x - gate.x, d.y - gate.y);
-            gate.q.push({
-              x: gate.x + rand(-4, 4),
-              y: gate.y + rand(-4, 4),
-              home: gate,
-              dest: d,
-              fare: Math.round((10 + dist / 14) * 1.6),
-              est: dist / 70 + 12,
-              route: null,
-              pat: 150,
-              mx: 150,
-              col: '#1b1b24',
-              tour: false,
-              trait: 'vip',
-              state: 'wait',
-              cool: 0,
-              ph: Math.random() * 6
-            });
-            S.wps.push({x: gate.x, y: gate.y, label: 'Official at the gate'});
-            toast(_t('An official waits at the gate. Honk (H) next to him, then take him to {0}.', d.name), 'good');
+            if (job.id === 'escort') startEscort(gate);
+            else queuePalaceJob(gate, S.favor);
           }
         },
         {label: 'Not now', pink: 1}

@@ -15,9 +15,11 @@
 function updateHeli(dt) {
   S.heliCd = Math.max(0, (S.heliCd || 0) - dt);
   let h = S.heli;
+  // the army hunts the player (heat 4 or a hot limousine), or a palace defector is on board
+  const hunt = S.milOn || me.pax.some(p => p.job === 'defector');
   if (!h) {
     S.heliSees = false;
-    if (!S.milOn || S.heliCd > 0 || S.mode !== 'play') return;
+    if (!hunt || S.heliCd > 0 || S.mode !== 'play') return;
     const a = Math.random() * 6.28,
       A = ACT();
     h = S.heli = {
@@ -50,10 +52,10 @@ function updateHeli(dt) {
   h.t += dt;
   h.rot += dt * 38;
   h.life -= dt;
-  if (!S.milOn) h.lost += dt;
+  if (!hunt) h.lost += dt;
   if (!h.leaving && (h.life <= 0 || (h.lost > 8 && !S.heliSees) || S.mode === 'title')) {
     h.leaving = true;
-    S.heliCd = 120;
+    S.heliCd = me.pax.some(p => p.job === 'defector') ? 25 : 120;
     if (S.heliSees) toast(_t('The helicopter has to go home: out of fuel.'), 'good');
   }
   // fly: toward a point above the player, or away when leaving

@@ -59,6 +59,7 @@ function updateTraits(dt) {
   for (let i = me.pax.length - 1; i >= 0; i--) {
     const p = me.pax[i];
     if (!p.trait) continue;
+    if (p.trait === 'vip') palaceRideStep(p, dt);
     if (p.trait === 'talker' || p.trait === 'drunk' || p.trait === 'vip')
       p.rough = Math.max(0, (p.rough || 0) - 3 * dt + (slip > 100 ? (slip - 100) * 0.06 * dt : 0));
     if (p.trait === 'talker') {
@@ -221,6 +222,7 @@ function updatePax(dt) {
               col: q.col,
               bail: 0,
               trait: q.trait,
+              job: q.job,
               rough: 0,
               route: q.route || undefined,
               honey: q.honey,
@@ -238,7 +240,7 @@ function updatePax(dt) {
                 ),
                 'good'
               );
-            else if (q.route)
+            else if (q.route && !q.job)
               toast(
                 _t(
                   'A tourist wants the tour: {0}, {1}, then {2}. Stop a moment at each sight for a photo.',
@@ -256,7 +258,7 @@ function updatePax(dt) {
                     : q.trait === 'free'
                       ? _t('A freelancer climbs in and gives you a wink. Keep an eye out for the police!')
                       : q.trait === 'vip'
-                        ? _t('An official climbs in without a word. No bumps, no slides: he is counting.')
+                        ? palaceBoardMsg(q)
                         : _t('A man in sunglasses climbs in. He is scribbling notes…')
               );
             ftxt(me.x, me.y - 14, '→ ' + q.dest.name, '#9be3c4');
@@ -320,15 +322,17 @@ function updatePax(dt) {
           bonus += x;
           note = _t(' (conversation {0})', x);
         } else if (q.trait === 'vip') {
-          if ((q.rough || 0) < 25) {
-            const x = Math.round(q.fare * 0.3);
+          if ((q.rough || 0) < 25 && !q.failed) {
+            const x = Math.round(q.fare * palaceTip(q));
             bonus += x;
             note = _t(' (the official is pleased {0})', x);
             S.favor++;
             toast(
-              S.favor >= PALACE_JOBS
-                ? _t('The Palace is pleased. Go and see the secretary at the gate.')
-                : _t('Favour {0} of {1} for the Palace.', S.favor, PALACE_JOBS),
+              S.favor >= PALACE_TOTAL
+                ? _t('The Palace is pleased. That was the last job.')
+                : S.favor === PALACE_JOBS && !S.limoGiven
+                  ? _t('The Palace is pleased. Go and see the secretary at the gate.')
+                  : _t('Favour {0} of {1} for the Palace.', S.favor, S.limoGiven ? PALACE_TOTAL : PALACE_JOBS),
               'good'
             );
           } else {

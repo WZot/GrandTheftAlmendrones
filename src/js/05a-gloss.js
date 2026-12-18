@@ -4,6 +4,52 @@
 // variants); a key with {0} or {1} matches any text in that place. Looked up by gloss(), which showTalk() (23-talk.js) and
 // toast() (33-hud.js) call. tools/gloss-check.js lists quoted Spanish lines in the source that have no entry here.
 const GLOSS = {
+  '¡Mira qué elegancia, compadre! Ni en La Habana de antes.':
+    'Look at that elegance, pal! Not even in the Havana of old.',
+  '¡Con ese porte te dejan pasar hasta en el Tropicana!': "With that bearing they'd let you into the Tropicana!",
+  '¡Ese sí sabe vestirse, mi hermano!': 'That one knows how to dress, brother!',
+  '¡Ese motor suena como una olla de presión!': 'That engine sounds like a pressure cooker!',
+  '¡Llévalo al cementerio de carros, compay!': 'Take it to the car graveyard, pal!',
+  '¡Eso echa más humo que una locomotora!': 'That puts out more smoke than a locomotive!',
+  '¡Mi abuelo tenía un reloj más fiable que ese carro!': 'My grandfather had a watch more reliable than that car!',
+  '¡Se te cae a pedazos, asere!': "It's falling apart on you, buddy!",
+  '¡Ese carro necesita cariño, mi hermano!': 'That car needs some love, brother!',
+  '¡Oye, ese motor está pidiendo auxilio!': 'Hey, that engine is calling for help!',
+  '¡Dale un arreglito a ese almendrón, que se queja!': 'Give that almendrón a little fix, it is complaining!',
+  '¡Qué bien suena ese motor, compadre!': 'That engine sounds great, pal!',
+  '¡Ese almendrón está como nuevo!': 'That almendrón looks brand new!',
+  '¡Este sí que lo cuida, qué belleza!': 'This one really takes care of it, what a beauty!',
+  '¡Se te ahogó, mi hermano! ¡Empuja!': 'It stalled on you, brother! Push!',
+  '¡Ábrele el capó y échale una oración!': 'Open the hood and say a prayer!',
+  '¡Oye, que ya vas en vapor!': "Hey, you're running on fumes!",
+  '¡Busca gasolina, que el tanque llora!': 'Find some gas, the tank is crying!',
+  '¡Ese caballo trabaja más que el ministro!': 'That horse works harder than the minister!',
+  '¡Dale zanahorias, que no hay gasolina!': "Give him carrots, there's no gasoline!",
+  '¡Cuidado, que ahí va un ministro!': 'Careful, there goes a minister!',
+  '¡Ese carro es del Palacio, compay!': 'That car is from the Palace, pal!',
+  '¡Viva el amor, compadre!': 'Long live love, pal!',
+  '¡Ese carro huele a boda!': 'That car smells like a wedding!',
+  '¡Ese carro no es tuyo, ¿verdad?!': "That car isn't yours, is it?!",
+  '¡Mira quién maneja… con prisa!': "Look who's driving… in a hurry!",
+  '¡Compañero, ese traje lo usó mi tío en el 59!': 'Comrade, my uncle wore that suit in 59!',
+  '¡Ese sombrero ya vio tiempos mejores!': 'That hat has seen better days!',
+  '¡Qué apagón, compadre! No se ve ni el almendrón!': 'What a blackout, pal! You cannot even see the almendrón!',
+  '¡Con esta oscuridad hasta el farol tiene miedo!': 'In this darkness even the streetlight is scared!',
+  '¡Ese taxi va más lleno que la guagua!': 'That taxi is more packed than the bus!',
+  '¡Que no se rompa el eje, que van seis!': "Don't let the axle break, there are six of them!",
+  '¡Corre, que viene la policía!': 'Run, the police are coming!',
+  '¡Eso, huye, que tú puedes!': 'That is it, run, you can do it!',
+  'Una delegación extranjera visita La Habana y quieren verlo todo. Tres paradas, una foto en cada una, y ni un frenazo. Es gente muy fina.':
+    'A foreign delegation is visiting Havana and wants to see everything. Three stops, a photo at each, and not a single hard brake. They are very refined people.',
+  'Este sobre no ha pasado por ninguna oficina. Si ve una patrulla, usted no me conoce. Y llegue a tiempo, compañero.':
+    'This envelope has not been through any office. If you see a patrol, you do not know me. And arrive on time, comrade.',
+  'El Ministro sale en su coche. Sígalo de cerca, que lo vean a usted detrás, hasta el destino. Con la policía encima, ni se acerque.':
+    'The Minister is leaving in his car. Follow close, let them see you behind him, all the way to the destination. With the police on you, do not even come near.',
+  'Un técnico quiere irse del país. Oficialmente usted nunca lo vio. El ejército lo busca con un helicóptero. Escóndase en un garaje o un patio si lo ve.':
+    'A technician wants to leave the country. Officially you never saw him. The army is looking for him with a helicopter. Hide in a garage or a yard if you see it.',
+  'El coche es suyo, compañero. Cuídelo; en estos tiempos nadie regala nada. Por ahora no hay más trabajo, pero el Palacio no olvida.':
+    'The car is yours, comrade. Look after it; in these times nobody gives anything away. There is no more work for now, but the Palace does not forget.',
+  'Esto no me conviene.': 'This does not suit me.',
   'Alto ahí, compañero. El Palacio no es un parque. Bueno… hoy sí.':
     'Halt, comrade. The Palace is not a park. Well… today it is.',
   'Los carros oficiales no tienen gasolina, pero la guardia sigue en pie.':

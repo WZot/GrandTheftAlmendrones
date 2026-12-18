@@ -36,6 +36,8 @@ run(async page=>{
     await page.sleep(2500);
     ok((await E(`__G.me.pax.length`))===1&&(await E(`__G.me.pax[0].trait`))==='vip','the official climbs in');
     if(rough)await E(`__G.me.pax[0].rough=80`);
+    for(let g=0;g<4&&(await E(`!!__G.me.pax[0].route&&__G.me.pax[0].leg<__G.me.pax[0].route.length-1`));g++){   /* the delegation's sightseeing stops */
+      await E(`(()=>{const G=__G,p=G.me.pax[0];G.me.x=p.dest.x;G.me.y=p.dest.y;G.me.vx=G.me.vy=0})()`);await page.sleep(2600)}
     await E(`(()=>{const G=__G,p=G.me.pax[0];G.me.x=p.dest.x;G.me.y=p.dest.y;G.me.vx=G.me.vy=0})()`);
     await page.sleep(1200);
   };
@@ -47,7 +49,7 @@ run(async page=>{
   await btn(0);
   ok((await J(`__G.S.stash.some(s=>s.t==='limo')`))&&(await E(`__G.S.limoGiven`))===1,'the limousine is in the garage car park');
   await talk();
-  ok((await E(`document.getElementById('tkText').textContent`)).includes('suyo'),'afterwards he only says the car is yours');
+  ok((await E(`document.getElementById('tkText').textContent`)).includes('Ministro'),'afterwards he offers the next job (the escort)');
   await E(`document.querySelector('#tkBtns button').click()`);
   /* the earned limousine is yours: not stolen, no hot timer, no papers, no chop shop, and it survives a save */
   await setup();

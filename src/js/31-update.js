@@ -50,6 +50,7 @@ function update(dt) {
   apagonStep(dt);
   updateHeli(dt);
   carnivalStep(dt);
+  escortStep(dt);
   S.pullImmune = Math.max(0, (S.pullImmune || 0) - dt);
   S.permit = Math.max(0, S.permit - dt);
   S.bribeCd = Math.max(0, S.bribeCd - dt);

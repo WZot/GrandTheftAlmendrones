@@ -915,6 +915,7 @@ function romReset() {
   setPropBays();
   S.apagonT = 0;
   if (S.carn) endCarnival();
+  if (S.escort) endEscort();
   S.carnCd = undefined;
   S.apagonCd = undefined;
   S.heli = null;
@@ -2052,6 +2053,42 @@ function finishRom(m) {
   ]);
 }
 /* shouts, rent, per-frame */
+// What passers-by shout, by what they see (see heckle). The general lines are in heckle itself.
+const HECKLE = {
+  style: [
+    '¡Asere, ese sí que tiene estilo!',
+    '¡Mira qué elegancia, compadre! Ni en La Habana de antes.',
+    '¡Con ese porte te dejan pasar hasta en el Tropicana!',
+    '¡Ese sí sabe vestirse, mi hermano!'
+  ],
+  bad: [
+    '¡Ese motor suena como una olla de presión!',
+    '¡Llévalo al cementerio de carros, compay!',
+    '¡Eso echa más humo que una locomotora!',
+    '¡Mi abuelo tenía un reloj más fiable que ese carro!',
+    '¡Se te cae a pedazos, asere!'
+  ],
+  meh: [
+    '¡Ese carro necesita cariño, mi hermano!',
+    '¡Oye, ese motor está pidiendo auxilio!',
+    '¡Dale un arreglito a ese almendrón, que se queja!'
+  ],
+  good: [
+    '¡Qué bien suena ese motor, compadre!',
+    '¡Ese almendrón está como nuevo!',
+    '¡Este sí que lo cuida, qué belleza!'
+  ],
+  stall: ['¡Se te ahogó, mi hermano! ¡Empuja!', '¡Ábrele el capó y échale una oración!'],
+  fuel: ['¡Oye, que ya vas en vapor!', '¡Busca gasolina, que el tanque llora!'],
+  cart: ['¡Ese caballo trabaja más que el ministro!', '¡Dale zanahorias, que no hay gasolina!'],
+  limo: ['¡Cuidado, que ahí va un ministro!', '¡Ese carro es del Palacio, compay!'],
+  love: ['¡Viva el amor, compadre!', '¡Ese carro huele a boda!'],
+  hot: ['¡Ese carro no es tuyo, ¿verdad?!', '¡Mira quién maneja… con prisa!'],
+  shabby: ['¡Compañero, ese traje lo usó mi tío en el 59!', '¡Ese sombrero ya vio tiempos mejores!'],
+  dark: ['¡Qué apagón, compadre! No se ve ni el almendrón!', '¡Con esta oscuridad hasta el farol tiene miedo!'],
+  full: ['¡Ese taxi va más lleno que la guagua!', '¡Que no se rompa el eje, que van seis!'],
+  heat: ['¡Corre, que viene la policía!', '¡Eso, huye, que tú puedes!']
+};
 /**
  * Makes a nearby pedestrian (25 to 200 px away) shout a random line, shown as floating text and
  * a toast. Avoids repeating the last line; the "out of your league" line only appears
@@ -2076,10 +2113,30 @@ function heckle() {
       '¡Dale, campeón, que tú puedes!',
       '¡Ese almendrón tiene más años que mi abuela!',
       '¡Cuidado, que ese novio no se ríe!'
-    ];
-  let t =
-    mm && ch < 6 && Math.random() < 0.3 && S.lastHeck !== L[0] ? L[0] : pick(L.slice(1).filter(x => x !== S.lastHeck));
-  if (ch >= 8 && Math.random() < 0.6) t = '¡Asere, ese sí que tiene estilo!';
+    ],
+    // lines that fit the situation: what they see (the car's shape, the outfit, the passengers, the night, the police)
+    H = HECKLE,
+    st = me.stolen && me.stolen.t,
+    sit = [];
+  if (ch >= 8) sit.push(...H.style);
+  if (ch <= 2) sit.push(...H.shabby);
+  if (!isHorse()) {
+    if (me.brk >= 60) sit.push(...H.bad, ...H.bad);
+    else if (me.brk >= 35) sit.push(...H.meh);
+    else if (me.brk < 12) sit.push(...H.good);
+    if (me.fuel < 15) sit.push(...H.fuel);
+  }
+  if (me.stall) sit.push(...H.stall, ...H.stall);
+  if (isHorse()) sit.push(...H.cart, ...H.cart);
+  if (st === 'limo') sit.push(...H.limo);
+  if (st === 'love') sit.push(...H.love);
+  if (me.stolen && !me.stolen.owned && S.hotT > 0) sit.push(...H.hot);
+  if (S.apagonT > 0 || S.blackout) sit.push(...H.dark);
+  if (me.pax.length >= 5) sit.push(...H.full);
+  if (S.heat >= 2) sit.push(...H.heat);
+  const fresh = a => a.filter(x => x !== S.lastHeck);
+  let t = mm && ch < 6 && Math.random() < 0.3 && S.lastHeck !== L[0] ? L[0] : pick(fresh(L.slice(1)));
+  if (sit.length && Math.random() < 0.7) t = pick(fresh(sit).length ? fresh(sit) : sit);
   S.lastHeck = t;
   ftxt(near.x, near.y - 14, t, '#ffd166');
   toast(_t('Someone shouts: {0}', t));
@@ -2100,7 +2157,7 @@ function updateRomance(dt) {
     if (m.dcd > 0) m.dcd -= dt;
   });
   if (S.hecklT <= 0) {
-    S.hecklT = rand(80, 140);
+    S.hecklT = rand(50, 100);
     heckle();
   }
   S.mpts.forEach(p => {

@@ -43,7 +43,7 @@ English and Spanish, switchable at any time from the title or pause menu.
 | File | What it is |
 | --- | --- |
 | `gta.html` | The game, one self-contained file (generated, opens by double-click) |
-| `src/page.html`, `src/js/*.js` | The sources: markup and CSS, and the game code in 50 files named after the sections (i18n, map, physics, ai-cars, missions, save, ...) |
+| `src/page.html`, `src/js/*.js` | The sources: markup and CSS, and the game code in 51 files named after the sections (i18n, map, physics, ai-cars, missions, save, ...) |
 | `game_concept.md` | Design notes: pitch, mechanics, world, and what is unverified |
 | `TODO.md` | Planned work, with the i18n rewrite as a top priority |
 | `LICENSE` | GPL-3.0 text |
@@ -81,6 +81,8 @@ Need Node 22 or newer and Chrome (set `CHROME` if it is not in the usual place).
 - `node tools/test-apagon.js`: the night power cut, the lit city and the blackout.
 - `node tools/test-heli.js`: the army's Mi-8: arrival, sight, cover in garages and yards, fuel.
 - `node tools/test-carnival.js`: the comparsa: float, dancers, tips, honk, end of street.
+- `node tools/test-palacejobs.js`: the five palace jobs: delegation tour, envelope, Minister's escort, defector and the Mi-8.
+- `node tools/test-heckle.js`: what passers-by shout, by the car's shape, the outfit, a blackout and a full car.
 - `node tools/test-homegarage.js`: parking stolen cars in the yard of an owned home.
 - `node tools/test-crash.js`: crashes between traffic cars, onlookers and the tow truck.
 - `node tools/test-perks.js`: tip, bribe and fine perks from reputation, love interests and homes.

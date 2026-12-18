@@ -739,6 +739,7 @@ function applySave(d) {
   setPropBays();
   S.apagonT = 0;
   if (S.carn) endCarnival();
+  if (S.escort) endEscort();
   S.heli = null;
   S.heliSees = false;
   setMini && setMini();
