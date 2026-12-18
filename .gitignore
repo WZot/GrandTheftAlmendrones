@@ -12,7 +12,8 @@ node_modules/
 npm-debug.log*
 
 # Test and build output
-dist/
+dist/*
+!dist/gta.min.html
 coverage/
 playwright-report/
 test-results/
