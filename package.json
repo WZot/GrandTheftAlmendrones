@@ -8,11 +8,15 @@
   "scripts": {
     "build": "node tools/build.js",
     "check": "node tools/build.js --check && node tools/i18n-check.js",
-    "test": "node tools/test-save.js && node tools/test-softlock.js && node tools/test-xss.js && node tools/test-settings.js && node tools/test-traits.js && node tools/test-perks.js && node tools/test-ending.js && node tools/test-zoo.js && node tools/test-gloss.js && node tools/test-scroll.js && node tools/test-newgame.js && node tools/test-fit.js && node tools/test-models.js && node tools/test-konami.js && node tools/test-water.js && node tools/test-extras.js && node tools/test-clues.js && node tools/test-pump.js && node tools/test-sirens.js && node tools/test-reach.js && node tools/test-carjack.js && node tools/test-zebra.js && node tools/test-garage-free.js && node tools/test-smoke.js",
+    "test": "node tools/run-tests.js",
     "minify": "node tools/minify.js && node tools/test-release.js",
-    "format": "prettier --write src/js/*.js"
+    "format": "prettier --write src/js/*.js",
+    "test:serial": "node tools/test-save.js && node tools/test-softlock.js && node tools/test-xss.js && node tools/test-settings.js && node tools/test-traits.js && node tools/test-perks.js && node tools/test-ending.js && node tools/test-zoo.js && node tools/test-gloss.js && node tools/test-scroll.js && node tools/test-newgame.js && node tools/test-fit.js && node tools/test-models.js && node tools/test-konami.js && node tools/test-water.js && node tools/test-extras.js && node tools/test-clues.js && node tools/test-pump.js && node tools/test-sirens.js && node tools/test-reach.js && node tools/test-carjack.js && node tools/test-zebra.js && node tools/test-garage-free.js && node tools/test-north.js && node tools/test-smoke.js",
+    "test:quick": "node tools/build.js --check && node tools/i18n-check.js && node tools/run-tests.js --quick",
+    "test:chrome": "node tools/run-tests.js --chrome"
   },
   "devDependencies": {
+    "jsdom": "^31.3.0",
     "prettier": "^3.3.0",
     "terser": "^5.31.0"
   }

@@ -7,7 +7,7 @@ const CHROME=CANDIDATES.find(p=>fs.existsSync(p));
 const GAME='file://'+path.resolve(process.env.GAME_FILE||path.join(__dirname,'..','gta.html'));   /* GAME_FILE: test another build, e.g. the minified one */
 const get=u=>new Promise((res,rej)=>http.get(u,r=>{let b='';r.on('data',d=>b+=d);r.on('end',()=>res(b))}).on('error',rej));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-module.exports=async function run(test){
+module.exports=process.env.GTA_ENGINE==='node'?require('./nodepage'):async function run(test){   /* GTA_ENGINE=node: no browser, see nodepage.js */
   if(!CHROME){console.error('No Chrome found. Set the CHROME environment variable.');process.exit(2)}
   const port=9333+Math.floor(Math.random()*500),dir=fs.mkdtempSync(path.join(os.tmpdir(),'gta-prof-'));
   const proc=spawn(CHROME,['--headless=new','--disable-gpu','--no-first-run','--remote-debugging-port='+port,'--user-data-dir='+dir,'--window-size=1100,720','--allow-file-access-from-files','about:blank'],{stdio:'ignore'});
