@@ -16,7 +16,8 @@ const fontCss=[['Lobster','lobster-latin.woff2','400'],['Quicksand','quicksand-l
 /* The logo (src/images/almendrones.webp, made by tools/make-logo.js from the big original) is embedded as a data URI in the CSS. */
 const logoFile=path.join(src,'images','almendrones.webp');
 const logoUri=fs.existsSync(logoFile)?'data:image/webp;base64,'+fs.readFileSync(logoFile).toString('base64'):'';
-const out=page.replace(/__LOGO__/g,()=>logoUri).replace('/*__FONTS__*/',()=>fontCss).replace('/*__SCRIPT__*/\n',()=>"(()=>{\n'use strict';\n"+code+'})();\n');
+const icoUri=n=>{const f=path.join(src,'images','icon-'+n+'.png');return fs.existsSync(f)?'data:image/png;base64,'+fs.readFileSync(f).toString('base64'):''};
+const out=page.replace(/__LOGO__/g,()=>logoUri).replace(/__ICON180__/g,()=>icoUri(180)).replace(/__ICON32__/g,()=>icoUri(32)).replace('/*__FONTS__*/',()=>fontCss).replace('/*__SCRIPT__*/\n',()=>"(()=>{\n'use strict';\n"+code+'})();\n');
 if(process.argv.includes('--check')){
   const cur=fs.readFileSync(path.join(root,'gta.html'),'utf8');
   if(cur!==out){console.error('gta.html is out of date. Edit the files in src/ and run: node tools/build.js');process.exit(1)}

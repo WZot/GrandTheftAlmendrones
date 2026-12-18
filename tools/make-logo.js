@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-/* Shrinks the logo in src/images/almendrones.png (the original, several MB) to src/images/almendrones.webp (cropped to the artwork,
+/* Shrinks the logo in src/images/almendrones.png (the 1600 px original) to src/images/almendrones.webp (cropped to the artwork,
    1000 px wide, transparent, about 100 KB), which tools/build.js embeds in gta.html. Needs Chrome (see tools/headless.js).
    Usage: node tools/make-logo.js */
 const run=require('./headless'),fs=require('fs'),path=require('path');
 const dir=path.join(__dirname,'..','src','images');
 run(async page=>{
   await page.goto('file://'+path.join(dir,'almendrones.png'));
-  const b64=await page.eval(`(async()=>{
+  const b64s=await page.eval(`(async()=>{
     const im=new Image();im.src=location.href;await im.decode();
     const W=im.naturalWidth,H=im.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;
     const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,W,H).data;
@@ -16,6 +16,7 @@ run(async page=>{
     const w=1000,h=Math.round(w*(y1-y0)/(x1-x0)),o=document.createElement('canvas');o.width=w;o.height=h;
     const q=o.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(c,x0,y0,x1-x0,y1-y0,0,0,w,h);
     return o.toDataURL('image/webp',0.86).split(',')[1]})()`);
+  const b64=b64s;
   fs.writeFileSync(path.join(dir,'almendrones.webp'),Buffer.from(b64,'base64'));
   console.log('wrote src/images/almendrones.webp ('+Math.round(Buffer.from(b64,'base64').length/1024)+' KB)');
 });

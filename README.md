@@ -55,7 +55,8 @@ Keyboard only. There are no touch controls yet.
 | `game_concept.md` | Design notes: pitch, mechanics, world, and what is unverified |
 | `TODO.md` | Done work, planned work and the ideas list |
 | `TESTS.md` | Every test and how to run them |
-| `src/images/almendrones.webp` | The logo (embedded in `gta.html` by the build). `node tools/make-logo.js` makes it from the big original `almendrones.png`, which is not committed |
+| `src/images/almendrones.webp` | The logo (embedded in `gta.html` by the build). `node tools/make-logo.js` makes it from the 1600 px original `almendrones.png` |
+| `src/images/icon.jpg` | The square icon master. `node tools/make-icons.js` makes the 32 px favicon and the 180 px Apple touch icon from it, and the build embeds both |
 | `tools/` | Build, checks and tests |
 | `docs/` | i18n report and plan |
 | `LICENSE`, `NOTICE` | GPL-3.0 text, copyright notice and attribution term |
