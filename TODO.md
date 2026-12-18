@@ -301,6 +301,7 @@ What the code does today, so the work below starts from the right place:
 - [x] **Army Mi-8.** Comes with heat 4 or a hot limousine, searchlight at night, keeps the cops on the trail, cannot see into garages or home yards, leaves after about 70 s. `tools/test-heli.js`.
 - [x] **Palace jobs, five different ones.** Official ride, foreign delegation (a three-stop tour), the sealed envelope (no police, on time), the Minister's escort (an AI limousine you follow, a blackout at night) and the defector (the Mi-8 hunts you). The limousine comes after job 3. `src/js/25a-palacejobs.js`, `tools/test-palacejobs.js`.
 - [x] **Three more missions.** El Balsero (after dark, a family to a beach cove past a coast guard searchlight; hide behind the wall and buildings, dash when the beam is away), Radio Pirata (three antennas, 5 s still at each, a CDR informer patrols), El Fotógrafo (six scenes, park slowly pointing the way of the arrow for three stars, a bump costs a star). They are not saved mid-mission: a loaded game starts them again. `src/js/24b-missions2.js`, `tools/test-missions2.js`.
+- [x] **Park lights and bonfires.** Lamps on a grid in every park; in a blackout they go out and about six parks in ten get a bonfire with flames and an orange glow.
 - [x] **Comparsa.** An evening conga line with a float, twelve dancers and drums; follow it slowly for tips and reputation. `tools/test-carnival.js`.
 
 ### Ideas worth considering (collected, not planned)
