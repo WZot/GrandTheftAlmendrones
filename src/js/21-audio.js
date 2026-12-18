@@ -773,7 +773,8 @@ function engAudio() {
   e.lfo.frequency.setTargetAtTime(lf, t, 0.05);
   e.lg.gain.setTargetAtTime(dep, t, 0.1);
   // silent while paused (and on the title); a quiet hum under the other screens (talk, map, garage...)
-  const vol = run && S.mode === 'play' ? 0.05 + 0.07 * rpm : run && S.mode !== 'title' && S.mode !== 'paused' ? 0.025 : 0;
+  const vol =
+    run && S.mode === 'play' ? 0.05 + 0.07 * rpm : run && S.mode !== 'title' && S.mode !== 'paused' ? 0.025 : 0;
   // a stolen horse carriage has no engine: the hum is muted and hoofbeats (clip-clop) follow the speed instead
   const horse = !!me.stolen && me.stolen.t === 'cart';
   e.eg.gain.setTargetAtTime(S.fly || horse ? 0 : me.cough > 0 ? vol * 0.2 : vol, t, 0.08);

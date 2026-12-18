@@ -162,6 +162,7 @@ function sanitizeSave(d) {
   if ('startHour' in iS) o.S.startHour = sInt(iS.startHour, 0, 23, 9);
   if ('station' in iS) o.S.station = sInt(iS.station, 0, 99, 1);
   if ('miniMode' in iS) o.S.miniMode = sInt(iS.miniMode, 0, 2, 0);
+  if ('gasStock' in iS) o.S.gasStock = sMap(iS.gasStock, 0, 100);
   if ('chopKnown' in iS) o.S.chopKnown = !!iS.chopKnown;
   if ('duck' in iS) o.S.duck = iS.duck ? 1 : 0;
   if ('won' in iS) o.S.won = !!iS.won;
@@ -285,7 +286,17 @@ function sanitizeSave(d) {
         col: /^#[0-9a-fA-F]{6}$/.test(q.col) ? q.col : '#ffd166',
         bail: sNum(q.bail, 0, 1e4, 0),
         pig: !!q.pig,
-        trait: TRAITS.includes(q.trait) ? q.trait : undefined
+        trait: TRAITS.includes(q.trait) ? q.trait : undefined,
+        // a tour: stop numbers (3 of them), the stop the tourist is heading for, photos taken and fees already paid
+        route:
+          Array.isArray(q.route) &&
+          q.route.length === 3 &&
+          q.route.every(r => Number.isInteger(r) && r >= 0 && r < paradas.length)
+            ? q.route
+            : undefined,
+        leg: sInt(q.leg, 0, 2, 0),
+        sights: sInt(q.sights, 0, 2, 0),
+        paid: sNum(q.paid, 0, 1e4, 0)
       }))
       .filter(q => q.dest >= 0);
   // Mission in progress. Per-mission fields are whitelisted in the switch below. r.bad marks a mission that cannot be restored (wifi with fewer than 4 spots, romance with an unknown love interest) and it is then dropped.
@@ -490,9 +501,13 @@ function paxSnap() {
       col: p.col,
       bail: p.bail,
       pig: !!p.pig,
-      trait: p.trait
+      trait: p.trait,
+      route: p.route ? p.route.map(r => paradas.indexOf(r)) : undefined,
+      leg: p.route ? p.leg : undefined,
+      sights: p.route ? p.sights : undefined,
+      paid: p.route ? p.paid : undefined
     }))
-    .filter(p => p.dest >= 0);
+    .filter(p => p.dest >= 0 && (!p.route || p.route.every(r => r >= 0)));
 }
 /**
  * Rebuilds S.mission, S.mpts and mission side effects (blackout flag, chicken, wifi spots) from a sanitized saved mission.
@@ -546,6 +561,7 @@ function snapshot() {
     'won',
     'ended',
     'shortage',
+    'gasStock',
     'startHour',
     'station',
     'voice',
@@ -721,8 +737,15 @@ function applySave(d) {
     bail: p.bail,
     pig: p.pig || undefined,
     trait: p.trait,
-    rough: 0
+    rough: 0,
+    route: p.route ? p.route.map(r => paradas[r]) : undefined,
+    leg: p.route ? p.leg : 0,
+    sights: p.sights || 0,
+    paid: p.paid || 0
   }));
+  me.pax.forEach(p => {
+    if (p.route) p.dest = p.route[p.leg]; // the saved destination is the stop the tourist is heading for
+  });
   restoreMission(d.mission);
   S.cam.x = (S.foot || me).x;
   S.cam.y = (S.foot || me).y;

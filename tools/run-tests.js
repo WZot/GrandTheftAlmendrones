@@ -16,7 +16,7 @@ const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=re
 const args=process.argv.slice(2),flag=f=>args.includes(f);
 const jIdx=args.indexOf('-j'),ALLCHROME=flag('--chrome'),jobs=jIdx>=0?Math.max(1,+args[jIdx+1]||1):ALLCHROME?Math.min(6,Math.max(2,Math.floor(os.cpus().length/2))):Math.min(8,Math.max(2,os.cpus().length-1));
 const names=args.filter((a,i)=>!a.startsWith('-')&&!(jIdx>=0&&i===jIdx+1));
-const CHROME_ONLY=['fit','scroll','sirens','newgame'];   /* need layout (sizes, the mouse wheel) or the Web Audio API, which jsdom does not have */
+const CHROME_ONLY=['fit','scroll','sirens','newgame','hudcover'];   /* need layout (sizes, the mouse wheel) or the Web Audio API, which jsdom does not have */
 const SERIAL=['zebra','models','sirens','carjack','reach','pump','monkey'];
 const QUICK=['save','north','xss','settings','newgame','zoo','traits','softlock'];
 const SHARDS={smoke:[['en','m'],['en','f'],['es','m'],['es','f']]};   /* test-smoke.js takes the language and the character gender as arguments */

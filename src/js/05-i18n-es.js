@@ -472,3 +472,29 @@ Object.assign(STR_ES,{
  "Engines and parts only fit your own almendrón.":"Los motores y las piezas solo le caben a tu almendrón.",
  "Papers done, no questions asked. Nobody is looking for this car now.":"Papeles listos, sin preguntas. Ya nadie busca este carro.",
 });
+Object.assign(STR_ES,{
+ "A tourist wants the tour: {0}, {1}, then {2}. Stop a moment at each sight for a photo.":"Un turista quiere el recorrido: {0}, {1} y al final {2}. Para un momento en cada sitio para la foto.",
+ "Click! Next stop: {0}.":"¡Clic! Próxima parada: {0}.",
+ " (tour {0})":" (recorrido {0})",
+});
+Object.assign(STR_ES,{
+ "ℹ About":"ℹ Acerca de",
+ "ℹ ABOUT":"ℹ ACERCA DE",
+ "Created by Espen Ottersen":"Creado por Espen Ottersen",
+ "License: GNU General Public License, version 3 or later (GPL-3.0-or-later). You may play, share and modify the game, but any version you distribute must also be released under the GPL with its source, keep this credit, and be marked as modified.":"Licencia: GNU General Public License, versión 3 o posterior (GPL-3.0-or-later). Puedes jugar, compartir y modificar el juego, pero toda versión que distribuyas debe publicarse también bajo la GPL con su código fuente, mantener este crédito y marcarse como modificada.",
+ "There is no warranty, to the extent the law allows.":"No hay garantía, en la medida que permita la ley.",
+ "Fonts: Lobster (Impallari Type) and Quicksand (Andrew Paglinawan and the Quicksand Project Authors), under the SIL Open Font License 1.1.":"Tipografías: Lobster (Impallari Type) y Quicksand (Andrew Paglinawan y los autores del proyecto Quicksand), con la licencia SIL Open Font License 1.1.",
+ "Close (Esc)":"Cerrar (Esc)",
+});
+Object.assign(STR_ES,{
+ "The pump runs dry: nothing left in this station. Try another, or find the fuel sellers.":"La bomba se seca: no queda nada en esta gasolinera. Prueba otra, o busca a los vendedores de latas.",
+ "Ración: at most {0} per customer. Come back later.":"Ración: máximo {0} por cliente. Vuelve más tarde.",
+ "SIN COMBUSTIBLE — the tanker has not come. Try another station.":"SIN COMBUSTIBLE — no ha llegado la pipa. Prueba otra gasolinera.",
+ "RACIÓN AGOTADA — {0} per customer. Come back later.":"RACIÓN AGOTADA — {0} por cliente. Vuelve más tarde.",
+ "\"Psst. Gasolina, mi hermano. Sin cola, sin ración, sin preguntas. Lata de treinta litros.\"<br><i>(A jerry can: +30% fuel, with a risk that it is watered down.)</i>":"\"Psst. Gasolina, mi hermano. Sin cola, sin ración, sin preguntas. Lata de treinta litros.\"<br><i>(Una lata: +30% de combustible, con el riesgo de que venga aguada.)</i>",
+ "Buy a can ${0}":"Comprar una lata ${0}",
+ "The can was half water! The engine coughs and loses power.":"¡La lata era medio agua! El motor tose y pierde fuerza.",
+ "⛽ A can of the good stuff. +30% fuel.":"⛽ Una lata de la buena. +30% de combustible.",
+ " — OUT OF FUEL":" — SIN COMBUSTIBLE",
+ " — fuel {0}%":" — combustible {0}%",
+});

@@ -24,6 +24,8 @@ function setup() {
     permit: 150,
     bribeCd: 0,
     shortage: 0,
+    gasStock: Object.fromEntries(GAS_Z.map((z, i) => ['s' + i, ri(45, 100)])),
+    gasDrain: 20,
     delivered: 0,
     earned: 0,
     lost: 0,
@@ -104,6 +106,18 @@ const tankFull = () => 100 - me.fuel < 0.5;
 const STASH_MAX = 6;
 // Litres per second that flow while E is held at a pump (the tank is 0..100, so a full refill from empty takes 4 s).
 const PUMP_RATE = 25;
+// Rationing: one customer can take at most this much fuel per visit to a station.
+const RATION = 60;
+/**
+ * Index of the gas station the car is at, or -1.
+ * @returns {number} Index into GAS_Z.
+ */
+const stationAt = () => GAS_Z.findIndex(z => Math.hypot(me.x - z.x, me.y - z.y) < z.r);
+/**
+ * Fuel left in a gas station (0 to 100).
+ * @param {number} i Index into GAS_Z. @returns {number}
+ */
+const stockOf = i => (S.gasStock && S.gasStock['s' + i]) || 0;
 /**
  * Refuels while E is held at a pump and the car is nearly stopped: fuel flows at PUMP_RATE per second and is paid for as it
  * flows (whole pesos, rounded up, at pumpPrice() per unit). It stops when E is released, the tank is full, the money runs out
@@ -112,15 +126,24 @@ const PUMP_RATE = 25;
  */
 function pumpStep(dt) {
   const at = S.mode === 'play' && S.zone && S.zone.k === 'gas' && Math.hypot(me.vx, me.vy) < 40;
-  const want = at && K.e && !tankFull() && S.money >= 1;
+  const gi = stationAt();
+  // The ration counts per station and is forgotten after 45 s away from it.
+  if (gi >= 0) {
+    if (!S.ration || S.ration.gi !== gi) S.ration = {gi, used: 0, away: 0};
+    S.ration.away = 0;
+  } else if (S.ration && (S.ration.away += dt) > 45) S.ration = null;
+  const rationed = gi >= 0 && S.ration.used >= RATION - 0.01;
+  const want = at && K.e && !tankFull() && S.money >= 1 && gi >= 0 && stockOf(gi) > 0.05 && !rationed;
   if (want) {
     const s = S.pump || (S.pump = {add: 0, paid: 0, t: 0});
     const price = pumpPrice();
-    let a = Math.min(PUMP_RATE * dt, 100 - me.fuel);
+    let a = Math.min(PUMP_RATE * dt, 100 - me.fuel, stockOf(gi), RATION - S.ration.used);
     // never spend more than the player has: limit the fuel to what the money still buys
     const afford = (S.money + s.paid) / price - s.add;
     a = Math.max(0, Math.min(a, afford));
     me.fuel = Math.min(100, me.fuel + a);
+    S.gasStock['s' + gi] = Math.max(0, stockOf(gi) - a);
+    S.ration.used += a;
     s.add += a;
     s.t += dt;
     const need = Math.ceil(s.add * price - 1e-9);
@@ -143,6 +166,9 @@ function pumpStep(dt) {
     tankFull() ? _t('Tank full. -${0}', s.paid) : _t('Refuelled to {0}%. -${1}', Math.round(me.fuel), s.paid),
     'good'
   );
+  if (gi >= 0 && stockOf(gi) <= 0.05)
+    toast(_t('The pump runs dry: nothing left in this station. Try another, or find the fuel sellers.'), 'warn');
+  else if (rationed && !tankFull()) toast(_t('Ración: at most {0} per customer. Come back later.', RATION), 'warn');
 }
 /**
  * Builds the list of shop rows (sections and items) from the current money, car and upgrades.

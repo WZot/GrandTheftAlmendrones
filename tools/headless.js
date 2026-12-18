@@ -22,7 +22,7 @@ module.exports=process.env.GTA_ENGINE==='node'?require('./nodepage'):async funct
     async shot(file){const r=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(file,Buffer.from(r.result.data,'base64'))},   /* save a screenshot (png) */
     async goto(u){await send('Page.navigate',{url:u});await sleep(1200)},
     async eval(e){const r=await send('Runtime.evaluate',{expression:e,awaitPromise:true,returnByValue:true});
-      if(r.result.exceptionDetails)throw new Error((r.result.exceptionDetails.exception||{}).description||r.result.exceptionDetails.text);return r.result.result.value},
+      if(!r.result)throw new Error("CDP: "+JSON.stringify(r.error));if(r.result.exceptionDetails)throw new Error((r.result.exceptionDetails.exception||{}).description||r.result.exceptionDetails.text);return r.result.result.value},
     async open({lang='en',gender='m'}={}){   /* load the game, pass the title and character screens */
       await this.goto(GAME);await this.eval(`localStorage.setItem('gta_lang','${lang}');localStorage.removeItem('gta_char');localStorage.removeItem('gta_save')`);
       await this.goto(GAME);await this.eval("document.getElementById('startBtn').click()");await sleep(300);

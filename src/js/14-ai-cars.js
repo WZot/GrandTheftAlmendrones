@@ -788,8 +788,11 @@ function copMinor(c, why) {
  * Uses/changes: c.state, c.notice, c.lost, c.near, c.ctrl; S.heat, S.copWatch; may open the pull-over dialog (openPull); reads me.
  */
 function copAI(c, dt) {
-  const dx = me.x - c.x,
-    dy = me.y - c.y,
+  // The target is the player: the car, or the walker when the player is on foot (the cops then chase the walker, who can run
+  // where cars cannot follow).
+  const A = ACT(),
+    dx = A.x - c.x,
+    dy = A.y - c.y,
     dist = Math.hypot(dx, dy);
   if (c.stun > 0) {
     c.stun -= dt;
@@ -804,7 +807,7 @@ function copAI(c, dt) {
   if (c.state === 'patrol') {
     const minor = NOPERM() || me.pax.length > 6,
       why = NOPERM() ? 'no taxi permit' : 'overloaded';
-    const inView = S.bribeCd <= 0 && S.mode === 'play' && dist < 240 && (dist < 90 || clearLine(c.x, c.y, me.x, me.y));
+    const inView = S.bribeCd <= 0 && S.mode === 'play' && dist < 240 && (dist < 90 || clearLine(c.x, c.y, A.x, A.y));
     // hot: driving a stolen car while the theft is still recent (S.hotT).
     const hot = me.stolen && S.hotT > 0;
     if (inView && (S.heat > 0 || hot)) startChase(c, hot && S.heat <= 0 ? 'stolen car' : null);
@@ -825,7 +828,7 @@ function copAI(c, dt) {
   // In the chase state the cop aims 0.25 s ahead of the player when it has line of sight within 300 px,
   // otherwise it follows the roads toward the player. It gives up after 6 s out of sight or beyond 480 px.
   // chase
-  const los = clearLine(c.x, c.y, me.x, me.y);
+  const los = clearLine(c.x, c.y, A.x, A.y);
   if (los) c.lost = Math.max(0, c.lost - dt * 2);
   else c.lost += dt;
   if ((c.lost > 6 || dist > 480) && S.mode === 'play') {
@@ -834,10 +837,10 @@ function copAI(c, dt) {
   }
   let tx, ty;
   if (los && dist < 300) {
-    tx = me.x + me.vx * 0.25;
-    ty = me.y + me.vy * 0.25;
+    tx = A.x + (S.foot ? 0 : me.vx * 0.25);
+    ty = A.y + (S.foot ? 0 : me.vy * 0.25);
   } else {
-    const t = navTarget(c, me.x, me.y, 0);
+    const t = navTarget(c, A.x, A.y, 0);
     tx = t.x;
     ty = t.y;
   }
@@ -845,7 +848,7 @@ function copAI(c, dt) {
   c.ctrl.str = clamp(da * 2.6, -1, 1);
   c.ctrl.thr = Math.abs(da) > 1.3 ? 0.35 : 1;
   if (!(los && dist < 300) && c.vlim && Math.hypot(c.vx, c.vy) > c.vlim * 1.7) c.ctrl.thr = -0.4;
-  if (dist < 30 && Math.hypot(me.vx, me.vy) < 40) c.ctrl.thr = -0.2;
+  if (dist < 30 && actSpeed() < 40) c.ctrl.thr = -0.2;
   c.ctrl.hand = false;
   const vf = c.vx * Math.cos(c.a) + c.vy * Math.sin(c.a);
   if (vf < 8 && Math.hypot(c.vx, c.vy) < 8) {
@@ -865,7 +868,9 @@ function copAI(c, dt) {
           ? 'No taxi permit'
           : me.pax.length > 6
             ? _p(me.pax.length, 'Overloaded: {0} passenger', 'Overloaded: {0} passengers')
-            : 'Wanted vehicle (you were seen with heat on, lay low or repaint)',
+            : S.foot
+              ? 'Wanted on foot (you were seen with heat on, run or lay low)'
+              : 'Wanted vehicle (you were seen with heat on, lay low or repaint)',
         'cop'
       );
     }

@@ -192,7 +192,23 @@ $('bloodBtn').onclick = () => setBlood(!BLOOD);
 setBlood(BLOOD);
 setMute(MUTE);
 applyDisplay();
+setMini();
 $('startBtn').onclick = startGame;
+// The About dialog (credit and licence), from the title screen and the pause menu. While it is open it takes Esc and Enter before any other key handler.
+const openAbout = () => $('about').classList.remove('hidden'),
+  closeAbout = () => $('about').classList.add('hidden');
+$('aboutTitle').onclick = $('aboutBtn').onclick = openAbout;
+$('aboutClose').onclick = closeAbout;
+addEventListener(
+  'keydown',
+  e => {
+    if ($('about').classList.contains('hidden')) return;
+    if (e.code === 'Escape' || e.code === 'Enter') closeAbout();
+    e.stopImmediatePropagation();
+    e.preventDefault();
+  },
+  true
+);
 $('saveBtn').onclick = saveGame;
 $('loadBtn').onclick = () => {
   const d = readSave(SAVEK);

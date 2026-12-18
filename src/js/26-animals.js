@@ -495,6 +495,16 @@ function drawNPCs() {
       R(-3, -6 - Math.round(Math.abs(Math.sin(S.anim * 2))), 1, 3, 'rgba(255,255,255,.55)');
       R(2, -7 - Math.round(Math.abs(Math.sin(S.anim * 2 + 1))), 1, 3, 'rgba(255,255,255,.45)');
       drawPerson(sx + 13, sy, n.col, '#caa');
+    } else if (n.type === 'fuel') {
+      // a man with two yellow jerry cans on a crate
+      R(-8, 1, 14, 5, '#6b4a2a');
+      R(-8, 1, 14, 1, '#8a6540');
+      R(-6, -5, 5, 6, '#e0b030');
+      R(-6, -5, 5, 1, '#b88a20');
+      R(-5, -7, 2, 2, '#444');
+      R(0, -4, 5, 5, '#d98a2a');
+      R(1, -6, 2, 2, '#444');
+      drawPerson(sx + 12, sy, n.col, '#2a1b2d');
     } else if (n.type === 'coffee') {
       R(-7, 0, 14, 4, '#7a3f2a');
       R(-7, 0, 14, 1, '#b86a4a');

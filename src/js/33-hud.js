@@ -161,7 +161,7 @@ function hud() {
         p.dest.name +
         tn +
         '">' +
-        (p.trait ? TRAIT_ICON[p.trait] : '') +
+        (p.trait ? TRAIT_ICON[p.trait] : p.route ? '📷' + (p.leg + 1) + '/3 ' : '') +
         '$' +
         p.fare +
         '</div>';

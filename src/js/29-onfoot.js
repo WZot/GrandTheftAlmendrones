@@ -8,6 +8,8 @@
  * @returns {Object} S.foot or me (both have x and y).
  */
 const ACT = () => S.foot || me;
+// Speed of the player in px/s: the car's speed, or on foot 0 when standing still, 58 walking, 95 running.
+const actSpeed = () => (S.foot ? (S.foot.mv ? (K.run ? 95 : 58) : 0) : Math.hypot(me.vx, me.vy));
 /**
  * Tells whether a walker may stand at a point: none of four points around it (about 3 px left/right, 2 px up, 3 px down) may be on a solid tile.
  * @param {number} x World x in pixels. @param {number} y World y in pixels.

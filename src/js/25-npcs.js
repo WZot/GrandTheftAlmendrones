@@ -121,7 +121,31 @@ function npcTalk(n) {
         {label: 'No, gracias', pink: 1}
       ]
     );
-  else if (n.type === 'coffee')
+  else if (n.type === 'fuel') {
+    const price = S.shortage > 0 ? 80 : 45;
+    showTalk(
+      'Papo',
+      _t(
+        '"Psst. Gasolina, mi hermano. Sin cola, sin ración, sin preguntas. Lata de treinta litros."<br><i>(A jerry can: +30% fuel, with a risk that it is watered down.)</i>'
+      ),
+      [
+        {
+          label: _t('Buy a can ${0}', price),
+          dis: S.money < price || me.fuel > 90 || isHorse(),
+          fn: () => {
+            S.money -= price;
+            me.fuel = Math.min(100, me.fuel + 30);
+            sfxCash();
+            if (Math.random() < 0.12) {
+              me.brk = Math.min(7, me.brk + 1.5);
+              toast(_t('The can was half water! The engine coughs and loses power.'), 'warn');
+            } else toast(_t('⛽ A can of the good stuff. +30% fuel.'), 'good');
+          }
+        },
+        {label: 'No, gracias', pink: 1}
+      ]
+    );
+  } else if (n.type === 'coffee')
     showTalk(
       _t('Doña Lourdes'),
       _t(

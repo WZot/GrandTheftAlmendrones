@@ -134,6 +134,11 @@ for (let i = 0; i < 3; i++) {
   const p = takeSpot(200);
   NPCS.push({type: 'domino', name: 'Veteranos del dominó', x: p.x, y: p.y, col: '#cfcfcf'});
 }
+// The fuel sellers: Papo sells jerry cans from the sidewalk when the stations are dry. Two of them, far apart.
+for (let i = 0; i < 2; i++) {
+  const p = takeSpot(420);
+  NPCS.push({type: 'fuel', name: 'Papo, el de las latas', x: p.x, y: p.y, col: '#d9a066'});
+}
 for (let i = 0; i < 2; i++) {
   const p = takeSpot(300);
   NPCS.push({type: 'fixer', name: 'El que arregla todo', x: p.x, y: p.y, col: '#ff9f1c'});

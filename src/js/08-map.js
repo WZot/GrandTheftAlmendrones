@@ -200,7 +200,7 @@ function genMap() {
             tiles[bt(bx, by, 4, ly)] = T.COBBLE;
             tiles[bt(bx, by, 5, ly)] = T.COBBLE;
           }
-        if (((bx * 2 + by0) % 4 + 4) % 4 === 1)
+        if ((((bx * 2 + by0) % 4) + 4) % 4 === 1)
           for (let lx = 0; lx <= 9; lx++) {
             tiles[bt(bx, by, lx, 4)] = T.COBBLE;
             tiles[bt(bx, by, lx, 5)] = T.COBBLE;
@@ -300,7 +300,7 @@ function genMap() {
     // Parks 0 to 7 go in the original rows, parks 8 and 9 (a lake and a botanic garden) in the northern rows (by < NB).
     for (const [bx, by] of order2.concat(order2, orderN, orderN)) {
       if (np >= 10 || (seen++ >= order2.length && np < 7)) break;
-      if ((by < NB) !== np >= 8) continue;
+      if (by < NB !== np >= 8) continue;
       const [w, h] = np === 7 ? [3, 2] : PS[Math.floor(pr() * PS.length)];
       if (bx + w > BX || by + h > (by < NB ? NB : BY)) continue;
       let ok = true;
@@ -729,10 +729,5 @@ const parkStops = parks =>
     }))
     .filter(p => tileAt(p.tx, p.ty) === T.SIDE);
 // Order: original stops, original parks (the first 8), northern stops, northern parks.
-const paradas = [
-  ...mkStops(PSPEC),
-  ...parkStops(PARKS.slice(0, 8)),
-  ...mkStops(PSPEC_N),
-  ...parkStops(PARKS.slice(8))
-];
+const paradas = [...mkStops(PSPEC), ...parkStops(PARKS.slice(0, 8)), ...mkStops(PSPEC_N), ...parkStops(PARKS.slice(8))];
 paradas.forEach((p, n) => (p.id = n));

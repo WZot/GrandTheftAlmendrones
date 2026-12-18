@@ -8,8 +8,11 @@ S.mapMY = -1;
 // mapcv: big map canvas; mc: its 2D context
 const mapcv = $('mapcv'),
   mc = mapcv.getContext('2d');
-// MSC: map pixels per tile (the world is MW x MH tiles)
-const MSC = Math.min(mapcv.width / MW, mapcv.height / MH);
+// MSC: map pixels per tile (the world is MW x MH tiles). The canvas takes the shape of the map (at most 602 x 430), so there is no
+// empty strip beside it when the map is taller than wide.
+const MSC = Math.min(602 / MW, 430 / MH);
+mapcv.width = Math.round(MW * MSC);
+mapcv.height = Math.round(MH * MSC);
 // LMS: landmark bus stops (paradas flagged lm)
 const LMS = paradas.filter(p => p.lm);
 /**
@@ -54,8 +57,16 @@ function mapPOIs() {
     a.push({
       x: z.x,
       y: z.y,
-      n: _t('Gas station {0}{1}', i + 1, S.shortage > 0 ? _t(' — CLOSED (shortage)') : ''),
-      c: S.shortage > 0 ? '#ff4d6d' : '#ff7aa2',
+      n: _t(
+        'Gas station {0}{1}',
+        i + 1,
+        S.shortage > 0
+          ? _t(' — CLOSED (shortage)')
+          : stockOf(i) < 0.5
+            ? _t(' — OUT OF FUEL')
+            : _t(' — fuel {0}%', Math.round(stockOf(i)))
+      ),
+      c: S.shortage > 0 || stockOf(i) < 0.5 ? '#ff4d6d' : '#ff7aa2',
       k: 'f'
     })
   );
@@ -79,7 +90,9 @@ function mapPOIs() {
                   ? '#cfcfcf'
                   : n.type === 'fixer'
                     ? '#ff9f1c'
-                    : '#9be3c4',
+                    : n.type === 'fuel'
+                      ? '#ffb347'
+                      : '#9be3c4',
         k: 'n',
         t: n.type
       });
@@ -178,7 +191,7 @@ $('wpGas').onclick = () => {
   let b = GAS_Z[0],
     bd = 1e9;
   GAS_Z.forEach(z => {
-    const d = Math.hypot(z.x - me.x, z.y - me.y);
+    const d = Math.hypot(z.x - me.x, z.y - me.y) + (stockOf(GAS_Z.indexOf(z)) < 10 ? 4000 : 0); // a dry station counts as far away
     if (d < bd) {
       bd = d;
       b = z;
@@ -197,6 +210,7 @@ const MAPC = {
   coffee: '#d9a066',
   domino: '#f1f1f1',
   fixer: '#ff9f1c',
+  fuel: '#ffb347',
   gossip: '#7bd88f',
   florist: '#ff8fb8',
   realtor: '#8ab4ff',
@@ -309,6 +323,7 @@ function drawMap() {
           coffee: 'C',
           domino: 'D',
           fixer: 'F',
+          fuel: 'L',
           gossip: 'G',
           florist: 'R',
           realtor: 'H',

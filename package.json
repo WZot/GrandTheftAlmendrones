@@ -4,7 +4,7 @@
   "private": true,
   "description": "Top-down taxi hustle in Havana, 1994. One self-contained HTML file.",
   "license": "GPL-3.0-or-later",
-  "author": "Espen Sae-Tang Ottersen <espen@ottersen.ws>",
+  "author": "Espen Ottersen <espen@ottersen.ws>",
   "scripts": {
     "build": "node tools/build.js",
     "check": "node tools/build.js --check && node tools/i18n-check.js",

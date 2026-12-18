@@ -110,17 +110,29 @@ function spawnPax() {
     if (d === p) continue;
     const dist = Math.hypot(d.x - p.x, d.y - p.y);
     if (dist < 420) continue;
-    const tour = p.lm && Math.random() < 0.35;
+    // A tourist at a landmark wants a tour: two sightseeing stops at other landmarks, then the drop-off (see the tour code in updatePax).
+    const lms = paradas.filter(x => x.lm && x !== p && x !== d),
+      tour = p.lm && lms.length >= 2 && Math.random() < 0.35;
     const trait = tour ? undefined : rollTrait();
+    let route = null,
+      len = dist;
+    if (tour) {
+      const s1 = pick(lms),
+        s2 = pick(lms.filter(x => x !== s1));
+      route = [s1, s2, d];
+      len =
+        Math.hypot(s1.x - p.x, s1.y - p.y) + Math.hypot(s2.x - s1.x, s2.y - s1.y) + Math.hypot(d.x - s2.x, d.y - s2.y);
+    }
     p.q.push({
       x: p.x + rand(-5, 5),
       y: p.y + rand(-5, 5),
       home: p,
       dest: d,
       fare: Math.round(
-        (8 + dist / 14) * (tour ? 2.2 : 1) * (trait === 'drunk' ? 1.3 : 1) * (trait === 'free' ? 1.6 : 1)
+        (8 + len / 14) * (tour ? 2.2 : 1) * (trait === 'drunk' ? 1.3 : 1) * (trait === 'free' ? 1.6 : 1)
       ),
-      est: dist / 85 + 9,
+      est: len / 85 + 9 + (tour ? 14 : 0),
+      route,
       pat: rand(32, 46) * (tour ? 0.75 : 1) * (trait === 'free' ? 1.5 : 1),
       mx: 0,
       col: tour ? '#ffd700' : trait === 'free' ? '#b6ff3d' : pick(SHIRTS),
@@ -186,7 +198,29 @@ function updatePax(dt) {
             ftxt(q.x, q.y - 12, _t('¡Lleno!'), '#ff7a7a');
           } else {
             p.q.splice(i, 1);
-            me.pax.push({dest: q.dest, fare: q.fare, est: q.est, t: 0, col: q.col, bail: 0, trait: q.trait, rough: 0});
+            me.pax.push({
+              dest: q.route ? q.route[0] : q.dest,
+              fare: q.fare,
+              est: q.est,
+              t: 0,
+              col: q.col,
+              bail: 0,
+              trait: q.trait,
+              rough: 0,
+              route: q.route || undefined,
+              leg: 0,
+              sights: 0,
+              paid: 0
+            });
+            if (q.route)
+              toast(
+                _t(
+                  'A tourist wants the tour: {0}, {1}, then {2}. Stop a moment at each sight for a photo.',
+                  q.route[0].name,
+                  q.route[1].name,
+                  q.route[2].name
+                )
+              );
             if (q.trait)
               toast(
                 q.trait === 'talker'
@@ -211,6 +245,26 @@ function updatePax(dt) {
     for (let i = me.pax.length - 1; i >= 0; i--) {
       const q = me.pax[i];
       const d = Math.hypot(me.x - q.dest.x, me.y - q.dest.y);
+      if (q.route && q.leg < q.route.length - 1) {
+        // a sightseeing stop: stay within 62 px at under 60 px/s for 2 s; the tourist takes a photo and pays a small fee
+        if (d < 62 && sp < 60) {
+          q.look = (q.look || 0) + dt;
+          if (q.look > 2) {
+            const fee = Math.round(q.fare * 0.12);
+            q.look = 0;
+            q.sights++;
+            q.paid += fee;
+            S.money += fee;
+            S.earned += fee;
+            q.leg++;
+            q.dest = q.route[q.leg];
+            ftxt(me.x, me.y - 16 - i * 3, '📷 +$' + fee, '#ffd166');
+            sfxCash();
+            toast(_t('Click! Next stop: {0}.', q.dest.name), 'good');
+          }
+        } else q.look = Math.max(0, (q.look || 0) - dt);
+        continue;
+      }
       if (d < 62 && sp < 150) {
         if (q.pig || q.date) {
           me.pax.splice(i, 1);
@@ -222,8 +276,14 @@ function updatePax(dt) {
         }
         // Tip: up to 50% of the fare, shrinking to 0 as the ride time q.t reaches the estimate q.est.
         let bonus = Math.round(q.fare * 0.5 * Math.max(0, 1 - q.t / q.est));
-        let fare = q.fare,
+        let fare = q.fare - (q.paid || 0),
           note = '';
+        // a finished tour: a tip for each photo stop
+        if (q.route) {
+          const x = Math.round(q.fare * 0.08 * (q.sights || 0));
+          bonus += x;
+          note = _t(' (tour {0})', x);
+        }
         if (q.trait === 'drunk' && q.sick) {
           fare = Math.round(fare / 2);
           bonus = 0;

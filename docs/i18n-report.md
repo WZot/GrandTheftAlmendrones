@@ -60,7 +60,7 @@ Call sites that show text: `toast(` 88, `showTalk(` 36, `bulletin(` 5, `ftxt(` 1
 - `zoom`  (line html)
 - `GRAND THEFT`  (line html)
 - `ALMENDRONES`  (line html)
-- `Created by Espen Sae-Tang Ottersen · GPL-3.0`  (line html)
+- `Created by Espen Ottersen · GPL-3.0`  (line html)
 - `drive`  (line html)
 - `SPACE`  (line html)
 - `mute / unmute all sound`  (line html)

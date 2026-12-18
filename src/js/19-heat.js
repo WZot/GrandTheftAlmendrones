@@ -30,7 +30,7 @@ function openPull(why, src) {
       : '');
   $('bribeBtn').disabled = S.money < cost;
   // short fuse when the player can neither pay nor drive away
-  S.pullT = S.money < cost && (me.stall || me.fuel <= 0) ? 3 : 12;
+  S.pullT = S.money < cost && !S.foot && (me.stall || me.fuel <= 0) ? 3 : 12;
   $('pullTxt').innerHTML += '<br><b id="pullTm" style="color:#ff4d6d"></b>';
   $('pull').classList.remove('hidden');
   me.vx *= 0.2;
@@ -75,15 +75,21 @@ function bribe() {
  */
 function floorIt() {
   if (S.mode !== 'pull') return;
-  if (me.fuel <= 0 || (me.stall && Math.random() < 0.5)) {
+  if (!S.foot && (me.fuel <= 0 || (me.stall && Math.random() < 0.5))) {
     bust(me.fuel <= 0 ? 'No fuel: could not flee' : 'Engine dead: could not flee');
     return;
   }
   S.heat = Math.min(5, Math.max(S.heat, 1) + 1.2);
   cars.forEach(c => {
-    if (c.kind === 'cop' && Math.hypot(c.x - me.x, c.y - me.y) < 160) c.stun = 1.8;
+    if (c.kind === 'cop' && Math.hypot(c.x - ACT().x, c.y - ACT().y) < 160) c.stun = 1.8;
   });
   cps.forEach(c => (c.done = true));
+  if (S.foot) {
+    // on foot: no engine to start, no kick; the 6 s without pull-overs after closePull is the head start
+    closePull();
+    toast(_t('¡Corre! Cops on your tail.'), 'warn');
+    return;
+  }
   if (me.stall) {
     me.stall = null;
     me.brk = 60;
@@ -271,19 +277,19 @@ function updateHeat(dt) {
   cars.forEach(c => {
     if (c.kind === 'cop' && c.state === 'chase') {
       chasing++;
-      if (Math.hypot(c.x - me.x, c.y - me.y) < 380) near = true;
+      if (Math.hypot(c.x - ACT().x, c.y - ACT().y) < 380) near = true;
     }
   });
   S.chasing = chasing;
   if (!near && S.heat > 0) S.heat = Math.max(0, S.heat - 0.1 * dt);
   {
     // "lying low": nearly stopped (speed < 16), no passengers, no cop chasing within 380 px
-    const still = Math.hypot(me.vx, me.vy) < 16 && me.pax.length === 0 && !near;
+    const still = actSpeed() < 16 && me.pax.length === 0 && !near;
     S.lowT = still ? (S.lowT || 0) + dt : 0;
     if (S.lowT > 2.5 && (S.heat > 0 || chasing > 0)) {
       S.heat = Math.max(0, S.heat - 0.45 * dt);
       cars.forEach(c => {
-        if (c.kind === 'cop' && c.state === 'chase' && Math.hypot(c.x - me.x, c.y - me.y) > 110) c.lost += dt * 3;
+        if (c.kind === 'cop' && c.state === 'chase' && Math.hypot(c.x - ACT().x, c.y - ACT().y) > 110) c.lost += dt * 3;
       });
       if (!S.lowW) {
         S.lowW = 1;
@@ -300,7 +306,7 @@ function updateHeat(dt) {
     if (chasing < want && S.copCD <= 0) {
       S.copCD = 4;
       const free = cars.filter(
-        c => c.kind === 'cop' && c.state === 'patrol' && Math.hypot(c.x - me.x, c.y - me.y) < 700
+        c => c.kind === 'cop' && c.state === 'patrol' && Math.hypot(c.x - ACT().x, c.y - ACT().y) < 700
       )[0];
       if (free) {
         free.state = 'chase';
@@ -317,7 +323,11 @@ function updateHeat(dt) {
   } else if (S.heat <= 0) {
     for (let i = cars.length - 1; i >= 0; i--) {
       const c = cars[i];
-      if (c.kind === 'cop' && cars.filter(x => x.kind === 'cop').length > 5 && Math.hypot(c.x - me.x, c.y - me.y) > 500)
+      if (
+        c.kind === 'cop' &&
+        cars.filter(x => x.kind === 'cop').length > 5 &&
+        Math.hypot(c.x - ACT().x, c.y - ACT().y) > 500
+      )
         cars.splice(i, 1);
     }
   }

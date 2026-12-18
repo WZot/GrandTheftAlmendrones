@@ -12,6 +12,8 @@ const GLOSS = {
     "Pancho arrived in '61 and never left. The monkeys escape every month and always come back for lunch.",
   'Una turista con dinero espera en {0}.': 'A tourist with money is waiting at {0}.',
   'Esto no se lo cuentes a nadie.': "Don't tell anyone about this.",
+  'Psst. Gasolina, mi hermano. Sin cola, sin ración, sin preguntas. Lata de treinta litros.':
+    'Psst. Petrol, brother. No queue, no ration, no questions. A thirty-litre can.',
 
   'Aquí solo compramos carros que no son tuyos, hermano.': "We only buy cars that aren't yours, brother.",
   '¿Qué traes, hermano? Sin preguntas… casi.': 'What have you brought, brother? No questions asked… almost.',
@@ -33,9 +35,9 @@ const GLOSS = {
   'Ya tienes una misión en curso: <b>{0}</b>. Termínala primero.':
     'You already have a mission under way: <b>{0}</b>. Finish it first.',
   '¡Helado de mamey, de coco, de guayaba! Dos pesos y se acaba el calor, mi hermano.':
-    "Ice cream of mamey, coconut, guava! Two pesos and the heat is over, my brother.",
+    'Ice cream of mamey, coconut, guava! Two pesos and the heat is over, my brother.',
   '¡Croquetas, pan con lechón y frituras! Cuatro pesos y sales como nuevo.':
-    "Croquettes, pork sandwiches and fritters! Four pesos and you leave like new.",
+    'Croquettes, pork sandwiches and fritters! Four pesos and you leave like new.',
   '¡Cafecito calentico, mi vida! Tres pesos y te quito el sueño.':
     "Nice hot coffee, my dear! Three pesos and I'll chase your sleep away.",
   '¡Tranca! Siéntate, muchacho, que te enseñamos cómo se juega.':

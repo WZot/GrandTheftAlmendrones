@@ -72,6 +72,8 @@ const S = {
   permit: 150,
   bribeCd: 0,
   shortage: 0,
+  // fuel in each gas station, 0 to 100 (keys s0, s1, ...): customers and the other drivers use it up, a tanker slowly refills it
+  gasStock: {s0: 100, s1: 100, s2: 100},
   station: 1,
   voice: true,
   hail: 0,

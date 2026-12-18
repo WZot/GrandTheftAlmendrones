@@ -36,8 +36,11 @@ function setMini() {
   const m = S.miniMode || 0,
     e = $('mini');
   e.style.display = m === 2 ? 'none' : 'block';
-  e.classList.toggle('sm', m === 1);
-  $('mpanel').style.top = (m === 0 ? 206 : m === 1 ? 130 : 10) + 'px';
+  // The minimap keeps the shape of the map (one pixel per tile), 190 or 110 pixels high.
+  const h = m === 1 ? 110 : 190;
+  e.style.height = h + 'px';
+  e.style.width = Math.round((h * MW) / MH) + 'px';
+  $('mpanel').style.top = (m === 2 ? 10 : h + 19) + 'px';
   const b = $('miniBtn');
   if (b) b.textContent = _t('Minimap: {0}', [_t('large'), _t('small'), _t('hidden')][m]);
 }

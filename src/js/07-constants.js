@@ -117,7 +117,20 @@ const VST = [
   'Calzada',
   'Paseo'
 ];
-const HST = ['Tulipán', 'Zapata', 'Carlos III', 'Neptuno', 'San Rafael', 'Reina', 'Obispo', 'Teniente Rey', 'Zanja', 'Dragones', 'Monte', 'Malecón'];
+const HST = [
+  'Tulipán',
+  'Zapata',
+  'Carlos III',
+  'Neptuno',
+  'San Rafael',
+  'Reina',
+  'Obispo',
+  'Teniente Rey',
+  'Zanja',
+  'Dragones',
+  'Monte',
+  'Malecón'
+];
 // Shortcut for document.getElementById.
 const $ = id => document.getElementById(id);
 // The game canvas and its 2D context (smoothing off, pixel art).

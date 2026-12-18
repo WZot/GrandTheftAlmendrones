@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Grand Theft Almendrones
-  Copyright (C) 2026 Espen Sae-Tang Ottersen <espen@ottersen.ws>
+  Copyright (C) 2026 Espen Ottersen <espen@ottersen.ws>
   Licensed under the GNU General Public License v3.0 or later (see LICENSE),
   with an additional attribution term under section 7(b) (see NOTICE).
 
@@ -24,7 +24,6 @@ html,body{margin:0;height:100%;background:#120c14;overflow:hidden;font-family:"Q
 #vig{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 120px rgba(20,5,30,.55)}
 .hidden{display:none!important}
 #hud .panel,#hud .bar,#hud .bar label{font-size:11px}#money{font-size:20px!important}.toast{font-size:12px!important}.card{font-size:12px}.btn{font-size:12px!important;padding:5px 10px!important}
-#mini.sm{width:150px;height:109px}
 #hud>*{zoom:var(--ui,1)}.modal .card{zoom:var(--ui,1);max-height:calc(528px / var(--ui,1))!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--yel) #1a0f1c}
 .modal{padding:36px 0;box-sizing:border-box}
 #pause .card>.center{position:sticky;bottom:-16px;background:#2a1b2d;padding:8px 0 2px;margin-top:4px;border-top:1px dashed #5b4560}
@@ -46,7 +45,7 @@ body.nofx #scan,body.nofx #vig{display:none}
 @keyframes blink{50%{opacity:.35}}
 #permit{font-size:12px}
 #permit.bad{color:#ff7a7a}
-#mini{position:absolute;right:10px;top:10px;width:258px;height:187px;image-rendering:pixelated;border:2px solid var(--yel);box-shadow:3px 3px 0 #000;background:#123}
+#mini{position:absolute;right:10px;top:10px;image-rendering:pixelated;border:2px solid var(--yel);box-shadow:3px 3px 0 #000;background:#123}
 #bl{left:10px;bottom:10px;width:300px}
 .bar{display:flex;align-items:center;gap:6px;margin:3px 0;font-size:11px}
 .bar label{width:62px;color:#e9d8b4}
@@ -282,7 +281,6 @@ body.calm #lamps u{transition:none}
       <div class="logo">GRAND THEFT</div>
       <div class="logo2">ALMENDRONES</div>
       <div class="tag" data-i18n="La Habana · 1994 · duct tape, diesel and destiny">La Habana · 1994 · duct tape, diesel and destiny</div>
-      <div style="font-size:11px;color:#bda9c4;margin:-4px 0 6px">Created by Espen Sae-Tang Ottersen · GPL-3.0</div>
       <div style="font-size:13px;line-height:1.4" data-i18n="You're a broke mechanic with one rusting 1955 almendrón. Honk for passengers, cram them in, dodge the inspectors, keep the engine alive, and build a fleet of <b style=&quot;color:var(--yel)&quot;>5 cars</b>.">You're a broke mechanic with one rusting 1955 almendrón. Honk for passengers, cram them in, dodge the inspectors, keep the engine alive, and build a fleet of <b style="color:var(--yel)">5 cars</b>.</div>
       <div class="keys">
         <div><kbd>W A S D</kbd> / <kbd>←↑↓→</kbd></div><div data-i18n="drive">drive</div>
@@ -298,12 +296,24 @@ body.calm #lamps u{transition:none}
       </div>
       <div style="font-size:12px;color:#bda9c4" data-i18n="Stalled? Mash <kbd>SPACE</kbd> to jump-start. Pulled over? <kbd>B</kbd> bribe or <kbd>F</kbd> floor it. Drive into the garage on the Malecón to buy a permit, parts and more cars.">Stalled? Mash <kbd>SPACE</kbd> to jump-start. Pulled over? <kbd>B</kbd> bribe or <kbd>F</kbd> floor it. Drive into the garage on the Malecón to buy a permit, parts and more cars.</div>
       <div class="center"><button class="btn" id="startBtn" data-i18n="▶ START (Enter)">▶ START (Enter)</button> <button class="btn hidden" id="loadSaveBtn" data-i18n="⏩ CONTINUE">⏩ CONTINUE</button></div>
-      <div class="center" style="margin-top:6px"><button class="btn" id="impTitle" style="font-size:12px;padding:4px 10px" data-i18n="📁 Load save from file">📁 Load save from file</button></div><input type="file" id="fileIn" accept=".json,application/json" style="display:none">
+      <div class="center" style="margin-top:6px"><button class="btn" id="impTitle" style="font-size:12px;padding:4px 10px" data-i18n="📁 Load save from file">📁 Load save from file</button> <button class="btn" id="aboutTitle" style="font-size:12px;padding:4px 10px" data-i18n="ℹ About">ℹ About</button></div><input type="file" id="fileIn" accept=".json,application/json" style="display:none">
     </div>
   </div>
-  <div id="bigmap" class="modal hidden"><div class="card" style="width:640px;padding:8px 12px">
+  <div id="about" class="modal hidden" style="z-index:40"><div class="card" style="width:560px">
+<h2 data-i18n="ℹ ABOUT">ℹ ABOUT</h2>
+<div style="font-size:13px;line-height:1.55">
+<div style="font-size:16px;color:var(--yel)"><b>Grand Theft Almendrones</b></div>
+<div data-i18n="Created by Espen Ottersen">Created by Espen Ottersen</div>
+<div style="color:#bda9c4">Copyright © 2026 Espen Ottersen</div>
+<div style="margin-top:8px" data-i18n="License: GNU General Public License, version 3 or later (GPL-3.0-or-later). You may play, share and modify the game, but any version you distribute must also be released under the GPL with its source, keep this credit, and be marked as modified.">License: GNU General Public License, version 3 or later (GPL-3.0-or-later). You may play, share and modify the game, but any version you distribute must also be released under the GPL with its source, keep this credit, and be marked as modified.</div>
+<div style="margin-top:8px" data-i18n="There is no warranty, to the extent the law allows.">There is no warranty, to the extent the law allows.</div>
+<div style="margin-top:8px;color:#bda9c4" data-i18n="Fonts: Lobster (Impallari Type) and Quicksand (Andrew Paglinawan and the Quicksand Project Authors), under the SIL Open Font License 1.1.">Fonts: Lobster (Impallari Type) and Quicksand (Andrew Paglinawan and the Quicksand Project Authors), under the SIL Open Font License 1.1.</div>
+</div>
+<div class="center" style="margin-top:12px"><button class="btn pri" id="aboutClose" data-i18n="Close (Esc)">Close (Esc)</button></div>
+</div></div>
+<div id="bigmap" class="modal hidden"><div class="card" style="width:640px;padding:8px 12px">
 <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:18px" data-i18n="🗺 MAPA DE LA HABANA">🗺 MAPA DE LA HABANA</h2><span style="font-size:11px;color:#bda9c4" data-i18n="click = waypoint · click pin = remove · <kbd>C</kbd> clear · <kbd>M</kbd>/<kbd>Esc</kbd> close">click = waypoint · click pin = remove · <kbd>C</kbd> clear · <kbd>M</kbd>/<kbd>Esc</kbd> close</span></div>
-<canvas id="mapcv" width="602" height="438" style="display:block;margin:6px 0;border:2px solid #000;cursor:crosshair;image-rendering:pixelated"></canvas>
+<canvas id="mapcv" width="602" height="438" style="display:block;margin:6px auto;border:2px solid #000;cursor:crosshair;image-rendering:pixelated"></canvas>
 <div id="mapTip" style="font-size:12px;min-height:16px;color:#bfe9e2"></div>
 <div style="font-size:10px;line-height:1.6;margin:2px 0 4px;color:#e9d8b4"><span style="color:#ffd166">■</span> Garage &nbsp;<span style="color:#ff7aa2">■</span> Gas &nbsp;<span style="color:#fff">●</span> Landmark &nbsp;<span style="color:#ffd166">·</span> Waiting fare &nbsp;<span style="color:#b6ff3d">·</span> Freelancer &nbsp;<span style="color:#33e0ff">◎</span> Drop-off &nbsp;<span style="color:#ff4d4d">■</span> Checkpoint &nbsp;<span style="color:#ff4fd8">📍</span> Waypoint &nbsp;<span style="color:#ffd166">?</span> Mission &nbsp;<span style="color:#b388ff">●</span> Objective &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#d9a066;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">C</span> Coffee &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#f1f1f1;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">D</span> Dominoes &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#ff9f1c;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">F</span> Fixer &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#7bd88f;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">G</span> Gossip &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#ff8fb8;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">R</span> Florist &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#8ab4ff;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">H</span> Realtor &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#c59bff;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">S</span> Tailor &nbsp;<span style="color:#2ec4b6">■</span> Fleet</div>
 <div class="center" style="margin-top:2px"><button class="btn" id="wpGarage" data-i18n="📍 Garage">📍 Garage</button> <button class="btn" id="wpGas" data-i18n="📍 Nearest gas">📍 Nearest gas</button> <button class="btn" id="wpClear" data-i18n="Clear">Clear</button> <button class="btn pink" id="mapClose" data-i18n="Close (M)">Close (M)</button></div>
@@ -363,7 +373,7 @@ body.calm #lamps u{transition:none}
 <div class="psec" data-i18n="Language">Language</div>
 <div class="langsw"></div>
 </div>
-<div class="center pfoot"><button class="btn pri" id="resumeBtn" data-i18n="▶ Resume (Esc)">▶ Resume (Esc)</button><button class="btn" id="saveBtn" data-i18n="💾 Save game">💾 Save game</button><button class="btn" id="loadBtn" data-i18n="Load game">Load game</button><button class="btn" id="rivBtn" data-i18n="Competitors">Competitors</button><button class="btn" id="fleetBtn" data-i18n="My fleet">My fleet</button></div></div></div>
+<div class="center pfoot"><button class="btn pri" id="resumeBtn" data-i18n="▶ Resume (Esc)">▶ Resume (Esc)</button><button class="btn" id="saveBtn" data-i18n="💾 Save game">💾 Save game</button><button class="btn" id="aboutBtn" data-i18n="ℹ About">ℹ About</button><button class="btn" id="loadBtn" data-i18n="Load game">Load game</button><button class="btn" id="rivBtn" data-i18n="Competitors">Competitors</button><button class="btn" id="fleetBtn" data-i18n="My fleet">My fleet</button></div></div></div>
   <div id="charc" class="modal hidden"><div class="card" style="width:580px">
     <h2 id="chTitle">CREATE YOUR CHARACTER</h2>
     <div class="chrow"><canvas id="chPrev" width="60" height="70"></canvas>

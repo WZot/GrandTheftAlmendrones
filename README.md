@@ -78,6 +78,11 @@ Need Node 22 or newer and Chrome (set `CHROME` if it is not in the usual place).
 - `node tools/test-ending.js`: Don Aurelio, the four-stop farewell tour, saving mid-tour, the epilogue and its Spanish.
 - `node tools/test-perks.js`: tip, bribe and fine perks from reputation, love interests and homes.
 - `node tools/test-traits.js`: passenger personalities (pay rules, sickness, tip-offs, saving).
+- `node tools/test-about.js`: the About dialog opens from the title and the pause menu, and Enter or Esc close it first.
+- `node tools/test-copfoot.js`: cops chase the walking player; F lets the walker run.
+- `node tools/test-fuel.js`: gas station stock, the 60 ration, dry stations, the tanker and the fuel sellers.
+- `node tools/test-hudcover.js`: the HUD never covers the car or the walker (Chrome only).
+- `node tools/test-tour.js`: tourist tours with three sights, fee, tip and save.
 - `node tools/test-newgame.js`: the real first-run path: title screen, Start, character dialog, "Start hustling", the car drives.
 - `node tools/test-fit.js`: the stage and canvas cover the whole window, also on very wide and very tall windows.
 - `node tools/test-scroll.js`: dialogs scroll with the mouse wheel, and the wheel still zooms during play.
@@ -102,8 +107,8 @@ Playable, but not fully playtested. See "Not done or unverified" in `game_concep
 
 ## License
 
-Copyright (C) 2026 Espen Sae-Tang Ottersen <espen@ottersen.ws>
+Copyright (C) 2026 Espen Ottersen <espen@ottersen.ws>
 
 Licensed under the **GNU General Public License v3.0 or later**. See `LICENSE` for the full text and `NOTICE` for the copyright notice.
 
-In short: you may play, share and modify the game, but any version you distribute must also be released under the GPL with its source, so no closed versions. You must keep the copyright notice and the credit line "Created by Espen Sae-Tang Ottersen" in the source and on the title screen (an additional attribution term under GPL section 7(b), spelled out in `NOTICE`).
+In short: you may play, share and modify the game, but any version you distribute must also be released under the GPL with its source, so no closed versions. You must keep the copyright notice and the credit line "Created by Espen Ottersen" in the source and in the About screen of the game (an additional attribution term under GPL section 7(b), spelled out in `NOTICE`).

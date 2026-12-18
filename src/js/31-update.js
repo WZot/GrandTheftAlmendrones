@@ -48,6 +48,16 @@ function update(dt) {
   S.permit = Math.max(0, S.permit - dt);
   S.bribeCd = Math.max(0, S.bribeCd - dt);
   S.shortage = Math.max(0, S.shortage - dt);
+  // Fuel rationing: the stations' stock is refilled by a tanker (0.3 per second, nothing during a shortage) and used up by other
+  // drivers (every 20 to 40 s one station loses 10 to 25).
+  if (!S.gasStock) S.gasStock = Object.fromEntries(GAS_Z.map((z, i) => ['s' + i, 100]));
+  if (S.shortage <= 0) for (const k in S.gasStock) S.gasStock[k] = Math.min(100, S.gasStock[k] + dt * 0.3);
+  S.gasDrain = (S.gasDrain === undefined ? 20 : S.gasDrain) - dt;
+  if (S.gasDrain <= 0) {
+    S.gasDrain = rand(20, 40);
+    const k = 's' + ri(0, GAS_Z.length - 1);
+    S.gasStock[k] = Math.max(0, (S.gasStock[k] || 0) - ri(10, 25));
+  }
   // S.permitWas holds last step's permit time so the expiry and 30-second warnings fire once, when the value crosses the limit.
   if (S.permitWas > 0 && S.permit <= 0)
     toast(
@@ -92,10 +102,10 @@ function update(dt) {
   {
     // Busted when cornered: a chasing cop within 38 px while the player is slower than 22 px/s. After 3 seconds of this (S.bustT) the player is arrested; the timer drains twice as fast when free.
     let cor = false;
-    const sp0 = Math.hypot(me.vx, me.vy);
+    const sp0 = actSpeed(),
+      A = ACT(); // the car, or the walker when the player is on foot
     for (const c of cars)
-      if (c.kind === 'cop' && c.state === 'chase' && Math.hypot(c.x - me.x, c.y - me.y) < 38 && sp0 < 22 && !S.foot)
-        cor = true;
+      if (c.kind === 'cop' && c.state === 'chase' && Math.hypot(c.x - A.x, c.y - A.y) < 38 && sp0 < 22) cor = true;
     S.bustT = cor ? (S.bustT || 0) + dt : Math.max(0, (S.bustT || 0) - dt * 2);
     if (cor && !S.bustW) {
       S.bustW = 1;
@@ -161,24 +171,28 @@ function update(dt) {
   const sp = Math.hypot(me.vx, me.vy);
   if (Math.hypot(ACT().x - GARAGE_Z.x, ACT().y - GARAGE_Z.y) < GARAGE_Z.r)
     S.zone = {k: 'garage', t: "[E] Enter Chicho's garage"};
-  GAS_Z.forEach(z => {
+  GAS_Z.forEach((z, i) => {
     if (Math.hypot(me.x - z.x, me.y - z.y) < z.r)
       S.zone = isHorse()
         ? {k: 'gasx', t: _t('A horse does not drink petrol. Find some grass!')}
         : S.shortage > 0
           ? {k: 'gasx', t: 'SIN COMBUSTIBLE — shortage!'}
-          : tankFull()
-            ? {k: 'gas', t: _t('[E] The tank is full')}
-            : {
-                k: 'gas',
-                t: S.pump
-                  ? _t('Refuelling… {0}% · -${1}', Math.round(me.fuel), S.pump.paid)
-                  : _t(
-                      '[E] Hold to refuel (tank {0}%, ${1} to fill up)',
-                      Math.round(me.fuel),
-                      Math.ceil((100 - me.fuel) * pumpPrice())
-                    )
-              };
+          : stockOf(i) < 0.5
+            ? {k: 'gasx', t: _t('SIN COMBUSTIBLE — the tanker has not come. Try another station.')}
+            : S.ration && S.ration.gi === i && S.ration.used >= RATION - 0.01
+              ? {k: 'gasx', t: _t('RACIÓN AGOTADA — {0} per customer. Come back later.', RATION)}
+              : tankFull()
+                ? {k: 'gas', t: _t('[E] The tank is full')}
+                : {
+                    k: 'gas',
+                    t: S.pump
+                      ? _t('Refuelling… {0}% · -${1}', Math.round(me.fuel), S.pump.paid)
+                      : _t(
+                          '[E] Hold to refuel (tank {0}%, ${1} to fill up)',
+                          Math.round(me.fuel),
+                          Math.ceil((100 - me.fuel) * pumpPrice())
+                        )
+                  };
   });
   if (!S.zone && !S.foot && rockPartner())
     S.zone = {k: 'rock', t: _t('[E] Rock the car with the freelancer (${0})', ROCK_PRICE)};

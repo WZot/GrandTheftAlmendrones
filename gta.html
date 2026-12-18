@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Grand Theft Almendrones
-  Copyright (C) 2026 Espen Sae-Tang Ottersen <espen@ottersen.ws>
+  Copyright (C) 2026 Espen Ottersen <espen@ottersen.ws>
   Licensed under the GNU General Public License v3.0 or later (see LICENSE),
   with an additional attribution term under section 7(b) (see NOTICE).
 
@@ -25,7 +25,6 @@ html,body{margin:0;height:100%;background:#120c14;overflow:hidden;font-family:"Q
 #vig{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 120px rgba(20,5,30,.55)}
 .hidden{display:none!important}
 #hud .panel,#hud .bar,#hud .bar label{font-size:11px}#money{font-size:20px!important}.toast{font-size:12px!important}.card{font-size:12px}.btn{font-size:12px!important;padding:5px 10px!important}
-#mini.sm{width:150px;height:109px}
 #hud>*{zoom:var(--ui,1)}.modal .card{zoom:var(--ui,1);max-height:calc(528px / var(--ui,1))!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--yel) #1a0f1c}
 .modal{padding:36px 0;box-sizing:border-box}
 #pause .card>.center{position:sticky;bottom:-16px;background:#2a1b2d;padding:8px 0 2px;margin-top:4px;border-top:1px dashed #5b4560}
@@ -47,7 +46,7 @@ body.nofx #scan,body.nofx #vig{display:none}
 @keyframes blink{50%{opacity:.35}}
 #permit{font-size:12px}
 #permit.bad{color:#ff7a7a}
-#mini{position:absolute;right:10px;top:10px;width:258px;height:187px;image-rendering:pixelated;border:2px solid var(--yel);box-shadow:3px 3px 0 #000;background:#123}
+#mini{position:absolute;right:10px;top:10px;image-rendering:pixelated;border:2px solid var(--yel);box-shadow:3px 3px 0 #000;background:#123}
 #bl{left:10px;bottom:10px;width:300px}
 .bar{display:flex;align-items:center;gap:6px;margin:3px 0;font-size:11px}
 .bar label{width:62px;color:#e9d8b4}
@@ -283,7 +282,6 @@ body.calm #lamps u{transition:none}
       <div class="logo">GRAND THEFT</div>
       <div class="logo2">ALMENDRONES</div>
       <div class="tag" data-i18n="La Habana · 1994 · duct tape, diesel and destiny">La Habana · 1994 · duct tape, diesel and destiny</div>
-      <div style="font-size:11px;color:#bda9c4;margin:-4px 0 6px">Created by Espen Sae-Tang Ottersen · GPL-3.0</div>
       <div style="font-size:13px;line-height:1.4" data-i18n="You're a broke mechanic with one rusting 1955 almendrón. Honk for passengers, cram them in, dodge the inspectors, keep the engine alive, and build a fleet of <b style=&quot;color:var(--yel)&quot;>5 cars</b>.">You're a broke mechanic with one rusting 1955 almendrón. Honk for passengers, cram them in, dodge the inspectors, keep the engine alive, and build a fleet of <b style="color:var(--yel)">5 cars</b>.</div>
       <div class="keys">
         <div><kbd>W A S D</kbd> / <kbd>←↑↓→</kbd></div><div data-i18n="drive">drive</div>
@@ -299,12 +297,24 @@ body.calm #lamps u{transition:none}
       </div>
       <div style="font-size:12px;color:#bda9c4" data-i18n="Stalled? Mash <kbd>SPACE</kbd> to jump-start. Pulled over? <kbd>B</kbd> bribe or <kbd>F</kbd> floor it. Drive into the garage on the Malecón to buy a permit, parts and more cars.">Stalled? Mash <kbd>SPACE</kbd> to jump-start. Pulled over? <kbd>B</kbd> bribe or <kbd>F</kbd> floor it. Drive into the garage on the Malecón to buy a permit, parts and more cars.</div>
       <div class="center"><button class="btn" id="startBtn" data-i18n="▶ START (Enter)">▶ START (Enter)</button> <button class="btn hidden" id="loadSaveBtn" data-i18n="⏩ CONTINUE">⏩ CONTINUE</button></div>
-      <div class="center" style="margin-top:6px"><button class="btn" id="impTitle" style="font-size:12px;padding:4px 10px" data-i18n="📁 Load save from file">📁 Load save from file</button></div><input type="file" id="fileIn" accept=".json,application/json" style="display:none">
+      <div class="center" style="margin-top:6px"><button class="btn" id="impTitle" style="font-size:12px;padding:4px 10px" data-i18n="📁 Load save from file">📁 Load save from file</button> <button class="btn" id="aboutTitle" style="font-size:12px;padding:4px 10px" data-i18n="ℹ About">ℹ About</button></div><input type="file" id="fileIn" accept=".json,application/json" style="display:none">
     </div>
   </div>
-  <div id="bigmap" class="modal hidden"><div class="card" style="width:640px;padding:8px 12px">
+  <div id="about" class="modal hidden" style="z-index:40"><div class="card" style="width:560px">
+<h2 data-i18n="ℹ ABOUT">ℹ ABOUT</h2>
+<div style="font-size:13px;line-height:1.55">
+<div style="font-size:16px;color:var(--yel)"><b>Grand Theft Almendrones</b></div>
+<div data-i18n="Created by Espen Ottersen">Created by Espen Ottersen</div>
+<div style="color:#bda9c4">Copyright © 2026 Espen Ottersen</div>
+<div style="margin-top:8px" data-i18n="License: GNU General Public License, version 3 or later (GPL-3.0-or-later). You may play, share and modify the game, but any version you distribute must also be released under the GPL with its source, keep this credit, and be marked as modified.">License: GNU General Public License, version 3 or later (GPL-3.0-or-later). You may play, share and modify the game, but any version you distribute must also be released under the GPL with its source, keep this credit, and be marked as modified.</div>
+<div style="margin-top:8px" data-i18n="There is no warranty, to the extent the law allows.">There is no warranty, to the extent the law allows.</div>
+<div style="margin-top:8px;color:#bda9c4" data-i18n="Fonts: Lobster (Impallari Type) and Quicksand (Andrew Paglinawan and the Quicksand Project Authors), under the SIL Open Font License 1.1.">Fonts: Lobster (Impallari Type) and Quicksand (Andrew Paglinawan and the Quicksand Project Authors), under the SIL Open Font License 1.1.</div>
+</div>
+<div class="center" style="margin-top:12px"><button class="btn pri" id="aboutClose" data-i18n="Close (Esc)">Close (Esc)</button></div>
+</div></div>
+<div id="bigmap" class="modal hidden"><div class="card" style="width:640px;padding:8px 12px">
 <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:18px" data-i18n="🗺 MAPA DE LA HABANA">🗺 MAPA DE LA HABANA</h2><span style="font-size:11px;color:#bda9c4" data-i18n="click = waypoint · click pin = remove · <kbd>C</kbd> clear · <kbd>M</kbd>/<kbd>Esc</kbd> close">click = waypoint · click pin = remove · <kbd>C</kbd> clear · <kbd>M</kbd>/<kbd>Esc</kbd> close</span></div>
-<canvas id="mapcv" width="602" height="438" style="display:block;margin:6px 0;border:2px solid #000;cursor:crosshair;image-rendering:pixelated"></canvas>
+<canvas id="mapcv" width="602" height="438" style="display:block;margin:6px auto;border:2px solid #000;cursor:crosshair;image-rendering:pixelated"></canvas>
 <div id="mapTip" style="font-size:12px;min-height:16px;color:#bfe9e2"></div>
 <div style="font-size:10px;line-height:1.6;margin:2px 0 4px;color:#e9d8b4"><span style="color:#ffd166">■</span> Garage &nbsp;<span style="color:#ff7aa2">■</span> Gas &nbsp;<span style="color:#fff">●</span> Landmark &nbsp;<span style="color:#ffd166">·</span> Waiting fare &nbsp;<span style="color:#b6ff3d">·</span> Freelancer &nbsp;<span style="color:#33e0ff">◎</span> Drop-off &nbsp;<span style="color:#ff4d4d">■</span> Checkpoint &nbsp;<span style="color:#ff4fd8">📍</span> Waypoint &nbsp;<span style="color:#ffd166">?</span> Mission &nbsp;<span style="color:#b388ff">●</span> Objective &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#d9a066;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">C</span> Coffee &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#f1f1f1;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">D</span> Dominoes &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#ff9f1c;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">F</span> Fixer &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#7bd88f;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">G</span> Gossip &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#ff8fb8;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">R</span> Florist &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#8ab4ff;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">H</span> Realtor &nbsp;<span style="display:inline-block;width:13px;height:13px;line-height:13px;text-align:center;background:#c59bff;color:#14091a;font:bold 10px sans-serif;border:1px solid #000;outline:1px solid #fff">S</span> Tailor &nbsp;<span style="color:#2ec4b6">■</span> Fleet</div>
 <div class="center" style="margin-top:2px"><button class="btn" id="wpGarage" data-i18n="📍 Garage">📍 Garage</button> <button class="btn" id="wpGas" data-i18n="📍 Nearest gas">📍 Nearest gas</button> <button class="btn" id="wpClear" data-i18n="Clear">Clear</button> <button class="btn pink" id="mapClose" data-i18n="Close (M)">Close (M)</button></div>
@@ -364,7 +374,7 @@ body.calm #lamps u{transition:none}
 <div class="psec" data-i18n="Language">Language</div>
 <div class="langsw"></div>
 </div>
-<div class="center pfoot"><button class="btn pri" id="resumeBtn" data-i18n="▶ Resume (Esc)">▶ Resume (Esc)</button><button class="btn" id="saveBtn" data-i18n="💾 Save game">💾 Save game</button><button class="btn" id="loadBtn" data-i18n="Load game">Load game</button><button class="btn" id="rivBtn" data-i18n="Competitors">Competitors</button><button class="btn" id="fleetBtn" data-i18n="My fleet">My fleet</button></div></div></div>
+<div class="center pfoot"><button class="btn pri" id="resumeBtn" data-i18n="▶ Resume (Esc)">▶ Resume (Esc)</button><button class="btn" id="saveBtn" data-i18n="💾 Save game">💾 Save game</button><button class="btn" id="aboutBtn" data-i18n="ℹ About">ℹ About</button><button class="btn" id="loadBtn" data-i18n="Load game">Load game</button><button class="btn" id="rivBtn" data-i18n="Competitors">Competitors</button><button class="btn" id="fleetBtn" data-i18n="My fleet">My fleet</button></div></div></div>
   <div id="charc" class="modal hidden"><div class="card" style="width:580px">
     <h2 id="chTitle">CREATE YOUR CHARACTER</h2>
     <div class="chrow"><canvas id="chPrev" width="60" height="70"></canvas>
@@ -1744,6 +1754,32 @@ Object.assign(STR_ES,{
  "Engines and parts only fit your own almendrón.":"Los motores y las piezas solo le caben a tu almendrón.",
  "Papers done, no questions asked. Nobody is looking for this car now.":"Papeles listos, sin preguntas. Ya nadie busca este carro.",
 });
+Object.assign(STR_ES,{
+ "A tourist wants the tour: {0}, {1}, then {2}. Stop a moment at each sight for a photo.":"Un turista quiere el recorrido: {0}, {1} y al final {2}. Para un momento en cada sitio para la foto.",
+ "Click! Next stop: {0}.":"¡Clic! Próxima parada: {0}.",
+ " (tour {0})":" (recorrido {0})",
+});
+Object.assign(STR_ES,{
+ "ℹ About":"ℹ Acerca de",
+ "ℹ ABOUT":"ℹ ACERCA DE",
+ "Created by Espen Ottersen":"Creado por Espen Ottersen",
+ "License: GNU General Public License, version 3 or later (GPL-3.0-or-later). You may play, share and modify the game, but any version you distribute must also be released under the GPL with its source, keep this credit, and be marked as modified.":"Licencia: GNU General Public License, versión 3 o posterior (GPL-3.0-or-later). Puedes jugar, compartir y modificar el juego, pero toda versión que distribuyas debe publicarse también bajo la GPL con su código fuente, mantener este crédito y marcarse como modificada.",
+ "There is no warranty, to the extent the law allows.":"No hay garantía, en la medida que permita la ley.",
+ "Fonts: Lobster (Impallari Type) and Quicksand (Andrew Paglinawan and the Quicksand Project Authors), under the SIL Open Font License 1.1.":"Tipografías: Lobster (Impallari Type) y Quicksand (Andrew Paglinawan y los autores del proyecto Quicksand), con la licencia SIL Open Font License 1.1.",
+ "Close (Esc)":"Cerrar (Esc)",
+});
+Object.assign(STR_ES,{
+ "The pump runs dry: nothing left in this station. Try another, or find the fuel sellers.":"La bomba se seca: no queda nada en esta gasolinera. Prueba otra, o busca a los vendedores de latas.",
+ "Ración: at most {0} per customer. Come back later.":"Ración: máximo {0} por cliente. Vuelve más tarde.",
+ "SIN COMBUSTIBLE — the tanker has not come. Try another station.":"SIN COMBUSTIBLE — no ha llegado la pipa. Prueba otra gasolinera.",
+ "RACIÓN AGOTADA — {0} per customer. Come back later.":"RACIÓN AGOTADA — {0} por cliente. Vuelve más tarde.",
+ "\"Psst. Gasolina, mi hermano. Sin cola, sin ración, sin preguntas. Lata de treinta litros.\"<br><i>(A jerry can: +30% fuel, with a risk that it is watered down.)</i>":"\"Psst. Gasolina, mi hermano. Sin cola, sin ración, sin preguntas. Lata de treinta litros.\"<br><i>(Una lata: +30% de combustible, con el riesgo de que venga aguada.)</i>",
+ "Buy a can ${0}":"Comprar una lata ${0}",
+ "The can was half water! The engine coughs and loses power.":"¡La lata era medio agua! El motor tose y pierde fuerza.",
+ "⛽ A can of the good stuff. +30% fuel.":"⛽ Una lata de la buena. +30% de combustible.",
+ " — OUT OF FUEL":" — SIN COMBUSTIBLE",
+ " — fuel {0}%":" — combustible {0}%",
+});
 /* ==================== English glosses for Spanish speech ==================== */
 // In English mode, lines that characters say in Spanish get an English translation next to them, so the dates and talks
 // stay playable without Spanish. In Spanish mode nothing is added. Keys are the exact Spanish lines (also the female-player
@@ -1758,6 +1794,8 @@ const GLOSS = {
     "Pancho arrived in '61 and never left. The monkeys escape every month and always come back for lunch.",
   'Una turista con dinero espera en {0}.': 'A tourist with money is waiting at {0}.',
   'Esto no se lo cuentes a nadie.': "Don't tell anyone about this.",
+  'Psst. Gasolina, mi hermano. Sin cola, sin ración, sin preguntas. Lata de treinta litros.':
+    'Psst. Petrol, brother. No queue, no ration, no questions. A thirty-litre can.',
 
   'Aquí solo compramos carros que no son tuyos, hermano.': "We only buy cars that aren't yours, brother.",
   '¿Qué traes, hermano? Sin preguntas… casi.': 'What have you brought, brother? No questions asked… almost.',
@@ -1779,9 +1817,9 @@ const GLOSS = {
   'Ya tienes una misión en curso: <b>{0}</b>. Termínala primero.':
     'You already have a mission under way: <b>{0}</b>. Finish it first.',
   '¡Helado de mamey, de coco, de guayaba! Dos pesos y se acaba el calor, mi hermano.':
-    "Ice cream of mamey, coconut, guava! Two pesos and the heat is over, my brother.",
+    'Ice cream of mamey, coconut, guava! Two pesos and the heat is over, my brother.',
   '¡Croquetas, pan con lechón y frituras! Cuatro pesos y sales como nuevo.':
-    "Croquettes, pork sandwiches and fritters! Four pesos and you leave like new.",
+    'Croquettes, pork sandwiches and fritters! Four pesos and you leave like new.',
   '¡Cafecito calentico, mi vida! Tres pesos y te quito el sueño.':
     "Nice hot coffee, my dear! Three pesos and I'll chase your sleep away.",
   '¡Tranca! Siéntate, muchacho, que te enseñamos cómo se juega.':
@@ -2326,7 +2364,20 @@ const VST = [
   'Calzada',
   'Paseo'
 ];
-const HST = ['Tulipán', 'Zapata', 'Carlos III', 'Neptuno', 'San Rafael', 'Reina', 'Obispo', 'Teniente Rey', 'Zanja', 'Dragones', 'Monte', 'Malecón'];
+const HST = [
+  'Tulipán',
+  'Zapata',
+  'Carlos III',
+  'Neptuno',
+  'San Rafael',
+  'Reina',
+  'Obispo',
+  'Teniente Rey',
+  'Zanja',
+  'Dragones',
+  'Monte',
+  'Malecón'
+];
 // Shortcut for document.getElementById.
 const $ = id => document.getElementById(id);
 // The game canvas and its 2D context (smoothing off, pixel art).
@@ -2599,7 +2650,7 @@ function genMap() {
             tiles[bt(bx, by, 4, ly)] = T.COBBLE;
             tiles[bt(bx, by, 5, ly)] = T.COBBLE;
           }
-        if (((bx * 2 + by0) % 4 + 4) % 4 === 1)
+        if ((((bx * 2 + by0) % 4) + 4) % 4 === 1)
           for (let lx = 0; lx <= 9; lx++) {
             tiles[bt(bx, by, lx, 4)] = T.COBBLE;
             tiles[bt(bx, by, lx, 5)] = T.COBBLE;
@@ -2699,7 +2750,7 @@ function genMap() {
     // Parks 0 to 7 go in the original rows, parks 8 and 9 (a lake and a botanic garden) in the northern rows (by < NB).
     for (const [bx, by] of order2.concat(order2, orderN, orderN)) {
       if (np >= 10 || (seen++ >= order2.length && np < 7)) break;
-      if ((by < NB) !== np >= 8) continue;
+      if (by < NB !== np >= 8) continue;
       const [w, h] = np === 7 ? [3, 2] : PS[Math.floor(pr() * PS.length)];
       if (bx + w > BX || by + h > (by < NB ? NB : BY)) continue;
       let ok = true;
@@ -3128,12 +3179,7 @@ const parkStops = parks =>
     }))
     .filter(p => tileAt(p.tx, p.ty) === T.SIDE);
 // Order: original stops, original parks (the first 8), northern stops, northern parks.
-const paradas = [
-  ...mkStops(PSPEC),
-  ...parkStops(PARKS.slice(0, 8)),
-  ...mkStops(PSPEC_N),
-  ...parkStops(PARKS.slice(8))
-];
+const paradas = [...mkStops(PSPEC), ...parkStops(PARKS.slice(0, 8)), ...mkStops(PSPEC_N), ...parkStops(PARKS.slice(8))];
 paradas.forEach((p, n) => (p.id = n));
 // Sidewalk spots and fixed NPC placement. Builds SPOTS (usable sidewalk positions), picks spread-out spots for the
 // mission givers, gossips, cafe, domino players and fixers, and for the date venues (VEN).
@@ -3270,6 +3316,11 @@ for (let i = 0; i < 3; i++) {
 for (let i = 0; i < 3; i++) {
   const p = takeSpot(200);
   NPCS.push({type: 'domino', name: 'Veteranos del dominó', x: p.x, y: p.y, col: '#cfcfcf'});
+}
+// The fuel sellers: Papo sells jerry cans from the sidewalk when the stations are dry. Two of them, far apart.
+for (let i = 0; i < 2; i++) {
+  const p = takeSpot(420);
+  NPCS.push({type: 'fuel', name: 'Papo, el de las latas', x: p.x, y: p.y, col: '#d9a066'});
 }
 for (let i = 0; i < 2; i++) {
   const p = takeSpot(300);
@@ -4954,6 +5005,8 @@ const S = {
   permit: 150,
   bribeCd: 0,
   shortage: 0,
+  // fuel in each gas station, 0 to 100 (keys s0, s1, ...): customers and the other drivers use it up, a tanker slowly refills it
+  gasStock: {s0: 100, s1: 100, s2: 100},
   station: 1,
   voice: true,
   hail: 0,
@@ -6039,8 +6092,11 @@ function copMinor(c, why) {
  * Uses/changes: c.state, c.notice, c.lost, c.near, c.ctrl; S.heat, S.copWatch; may open the pull-over dialog (openPull); reads me.
  */
 function copAI(c, dt) {
-  const dx = me.x - c.x,
-    dy = me.y - c.y,
+  // The target is the player: the car, or the walker when the player is on foot (the cops then chase the walker, who can run
+  // where cars cannot follow).
+  const A = ACT(),
+    dx = A.x - c.x,
+    dy = A.y - c.y,
     dist = Math.hypot(dx, dy);
   if (c.stun > 0) {
     c.stun -= dt;
@@ -6055,7 +6111,7 @@ function copAI(c, dt) {
   if (c.state === 'patrol') {
     const minor = NOPERM() || me.pax.length > 6,
       why = NOPERM() ? 'no taxi permit' : 'overloaded';
-    const inView = S.bribeCd <= 0 && S.mode === 'play' && dist < 240 && (dist < 90 || clearLine(c.x, c.y, me.x, me.y));
+    const inView = S.bribeCd <= 0 && S.mode === 'play' && dist < 240 && (dist < 90 || clearLine(c.x, c.y, A.x, A.y));
     // hot: driving a stolen car while the theft is still recent (S.hotT).
     const hot = me.stolen && S.hotT > 0;
     if (inView && (S.heat > 0 || hot)) startChase(c, hot && S.heat <= 0 ? 'stolen car' : null);
@@ -6076,7 +6132,7 @@ function copAI(c, dt) {
   // In the chase state the cop aims 0.25 s ahead of the player when it has line of sight within 300 px,
   // otherwise it follows the roads toward the player. It gives up after 6 s out of sight or beyond 480 px.
   // chase
-  const los = clearLine(c.x, c.y, me.x, me.y);
+  const los = clearLine(c.x, c.y, A.x, A.y);
   if (los) c.lost = Math.max(0, c.lost - dt * 2);
   else c.lost += dt;
   if ((c.lost > 6 || dist > 480) && S.mode === 'play') {
@@ -6085,10 +6141,10 @@ function copAI(c, dt) {
   }
   let tx, ty;
   if (los && dist < 300) {
-    tx = me.x + me.vx * 0.25;
-    ty = me.y + me.vy * 0.25;
+    tx = A.x + (S.foot ? 0 : me.vx * 0.25);
+    ty = A.y + (S.foot ? 0 : me.vy * 0.25);
   } else {
-    const t = navTarget(c, me.x, me.y, 0);
+    const t = navTarget(c, A.x, A.y, 0);
     tx = t.x;
     ty = t.y;
   }
@@ -6096,7 +6152,7 @@ function copAI(c, dt) {
   c.ctrl.str = clamp(da * 2.6, -1, 1);
   c.ctrl.thr = Math.abs(da) > 1.3 ? 0.35 : 1;
   if (!(los && dist < 300) && c.vlim && Math.hypot(c.vx, c.vy) > c.vlim * 1.7) c.ctrl.thr = -0.4;
-  if (dist < 30 && Math.hypot(me.vx, me.vy) < 40) c.ctrl.thr = -0.2;
+  if (dist < 30 && actSpeed() < 40) c.ctrl.thr = -0.2;
   c.ctrl.hand = false;
   const vf = c.vx * Math.cos(c.a) + c.vy * Math.sin(c.a);
   if (vf < 8 && Math.hypot(c.vx, c.vy) < 8) {
@@ -6116,7 +6172,9 @@ function copAI(c, dt) {
           ? 'No taxi permit'
           : me.pax.length > 6
             ? _p(me.pax.length, 'Overloaded: {0} passenger', 'Overloaded: {0} passengers')
-            : 'Wanted vehicle (you were seen with heat on, lay low or repaint)',
+            : S.foot
+              ? 'Wanted on foot (you were seen with heat on, run or lay low)'
+              : 'Wanted vehicle (you were seen with heat on, lay low or repaint)',
         'cop'
       );
     }
@@ -6569,17 +6627,29 @@ function spawnPax() {
     if (d === p) continue;
     const dist = Math.hypot(d.x - p.x, d.y - p.y);
     if (dist < 420) continue;
-    const tour = p.lm && Math.random() < 0.35;
+    // A tourist at a landmark wants a tour: two sightseeing stops at other landmarks, then the drop-off (see the tour code in updatePax).
+    const lms = paradas.filter(x => x.lm && x !== p && x !== d),
+      tour = p.lm && lms.length >= 2 && Math.random() < 0.35;
     const trait = tour ? undefined : rollTrait();
+    let route = null,
+      len = dist;
+    if (tour) {
+      const s1 = pick(lms),
+        s2 = pick(lms.filter(x => x !== s1));
+      route = [s1, s2, d];
+      len =
+        Math.hypot(s1.x - p.x, s1.y - p.y) + Math.hypot(s2.x - s1.x, s2.y - s1.y) + Math.hypot(d.x - s2.x, d.y - s2.y);
+    }
     p.q.push({
       x: p.x + rand(-5, 5),
       y: p.y + rand(-5, 5),
       home: p,
       dest: d,
       fare: Math.round(
-        (8 + dist / 14) * (tour ? 2.2 : 1) * (trait === 'drunk' ? 1.3 : 1) * (trait === 'free' ? 1.6 : 1)
+        (8 + len / 14) * (tour ? 2.2 : 1) * (trait === 'drunk' ? 1.3 : 1) * (trait === 'free' ? 1.6 : 1)
       ),
-      est: dist / 85 + 9,
+      est: len / 85 + 9 + (tour ? 14 : 0),
+      route,
       pat: rand(32, 46) * (tour ? 0.75 : 1) * (trait === 'free' ? 1.5 : 1),
       mx: 0,
       col: tour ? '#ffd700' : trait === 'free' ? '#b6ff3d' : pick(SHIRTS),
@@ -6645,7 +6715,29 @@ function updatePax(dt) {
             ftxt(q.x, q.y - 12, _t('¡Lleno!'), '#ff7a7a');
           } else {
             p.q.splice(i, 1);
-            me.pax.push({dest: q.dest, fare: q.fare, est: q.est, t: 0, col: q.col, bail: 0, trait: q.trait, rough: 0});
+            me.pax.push({
+              dest: q.route ? q.route[0] : q.dest,
+              fare: q.fare,
+              est: q.est,
+              t: 0,
+              col: q.col,
+              bail: 0,
+              trait: q.trait,
+              rough: 0,
+              route: q.route || undefined,
+              leg: 0,
+              sights: 0,
+              paid: 0
+            });
+            if (q.route)
+              toast(
+                _t(
+                  'A tourist wants the tour: {0}, {1}, then {2}. Stop a moment at each sight for a photo.',
+                  q.route[0].name,
+                  q.route[1].name,
+                  q.route[2].name
+                )
+              );
             if (q.trait)
               toast(
                 q.trait === 'talker'
@@ -6670,6 +6762,26 @@ function updatePax(dt) {
     for (let i = me.pax.length - 1; i >= 0; i--) {
       const q = me.pax[i];
       const d = Math.hypot(me.x - q.dest.x, me.y - q.dest.y);
+      if (q.route && q.leg < q.route.length - 1) {
+        // a sightseeing stop: stay within 62 px at under 60 px/s for 2 s; the tourist takes a photo and pays a small fee
+        if (d < 62 && sp < 60) {
+          q.look = (q.look || 0) + dt;
+          if (q.look > 2) {
+            const fee = Math.round(q.fare * 0.12);
+            q.look = 0;
+            q.sights++;
+            q.paid += fee;
+            S.money += fee;
+            S.earned += fee;
+            q.leg++;
+            q.dest = q.route[q.leg];
+            ftxt(me.x, me.y - 16 - i * 3, '📷 +$' + fee, '#ffd166');
+            sfxCash();
+            toast(_t('Click! Next stop: {0}.', q.dest.name), 'good');
+          }
+        } else q.look = Math.max(0, (q.look || 0) - dt);
+        continue;
+      }
       if (d < 62 && sp < 150) {
         if (q.pig || q.date) {
           me.pax.splice(i, 1);
@@ -6681,8 +6793,14 @@ function updatePax(dt) {
         }
         // Tip: up to 50% of the fare, shrinking to 0 as the ride time q.t reaches the estimate q.est.
         let bonus = Math.round(q.fare * 0.5 * Math.max(0, 1 - q.t / q.est));
-        let fare = q.fare,
+        let fare = q.fare - (q.paid || 0),
           note = '';
+        // a finished tour: a tip for each photo stop
+        if (q.route) {
+          const x = Math.round(q.fare * 0.08 * (q.sights || 0));
+          bonus += x;
+          note = _t(' (tour {0})', x);
+        }
         if (q.trait === 'drunk' && q.sick) {
           fare = Math.round(fare / 2);
           bonus = 0;
@@ -7904,7 +8022,7 @@ function openPull(why, src) {
       : '');
   $('bribeBtn').disabled = S.money < cost;
   // short fuse when the player can neither pay nor drive away
-  S.pullT = S.money < cost && (me.stall || me.fuel <= 0) ? 3 : 12;
+  S.pullT = S.money < cost && !S.foot && (me.stall || me.fuel <= 0) ? 3 : 12;
   $('pullTxt').innerHTML += '<br><b id="pullTm" style="color:#ff4d6d"></b>';
   $('pull').classList.remove('hidden');
   me.vx *= 0.2;
@@ -7949,15 +8067,21 @@ function bribe() {
  */
 function floorIt() {
   if (S.mode !== 'pull') return;
-  if (me.fuel <= 0 || (me.stall && Math.random() < 0.5)) {
+  if (!S.foot && (me.fuel <= 0 || (me.stall && Math.random() < 0.5))) {
     bust(me.fuel <= 0 ? 'No fuel: could not flee' : 'Engine dead: could not flee');
     return;
   }
   S.heat = Math.min(5, Math.max(S.heat, 1) + 1.2);
   cars.forEach(c => {
-    if (c.kind === 'cop' && Math.hypot(c.x - me.x, c.y - me.y) < 160) c.stun = 1.8;
+    if (c.kind === 'cop' && Math.hypot(c.x - ACT().x, c.y - ACT().y) < 160) c.stun = 1.8;
   });
   cps.forEach(c => (c.done = true));
+  if (S.foot) {
+    // on foot: no engine to start, no kick; the 6 s without pull-overs after closePull is the head start
+    closePull();
+    toast(_t('¡Corre! Cops on your tail.'), 'warn');
+    return;
+  }
   if (me.stall) {
     me.stall = null;
     me.brk = 60;
@@ -8145,19 +8269,19 @@ function updateHeat(dt) {
   cars.forEach(c => {
     if (c.kind === 'cop' && c.state === 'chase') {
       chasing++;
-      if (Math.hypot(c.x - me.x, c.y - me.y) < 380) near = true;
+      if (Math.hypot(c.x - ACT().x, c.y - ACT().y) < 380) near = true;
     }
   });
   S.chasing = chasing;
   if (!near && S.heat > 0) S.heat = Math.max(0, S.heat - 0.1 * dt);
   {
     // "lying low": nearly stopped (speed < 16), no passengers, no cop chasing within 380 px
-    const still = Math.hypot(me.vx, me.vy) < 16 && me.pax.length === 0 && !near;
+    const still = actSpeed() < 16 && me.pax.length === 0 && !near;
     S.lowT = still ? (S.lowT || 0) + dt : 0;
     if (S.lowT > 2.5 && (S.heat > 0 || chasing > 0)) {
       S.heat = Math.max(0, S.heat - 0.45 * dt);
       cars.forEach(c => {
-        if (c.kind === 'cop' && c.state === 'chase' && Math.hypot(c.x - me.x, c.y - me.y) > 110) c.lost += dt * 3;
+        if (c.kind === 'cop' && c.state === 'chase' && Math.hypot(c.x - ACT().x, c.y - ACT().y) > 110) c.lost += dt * 3;
       });
       if (!S.lowW) {
         S.lowW = 1;
@@ -8174,7 +8298,7 @@ function updateHeat(dt) {
     if (chasing < want && S.copCD <= 0) {
       S.copCD = 4;
       const free = cars.filter(
-        c => c.kind === 'cop' && c.state === 'patrol' && Math.hypot(c.x - me.x, c.y - me.y) < 700
+        c => c.kind === 'cop' && c.state === 'patrol' && Math.hypot(c.x - ACT().x, c.y - ACT().y) < 700
       )[0];
       if (free) {
         free.state = 'chase';
@@ -8191,7 +8315,11 @@ function updateHeat(dt) {
   } else if (S.heat <= 0) {
     for (let i = cars.length - 1; i >= 0; i--) {
       const c = cars[i];
-      if (c.kind === 'cop' && cars.filter(x => x.kind === 'cop').length > 5 && Math.hypot(c.x - me.x, c.y - me.y) > 500)
+      if (
+        c.kind === 'cop' &&
+        cars.filter(x => x.kind === 'cop').length > 5 &&
+        Math.hypot(c.x - ACT().x, c.y - ACT().y) > 500
+      )
         cars.splice(i, 1);
     }
   }
@@ -9158,7 +9286,8 @@ function engAudio() {
   e.lfo.frequency.setTargetAtTime(lf, t, 0.05);
   e.lg.gain.setTargetAtTime(dep, t, 0.1);
   // silent while paused (and on the title); a quiet hum under the other screens (talk, map, garage...)
-  const vol = run && S.mode === 'play' ? 0.05 + 0.07 * rpm : run && S.mode !== 'title' && S.mode !== 'paused' ? 0.025 : 0;
+  const vol =
+    run && S.mode === 'play' ? 0.05 + 0.07 * rpm : run && S.mode !== 'title' && S.mode !== 'paused' ? 0.025 : 0;
   // a stolen horse carriage has no engine: the hum is muted and hoofbeats (clip-clop) follow the speed instead
   const horse = !!me.stolen && me.stolen.t === 'cart';
   e.eg.gain.setTargetAtTime(S.fly || horse ? 0 : me.cough > 0 ? vol * 0.2 : vol, t, 0.08);
@@ -9556,8 +9685,11 @@ S.mapMY = -1;
 // mapcv: big map canvas; mc: its 2D context
 const mapcv = $('mapcv'),
   mc = mapcv.getContext('2d');
-// MSC: map pixels per tile (the world is MW x MH tiles)
-const MSC = Math.min(mapcv.width / MW, mapcv.height / MH);
+// MSC: map pixels per tile (the world is MW x MH tiles). The canvas takes the shape of the map (at most 602 x 430), so there is no
+// empty strip beside it when the map is taller than wide.
+const MSC = Math.min(602 / MW, 430 / MH);
+mapcv.width = Math.round(MW * MSC);
+mapcv.height = Math.round(MH * MSC);
 // LMS: landmark bus stops (paradas flagged lm)
 const LMS = paradas.filter(p => p.lm);
 /**
@@ -9602,8 +9734,16 @@ function mapPOIs() {
     a.push({
       x: z.x,
       y: z.y,
-      n: _t('Gas station {0}{1}', i + 1, S.shortage > 0 ? _t(' — CLOSED (shortage)') : ''),
-      c: S.shortage > 0 ? '#ff4d6d' : '#ff7aa2',
+      n: _t(
+        'Gas station {0}{1}',
+        i + 1,
+        S.shortage > 0
+          ? _t(' — CLOSED (shortage)')
+          : stockOf(i) < 0.5
+            ? _t(' — OUT OF FUEL')
+            : _t(' — fuel {0}%', Math.round(stockOf(i)))
+      ),
+      c: S.shortage > 0 || stockOf(i) < 0.5 ? '#ff4d6d' : '#ff7aa2',
       k: 'f'
     })
   );
@@ -9627,7 +9767,9 @@ function mapPOIs() {
                   ? '#cfcfcf'
                   : n.type === 'fixer'
                     ? '#ff9f1c'
-                    : '#9be3c4',
+                    : n.type === 'fuel'
+                      ? '#ffb347'
+                      : '#9be3c4',
         k: 'n',
         t: n.type
       });
@@ -9726,7 +9868,7 @@ $('wpGas').onclick = () => {
   let b = GAS_Z[0],
     bd = 1e9;
   GAS_Z.forEach(z => {
-    const d = Math.hypot(z.x - me.x, z.y - me.y);
+    const d = Math.hypot(z.x - me.x, z.y - me.y) + (stockOf(GAS_Z.indexOf(z)) < 10 ? 4000 : 0); // a dry station counts as far away
     if (d < bd) {
       bd = d;
       b = z;
@@ -9745,6 +9887,7 @@ const MAPC = {
   coffee: '#d9a066',
   domino: '#f1f1f1',
   fixer: '#ff9f1c',
+  fuel: '#ffb347',
   gossip: '#7bd88f',
   florist: '#ff8fb8',
   realtor: '#8ab4ff',
@@ -9857,6 +10000,7 @@ function drawMap() {
           coffee: 'C',
           domino: 'D',
           fixer: 'F',
+          fuel: 'L',
           gossip: 'G',
           florist: 'R',
           realtor: 'H',
@@ -11021,7 +11165,31 @@ function npcTalk(n) {
         {label: 'No, gracias', pink: 1}
       ]
     );
-  else if (n.type === 'coffee')
+  else if (n.type === 'fuel') {
+    const price = S.shortage > 0 ? 80 : 45;
+    showTalk(
+      'Papo',
+      _t(
+        '"Psst. Gasolina, mi hermano. Sin cola, sin ración, sin preguntas. Lata de treinta litros."<br><i>(A jerry can: +30% fuel, with a risk that it is watered down.)</i>'
+      ),
+      [
+        {
+          label: _t('Buy a can ${0}', price),
+          dis: S.money < price || me.fuel > 90 || isHorse(),
+          fn: () => {
+            S.money -= price;
+            me.fuel = Math.min(100, me.fuel + 30);
+            sfxCash();
+            if (Math.random() < 0.12) {
+              me.brk = Math.min(7, me.brk + 1.5);
+              toast(_t('The can was half water! The engine coughs and loses power.'), 'warn');
+            } else toast(_t('⛽ A can of the good stuff. +30% fuel.'), 'good');
+          }
+        },
+        {label: 'No, gracias', pink: 1}
+      ]
+    );
+  } else if (n.type === 'coffee')
     showTalk(
       _t('Doña Lourdes'),
       _t(
@@ -11713,6 +11881,16 @@ function drawNPCs() {
       R(-3, -6 - Math.round(Math.abs(Math.sin(S.anim * 2))), 1, 3, 'rgba(255,255,255,.55)');
       R(2, -7 - Math.round(Math.abs(Math.sin(S.anim * 2 + 1))), 1, 3, 'rgba(255,255,255,.45)');
       drawPerson(sx + 13, sy, n.col, '#caa');
+    } else if (n.type === 'fuel') {
+      // a man with two yellow jerry cans on a crate
+      R(-8, 1, 14, 5, '#6b4a2a');
+      R(-8, 1, 14, 1, '#8a6540');
+      R(-6, -5, 5, 6, '#e0b030');
+      R(-6, -5, 5, 1, '#b88a20');
+      R(-5, -7, 2, 2, '#444');
+      R(0, -4, 5, 5, '#d98a2a');
+      R(1, -6, 2, 2, '#444');
+      drawPerson(sx + 12, sy, n.col, '#2a1b2d');
     } else if (n.type === 'coffee') {
       R(-7, 0, 14, 4, '#7a3f2a');
       R(-7, 0, 14, 1, '#b86a4a');
@@ -15404,6 +15582,7 @@ function sanitizeSave(d) {
   if ('startHour' in iS) o.S.startHour = sInt(iS.startHour, 0, 23, 9);
   if ('station' in iS) o.S.station = sInt(iS.station, 0, 99, 1);
   if ('miniMode' in iS) o.S.miniMode = sInt(iS.miniMode, 0, 2, 0);
+  if ('gasStock' in iS) o.S.gasStock = sMap(iS.gasStock, 0, 100);
   if ('chopKnown' in iS) o.S.chopKnown = !!iS.chopKnown;
   if ('duck' in iS) o.S.duck = iS.duck ? 1 : 0;
   if ('won' in iS) o.S.won = !!iS.won;
@@ -15527,7 +15706,17 @@ function sanitizeSave(d) {
         col: /^#[0-9a-fA-F]{6}$/.test(q.col) ? q.col : '#ffd166',
         bail: sNum(q.bail, 0, 1e4, 0),
         pig: !!q.pig,
-        trait: TRAITS.includes(q.trait) ? q.trait : undefined
+        trait: TRAITS.includes(q.trait) ? q.trait : undefined,
+        // a tour: stop numbers (3 of them), the stop the tourist is heading for, photos taken and fees already paid
+        route:
+          Array.isArray(q.route) &&
+          q.route.length === 3 &&
+          q.route.every(r => Number.isInteger(r) && r >= 0 && r < paradas.length)
+            ? q.route
+            : undefined,
+        leg: sInt(q.leg, 0, 2, 0),
+        sights: sInt(q.sights, 0, 2, 0),
+        paid: sNum(q.paid, 0, 1e4, 0)
       }))
       .filter(q => q.dest >= 0);
   // Mission in progress. Per-mission fields are whitelisted in the switch below. r.bad marks a mission that cannot be restored (wifi with fewer than 4 spots, romance with an unknown love interest) and it is then dropped.
@@ -15732,9 +15921,13 @@ function paxSnap() {
       col: p.col,
       bail: p.bail,
       pig: !!p.pig,
-      trait: p.trait
+      trait: p.trait,
+      route: p.route ? p.route.map(r => paradas.indexOf(r)) : undefined,
+      leg: p.route ? p.leg : undefined,
+      sights: p.route ? p.sights : undefined,
+      paid: p.route ? p.paid : undefined
     }))
-    .filter(p => p.dest >= 0);
+    .filter(p => p.dest >= 0 && (!p.route || p.route.every(r => r >= 0)));
 }
 /**
  * Rebuilds S.mission, S.mpts and mission side effects (blackout flag, chicken, wifi spots) from a sanitized saved mission.
@@ -15788,6 +15981,7 @@ function snapshot() {
     'won',
     'ended',
     'shortage',
+    'gasStock',
     'startHour',
     'station',
     'voice',
@@ -15963,8 +16157,15 @@ function applySave(d) {
     bail: p.bail,
     pig: p.pig || undefined,
     trait: p.trait,
-    rough: 0
+    rough: 0,
+    route: p.route ? p.route.map(r => paradas[r]) : undefined,
+    leg: p.route ? p.leg : 0,
+    sights: p.sights || 0,
+    paid: p.paid || 0
   }));
+  me.pax.forEach(p => {
+    if (p.route) p.dest = p.route[p.leg]; // the saved destination is the stop the tourist is heading for
+  });
   restoreMission(d.mission);
   S.cam.x = (S.foot || me).x;
   S.cam.y = (S.foot || me).y;
@@ -16054,6 +16255,8 @@ setInterval(() => {
  * @returns {Object} S.foot or me (both have x and y).
  */
 const ACT = () => S.foot || me;
+// Speed of the player in px/s: the car's speed, or on foot 0 when standing still, 58 walking, 95 running.
+const actSpeed = () => (S.foot ? (S.foot.mv ? (K.run ? 95 : 58) : 0) : Math.hypot(me.vx, me.vy));
 /**
  * Tells whether a walker may stand at a point: none of four points around it (about 3 px left/right, 2 px up, 3 px down) may be on a solid tile.
  * @param {number} x World x in pixels. @param {number} y World y in pixels.
@@ -16263,6 +16466,8 @@ function setup() {
     permit: 150,
     bribeCd: 0,
     shortage: 0,
+    gasStock: Object.fromEntries(GAS_Z.map((z, i) => ['s' + i, ri(45, 100)])),
+    gasDrain: 20,
     delivered: 0,
     earned: 0,
     lost: 0,
@@ -16343,6 +16548,18 @@ const tankFull = () => 100 - me.fuel < 0.5;
 const STASH_MAX = 6;
 // Litres per second that flow while E is held at a pump (the tank is 0..100, so a full refill from empty takes 4 s).
 const PUMP_RATE = 25;
+// Rationing: one customer can take at most this much fuel per visit to a station.
+const RATION = 60;
+/**
+ * Index of the gas station the car is at, or -1.
+ * @returns {number} Index into GAS_Z.
+ */
+const stationAt = () => GAS_Z.findIndex(z => Math.hypot(me.x - z.x, me.y - z.y) < z.r);
+/**
+ * Fuel left in a gas station (0 to 100).
+ * @param {number} i Index into GAS_Z. @returns {number}
+ */
+const stockOf = i => (S.gasStock && S.gasStock['s' + i]) || 0;
 /**
  * Refuels while E is held at a pump and the car is nearly stopped: fuel flows at PUMP_RATE per second and is paid for as it
  * flows (whole pesos, rounded up, at pumpPrice() per unit). It stops when E is released, the tank is full, the money runs out
@@ -16351,15 +16568,24 @@ const PUMP_RATE = 25;
  */
 function pumpStep(dt) {
   const at = S.mode === 'play' && S.zone && S.zone.k === 'gas' && Math.hypot(me.vx, me.vy) < 40;
-  const want = at && K.e && !tankFull() && S.money >= 1;
+  const gi = stationAt();
+  // The ration counts per station and is forgotten after 45 s away from it.
+  if (gi >= 0) {
+    if (!S.ration || S.ration.gi !== gi) S.ration = {gi, used: 0, away: 0};
+    S.ration.away = 0;
+  } else if (S.ration && (S.ration.away += dt) > 45) S.ration = null;
+  const rationed = gi >= 0 && S.ration.used >= RATION - 0.01;
+  const want = at && K.e && !tankFull() && S.money >= 1 && gi >= 0 && stockOf(gi) > 0.05 && !rationed;
   if (want) {
     const s = S.pump || (S.pump = {add: 0, paid: 0, t: 0});
     const price = pumpPrice();
-    let a = Math.min(PUMP_RATE * dt, 100 - me.fuel);
+    let a = Math.min(PUMP_RATE * dt, 100 - me.fuel, stockOf(gi), RATION - S.ration.used);
     // never spend more than the player has: limit the fuel to what the money still buys
     const afford = (S.money + s.paid) / price - s.add;
     a = Math.max(0, Math.min(a, afford));
     me.fuel = Math.min(100, me.fuel + a);
+    S.gasStock['s' + gi] = Math.max(0, stockOf(gi) - a);
+    S.ration.used += a;
     s.add += a;
     s.t += dt;
     const need = Math.ceil(s.add * price - 1e-9);
@@ -16382,6 +16608,9 @@ function pumpStep(dt) {
     tankFull() ? _t('Tank full. -${0}', s.paid) : _t('Refuelled to {0}%. -${1}', Math.round(me.fuel), s.paid),
     'good'
   );
+  if (gi >= 0 && stockOf(gi) <= 0.05)
+    toast(_t('The pump runs dry: nothing left in this station. Try another, or find the fuel sellers.'), 'warn');
+  else if (rationed && !tankFull()) toast(_t('Ración: at most {0} per customer. Come back later.', RATION), 'warn');
 }
 /**
  * Builds the list of shop rows (sections and items) from the current money, car and upgrades.
@@ -16807,6 +17036,16 @@ function update(dt) {
   S.permit = Math.max(0, S.permit - dt);
   S.bribeCd = Math.max(0, S.bribeCd - dt);
   S.shortage = Math.max(0, S.shortage - dt);
+  // Fuel rationing: the stations' stock is refilled by a tanker (0.3 per second, nothing during a shortage) and used up by other
+  // drivers (every 20 to 40 s one station loses 10 to 25).
+  if (!S.gasStock) S.gasStock = Object.fromEntries(GAS_Z.map((z, i) => ['s' + i, 100]));
+  if (S.shortage <= 0) for (const k in S.gasStock) S.gasStock[k] = Math.min(100, S.gasStock[k] + dt * 0.3);
+  S.gasDrain = (S.gasDrain === undefined ? 20 : S.gasDrain) - dt;
+  if (S.gasDrain <= 0) {
+    S.gasDrain = rand(20, 40);
+    const k = 's' + ri(0, GAS_Z.length - 1);
+    S.gasStock[k] = Math.max(0, (S.gasStock[k] || 0) - ri(10, 25));
+  }
   // S.permitWas holds last step's permit time so the expiry and 30-second warnings fire once, when the value crosses the limit.
   if (S.permitWas > 0 && S.permit <= 0)
     toast(
@@ -16851,10 +17090,10 @@ function update(dt) {
   {
     // Busted when cornered: a chasing cop within 38 px while the player is slower than 22 px/s. After 3 seconds of this (S.bustT) the player is arrested; the timer drains twice as fast when free.
     let cor = false;
-    const sp0 = Math.hypot(me.vx, me.vy);
+    const sp0 = actSpeed(),
+      A = ACT(); // the car, or the walker when the player is on foot
     for (const c of cars)
-      if (c.kind === 'cop' && c.state === 'chase' && Math.hypot(c.x - me.x, c.y - me.y) < 38 && sp0 < 22 && !S.foot)
-        cor = true;
+      if (c.kind === 'cop' && c.state === 'chase' && Math.hypot(c.x - A.x, c.y - A.y) < 38 && sp0 < 22) cor = true;
     S.bustT = cor ? (S.bustT || 0) + dt : Math.max(0, (S.bustT || 0) - dt * 2);
     if (cor && !S.bustW) {
       S.bustW = 1;
@@ -16920,24 +17159,28 @@ function update(dt) {
   const sp = Math.hypot(me.vx, me.vy);
   if (Math.hypot(ACT().x - GARAGE_Z.x, ACT().y - GARAGE_Z.y) < GARAGE_Z.r)
     S.zone = {k: 'garage', t: "[E] Enter Chicho's garage"};
-  GAS_Z.forEach(z => {
+  GAS_Z.forEach((z, i) => {
     if (Math.hypot(me.x - z.x, me.y - z.y) < z.r)
       S.zone = isHorse()
         ? {k: 'gasx', t: _t('A horse does not drink petrol. Find some grass!')}
         : S.shortage > 0
           ? {k: 'gasx', t: 'SIN COMBUSTIBLE — shortage!'}
-          : tankFull()
-            ? {k: 'gas', t: _t('[E] The tank is full')}
-            : {
-                k: 'gas',
-                t: S.pump
-                  ? _t('Refuelling… {0}% · -${1}', Math.round(me.fuel), S.pump.paid)
-                  : _t(
-                      '[E] Hold to refuel (tank {0}%, ${1} to fill up)',
-                      Math.round(me.fuel),
-                      Math.ceil((100 - me.fuel) * pumpPrice())
-                    )
-              };
+          : stockOf(i) < 0.5
+            ? {k: 'gasx', t: _t('SIN COMBUSTIBLE — the tanker has not come. Try another station.')}
+            : S.ration && S.ration.gi === i && S.ration.used >= RATION - 0.01
+              ? {k: 'gasx', t: _t('RACIÓN AGOTADA — {0} per customer. Come back later.', RATION)}
+              : tankFull()
+                ? {k: 'gas', t: _t('[E] The tank is full')}
+                : {
+                    k: 'gas',
+                    t: S.pump
+                      ? _t('Refuelling… {0}% · -${1}', Math.round(me.fuel), S.pump.paid)
+                      : _t(
+                          '[E] Hold to refuel (tank {0}%, ${1} to fill up)',
+                          Math.round(me.fuel),
+                          Math.ceil((100 - me.fuel) * pumpPrice())
+                        )
+                  };
   });
   if (!S.zone && !S.foot && rockPartner())
     S.zone = {k: 'rock', t: _t('[E] Rock the car with the freelancer (${0})', ROCK_PRICE)};
@@ -17985,7 +18228,7 @@ function hud() {
         p.dest.name +
         tn +
         '">' +
-        (p.trait ? TRAIT_ICON[p.trait] : '') +
+        (p.trait ? TRAIT_ICON[p.trait] : p.route ? '📷' + (p.leg + 1) + '/3 ' : '') +
         '$' +
         p.fare +
         '</div>';
@@ -18161,8 +18404,11 @@ function setMini() {
   const m = S.miniMode || 0,
     e = $('mini');
   e.style.display = m === 2 ? 'none' : 'block';
-  e.classList.toggle('sm', m === 1);
-  $('mpanel').style.top = (m === 0 ? 206 : m === 1 ? 130 : 10) + 'px';
+  // The minimap keeps the shape of the map (one pixel per tile), 190 or 110 pixels high.
+  const h = m === 1 ? 110 : 190;
+  e.style.height = h + 'px';
+  e.style.width = Math.round((h * MW) / MH) + 'px';
+  $('mpanel').style.top = (m === 2 ? 10 : h + 19) + 'px';
   const b = $('miniBtn');
   if (b) b.textContent = _t('Minimap: {0}', [_t('large'), _t('small'), _t('hidden')][m]);
 }
@@ -19032,7 +19278,23 @@ $('bloodBtn').onclick = () => setBlood(!BLOOD);
 setBlood(BLOOD);
 setMute(MUTE);
 applyDisplay();
+setMini();
 $('startBtn').onclick = startGame;
+// The About dialog (credit and licence), from the title screen and the pause menu. While it is open it takes Esc and Enter before any other key handler.
+const openAbout = () => $('about').classList.remove('hidden'),
+  closeAbout = () => $('about').classList.add('hidden');
+$('aboutTitle').onclick = $('aboutBtn').onclick = openAbout;
+$('aboutClose').onclick = closeAbout;
+addEventListener(
+  'keydown',
+  e => {
+    if ($('about').classList.contains('hidden')) return;
+    if (e.code === 'Escape' || e.code === 'Enter') closeAbout();
+    e.stopImmediatePropagation();
+    e.preventDefault();
+  },
+  true
+);
 $('saveBtn').onclick = saveGame;
 $('loadBtn').onclick = () => {
   const d = readSave(SAVEK);
@@ -19229,6 +19491,19 @@ requestAnimationFrame(frame);
 // Test hook: exposes internals on window.__G for tests and debugging; the minified release removes this statement.
 /*DEBUG-START*/
 window.__G = {
+  // camera and view size, read-only (the HUD overlap test measures where the player is on screen)
+  get CX() {
+    return CX;
+  },
+  get CY() {
+    return CY;
+  },
+  get VW() {
+    return VW;
+  },
+  get VH() {
+    return VH;
+  },
   missionSnap,
   paxSnap,
   autoSave,
@@ -19287,6 +19562,7 @@ window.__G = {
     VCAP,
     MPT,
     paradas,
+    spawnPax,
     startSink,
     sinkEnd,
     bust,

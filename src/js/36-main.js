@@ -74,6 +74,19 @@ requestAnimationFrame(frame);
 // Test hook: exposes internals on window.__G for tests and debugging; the minified release removes this statement.
 /*DEBUG-START*/
 window.__G = {
+  // camera and view size, read-only (the HUD overlap test measures where the player is on screen)
+  get CX() {
+    return CX;
+  },
+  get CY() {
+    return CY;
+  },
+  get VW() {
+    return VW;
+  },
+  get VH() {
+    return VH;
+  },
   missionSnap,
   paxSnap,
   autoSave,
@@ -132,6 +145,7 @@ window.__G = {
     VCAP,
     MPT,
     paradas,
+    spawnPax,
     startSink,
     sinkEnd,
     bust,
